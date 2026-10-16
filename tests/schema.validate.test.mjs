@@ -134,3 +134,46 @@ describe('schema — scenario lồng nhiều tầng lỗi đúng path', () => {
     assert.ok(has(e, 'selector'));
   });
 });
+
+describe('schema — sub-validator từng action', () => {
+  const E = (steps) => V(steps);
+  it('input: text/sequence/mixed', () => {
+    assert.ok(has(E([{ type: 'input', mode: 'text', text: {} }]), 'thiếu "value"'));
+    assert.ok(has(E([{ type: 'input', mode: 'sequence', sequence: {} }]), '"sequence" phải là array'));
+    assert.ok(has(E([{ type: 'input', mode: 'mixed', mixed: {} }]), '"text" phải là string'));
+  });
+  it('click: conditional preCondition + sequence', () => {
+    const e = E([{ type: 'click', mode: 'conditional', conditional: { preCondition: { state: 'nope' }, simple: { selector: '#a' } } }]);
+    assert.ok(has(e, 'preCondition'));
+    assert.ok(has(E([{ type: 'click', mode: 'sequence', sequence: { items: [{}] } }]), '"sequence" phải là array'));
+  });
+  it('extract: rỗng + binding thiếu as/mode xấu', () => {
+    assert.ok(has(E([{ type: 'extract', extractBindings: [] }]), 'extractBindings'));
+    assert.ok(has(E([{ type: 'extract', extractBindings: [{ selector: '#a' }] }]), 'thiếu "as"'));
+    assert.ok(has(E([{ type: 'extract', extractBindings: [{ as: 'x', mode: 'nope' }] }]), '"mode" không hợp lệ'));
+  });
+  it('wait: element/net/any', () => {
+    assert.ok(has(E([{ type: 'wait', mode: 'element' }]), 'thiếu "selector"'));
+    assert.ok(has(E([{ type: 'wait', mode: 'net' }]), 'thiếu "urlPattern"'));
+    assert.ok(has(E([{ type: 'wait', mode: 'any', selectors: 'x' }]), '"selectors" phải là array'));
+  });
+  it('select: label/multi/optionIndex (legacy shape)', () => {
+    assert.ok(has(E([{ type: 'select', mode: 'label', label: {} }]), '"selector" không hợp lệ'));
+    assert.ok(has(E([{ type: 'select', mode: 'multi', multi: { selector: '#a' } }]), '"value"'));
+    assert.ok(has(E([{ type: 'select', mode: 'optionIndex', optionIndex: { selector: '#a' } }]), '"selector" không hợp lệ'));
+  });
+  it('check/hover/scroll/upload', () => {
+    assert.ok(has(E([{ type: 'check', mode: 'simple', simple: {} }]), '"selector" không hợp lệ'));
+    assert.ok(has(E([{ type: 'check', mode: 'group', group: { items: [] } }]), '"selector" không hợp lệ'));
+    assert.ok(has(E([{ type: 'hover', mode: 'sequence', sequence: { items: [] } }]), '"selector" không hợp lệ'));
+    assert.ok(has(E([{ type: 'scroll', mode: 'element', element: {} }]), '"selector" không hợp lệ'));
+    assert.ok(has(E([{ type: 'scroll', mode: 'page', page: { action: 'nope' } }]), '"action" không hợp lệ'));
+    assert.ok(has(E([{ type: 'scroll', mode: 'infinite', infinite: { maxScrolls: -1 } }]), 'maxScrolls'));
+    assert.ok(has(E([{ type: 'upload', mode: 'file', file: { selector: '#a' } }]), '"path" không hợp lệ'));
+  });
+  it('dialog custom nút thiếu id; navigate simple/history', () => {
+    assert.ok(has(E([{ type: 'dialog', mode: 'custom', custom: { buttons: [{ label: 'OK' }] } }]), 'thiếu hoặc "id"'));
+    assert.ok(has(E([{ type: 'navigate', mode: 'simple', simple: {} }]), '"url"'));
+    assert.ok(has(E([{ type: 'navigate', mode: 'history', history: { action: 'nope' } }]), '"action" không hợp lệ'));
+  });
+});

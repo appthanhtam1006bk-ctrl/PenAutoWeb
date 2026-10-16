@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.31.4
+Phiên bản: 3.31.5
 ================================================================================
 
 MỤC LỤC
@@ -1205,14 +1205,26 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.31.5] — Test nốt CDPWeb/ChromeWeb/schema + TƯƠNG TÁC panels
+  ────────────────────────────────────────────────────────────────────
+
+    · TEST +27: CDPWeb (+9: select/check/hover/scroll/preCondition) ·
+      ChromeWeb (+8: navigate simple/relative/history + wait/waitFor/waitNav/
+      waitNet/waitAny + extract/screenshot) · schema (+7: sub-validator từng
+      action) · panels.interaction (MỚI, +3: DOM harness parse innerHTML
+      #pdFields → mô phỏng click mode forEach + blur field + quét bind mọi
+      loại block).
+    · COVERAGE: CDPWeb 60→80.6 · ChromeWeb 54→84 · schema 54→58.8. Toàn cục:
+      lines 65→66.8 · functions 55→56.9.
+    · check-all PASS · eslint 0 error · 777/777 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.31.4] — Test CDPWeb + CDP (stub chrome.debugger) & sửa bug waitAfter
   ────────────────────────────────────────────────────────────────────
 
     · FIX CDPWeb._runWaitAfterClick: crash khi navigate không cấu hình
       waitAfter (`wait.kind` trên undefined) → thêm guard.
-    · TEST +37: adapters.cdpweb (31: fake cdp.send — helpers/navigate/click/
-      input/screenshot/extract/wait/upload/dispose) · cdp (6: wrapper
-      chrome.debugger — attach retry/idempotent/send/detach).
+    · TEST +37: adapters.cdpweb (31) · cdp (6).
     · COVERAGE: CDPWeb 16→60 · CDP.js →97. Toàn cục: lines 64→65 · fn 53→55.
     · check-all PASS · eslint 0 error · 750/750 xanh.
 
@@ -1226,16 +1238,7 @@ MỤC LỤC
       WebRouter→79 · ChromeNet→70 · ChromeWeb→54 · schema 30→54.
     · check-all PASS · eslint 0 error · 713/713 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.31.2] — Test transforms/depgraph/notify/panels — độ phủ tăng mạnh
-  ────────────────────────────────────────────────────────────────────
-
-    · TEST +89: transforms (22) · depgraph (18) · notify (15) · panels (34).
-    · COVERAGE: transforms 35→97 · depgraph 25→92 · notify 20→71. Toàn cục:
-      lines 50→63 · functions 29→51.
-    · check-all PASS · eslint 0 error · 571/571 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.31.1) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.31.2) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)
@@ -1256,7 +1259,8 @@ MỤC LỤC
 
   Khung tests/ mirror src/ — 1 file test cho 1 module:
     blockDefs.migrate/compile · designer.core/store/log.format/panels ·
-    panels.dom + panels.render (DOM giả; render MỌI loại block) · vm.wrap ·
+    panels.dom + panels.render (DOM giả; render MỌI loại block) +
+    panels.interaction (mô phỏng click/blur) · vm.wrap ·
     vm.control (CHẠY scenario thật qua VM: control/exception/data/Sheet) ·
     transforms · depgraph · table.formula · table.xlsx (round-trip) ·
     notify (DOM stub) · schema + schema.validate · scheduler · bridge ·

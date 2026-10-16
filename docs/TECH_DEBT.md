@@ -60,16 +60,15 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - Git đã khởi tạo + CI workflow (`ci.yml`) nhưng **chưa đẩy lên remote** →
   CI chưa chạy thật; tag phát hành ở local.
 
-## 9. Độ phủ test (v3.31.4)
-- Tổng: line ~65% · functions ~55%. Đã phủ tốt: control/exception/Sheet,
-  formula, xlsx, transforms, depgraph, notify, render panel, schema validation,
-  scheduler, bridge, storage, WebRouter/ChromeNet/CDPWeb/CDP.
-  Số liệu: CDPWeb 16→60 · CDP.js →97 · scheduler 22→91 · bridge 49→93 ·
-  ChromeStorage→98 · WebRouter→79 · ChromeNet→70 · ChromeWeb→54 · schema
-  30→54 · formula 24→94 · xlsx 10→78 · vm 18→52.
-- Còn lại / nên bổ sung tiếp: `CDPWeb` các nhánh click preCondition/scroll
-  infinite/select/check/hover (~40% chưa chạm), phần `navigate/wait` (timing
-  chrome.tabs) của ChromeWeb, sub-validator còn lại của schema, và **hành vi
-  tương tác sâu của `ui/panels/*`** (mô phỏng sự kiện DOM trên panel đã render).
+## 9. Độ phủ test (v3.31.5)
+- Tổng: line ~67% · functions ~57%. Đã phủ tốt: control/exception/Sheet,
+  formula, xlsx, transforms, depgraph, notify, render + **tương tác** panel,
+  schema validation, scheduler, bridge, storage, WebRouter/ChromeNet/CDPWeb/CDP.
+  Số liệu: CDPWeb 16→80.6 · ChromeWeb 54→84 · CDP.js →97 · scheduler 22→91 ·
+  bridge 49→93 · ChromeStorage→98 · WebRouter→79 · ChromeNet→70 · schema
+  30→58.8 · formula 24→94 · xlsx 10→78 · vm 18→52.
+- Còn lại: các nhánh CDPWeb rất sâu (settle/inject, error path hiếm), phần
+  `_waitForLoadTarget` timeout của ChromeWeb, vài sub-validator schema, và
+  tương tác nhiều panel hơn (hiện đại diện forEach + quét bind toàn bộ).
 
 

@@ -12,6 +12,7 @@ import { MSG } from '../src/shared/constants.js';
 // ─── chrome + fetch stub ───
 let _lastError = null;
 let responder = () => {};
+let currentUrl = 'https://x.test/';
 before(() => {
   globalThis.chrome = {
     runtime: {
@@ -20,8 +21,8 @@ before(() => {
     },
     tabs: {
       sendMessage(tabId, msg, opts, cb) { responder(msg, cb); },
-      update: async () => {},
-      get: async () => ({ url: 'https://x.test/' }),
+      update: async (id, o) => { if (o && o.url) currentUrl = o.url; },
+      get: async () => ({ url: currentUrl, status: 'complete' }),
       goBack: async () => {},
       goForward: async () => {},
       reload: async () => {},
@@ -29,7 +30,7 @@ before(() => {
     scripting: { executeScript: async () => {} },
   };
 });
-beforeEach(() => { _lastError = null; });
+beforeEach(() => { _lastError = null; currentUrl = 'https://x.test/'; });
 
 const logger = { warn() {}, debug() {}, info() {}, error() {} };
 const mkWeb = () => new ChromeWeb({ tabId: 3, logger });
@@ -106,6 +107,61 @@ describe('ChromeWeb — _send + action', () => {
     await mkWeb().ensureLoaded();
     assert.equal(injected, 1);
     assert.ok(pingCount >= 2);
+  });
+});
+
+describe('ChromeWeb — navigate + wait', () => {
+  it('navigate simple: tabs.update + true', async () => {
+    responder = actionResponder((msg, cb) => cb({ ok: true, value: 1 }));
+    const w = mkWeb();
+    assert.equal(await w.navigate('https://t/p', {}), true);
+    assert.equal(currentUrl, 'https://t/p');
+  });
+  it('navigate simple thiếu url / mode lạ', async () => {
+    const w = mkWeb();
+    await assert.rejects(() => w.navigate('', {}), (e) => e.code === ErrCode.USER);
+    await assert.rejects(() => w.navigate('x', { mode: 'nope' }), (e) => e.code === ErrCode.USER);
+  });
+  it('navigate relative resolve base từ tab URL', async () => {
+    responder = actionResponder((msg, cb) => cb({ ok: true, value: 1 }));
+    currentUrl = 'https://base.test/here';
+    const r = await mkWeb().navigate('', { mode: 'relative', relative: { path: '/p' } });
+    assert.equal(r.url, 'https://base.test/p');
+  });
+  it('navigate relative lỗi: thiếu path / path tuyệt đối', async () => {
+    const w = mkWeb();
+    await assert.rejects(() => w.navigate('', { mode: 'relative', relative: {} }), (e) => e.code === ErrCode.USER);
+    await assert.rejects(() => w.navigate('', { mode: 'relative', relative: { path: 'http://x/y' } }), (e) => e.code === ErrCode.USER);
+  });
+  it('navigate history back/forward/reloadHard + action lạ', async () => {
+    responder = actionResponder((msg, cb) => cb({ ok: true, value: 1 }));
+    const w = mkWeb();
+    assert.equal(await w.navigate('', { mode: 'history', history: { action: 'back' } }), true);
+    assert.equal(await w.navigate('', { mode: 'history', history: { action: 'forward' } }), true);
+    assert.equal(await w.navigate('', { mode: 'history', history: { action: 'reloadHard' } }), true);
+    await assert.rejects(() => w.navigate('', { mode: 'history', history: { action: 'nope' } }), /action/);
+  });
+  it('navigate waitAfter kind=time', async () => {
+    responder = actionResponder((msg, cb) => cb({ ok: true, value: 1 }));
+    assert.equal(await mkWeb().navigate('https://t/', { waitAfter: { kind: 'time', time: 1 } }), true);
+  });
+
+  it('wait: thiếu mode → lỗi; các mode gửi _send', async () => {
+    responder = actionResponder((msg, cb) => cb({ ok: true, value: msg.cmd }));
+    const w = mkWeb();
+    await assert.rejects(() => w.wait({}, {}), (e) => e.code === ErrCode.USER);
+    assert.equal(await w.wait({ mode: 'element', selector: '#a' }, {}), 'wait');
+    assert.equal(await w.waitFor('#a', {}), 'waitFor');
+    assert.equal(await w.waitNav({}), 'waitNav');
+    assert.equal(await w.waitNet('/api', {}), 'waitNet');
+    assert.equal(await w.waitAny({ selectors: ['#a'] }, {}), 'waitAny');
+  });
+
+  it('extract + screenshot viewport; mode khác → lỗi', async () => {
+    responder = actionResponder((msg, cb) => cb({ ok: true, value: msg.cmd }));
+    assert.equal(await mkWeb().extract('#a', {}), 'extract');
+    assert.equal(await mkWeb().screenshot({}), 'screenshot');
+    await assert.rejects(() => mkWeb().screenshot({ mode: 'fullpage' }), (e) => e.code === ErrCode.USER);
   });
 });
 

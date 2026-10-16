@@ -229,3 +229,89 @@ describe('CDPWeb — extract / wait / upload / dispose', () => {
     assert.ok(calls.some((c) => c[0] === 'detach'));
   });
 });
+
+describe('CDPWeb — select / check / hover / scroll / preCondition', () => {
+  const constEval = (r) => () => r;
+  const stateEval = (over) => (expr) => {
+    const e = String(expr);
+    if (over.checked !== undefined && e.includes('el.checked')) return over.checked;
+    if (over.disabled !== undefined && e.includes('disabled')) return over.disabled;
+    if (over.text !== undefined && (e.includes('textContent') || e.includes('innerText'))) return over.text;
+    if (e.includes('getBoundingClientRect')) return { x: 1, y: 2, w: 1, h: 1 };
+    if (e.includes('readyState')) return 'complete';
+    return over.def !== undefined ? over.def : null;
+  };
+
+  it('select value/label/optionIndex/multi → true', async () => {
+    assert.equal(await mkWeb(constEval({ ok: true, value: 'x' })).web.select('#s', 'x', {}), true);
+    assert.equal(await mkWeb(constEval({ ok: true, value: 'x' })).web.select('#s', '', { mode: 'label', label: 'A' }), true);
+    assert.equal(await mkWeb(constEval({ ok: true, value: 'x' })).web.select('#s', '', { mode: 'optionIndex', optionIndex: 1 }), true);
+    assert.equal(await mkWeb(constEval({ ok: true, count: 1 })).web.select('#s', '', { mode: 'multi', values: ['a'] }), true);
+  });
+  it('select lỗi', async () => {
+    await assert.rejects(() => mkWeb(constEval({ ok: false, reason: 'not_found' })).web.select('#s', 'x', {}), (e) => e.code === ErrCode.SELECTOR);
+    await assert.rejects(() => mkWeb(constEval({ ok: false, reason: 'not_select' })).web.select('#s', 'x', {}), (e) => e.code === ErrCode.SELECTOR);
+    await assert.rejects(() => mkWeb(constEval({ ok: true })).web.select('#s', '', { mode: 'label', label: '  ' }), (e) => e.code === ErrCode.USER);
+    await assert.rejects(() => mkWeb(constEval({ ok: true })).web.select('#s', '', { mode: 'multi', values: [] }), (e) => e.code === ErrCode.USER);
+    await assert.rejects(() => mkWeb(constEval({ ok: true })).web.select('#s', 'x', { mode: 'nope' }), (e) => e.code === ErrCode.USER);
+    await assert.rejects(() => mkWeb(constEval({ ok: false, reason: 'out_of_range', len: 2 })).web.select('#s', '', { mode: 'optionIndex', optionIndex: 5 }), (e) => e.code === ErrCode.SELECTOR);
+    await assert.rejects(() => mkWeb(constEval({ ok: false, reason: 'not_multi' })).web.select('#s', '', { mode: 'multi', values: ['a'] }), (e) => e.code === ErrCode.USER);
+  });
+
+  it('check simple: check/uncheck/toggle', async () => {
+    const w1 = mkWeb(stateEval({ checked: false }));
+    assert.equal(await w1.web.check('#c', true), true);
+    assert.equal(countOf(w1.calls, 'Input.dispatchMouseEvent'), 3);
+    // toggle từ checked=true → target=false
+    assert.equal(await mkWeb(stateEval({ checked: true })).web.check('#c', '', { mode: 'simple', action: 'toggle' }), false);
+    // toggle từ checked=false → target=true
+    assert.equal(await mkWeb(stateEval({ checked: false })).web.check('#c', '', { mode: 'simple', action: 'toggle' }), true);
+  });
+  it('check lỗi: not found / action lạ / mode lạ', async () => {
+    await assert.rejects(() => mkWeb(() => null).web.check('#c', true), (e) => e.code === ErrCode.SELECTOR);
+    await assert.rejects(() => mkWeb(stateEval({ checked: false })).web.check('#c', '', { mode: 'simple', action: 'nope' }), (e) => e.code === ErrCode.USER);
+    await assert.rejects(() => mkWeb(stateEval({ checked: false })).web.check('#c', '', { mode: 'nope' }), (e) => e.code === ErrCode.USER);
+  });
+  it('check group', async () => {
+    const r = await mkWeb(stateEval({ checked: false })).web.check('', '', { mode: 'group', checkboxes: [{ selector: '#a', action: 'check' }, {}] });
+    assert.equal(r[0].checked, true);
+    assert.equal(r[1].error, 'thiếu selector');
+  });
+
+  it('hover simple/sequence + mode lạ', async () => {
+    const w = mkWeb(boxEval);
+    assert.equal(await w.web.hover('#a', {}), true);
+    assert.equal(countOf(w.calls, 'Input.dispatchMouseEvent'), 1);
+    assert.deepEqual(await mkWeb(boxEval).web.hover('#a', { mode: 'sequence', items: [{ selector: '#a' }] }), [true]);
+    await assert.rejects(() => mkWeb(boxEval).web.hover('#a', { mode: 'nope' }), (e) => e.code === ErrCode.USER);
+    await assert.rejects(() => mkWeb(boxEval).web.hover('#a', { mode: 'sequence', items: [] }), (e) => e.code === ErrCode.USER);
+  });
+
+  it('click preCondition: enabled/disabled/textMatch', async () => {
+    assert.equal(await mkWeb(stateEval({ disabled: false })).web.click('#a', { preCondition: { state: 'enabled' } }), true);
+    await assert.rejects(() => mkWeb(stateEval({ disabled: true })).web.click('#a', { preCondition: { state: 'enabled' } }), (e) => e.code === ErrCode.SELECTOR);
+    assert.equal(await mkWeb(stateEval({ text: 'hello' })).web.click('#a', { preCondition: { textMatch: 'hell' } }), true);
+    await assert.rejects(() => mkWeb(stateEval({ text: 'hello' })).web.click('#a', { preCondition: { textMatch: 'zzz' } }), (e) => e.code === ErrCode.SELECTOR);
+  });
+
+  it('scroll element/page/infinite + lỗi', async () => {
+    assert.equal(await mkWeb(() => true).web.scroll('#a', {}), true);
+    await assert.rejects(() => mkWeb(() => false).web.scroll('#a', {}), (e) => e.code === ErrCode.SELECTOR);
+    assert.equal(await mkWeb(() => true).web.scroll('', { mode: 'page', action: 'bottom' }), true);
+    await assert.rejects(() => mkWeb(() => false).web.scroll('', { mode: 'page' }), (e) => e.code === ErrCode.USER);
+    await assert.rejects(() => mkWeb(() => true).web.scroll('', { mode: 'nope' }), (e) => e.code === ErrCode.USER);
+    await assert.rejects(() => mkWeb(() => null).web.scroll('', { mode: 'infinite' }), (e) => e.code === ErrCode.SELECTOR);
+  });
+
+  it('scroll infinite: dừng (noChange/bottom)', async () => {
+    const evalFn = (expr) => {
+      const e = String(expr);
+      if (e.includes('scrollHeight')) return { h: 100, top: 0, ch: 100 };
+      if (e.includes('scrollBy')) return true;
+      return null;
+    };
+    const r = await mkWeb(evalFn).web.scroll('', { mode: 'infinite', waitTime: 1, maxScrolls: 5 });
+    assert.ok(r.iterations >= 1);
+    assert.ok(['noChange', 'bottom', 'maxScrolls'].includes(r.stopped));
+  });
+});
