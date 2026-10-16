@@ -3,7 +3,7 @@
 > Danh sách **có chủ đích** các mục chưa xử lý (không chặn phát hành). Cập nhật
 > khi giải quyết/ thêm mới. Không phải checklist bắt buộc.
 
-Cập nhật: v3.56.0.
+Cập nhật: v3.57.0.
 
 ## 1. File lớn (god-file) — ứng viên tách module
 | File | Dòng | Ghi chú |
@@ -90,6 +90,14 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
   - Repoint `golden.test` + `blockDefs.compile.test` sang `designer.core.decompile*`;
     **regenerate golden fixtures** theo shape app (`containers:{}`).
   - `designer.core` là **canonical duy nhất**; prod không đổi hành vi.
+- **Sibling compile (v3.57.0)**: `blockDefs.compile.compileScenario(meta, blocks)`
+  (pure) cũng **prod-unused** (prod dùng `designer.core.compileScenario()` state) →
+  **đã xoá**; test deep-clone chuyển sang `designer.core` (state). `compileBlock`
+  (pure) vẫn dùng (designer.core import) → giữ.
+- **Rà trùng lặp toàn `src` (v3.57.0)**: phần lớn là helper **cục bộ theo panel**
+  (`esc`/`tip`/`getMode`/`renderActionsBar`/… trong ~25 panel) — **cố ý** (panel tự
+  chứa, tránh phụ thuộc chéo). `countSheets` trùng nhưng **giống hệt** (vô hại).
+  Không còn dead-duplicate kiểu §4c.
 
 ## 4d. `analyzeVariables().shadowed` luôn rỗng — ✅ ĐÃ SỬA
 - ~~`analyzeVariables` lưu biến vào Map theo tên (`declared`) → global+local cùng
@@ -123,7 +131,7 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - Git đã khởi tạo + CI workflow (`ci.yml`) nhưng **chưa đẩy lên remote** →
   CI chưa chạy thật; tag phát hành ở local.
 
-## 9. Độ phủ test (v3.56.0)
+## 9. Độ phủ test (v3.57.0)
 - Tổng: line ~74.3% · branches ~61.5% · functions ~61%. Đã phủ tốt: control/exception/
   Sheet, formula, xlsx, transforms, depgraph, notify, render + **tương tác** panel,
   schema validation, scheduler, bridge, storage, WebRouter/ChromeNet/CDPWeb/CDP,

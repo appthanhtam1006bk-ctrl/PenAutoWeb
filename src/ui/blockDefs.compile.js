@@ -1,7 +1,7 @@
 // ============================================================
 // PenAutoWeb — BlockDefs · Factory + Compile
 // ⭐ v3.20.1 (P5) — tách từ src/ui/blockDefs.js.
-//   createBlock / compileBlock / compileScenario.
+//   createBlock / compileBlock (compileScenario state → designer.core.js).
 //   (decompile* đã chuyển sang designer.core.js — v3.49.0)
 //   · src/ui/blockDefs.js facade re-export → importer không đổi.
 // ============================================================
@@ -138,14 +138,4 @@ export function compileBlock(b) {
     }
   }
   return step;
-}
-
-export function compileScenario(meta, blocks) {
-  return {
-    $schema: "penautoweb/1.0", tool: "PenAutoWeb",
-    id: meta.id, name: meta.name,
-    version: meta.version || "1.0.0",
-    inputs: meta.inputs || {},
-    steps: blocks.map(compileBlock)
-  };
 }

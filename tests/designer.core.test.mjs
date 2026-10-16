@@ -64,4 +64,12 @@ describe('compileScenario (state)', () => {
     assert.deepEqual(sc.tags, ['t']);
     assert.equal(sc.steps.length, 1);
   });
+  it('clone sâu params (không alias)', () => {
+    const params = { mode: 'simple', simple: { selector: '#a' } };
+    state.blocks = [B({ id: 'b-1', params })];
+    const sc = compileScenario();
+    const step = sc.steps.find((x) => x.__blockId === 'b-1');
+    step.simple.selector = '#changed';
+    assert.equal(params.simple.selector, '#a');
+  });
 });

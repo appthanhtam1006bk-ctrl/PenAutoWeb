@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.56.0
+Phiên bản: 3.57.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,17 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.57.0] — Dọn `compileScenario` trùng + rà trùng lặp toàn `src`
+  ────────────────────────────────────────────────────────────────────
+
+    · REFACTOR: xoá `blockDefs.compile.compileScenario` (pure, **prod-unused** —
+      prod dùng `designer.core.compileScenario()` state); test deep-clone chuyển
+      sang `designer.core`. `blockDefs.compile.js` ~152 → 143 dòng.
+    · REVIEW: rà trùng lặp toàn `src` — phần lớn là helper cục bộ theo panel (cố ý);
+      `countSheets` trùng nhưng giống hệt. Ghi `TECH_DEBT §4c`.
+    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 942/942 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.56.0] — Sửa §4d: analyzeVariables.shadowed phát hiện thật
   ────────────────────────────────────────────────────────────────────
 
@@ -1223,17 +1234,7 @@ MỤC LỤC
       934 → **943 test**.
     · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 943/943 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.54.0] — Test panels/extract.js (render qua registry)
-  ────────────────────────────────────────────────────────────────────
-
-    · TEST `tests/panels.extract.test.mjs` (6 test): test hàm **private** qua
-      entry render của panel — empty state · binding text (card + selector +
-      `{{as}}`) · summary `attr`+transforms · binding disabled · thiếu params → `""`.
-      928 → **934 test**.
-    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 934/934 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.54.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.55.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

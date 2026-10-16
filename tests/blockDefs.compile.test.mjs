@@ -25,25 +25,6 @@ describe('createBlock', () => {
   });
 });
 
-describe('compileScenario thuần', () => {
-  it('shape chuẩn penautoweb/1.0', () => {
-    const sc = bd.compileScenario(
-      { id: 'a.b', name: 'N', version: '1.0.0', inputs: {} },
-      [{ id: 'b-1', type: 'click', params: { mode: 'simple', simple: { selector: '#a' } }, containers: {} }]
-    );
-    assert.equal(sc.$schema, 'penautoweb/1.0');
-    assert.equal(sc.steps.length, 1);
-    assert.equal(sc.steps[0].type, 'click');
-  });
-  it('clone sâu params (không alias)', () => {
-    const params = { mode: 'simple', simple: { selector: '#a' } };
-    const sc = bd.compileScenario({ id: 'x', name: 'X', inputs: {} },
-      [{ id: 'b-1', type: 'click', params, containers: {} }]);
-    sc.steps[0].simple.selector = '#changed';
-    assert.equal(params.simple.selector, '#a');
-  });
-});
-
 describe('decompile', () => {
   const NESTED = [
     { type: 'click', mode: 'simple', simple: { selector: '#a', index: 1 } },
