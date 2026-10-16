@@ -54,8 +54,10 @@ git tag v3.30.0
 ```
 
 ## 5. Trước phát hành (thủ công — Chrome thật)
-Chạy `docs/RELEASE_CHECKLIST.md`: CDP/debugger · offscreen/download ·
-flow end-to-end trên tab thật · Vault · Sheet IDE · MV3 keep-alive.
+Chạy `npm run smoke:chrome` (tự động hoá được: extension load · content script
+· Designer · executeScript) — rồi `docs/RELEASE_CHECKLIST.md` cho phần còn lại:
+CDP/debugger · offscreen/download · flow end-to-end trên tab thật · Vault ·
+Sheet IDE · MV3 keep-alive.
 
 ## 6. Nhịp độ
 - **PATCH**: phát hành khi cần (fix/tooling/docs), không gom quá 2 tuần.

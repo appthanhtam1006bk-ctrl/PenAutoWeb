@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.32.2
+Phiên bản: 3.33.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,38 +1205,38 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.33.0] — Trim web_accessible_resources + smoke trên Chrome THẬT
+  ────────────────────────────────────────────────────────────────────
+
+    · WAR: 83 → **1 mục** (`src/platform/chrome/offscreen.html`). Đã xác nhận
+      bằng Chromium thật: content script · trang Designer · `executeScript`
+      đều KHÔNG cần WAR. `check-war.mjs` nay ràng buộc danh sách TỐI THIỂU.
+    · TOOL `tools/smoke-chrome.mjs` (`npm run smoke:chrome`): nạp unpacked
+      extension trên Chrome/Chromium thật, qua CDP kiểm content script
+      (isolated world) · Designer page · executeScript. Zero-dep; không trong CI.
+    · check-all PASS (check-war OK) · eslint 0 error · 786/786 xanh ·
+      smoke:chrome PASS.
+
+  ────────────────────────────────────────────────────────────────────
   [3.32.2] — Ratchet typecheck (gate) + mở rộng quét "NaN"
   ────────────────────────────────────────────────────────────────────
 
     · TOOL `tools/check-types.mjs`: chạy `tsc --noEmit`, chặn nếu số lỗi type
-      TĂNG quá baseline (`tools/typecheck-baseline.json`, hiện 800). SKIP nếu
-      chưa `npm install`; `--update` để cập nhật. Nối vào `npm run typecheck`,
-      `verify` và CI (thay bước `continue-on-error` bằng gate thật).
-    · TEST: quét thêm **tab Biến + Thông tin** không có "NaN" trong DOM.
-    · check-all PASS · eslint 0 error · check-types OK · 786/786 xanh.
+      TĂNG quá baseline (800). Nối vào typecheck/verify/CI.
+    · TEST: quét thêm tab Biến + Thông tin không có "NaN".
+    · check-all PASS · eslint 0 error · 786/786 xanh.
 
   ────────────────────────────────────────────────────────────────────
   [3.32.1] — Sửa template literal vỡ (panel Multi-Catch) + nối dây validators
   ────────────────────────────────────────────────────────────────────
 
-    · FIX try.js: `renderMultiCatchMode` có backtick chưa escape trong hint
-      (`` Wildcard `*` ``) → template literal vỡ → hàm trả **NaN** → panel
-      "Multi-Catch" hiển thị "NaN" (bug cũ). Sửa → `<code>*</code>`.
-    · WIRE: `KNOWN_CODES` → render `<datalist id="try-codes-datalist">` cho
-      matchCode · `DIALOG_BUTTON_KINDS_VALID` → chuẩn hoá kind nút dialog.
-    · XOÁ `hasValidAs` (screenshot.js) — trùng validate IDENTIFIER_RE.
+    · FIX try.js: `renderMultiCatchMode` có backtick chưa escape → template vỡ
+      → panel "Multi-Catch" hiển thị "NaN". Sửa → `<code>*</code>`.
+    · WIRE: `KNOWN_CODES` → `<datalist>` · `DIALOG_BUTTON_KINDS_VALID` → chuẩn
+      hoá kind nút dialog. XOÁ `hasValidAs` (screenshot.js).
     · TEST +3 · check-all PASS · eslint 0 error · 785/785 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.32.0] — Nối dây bindSettingsSync (Designer đồng bộ settings real-time)
-  ────────────────────────────────────────────────────────────────────
-
-    · `bindSettingsSync()` đã có nhưng KHÔNG được gọi trong `init()`. Đã gọi
-      (cạnh bindStorageSync): lắng nghe `chrome.storage.onChanged` cho
-      `paw:settings` → áp ngay logCap + autoScroll + renderLog.
-    · TEST +5: guard wiring. check-all PASS · eslint 0 error · 782/782 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.31.5) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.32.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)
@@ -1250,6 +1250,7 @@ MỤC LỤC
     docs/RELEASE_CADENCE.md · docs/CONTRIBUTING.md):
     node tools/check-all.mjs     — syntax · imports · cycles · limits · logging · headers · war · version (gate)
     node tools/smoke-ui.mjs      — nạp đồ thị Sheet IDE dưới DOM stub
+    npm run smoke:chrome         — smoke trên Chrome/Chromium THẬT (CDP): extension · content · Designer
     npm run lint                 — ESLint (gate: 0 error; warning = backlog)
     npm run typecheck            — ratchet: số lỗi type không tăng (baseline JSDoc)
   (npm install cho dev tooling — runtime extension vẫn zero-dependency.

@@ -49,14 +49,18 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - `try.js` `renderMultiCatchMode` template vỡ (backtick) → panel hiện "NaN" — v3.32.1.
 
 ## 5. Vùng chưa được test tự động (rủi ro cao nhất)
-- Đường thật cần Chrome: `chrome.debugger` (CDP) · `offscreen` (download lớn) ·
-  service-worker lifecycle/restart · `chrome.webRequest` · quota storage.
-- Hiện chỉ có DOM-stub (`smoke-ui`) + unit test. → xem `docs/RELEASE_CHECKLIST.md`.
+- Đã có **smoke trên Chrome thật** (`npm run smoke:chrome`, zero-dep qua CDP):
+  extension load · content script inject · trang Designer nạp · executeScript.
+- Còn **thủ công** (headless không đủ): `chrome.debugger` (CDP adapter) ·
+  `offscreen` (createDocument fail ở headless) · service-worker restart ·
+  `chrome.webRequest` · quota storage → xem `docs/RELEASE_CHECKLIST.md`.
 
-## 6. `web_accessible_resources` (superset an toàn)
-- Đã dùng **superset** (83 mục) để không thể thiếu khi thêm module
-  (`tools/check-war.mjs --write`). Extension-page **có thể không cần** WAR →
-  có thể **trim** sau khi xác nhận trên Chrome thật.
+## 6. `web_accessible_resources` — đã TRIM về tối thiểu
+- Đã xác nhận bằng Chromium thật (`smoke-chrome`): content script khai báo,
+  extension page (Designer/Sheet), và `executeScript(files)` đều **KHÔNG cần
+  WAR**. → WAR giảm 83 → **1 mục** (`src/platform/chrome/offscreen.html`, giữ
+  thận trọng cho API offscreen). `tools/check-war.mjs` nay ràng buộc danh sách
+  tối thiểu (không còn superset).
 
 ## 7. CSS lớn, không scoped
 - `src/ui/sheet.css` ~2.500 · `src/ui/designer.css` ~2.100 dòng, không CSS
@@ -66,7 +70,7 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - Git đã khởi tạo + CI workflow (`ci.yml`) nhưng **chưa đẩy lên remote** →
   CI chưa chạy thật; tag phát hành ở local.
 
-## 9. Độ phủ test (v3.32.2)
+## 9. Độ phủ test (v3.33.0)
 - Tổng: line ~67% · functions ~57%. Đã phủ tốt: control/exception/Sheet,
   formula, xlsx, transforms, depgraph, notify, render + **tương tác** panel,
   schema validation, scheduler, bridge, storage, WebRouter/ChromeNet/CDPWeb/CDP.

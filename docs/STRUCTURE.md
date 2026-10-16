@@ -115,7 +115,8 @@
     check-cycles.mjs       Tarjan SCC — 0 vòng import
     check-limits.mjs       hợp đồng LIMITS (frozen + khóa bound)
     check-logging.mjs      ratchet console.* (+ allowlist JSON)
-    check-war.mjs          web_accessible_resources ↔ asset phát hành (--write)
+    check-war.mjs          web_accessible_resources = danh sách TỐI THIỂU (--write)
+    smoke-chrome.mjs       smoke trên Chrome/Chromium THẬT (CDP) — extension/content/designer
     check-types.mjs        ratchet typecheck (tsc) ↔ typecheck-baseline.json
     version.mjs            quản lý phiên bản một nguồn (check/set/bump)
     check-headers.mjs      header comment mỗi module (--strict = gate)
