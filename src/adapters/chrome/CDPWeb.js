@@ -866,6 +866,7 @@ export class CDPWeb extends IWeb {
   }
 
   async _runWaitAfterClick(wait, timeoutOverride) {
+    if (!wait || typeof wait !== "object") return;
     const kind = wait.kind;
     if (!kind || kind === "none") return;
     const timeout = Number(timeoutOverride) > 0 ? Number(timeoutOverride) : 0;
