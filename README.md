@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.31.2
+Phiên bản: 3.31.3
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,21 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.31.3] — Test schema/bridge/scheduler/adapters — độ phủ hạ tầng tăng mạnh
+  ────────────────────────────────────────────────────────────────────
+
+    · TEST +142: schema.validate (75: validateScenario sâu theo type + đệ quy
+      container + require + makeScenario) · scheduler (19: queue/run/flow +
+      checkpoint/resume + persist workbook + E_QUOTA) · bridge (17:
+      bindUIHandlers qua chrome stub — RUN/ABORT/CRUD/log/state/checkpoint/
+      flush/keepalive) · adapters.storage (8: Chrome/MemoryStorage) ·
+      adapters.chrome (23: ChromeWeb _send/ensureLoaded, ChromeNet request,
+      WebRouter routing/auto-disable).
+    · COVERAGE: scheduler 22→91 · bridge 49→93 · ChromeStorage→98 ·
+      WebRouter→79 · ChromeNet→70 · ChromeWeb→54 · schema 30→54.
+    · check-all PASS · eslint 0 error · 713/713 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.31.2] — Test transforms/depgraph/notify/panels — độ phủ tăng mạnh
   ────────────────────────────────────────────────────────────────────
 
@@ -1230,24 +1245,7 @@ MỤC LỤC
     · COVERAGE: formula.js 24→93.6 · xlsx.js 10.5→77.8; tổng functions 21.9→29.3.
     · check-all PASS · eslint 0 error · 482/482 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.31.0] — Khôi phục index `a[i]` + test tổng lực control/exception/Sheet
-  ────────────────────────────────────────────────────────────────────
-
-    · FIX evaluator: thêm postfix `a[i]`, `a[i][j]`, `.prop`/`.method()` sau
-      index (null-safe). Khôi phục tính năng "Phần tử mảng [i]"
-      (set/from array_index) — trước hỏng (lỗi parse). Backward-compat: trước
-      `x[i]` là lỗi cú pháp nên không phá gì.
-    · TEST +69 (tests/vm.control.test.mjs + evaluator): CHẠY scenario thật qua
-      VM — If/ForEach/While/Break/Continue/Call/Return/Throw/Try-Catch/Retry
-      (mọi mode), lồng sâu, lặp 1000 vòng, biến đa tầng + toán, đọc/ghi Bảng
-      tính lẻ + nhóm (cell/row/col/range/dataRows/all · setCell/writeRange/
-      appendRow/dryRun/strictWrite), mix tích hợp.
-    · COVERAGE: vm.js 17.8→51.8 · evaluator 80.7→87.8 · addr 28→96 ·
-      lookup 30→54 · workbook 38→53; tổng functions 15.9→21.9.
-    · check-all PASS · eslint 0 error · 417/417 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.30.3) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.31.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)
@@ -1271,8 +1269,9 @@ MỤC LỤC
     panels.dom + panels.render (DOM giả; render MỌI loại block) · vm.wrap ·
     vm.control (CHẠY scenario thật qua VM: control/exception/data/Sheet) ·
     transforms · depgraph · table.formula · table.xlsx (round-trip) ·
-    notify (DOM stub) · schema · evaluator · state · checkpoint · errors ·
-    version (+ helpers.mjs dùng chung).
+    notify (DOM stub) · schema + schema.validate · scheduler · bridge ·
+    adapters.storage · adapters.chrome (ChromeWeb/ChromeNet/WebRouter) ·
+    evaluator · state · checkpoint · errors · version (+ helpers.mjs).
   Golden fixtures versioned ở tests/fixtures/ (flat/nested/legacy +
     expected): refactor thuần túy không được làm golden đỏ.
   Checklist thủ công trên Chrome thật: docs/RELEASE_CHECKLIST.md.

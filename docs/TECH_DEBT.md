@@ -60,14 +60,16 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - Git đã khởi tạo + CI workflow (`ci.yml`) nhưng **chưa đẩy lên remote** →
   CI chưa chạy thật; tag phát hành ở local.
 
-## 9. Độ phủ test (v3.31.2)
-- Tổng: line ~63% · functions ~51%. Đã phủ tốt: control/exception/Sheet
-  (`vm.control`), formula engine, xlsx read/write (round-trip), transforms,
-  depgraph, notify (DOM stub), render MỌI loại panel (`panels.render`).
-  Số liệu: transforms 35→97 · depgraph 25→92 · notify 20→71 · formula 24→94 ·
-  xlsx 10→78 · vm 18→52 · addr 28→96 · lookup 30→54 · workbook 38→53.
-- Còn thấp / nên bổ sung tiếp: hành vi (không chỉ render) của `ui/panels/*`
-  (bind + tương tác), `platform/bridge.js` + `adapters/chrome/*` (cần Chrome
-  thật), `core/ir/schema.js` (validation sâu), `runtime/scheduler.js`.
+## 9. Độ phủ test (v3.31.3)
+- Tổng: line ~64% · functions ~53%. Đã phủ tốt: control/exception/Sheet,
+  formula, xlsx, transforms, depgraph, notify, render panel, **schema
+  validation, scheduler, bridge, ChromeStorage, WebRouter, ChromeNet**.
+  Số liệu: scheduler 22→91 · bridge 49→93 · ChromeStorage→98 · WebRouter→79 ·
+  ChromeNet→70 · ChromeWeb→54 · schema 30→54 · transforms 35→97 · depgraph
+  25→92 · formula 24→94 · xlsx 10→78 · vm 18→52.
+- Còn thấp / nên bổ sung tiếp: **CDPWeb (~16% — file 1600 dòng, cần
+  chrome.debugger + giao thức CDP)**, `adapters/chrome/ChromeWeb` phần
+  navigate/wait (cần chrome.tabs timing), `core/ir/schema.js` các sub-validator
+  chưa chạm, và hành vi tương tác sâu của `ui/panels/*` (mô phỏng sự kiện DOM).
 
 
