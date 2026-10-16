@@ -161,7 +161,28 @@ export const EMOJI_SVG = {
   '\u{1F4C2}': S('<path d="M2 5h4l1.5 2H14v6H2z"/><path d="M2 5V3.5h4l1.5 2"/>'),                   // 📂
   '\u{1F5CB}': S('<path d="M4 1.5h5l3 3v10H4z"/><path d="M9 1.5v3h3"/>'),                           // 🗋
   '\u{1F4ED}': S('<path d="M2 4h12v8H2z"/><path d="M2 8h4l1 1.5h2L10 8h4"/>'),                      // 📭
-  '\u{1F310}': S('<circle cx="8" cy="8" r="5.5"/><path d="M2.5 8h11M8 2.5c2 2 2 9 0 11M8 2.5c-2 2-2 9 0 11"/>') // 🌐
+  '\u{1F310}': S('<circle cx="8" cy="8" r="5.5"/><path d="M2.5 8h11M8 2.5c2 2 2 9 0 11M8 2.5c-2 2-2 9 0 11"/>'), // 🌐
+  // ── bổ sung v3.58.0 — icon mode/palette từng thiếu map (đồng bộ SVG) ──
+  '\u{1F446}': S('<path d="M8 13V7.5a1.1 1.1 0 012.2 0V9"/><path d="M10.2 9V6.8a1.1 1.1 0 012.2 0v2.8"/><path d="M5.6 9.6V8a1.1 1.1 0 012.2 0"/><path d="M12.4 9.6v1.2a3.4 3.4 0 01-3.4 3.2H8.4a3.5 3.5 0 01-3.5-3.5V8.4"/>'), // 👆
+  '\u2696': S('<path d="M8 2v11M4.5 13h7"/><path d="M3 6h10"/><path d="M3 6l-1.5 3.5h3z"/><path d="M13 6l-1.5 3.5h3z"/>'), // ⚖
+  '\u26D3': S('<circle cx="5.6" cy="10.4" r="2.3"/><circle cx="10.4" cy="5.6" r="2.3"/>'), // ⛓
+  '\u26F6': S('<path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4"/>'), // ⛶
+  '\u{1F4A5}': S('<path d="M8 2l1.3 3.2L12.5 4l-1.8 2.7L14 8l-3.3 1.3L12.5 12 9.3 10.8 8 14l-1.3-3.2L3.5 12l1.8-2.7L2 8l3.3-1.3L3.5 4l3.2 1.2z"/>'), // 💥
+  '\u{1F4DC}': S('<path d="M4 3.5h8v9H5.5A1.5 1.5 0 014 11z"/><path d="M6 6h4M6 8.5h4"/>'), // 📜
+  '\u{1F4DE}': S('<path d="M4 3.5c-.6 0-1 .4-1 1 0 4.5 3.5 8 8 8 .6 0 1-.4 1-1v-2l-3-1-1.5 1.5a7 7 0 01-2.5-2.5L6.5 6z"/>'), // 📞
+  '\u{1F502}': S('<path d="M3 8a5 5 0 018.5-3.5"/><path d="M13 8a5 5 0 01-8.5 3.5"/><path d="M11.5 2v2.5H9M4.5 14v-2.5H7"/><text x="6.5" y="10.5" font-size="6" font-weight="bold" fill="currentColor" stroke="none">1</text>'), // 🔂
+  '\u{1F524}': S('<text x="1" y="11.5" font-size="7" font-weight="bold" fill="currentColor" stroke="none">abc</text>'), // 🔤
+  '\u{1F535}': F('<circle cx="8" cy="8" r="5.5"/>'), // 🔵
+  '\u{1F552}': S('<circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2.5 1.5"/>'), // 🕒
+  '\u{1F5B1}': S('<rect x="5.5" y="2.5" width="5" height="11" rx="2.5"/><path d="M8 2.5v4"/>'), // 🖱
+  '\u{1F5BC}': S('<rect x="2.5" y="3" width="11" height="10" rx="1"/><circle cx="6" cy="6.5" r="1"/><path d="M3 12l3-3 2 2 2.5-2.5L13 11"/>'), // 🖼
+  '\u{1F634}': S('<path d="M9.5 2.5h4l-4 4h4"/><path d="M3 8h3l-3 3h3"/><path d="M6 12h2.5l-2.5 2.5h2.5"/>'), // 😴
+  '\u{1F7E3}': F('<circle cx="8" cy="8" r="5.5"/>'), // 🟣
+  '\u2744': S('<path d="M8 2v12M3 5l10 6M13 5L3 11"/><path d="M8 4l1.4-1.4M8 4L6.6 2.6M8 12l1.4 1.4M8 12l-1.4 1.4"/>'), // ❄
+  '\u{1F4D1}': S('<path d="M4 2.5h8v11H4z"/><path d="M7 13.5v-4l1.5 1 1.5-1v4"/>'), // 📑
+  '\u{1F520}': S('<text x="0.5" y="11.5" font-size="7" font-weight="bold" fill="currentColor" stroke="none">ABC</text>'), // 🔠
+  '\u{1F53D}': F('<path d="M8 13L3 5h10z"/>'), // 🔽
+  '\u{1F5A8}': S('<path d="M5 6V3h6v3"/><rect x="3" y="6" width="10" height="5" rx="1"/><path d="M5 11v2.5h6V11"/>') // 🖨
 };
 
 const EMOJI_RE = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{2300}-\u{23FF}\u{25A0}-\u{25FF}\u{24D8}\u{2139}\u{21BA}\u{21BB}]/gu;

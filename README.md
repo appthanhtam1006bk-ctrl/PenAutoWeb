@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.57.0
+Phiên bản: 3.58.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,16 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.58.0] — Đồng bộ icon SVG: bổ sung 20 emoji thiếu vào EMOJI_SVG
+  ────────────────────────────────────────────────────────────────────
+
+    · FIX: icon "👆 Cơ bản" (Click) + 19 icon khác **thiếu map** `EMOJI_SVG` →
+      hiển thị emoji màu, lệch style so với 🎯/🎬 (đã SVG). Bổ sung **20 mapping**
+      (SVG đơn sắc): 👆 ⚖ ⛓ ⛶ 💥 📜 📞 🔂 🔤 🔵 🕒 🖱 🖼 😴 🟣 ❄ 📑 🔠 🔽 🖨.
+      `EMOJI_SVG` 89 → **109**; audit icon **0 thiếu**. +test (5).
+    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 947/947 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.57.0] — Dọn `compileScenario` trùng + rà trùng lặp toàn `src`
   ────────────────────────────────────────────────────────────────────
 
@@ -1224,17 +1234,7 @@ MỤC LỤC
       hiện `global`+`local` cùng tên; giữ nguyên shape `declared`.
     · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 943/943 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.55.0] — Test panels/table.js + panels/if.js (render qua registry)
-  ────────────────────────────────────────────────────────────────────
-
-    · TEST `tests/panels.table.test.mjs` (4) + `tests/panels.if.test.mjs` (5):
-      test hàm private qua entry render — table (subtab workbook/rỗng/read/write/
-      advanced) · if (actions bar + đếm nhánh · default "+ else" · 0 nhánh · null).
-      934 → **943 test**.
-    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 943/943 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.55.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.56.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)
