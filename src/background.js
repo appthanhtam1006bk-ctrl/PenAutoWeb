@@ -1,0 +1,666 @@
+// ============================================================
+// PenAutoWeb — background.js
+// ⭐ v3.18.0 — MASTER UPGRADE
+//   · Keep-alive alarm — self-reschedule 20s khi flow active
+//     (giải quyết MV3 SW idle kill giữa flow dài)
+//   · onSuspend/onSuspendCanceled — flush pending storage
+//   · Logger dùng v3.18.0 (batch sink + streaming)
+//   · Storage dùng ChromeStorage v3.18.0 (queueSet + flush)
+//   · webRequest listener: fix timer leak + bound netWaiters
+//   · WAIT_NET có check method/statusCode
+//   · Event batching khi flow chạy nhanh (tùy chọn)
+//   · Wire KEEP_ALIVE / CHECKPOINT_FLUSH / STORAGE_FLUSH từ bridge
+//   · onSuspend → scheduler.dispose() để flush checkpoint
+// ============================================================
+
+import { Logger } from "./shared/logger.js";
+import { ChromeStorage } from "./adapters/chrome/ChromeStorage.js";
+import { ChromeNet } from "./adapters/chrome/ChromeNet.js";
+import { WebRouter } from "./adapters/chrome/WebRouter.js";
+import { Scheduler } from "./runtime/scheduler.js";
+import { bindUIHandlers } from "./platform/chrome/bridge.js";
+import { downloadBase64, downloadText } from "./platform/chrome/Downloader.js";
+import { Vault, VAULT_ERR } from "./shared/vault.js";
+import { MSG, k, LIMITS } from "./shared/constants.js";
+
+// ============================================================
+// KHỞI TẠO
+// ============================================================
+const logger = new Logger("debug");
+const storage = new ChromeStorage({ logger });
+const net = new ChromeNet({ logger });
+const vault = new Vault(storage);
+
+// ============================================================
+// ACTION CLICK — mở Designer
+// ============================================================
+chrome.action.onClicked.addListener(() => {
+  chrome.tabs.create({ url: chrome.runtime.getURL("src/ui/designer.html") });
+});
+
+// ============================================================
+// TAB MANAGEMENT
+// ============================================================
+let activeTabId = null;
+
+function isUsableTabUrl(url) {
+  if (!url) return false;
+  return !(
+    url.startsWith("chrome-extension://") ||
+    url.startsWith("chrome://") ||
+    url.startsWith("edge://") ||
+    url.startsWith("about:") ||
+    url.startsWith("devtools://") ||
+    url.startsWith("view-source:") ||
+    url.startsWith("chrome-search://")
+  );
+}
+
+chrome.tabs.onActivated.addListener(({ tabId }) => {
+  chrome.tabs.get(tabId, (t) => {
+    if (chrome.runtime.lastError || !t) return;
+    if (isUsableTabUrl(t.url)) {
+      activeTabId = tabId;
+      logger.debug(`activeTabId = ${tabId} (${t.url})`);
+    }
+  });
+});
+
+chrome.tabs.onRemoved.addListener((tabId) => {
+  if (tabId === activeTabId) {
+    logger.warn(`Tab ${tabId} đã đóng → activeTabId = null`);
+    activeTabId = null;
+  }
+});
+
+chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+  if (tabs[0] && isUsableTabUrl(tabs[0].url)) activeTabId = tabs[0].id;
+});
+
+async function refreshActiveTab() {
+  try {
+    const tabs = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+    const t = tabs[0];
+    if (!t) return activeTabId;
+    if (!isUsableTabUrl(t.url)) {
+      logger.warn(`Tab active là ${String(t.url).split(":")[0]}://, giữ tabId cũ`);
+      return activeTabId;
+    }
+    activeTabId = t.id;
+    logger.debug(`refreshActiveTab → ${activeTabId} (${t.url})`);
+  } catch (e) {
+    logger.warn("refreshActiveTab lỗi: " + e.message);
+  }
+  return activeTabId;
+}
+
+async function setActiveTab(tabId) {
+  try {
+    const t = await chrome.tabs.get(tabId);
+    if (!t) return false;
+    if (!isUsableTabUrl(t.url)) {
+      logger.warn(`setActiveTab: tab ${tabId} không dùng được`);
+      return false;
+    }
+    activeTabId = t.id;
+    return true;
+  } catch (e) {
+    logger.warn("setActiveTab lỗi: " + e.message);
+    return false;
+  }
+}
+
+// ============================================================
+// WEB ROUTER POOL THEO TAB
+// ============================================================
+let routerCache = { tabId: null, router: null };
+
+function getRouter() {
+  if (!activeTabId) throw new Error("Chưa có tab active cho PenAutoWeb");
+  if (routerCache.tabId !== activeTabId) {
+    if (routerCache.router) {
+      routerCache.router.dispose().catch(() => {});
+    }
+    routerCache = {
+      tabId: activeTabId,
+      router: new WebRouter({ tabId: activeTabId, logger })
+    };
+    logger.debug(`WebRouter mới cho tab ${activeTabId}`);
+  }
+  return routerCache.router;
+}
+
+const webProxy = new Proxy({}, {
+  get: (_, prop) => (...args) => {
+    const r = getRouter();
+    const fn = r[prop];
+    if (typeof fn !== "function") throw new Error("WebRouter không có: " + prop);
+    return fn.apply(r, args);
+  }
+});
+
+// ============================================================
+// ADAPTERS
+// ============================================================
+const adapters = {
+  web: webProxy,
+  net
+};
+
+// ============================================================
+// WORKBOOK PERSIST
+// ============================================================
+async function persistWorkbook({ flowId, scenarioId, blockId, workbook }) {
+  if (!scenarioId || !blockId || !workbook) {
+    logger.warn(
+      `[persist] thiếu field — flow=${flowId} sc=${scenarioId} block=${blockId}`
+    );
+    return;
+  }
+
+  const scKey = k("scenario:" + scenarioId);
+  const sc = await storage.get(scKey);
+  if (!sc || !Array.isArray(sc.steps)) {
+    logger.warn(`[persist] scenario invalid (${scenarioId})`);
+    return;
+  }
+
+  let updated = false;
+  const walk = (steps) => {
+    for (const st of steps || []) {
+      if (updated) return;
+      if (st.type === "table" && st.__blockId === blockId) {
+        st.workbook = workbook;
+        updated = true;
+        return;
+      }
+      for (const sub of ["then", "else", "do", "finally"]) {
+        if (Array.isArray(st[sub])) walk(st[sub]);
+        if (updated) return;
+      }
+      if (st.catch && Array.isArray(st.catch.do)) {
+        walk(st.catch.do);
+        if (updated) return;
+      }
+      if (Array.isArray(st.cases)) {
+        for (const c of st.cases) {
+          if (Array.isArray(c.do)) walk(c.do);
+          if (updated) return;
+        }
+      }
+      if (Array.isArray(st.branches)) {
+        for (const b of st.branches) {
+          if (Array.isArray(b.do)) walk(b.do);
+          if (updated) return;
+        }
+      }
+      if (st.multiCatch && Array.isArray(st.multiCatch.catchers)) {
+        for (const c of st.multiCatch.catchers) {
+          if (Array.isArray(c.do)) walk(c.do);
+          if (updated) return;
+        }
+      }
+    }
+  };
+  walk(sc.steps);
+
+  if (!updated) {
+    logger.warn(`[persist] block ${blockId} không tồn tại trong ${scenarioId}`);
+    return;
+  }
+
+  await storage.set(scKey, sc);
+  logger.debug(`[persist] OK ${scenarioId}::${blockId}`);
+
+  // ─── Update registry ───
+  try { scheduler.register(sc); } catch {}
+
+  // ─── Update session editing (nếu Sheet IDE đang mở) ───
+  try {
+    const sess = await chrome.storage.session.get("paw:sheet:editing");
+    const editing = sess["paw:sheet:editing"];
+    if (editing && editing.scenarioId === scenarioId && editing.blockId === blockId) {
+      await chrome.storage.session.set({
+        "paw:sheet:editing": { ...editing, workbook, ts: Date.now() }
+      });
+      chrome.runtime.sendMessage({
+        type: MSG.SHEET_UPDATED,
+        source: "runtime",
+        scenarioId, blockId, workbook,
+        ts: Date.now()
+      }).catch(() => {});
+    }
+  } catch {}
+}
+
+// ============================================================
+// SCHEDULER
+// ============================================================
+const scheduler = new Scheduler({
+  adapters,
+  logger,
+  storage,
+  onEvent: (e) => {
+    chrome.runtime.sendMessage({ type: MSG.EVT, event: e }).catch(() => {});
+    // Auto reschedule keep-alive khi flow vẫn còn
+    if (e && (e.type === "flow.start" || e.type === "queue.add")) {
+      scheduleKeepAlive();
+    }
+    if (e && (e.type === "flow.end" || e.type === "flow.error")) {
+      // Kiểm tra queue → reschedule hoặc dừng
+      if (scheduler.hasPending()) scheduleKeepAlive();
+      else cancelKeepAlive();
+    }
+  },
+  onWorkbookChange: persistWorkbook
+});
+
+scheduler.setGlobalErrorHandler(async (err, { item }) => {
+  logger.error(`Flow ${item.id} lỗi: ${err.message} (code=${err.code || "?"})`);
+});
+
+// ============================================================
+// KEEP-ALIVE — self-rescheduling alarm
+// MV3 min periodInMinutes = 0.5 (30s) — dùng when để hẹn
+// chính xác 20s (LIMITS.KEEP_ALIVE_INTERVAL_MS)
+// ============================================================
+const KEEP_ALIVE_NAME = "paw.keepAlive";
+
+function scheduleKeepAlive() {
+  try {
+    chrome.alarms.create(KEEP_ALIVE_NAME, {
+      when: Date.now() + LIMITS.KEEP_ALIVE_INTERVAL_MS
+    });
+  } catch (e) {
+    logger.warn(`scheduleKeepAlive fail: ${e.message}`);
+  }
+}
+
+function cancelKeepAlive() {
+  try { chrome.alarms.clear(KEEP_ALIVE_NAME); } catch {}
+}
+
+chrome.alarms.onAlarm.addListener(async (a) => {
+  if (!a || a.name !== KEEP_ALIVE_NAME) return;
+
+  // Touch storage → đảm bảo SW giữ được active trong 30s tiếp
+  try { await chrome.storage.session.get("__paw_ka_touch"); } catch {}
+  try { await chrome.storage.session.set({ "__paw_ka_touch": Date.now() }); } catch {}
+
+  // Process queue
+  if (scheduler.hasPending() && !scheduler.hasRunningFlow()) {
+    scheduler.tick();
+  }
+
+  // Reschedule nếu vẫn bận
+  if (!scheduler.isIdle()) {
+    scheduleKeepAlive();
+  }
+});
+
+// ============================================================
+// TICK ALARM (backup, tần suất thấp — cho queue khi không flow)
+// ============================================================
+chrome.alarms.create("paw.tick", { periodInMinutes: 1 });
+
+chrome.alarms.onAlarm.addListener((a) => {
+  if (a.name !== "paw.tick") return;
+  if (scheduler.hasPending() && !scheduler.hasRunningFlow()) {
+    scheduler.tick();
+  }
+});
+
+// ============================================================
+// SUSPEND — flush mọi pending write
+// ============================================================
+chrome.runtime.onSuspend.addListener(() => {
+  logger.info("SW suspend — flushing pending data");
+  try { storage.flush(); } catch {}
+  try { scheduler.flushCheckpoints(); } catch {}
+  try { logger.flush(); } catch {}
+});
+
+chrome.runtime.onSuspendCanceled.addListener(() => {
+  logger.debug("SW suspend canceled");
+});
+
+// ============================================================
+// WAITNET QUA WEBREQUEST
+// ============================================================
+const netWaiters = new Set();
+const NET_WAITERS_MAX = LIMITS.NET_MAX_LISTENERS;
+
+chrome.webRequest.onCompleted.addListener((d) => {
+  if (netWaiters.size === 0) return;
+
+  for (const w of [...netWaiters]) {
+    try {
+      if (!w.re.test(d.url)) continue;
+      if (w.method && w.method !== "any" && w.method !== d.method) continue;
+      if (w.statusCode && !w.statusRe.test(String(d.statusCode))) continue;
+
+      netWaiters.delete(w);
+      if (w.timer) clearTimeout(w.timer);
+      w.resolve({ url: d.url, statusCode: d.statusCode, method: d.method });
+    } catch {}
+  }
+}, { urls: ["<all_urls>"] });
+
+// ============================================================
+// MESSAGE HANDLERS
+// ============================================================
+chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (!msg || !msg.type) return;
+  if (msg.target === "offscreen") return;
+
+  // ════════════ SCREENSHOT ════════════
+  if (msg.type === MSG.SCREENSHOT) {
+    chrome.tabs.captureVisibleTab(null, { format: "png" }, (dataUrl) => {
+      if (chrome.runtime.lastError) {
+        return sendResponse({ ok: false, error: chrome.runtime.lastError.message });
+      }
+      sendResponse({ ok: true, dataUrl });
+    });
+    return true;
+  }
+
+  // ════════════ WAIT_NET ════════════
+  if (msg.type === MSG.WAIT_NET) {
+    const timeout = (msg.opt && msg.opt.timeout) || 30000;
+    const method = (msg.opt && msg.opt.method) || "any";
+    const statusCode = (msg.opt && msg.opt.statusCode) || "";
+
+    // Bound — tránh leak
+    if (netWaiters.size >= NET_WAITERS_MAX) {
+      const first = netWaiters.values().next().value;
+      if (first) {
+        netWaiters.delete(first);
+        if (first.timer) clearTimeout(first.timer);
+        try { first.reject(new Error("waitNet evicted (max listeners)")); } catch {}
+      }
+    }
+
+    let re;
+    try { re = new RegExp(msg.pattern); }
+    catch (e) {
+      return sendResponse({ ok: false, error: "waitNet pattern lỗi: " + e.message });
+    }
+    let statusRe = null;
+    if (statusCode) {
+      try { statusRe = new RegExp(statusCode); }
+      catch (e) {
+        return sendResponse({ ok: false, error: "waitNet statusCode regex lỗi: " + e.message });
+      }
+    }
+
+    const waiter = {
+      re, method, statusCode, statusRe,
+      resolve: null, reject: null, timer: null
+    };
+
+    waiter.timer = setTimeout(() => {
+      netWaiters.delete(waiter);
+      try { sendResponse({ ok: false, error: "waitNet timeout: " + msg.pattern }); } catch {}
+    }, timeout + 500);
+
+    waiter.resolve = (info) => {
+      if (waiter.timer) clearTimeout(waiter.timer);
+      try { sendResponse({ ok: true, info }); } catch {}
+    };
+    waiter.reject = (e) => {
+      if (waiter.timer) clearTimeout(waiter.timer);
+      try { sendResponse({ ok: false, error: e.message }); } catch {}
+    };
+
+    netWaiters.add(waiter);
+    return true;
+  }
+
+  // ════════════ CS_READY ════════════
+  if (msg.type === MSG.CS_READY) {
+    logger.debug(`CS ready: ${msg.url}`);
+    return;
+  }
+
+  // ════════════ KEEP_ALIVE (từ UI) ════════════
+  if (msg.type === MSG.KEEP_ALIVE) {
+    scheduleKeepAlive();
+    return sendResponse({ ok: true, alive: true, ts: Date.now() });
+  }
+
+  // ════════════ VAULT + FILE + SHEET ════════════
+  (async () => {
+    try {
+      // ──────── VAULT ────────
+      if (msg.type === MSG.VAULT_UNLOCK) {
+        const data = await vault.unlock(msg.passphrase);
+        return sendResponse({ ok: true, keys: Object.keys(data) });
+      }
+      if (msg.type === MSG.VAULT_LOCK) {
+        await vault.lock();
+        return sendResponse({ ok: true });
+      }
+      if (msg.type === MSG.VAULT_LIST) {
+        return sendResponse({ ok: true, keys: await vault.list() });
+      }
+      if (msg.type === MSG.VAULT_PUT) {
+        await vault.put(msg.name, msg.value);
+        return sendResponse({ ok: true });
+      }
+      if (msg.type === MSG.VAULT_GET) {
+        return sendResponse({ ok: true, value: await vault.get(msg.name) });
+      }
+      if (msg.type === MSG.VAULT_REMOVE) {
+        await vault.remove(msg.name);
+        return sendResponse({ ok: true });
+      }
+      if (msg.type === MSG.VAULT_REHYDRATE) {
+        try {
+          await vault.rehydrate();
+          return sendResponse({ ok: true });
+        } catch (e) {
+          return sendResponse({ ok: false, error: e.message });
+        }
+      }
+      if (msg.type === MSG.VAULT_CHANGE_PASS) {
+        if (!msg.oldPass || !msg.newPass) {
+          return sendResponse({ ok: false, error: "Thiếu passphrase cũ hoặc mới" });
+        }
+        await vault.changePassphrase(msg.oldPass, msg.newPass);
+        return sendResponse({ ok: true });
+      }
+      if (msg.type === MSG.VAULT_CLEAR) {
+        await vault.clear();
+        logger.warn("Vault: đã xóa toàn bộ credentials");
+        return sendResponse({ ok: true });
+      }
+
+      // ──────── FILE MANAGEMENT ────────
+      if (msg.type === MSG.FILE_LIST) {
+        const keys = await storage.list("paw:file:");
+        const files = [];
+        // ⭐ v3.18.0 — batch getMany
+        const kv = typeof storage.getMany === "function"
+          ? await storage.getMany(keys)
+          : null;
+        if (kv) {
+          for (const key of keys) {
+            const data = kv[key];
+            const name = key.replace("paw:file:", "");
+            const size = typeof data === "string"
+              ? data.length
+              : JSON.stringify(data).length;
+            files.push({ name, key, size });
+          }
+        } else {
+          for (const key of keys) {
+            const data = await storage.get(key);
+            const name = key.replace("paw:file:", "");
+            const size = typeof data === "string"
+              ? data.length
+              : JSON.stringify(data).length;
+            files.push({ name, key, size });
+          }
+        }
+        files.sort((a, b) => a.name.localeCompare(b.name));
+        return sendResponse({ ok: true, files });
+      }
+
+      if (msg.type === MSG.FILE_GET) {
+        if (!msg.name) return sendResponse({ ok: false, error: "Thiếu tên file" });
+        const data = await storage.get("paw:file:" + msg.name);
+        if (data == null) return sendResponse({ ok: false, error: "File không tồn tại: " + msg.name });
+        return sendResponse({ ok: true, data });
+      }
+
+      if (msg.type === MSG.FILE_PUT) {
+        if (!msg.name) return sendResponse({ ok: false, error: "Thiếu tên file" });
+        await storage.set("paw:file:" + msg.name, msg.data);
+        return sendResponse({ ok: true, name: msg.name });
+      }
+
+      if (msg.type === MSG.FILE_REMOVE) {
+        if (!msg.name) return sendResponse({ ok: false, error: "Thiếu tên file" });
+        await storage.remove("paw:file:" + msg.name);
+        return sendResponse({ ok: true });
+      }
+
+      if (msg.type === MSG.FILE_UPLOAD) {
+        if (!msg.name || msg.data == null) {
+          return sendResponse({ ok: false, error: "Thiếu name hoặc data" });
+        }
+        await storage.set("paw:file:" + msg.name, msg.data);
+        const sizeKB = (msg.data.length / 1024).toFixed(1);
+        logger.info(`Đã upload: ${msg.name} (${sizeKB} KB)`);
+        return sendResponse({ ok: true, name: msg.name, size: msg.data.length });
+      }
+
+      if (msg.type === MSG.FILE_DOWNLOAD) {
+        if (!msg.name) return sendResponse({ ok: false, error: "Thiếu tên file" });
+        const data = await storage.get("paw:file:" + msg.name);
+        if (data == null) return sendResponse({ ok: false, error: "File không tồn tại: " + msg.name });
+
+        const ext = (msg.name.split(".").pop() || "").toLowerCase();
+        let mime = "application/octet-stream";
+        if (ext === "csv")       mime = "text/csv";
+        else if (ext === "txt")  mime = "text/plain";
+        else if (ext === "json") mime = "application/json";
+        else if (ext === "xlsx") mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+        else if (ext === "xls")  mime = "application/vnd.ms-excel";
+        else if (ext === "ods")  mime = "application/vnd.oasis.opendocument.spreadsheet";
+
+        const isText = ["csv", "txt", "json"].includes(ext);
+        try {
+          const downloadId = isText
+            ? await downloadText(data, msg.name, mime)
+            : await downloadBase64(data, msg.name, mime);
+          logger.info(`Đã tải xuống: ${msg.name} (id=${downloadId})`);
+          return sendResponse({ ok: true, name: msg.name, downloadId });
+        } catch (e) {
+          logger.error(`Download fail ${msg.name}: ${e.message}`);
+          return sendResponse({ ok: false, error: e.message });
+        }
+      }
+
+      // ──────── SHEET SYNC ────────
+      if (msg.type === MSG.SHEET_PUT_EDITING) {
+        await chrome.storage.session.set({
+          "paw:sheet:editing": {
+            scenarioId: msg.scenarioId,
+            blockId: msg.blockId,
+            workbook: msg.workbook || null,
+            ts: Date.now()
+          }
+        });
+        return sendResponse({ ok: true });
+      }
+      if (msg.type === MSG.SHEET_GET_EDITING) {
+        const o = await chrome.storage.session.get("paw:sheet:editing");
+        return sendResponse({ ok: true, data: o["paw:sheet:editing"] || null });
+      }
+      if (msg.type === MSG.SHEET_CLEAR_EDITING) {
+        await chrome.storage.session.remove("paw:sheet:editing");
+        return sendResponse({ ok: true });
+      }
+
+      if (msg.type === MSG.SHEET_UPDATE) {
+        const payload = {
+          source: "sheet-ide",
+          scenarioId: msg.scenarioId,
+          blockId: msg.blockId,
+          workbook: msg.workbook || null,
+          ts: Date.now()
+        };
+        await chrome.storage.session.set({ "paw:sheet:update": payload });
+        chrome.runtime.sendMessage({ type: MSG.SHEET_UPDATED, ...payload }).catch(() => {});
+        return sendResponse({ ok: true });
+      }
+      if (msg.type === MSG.SHEET_GET_UPDATE) {
+        const o = await chrome.storage.session.get("paw:sheet:update");
+        return sendResponse({ ok: true, data: o["paw:sheet:update"] || null });
+      }
+      if (msg.type === MSG.SHEET_CLEAR_UPDATE) {
+        await chrome.storage.session.remove("paw:sheet:update");
+        return sendResponse({ ok: true });
+      }
+
+    } catch (e) {
+      // Phân loại lỗi Vault
+      if (e && e.code === VAULT_ERR.LOCKED) {
+        try { sendResponse({ ok: false, error: e.message, vaultLocked: true }); } catch {}
+        return;
+      }
+      if (e && e.code === VAULT_ERR.BAD_PASS) {
+        logger.warn("Vault: " + e.message);
+        try { sendResponse({ ok: false, error: e.message, badPass: true }); } catch {}
+        return;
+      }
+
+      logger.error("Message handler lỗi: " + e.message);
+      try { sendResponse({ ok: false, error: e.message }); } catch {}
+    }
+  })();
+
+  return true;
+});
+
+// ============================================================
+// BIND UI HANDLERS
+// ============================================================
+bindUIHandlers(scheduler, logger, storage, {
+  refreshActiveTab,
+  setActiveTab,
+  scheduleKeepAlive
+});
+
+// ============================================================
+// BOOT — nạp scenarios vào registry
+// ============================================================
+(async () => {
+  try {
+    const prefix = k("scenario:");
+    const keys = await storage.list(prefix);
+    if (keys.length === 0) {
+      logger.info("Chưa có scenario nào trong storage");
+      return;
+    }
+    // Batch load
+    const kv = typeof storage.getMany === "function"
+      ? await storage.getMany(keys)
+      : await (async () => {
+          const out = {};
+          for (const kk of keys) { try { out[kk] = await storage.get(kk); } catch {} }
+          return out;
+        })();
+    let n = 0;
+    for (const key of keys) {
+      const sc = kv[key];
+      if (sc && sc.id) { scheduler.register(sc); n++; }
+    }
+    logger.info(`Đã nạp ${n} scenario vào registry.`);
+  } catch (e) {
+    logger.error("Boot load scenarios lỗi: " + e.message);
+  }
+})();
+
+logger.info("PenAutoWeb background sẵn sàng.");

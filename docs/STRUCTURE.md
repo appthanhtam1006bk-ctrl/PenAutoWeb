@@ -1,0 +1,184 @@
+ # PenAutoWeb — Cấu trúc dự án
+
+  ## Sơ đồ cây
+
+  src/
+    adapters/
+      chrome/
+        ChromeWeb.js       ❄ Stable   DOM adapter qua content script
+        CDPWeb.js          🔥 Hot      CDP adapter qua chrome.debugger
+        ChromeNet.js       ❄ Stable   Network adapter
+        ChromeStorage.js   ❄ Stable   Storage adapter
+        WebRouter.js       🔥 Hot      Router chọn adapter theo opt
+      interfaces/
+        IWeb.js            🎯 Contract Interface Web
+        INet.js            🎯 Contract Interface Network
+        IStorage.js        🎯 Contract Interface Storage
+        IData.js           🎯 Contract Interface Data
+
+    content/
+      namespace.js         ❄ Stable   window.__PenAutoWeb
+      selector.js          ❄ Stable   resolve CSS/XPath/text/aria
+      actions.js           🔥 Hot      Mode-aware DOM handlers
+      bootstrap.js         ❄ Stable   Message listener
+
+    core/
+      exception/           ❄ Stable   errors, retry, checkpoint
+      expression/
+        evaluator.js       🔥 Hot      Pratt parser + AST eval
+      ir/
+        schema.js          🔥 Hot      Validation + STEP_TYPES
+      table/               ❄ Stable   Sheet engine (formula, xlsx, ...)
+      vm/
+        vm.js              🔥 Hot      Interpreter + dispatcher
+        scope.js           ❄ Stable   Scope chain
+        transforms.js      ❄ Stable   Transform chain
+
+    platform/
+      cdp/CDP.js           ❄ Stable   chrome.debugger wrapper
+      chrome/
+        bridge.js          ❄ Stable   UI ↔ background
+        Downloader.js      ❄ Stable   Data URL / offscreen
+
+    runtime/
+      context.js           ❄ Stable   RunContext
+      scheduler.js         🔥 Hot      Queue + checkpoint + persist
+
+    shared/
+      constants.js         🎯 Contract MSG + storage prefix
+      crypto.js            ❄ Stable   AES-GCM + PBKDF2
+      logger.js            ❄ Stable   Buffer + logStructured/logTable
+      notify.js            ❄ Stable   Toast / Banner / Progress
+      vault.js             ❄ Stable   Credential manager
+
+    ui/
+      blockDefs.js         🎯 Contract ⭐ Facade re-export (nguồn sự thật)
+      blockDefs.helpers.js ❄ Stable   setNested/getNested/makeId + detect
+      blockDefs.defaults.js🎯 Contract Mọi *_DEFAULTS + BLOCK_DEFS + factory
+      blockDefs.migrate.js 🔥 Hot      27 cặp is*/migrate* + registry generic
+      blockDefs.compile.js 🔥 Hot      createBlock + compile/decompile
+      panelRegistry.js     🎯 Contract Registry cho panel
+      designer.html/js     🔥 Hot      Designer entry (init + wire)
+      designer.state.js    ❄ Stable   State singleton + undo/redo
+      designer.core.js     🔥 Hot      Pure logic (BlockTree + compile state)
+      designer.log.js      ❄ Stable   Log buffer + RAF render (facade)
+      designer.log.format.js ❄ Stable  fmtStepStart/fmtStepEnd (pure)
+      designer.panels.js   🎯 Contract Facade re-export 3 tab
+      designer.panels.ctx.js 🎯 Contract hooks + renderers + getPanelCtx
+      designer.panels.detail.js 🔥 Hot Tab Chi tiết
+      designer.panels.vars.js   🔥 Hot Tab Biến runtime
+      designer.panels.config.js 🔥 Hot Tab Thông tin + health check
+      designer.store.js    🔥 Hot      Event-bus + render scheduler
+      designer.table.js    🔥 Hot      Palette + step table
+      options.html/js      🔥 Hot      IDE UI
+      sheet.html/js        🔥 Hot      Sheet IDE (entry)
+      sheet.core.js        ❄ Stable   Sheet IDE — Core (state/DOM/helpers/
+                                        sizes/formula glue/format/
+                                        conditional format/filter model)
+      sheet.render.js      🔥 Hot      Sheet IDE — Render layer (render +
+                                        selection + scroll-sync)
+      sheet.io.js          ❄ Stable   Sheet IDE — IO (send/load)
+      sheet.history.js     ❄ Stable   Sheet IDE — History (undo/save)
+      sheet.edit.js        🔥 Hot      Sheet IDE — Edit/formula
+      sheet.clipboard.js   ❄ Stable   Sheet IDE — Clipboard
+      sheet.borders.js     🔥 Hot      Sheet IDE — Borders
+      sheet.filtersort.js  ❄ Stable   Sheet IDE — Filter dropdown + Sort
+      sheet.layout.js      🔥 Hot      Sheet IDE — Layout (tabs/resize/…)
+      sheet.cells.js       🔥 Hot      Sheet IDE — cells (validation/Excel B/
+                                        info/merge/CF)
+      sheet.datatools.js   🔥 Hot      Sheet IDE — data tools (format/dup/
+                                        text-to-cols/print/find/named range)
+      sheet.xlsio.js       ❄ Stable   Sheet IDE — xlsx/csv import+export
+      sheet.interaction.js 🔥 Hot      Sheet IDE — interaction (mouse/fill/
+                                        Excel C/context menu/mini toolbar)
+      sheet.runtime.js     ❄ Stable   Sheet IDE — runtime sync/message
+      sheet.keyboard.js    ❄ Stable   Sheet IDE — keyboard shortcuts
+      sheet.ribbon.js      ❄ Stable   Sheet IDE — ribbon
+      sheet.statusbar.js   ❄ Stable   Sheet IDE — status bar
+      sheet.undobtn.js     ❄ Stable   Sheet IDE — undo/redo buttons
+      sheet.hooks.js       🎯 Contract Sheet IDE — Hooks registry
+                                        (render ↔ feature module)
+      workbookHelpers.js   ❄ Stable   Helper cho workbook
+      panels/              🔥 Hot      27 master panels + base helpers
+
+    background.js          ❄ Stable   Service worker
+
+  tests/ (zero-dep, chạy: node --test "tests/**/*.test.mjs")
+    helpers.mjs            Stub DOM/chrome + memStorage + normalize id
+    *.test.mjs             1 file test cho 1 module (mirror src/)
+    fixtures/              JSON versioned (flat/nested/legacy + expected)
+    version.test.mjs       Khóa đồng bộ manifest/constants/namespace/package/docs
+
+  tools/ (zero-dep, chạy: node tools/check-all.mjs · node tools/smoke-ui.mjs)
+    check-syntax.mjs       node --check mọi .js/.mjs
+    check-imports.mjs      import tương đối resolve được
+    check-cycles.mjs       Tarjan SCC — 0 vòng import
+    check-limits.mjs       hợp đồng LIMITS (frozen + khóa bound)
+    check-logging.mjs      ratchet console.* (+ allowlist JSON)
+    check-war.mjs          web_accessible_resources ↔ asset phát hành (--write)
+    version.mjs            quản lý phiên bản một nguồn (check/set/bump)
+    check-headers.mjs      header comment mỗi module (--strict = gate)
+    check-all.mjs          chạy các cổng trên (gate: +war +version)
+    smoke-ui.mjs           nạp đồ thị Sheet IDE dưới DOM stub
+    logging-allowlist.json allowlist console.* theo file (ratchet)
+
+  .github/workflows/ci.yml  CI: check-all + test (GitHub Actions)
+  .gitignore · .gitattributes  Git: bỏ file rác · thống nhất LF
+
+  docs/
+    STRUCTURE.md           File này (cấu trúc dự án)
+    CONVENTIONS.md         Nested/migrate/đặt tên/signal/routing
+    API_CONTRACTS.md       IWeb/MSG/panel-registry/logger/VM-dispatcher
+    STANDARDS.md           Chuẩn tổng hợp (chuẩn hóa v3.20.7)
+    DEFINITION_OF_DONE.md  Checklist hoàn thành cho mọi thay đổi
+    RELEASE_CADENCE.md     Quy ước phiên bản + cổng + nhịp phát hành
+    RELEASE_CHECKLIST.md   Checklist thủ công trên Chrome thật
+
+  ## Legend
+    🎯 Contract — interface / constants / registry. KHÔNG sửa tuỳ tiện.
+    🔥 Hot      — file hay sửa, có thể cần upload bổ sung.
+    ❄ Stable   — file ít sửa, tin cậy được.
+
+  ## Dependency Designer (1 chiều, không circular)
+    designer.js (entry)
+        ├── designer.state.js   (leaf — chỉ import LIMITS)
+        ├── designer.core.js    (import blockDefs facade + state)
+        ├── designer.store.js   (leaf — event-bus, không import nội bộ)
+        ├── designer.log.js     (import core + log.format)
+        ├── designer.panels.js  (facade → ctx/detail/vars/config)
+        └── designer.table.js   (import state + core)
+    designer.panels.ctx.js ← detail/vars/config ← designer.panels.js (facade)
+    Gọi chéo tab qua renderers.*?.() (populate ở import-time).
+    blockDefs.js (facade) → helpers ← defaults ← migrate ← compile.
+
+  ## File phụ thuộc chính
+    blockDefs.js  → được import bởi: schema.js, tất cả panels,
+                    designer.core.js, panels/index.js
+                    (facade re-export — import path không đổi)
+    schema.js     → được import bởi: designer.js, options.js
+    IWeb.js       → được implement bởi: ChromeWeb, CDPWeb, WebRouter
+    constants.js  → được import bởi gần như mọi file
+
+  ## Dependency Sheet IDE (1 chiều, không circular) — v3.20.6
+    sheet.js (entry thuần: imports + H registry + INIT)
+        ├── sheet.interaction.js → { cells, datatools, xlsio }
+        ├── sheet.keyboard.js    → { datatools, cells, interaction }
+        ├── sheet.ribbon.js      → datatools
+        ├── sheet.layout.js      → sheet.edit.js
+        ├── sheet.filtersort.js  → sheet.borders.js
+        ├── sheet.borders.js     → { sheet.clipboard.js, sheet.edit.js }
+        ├── sheet.cells.js · sheet.datatools.js · sheet.xlsio.js
+        ├── sheet.runtime.js · sheet.statusbar.js · sheet.undobtn.js
+        ├── sheet.clipboard.js · sheet.edit.js
+        ├── sheet.history.js     UNDO/REDO + SAVE/REVERT
+        │       ├── sheet.io.js     SEND/LOAD
+        │       │     └── sheet.render.js  render/selection/scroll-sync
+        │       │           ├── sheet.core.js  (LÁ → ../core/table · ../shared)
+        │       │           └── sheet.hooks.js
+        │       └── sheet.hooks.js
+        └── sheet.io.js · sheet.render.js · sheet.core.js · sheet.hooks.js
+    Render + history gọi ngược feature qua H.<fn>?.() (16 hook) — KHÔNG
+    import chéo. sheet.js nạp Object.assign(H, {...}) ngay trước INIT.
+    P1 = core · P2 = render/hooks · P3 = io/history · P4 = feature batch 1 ·
+    P5 = feature batch 2 (HOÀN TẤT: sheet.js 7518 → 232 dòng entry,
+    20 module, 0 vòng).

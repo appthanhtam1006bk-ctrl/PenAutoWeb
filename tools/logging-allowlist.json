@@ -1,0 +1,19 @@
+{
+  "src/content/actions.js": 2,
+  "src/content/bootstrap.js": 1,
+  "src/content/selector.js": 1,
+  "src/shared/logger.js": 1,
+  "src/ui/designer.js": 1,
+  "src/ui/designer.panels.detail.js": 1,
+  "src/ui/designer.state.js": 4,
+  "src/ui/designer.store.js": 3,
+  "src/ui/panelRegistry.js": 1,
+  "src/ui/panels/_formFields.js": 1,
+  "src/ui/panels/_formPanel.js": 1,
+  "src/ui/panels/_injectCss.js": 2,
+  "src/ui/panels/index.js": 7,
+  "src/ui/panels/table.js": 2,
+  "src/ui/sheet.js": 1,
+  "src/ui/sheet.runtime.js": 6,
+  "src/ui/sheet.xlsio.js": 2
+}

@@ -1,0 +1,637 @@
+{
+  "$schema": "penautoweb/test-fixture/1.0",
+  "tool": "PenAutoWeb",
+  "version": "1.0.0",
+  "kind": "expected",
+  "count": 21,
+  "op": "migrateFlatToNested",
+  "cases": {
+    "click": {
+      "type": "click",
+      "mode": "simple",
+      "simple": {
+        "selector": "#b",
+        "index": 1,
+        "button": "left",
+        "clickCount": 1,
+        "modifiers": [],
+        "fallback": [],
+        "scrollIntoView": true,
+        "trusted": false
+      },
+      "conditional": {
+        "selector": "",
+        "index": 1,
+        "button": "left",
+        "clickCount": 1,
+        "modifiers": [],
+        "fallback": [],
+        "scrollIntoView": true,
+        "trusted": false,
+        "preCondition": {
+          "state": "visible",
+          "textMatch": ""
+        },
+        "waitAfter": {
+          "kind": "none",
+          "time": 0,
+          "selector": "",
+          "state": "visible",
+          "waitUntil": "load",
+          "urlPattern": "",
+          "method": "any"
+        }
+      },
+      "sequence": {
+        "selector": "",
+        "index": 1,
+        "items": []
+      },
+      "_waitBefore": 0,
+      "_waitAfter": 0,
+      "_timeout": 0,
+      "_retry": 0,
+      "_retryDelay": 500,
+      "_continueOnError": false
+    },
+    "input": {
+      "type": "input",
+      "mode": "text",
+      "typeDelay": 0,
+      "humanLike": false,
+      "pressEnter": false,
+      "blurAfter": false,
+      "trusted": false,
+      "text": {
+        "selector": "#u",
+        "index": 1,
+        "value": "v",
+        "clear": true
+      },
+      "sequence": {
+        "selector": "",
+        "index": 1,
+        "sequence": []
+      },
+      "mixed": {
+        "selector": "",
+        "index": 1,
+        "text": "",
+        "parseMacros": true
+      },
+      "_waitBefore": 0,
+      "_waitAfter": 0,
+      "_timeout": 0,
+      "_retry": 0,
+      "_retryDelay": 500,
+      "_continueOnError": false
+    },
+    "forEach": {
+      "type": "forEach",
+      "array": {
+        "list": "",
+        "as": "item",
+        "indexAs": "",
+        "filter": "",
+        "limit": 0,
+        "reverse": false,
+        "expr": "{{xs}}"
+      },
+      "object": {
+        "expr": "",
+        "keyAs": "key",
+        "valueAs": "value"
+      },
+      "range": {
+        "from": 1,
+        "to": 10,
+        "step": 1,
+        "as": "i"
+      },
+      "times": {
+        "count": 5,
+        "as": "n"
+      },
+      "mode": "array",
+      "maxIter": 10000
+    },
+    "while": {
+      "type": "while",
+      "mode": "condition",
+      "condition": {
+        "cond": "{{c}}",
+        "maxIter": 10000,
+        "interval": 0,
+        "timeout": 0
+      },
+      "doWhile": {
+        "cond": "{{c}}",
+        "maxIter": 10000,
+        "interval": 0,
+        "timeout": 0
+      },
+      "until": {
+        "cond": "{{ done === true }}",
+        "maxIter": 10000,
+        "interval": 0,
+        "timeout": 0
+      },
+      "_waitBefore": 0,
+      "_waitAfter": 0,
+      "_timeout": 0,
+      "_retry": 0,
+      "_retryDelay": 500,
+      "_continueOnError": false
+    },
+    "break": {
+      "type": "break",
+      "mode": "simple",
+      "simple": {},
+      "conditional": {
+        "cond": "{{ item.skip === true }}"
+      },
+      "_waitBefore": 0,
+      "_waitAfter": 0,
+      "_timeout": 0,
+      "_retry": 0,
+      "_retryDelay": 500,
+      "_continueOnError": false
+    },
+    "continue": {
+      "type": "continue",
+      "cond": "{{x}}",
+      "mode": "simple",
+      "simple": {},
+      "conditional": {
+        "cond": "{{ item.invalid === true }}"
+      },
+      "_waitBefore": 0,
+      "_waitAfter": 0,
+      "_timeout": 0,
+      "_retry": 0,
+      "_retryDelay": 500,
+      "_continueOnError": false
+    },
+    "call": {
+      "type": "call",
+      "mode": "simple",
+      "simple": {
+        "scenario": "a.b",
+        "inputs": {}
+      },
+      "output": {
+        "scenario": "a.b",
+        "inputs": {},
+        "as": "result"
+      },
+      "chain": {
+        "steps": [],
+        "stopOnError": true
+      },
+      "parallel": {
+        "calls": [],
+        "as": "results",
+        "failFast": true
+      },
+      "_waitBefore": 0,
+      "_waitAfter": 0,
+      "_timeout": 0,
+      "_retry": 0,
+      "_retryDelay": 500,
+      "_continueOnError": false
+    },
+    "return": {
+      "type": "return",
+      "value": {
+        "valueType": "number",
+        "value": 1
+      },
+      "mode": "value",
+      "empty": {},
+      "object": {
+        "fields": []
+      },
+      "conditional": {
+        "cond": "{{ error != null }}",
+        "then": {
+          "valueType": "json",
+          "value": {}
+        },
+        "else": {
+          "valueType": "json",
+          "value": {}
+        }
+      },
+      "_waitBefore": 0,
+      "_waitAfter": 0,
+      "_timeout": 0,
+      "_retry": 0,
+      "_retryDelay": 500,
+      "_continueOnError": false
+    },
+    "throw": {
+      "type": "throw",
+      "message": {
+        "error": "Lỗi không xác định"
+      },
+      "mode": "message",
+      "structured": {
+        "code": "E_USER",
+        "message": "",
+        "meta": {}
+      },
+      "preset": {
+        "preset": "user",
+        "message": "",
+        "meta": {}
+      },
+      "_waitBefore": 0,
+      "_waitAfter": 0,
+      "_timeout": 0,
+      "_retry": 0,
+      "_retryDelay": 500,
+      "_continueOnError": false
+    },
+    "try": {
+      "type": "try",
+      "do": [],
+      "mode": "simple",
+      "simple": {
+        "catchAs": "error"
+      },
+      "withFinally": {
+        "catchAs": "error",
+        "runFinallyOnSuccess": true
+      },
+      "multiCatch": {
+        "catchers": []
+      },
+      "retryCatch": {
+        "retryTimes": 3,
+        "retryDelay": 1000,
+        "catchAs": "finalError"
+      },
+      "_waitBefore": 0,
+      "_waitAfter": 0,
+      "_timeout": 0,
+      "_retry": 0,
+      "_retryDelay": 500,
+      "_continueOnError": false
+    },
+    "retry": {
+      "type": "retry",
+      "mode": "fixed",
+      "fixed": {
+        "times": 2,
+        "delay": 500
+      },
+      "exponential": {
+        "times": 2,
+        "baseDelay": 500,
+        "backoff": 1.5,
+        "maxDelay": 30000,
+        "jitter": 0.2
+      },
+      "custom": {
+        "delays": [
+          0,
+          1000,
+          2000,
+          5000,
+          10000
+        ],
+        "stopOnSuccess": true
+      },
+      "until": {
+        "cond": "{{ result !== null }}",
+        "maxAttempts": 30,
+        "interval": 500,
+        "timeout": 60000
+      },
+      "retryIf": "",
+      "onRetry": [],
+      "_waitBefore": 0,
+      "_waitAfter": 0,
+      "_timeout": 0,
+      "_retry": 0,
+      "_retryDelay": 500,
+      "_continueOnError": false
+    },
+    "navigate": {
+      "type": "navigate",
+      "mode": "simple",
+      "simple": {
+        "url": "https://x.com",
+        "waitUntil": "load"
+      },
+      "relative": {
+        "base": "",
+        "path": "",
+        "waitUntil": "load"
+      },
+      "history": {
+        "action": "back"
+      },
+      "waitAfter": {
+        "kind": "none",
+        "time": 0,
+        "selector": "",
+        "state": "visible",
+        "waitUntil": "load",
+        "urlPattern": "",
+        "method": "any"
+      },
+      "_waitBefore": 0,
+      "_waitAfter": 0,
+      "_timeout": 0,
+      "_retry": 0,
+      "_retryDelay": 500,
+      "_continueOnError": false
+    },
+    "select": {
+      "type": "select",
+      "value": {
+        "selector": "#s",
+        "index": 1,
+        "value": "v"
+      },
+      "mode": "value",
+      "label": {
+        "selector": "#s",
+        "index": 1,
+        "label": ""
+      },
+      "optionIndex": {
+        "selector": "#s",
+        "index": 1,
+        "optionIndex": 0
+      },
+      "multi": {
+        "selector": "#s",
+        "index": 1,
+        "values": []
+      },
+      "_waitBefore": 0,
+      "_waitAfter": 0,
+      "_timeout": 0,
+      "_retry": 0,
+      "_retryDelay": 500,
+      "_continueOnError": false
+    },
+    "check": {
+      "type": "check",
+      "mode": "simple",
+      "simple": {
+        "selector": "#c",
+        "index": 1,
+        "action": "check"
+      },
+      "group": {
+        "checkboxes": []
+      },
+      "_waitBefore": 0,
+      "_waitAfter": 0,
+      "_timeout": 0,
+      "_retry": 0,
+      "_retryDelay": 500,
+      "_continueOnError": false
+    },
+    "hover": {
+      "type": "hover",
+      "mode": "simple",
+      "simple": {
+        "selector": "#h",
+        "index": 1
+      },
+      "conditional": {
+        "selector": "#h",
+        "index": 1,
+        "preCondition": {
+          "state": "visible",
+          "textMatch": ""
+        },
+        "waitAfter": {
+          "kind": "none",
+          "time": 0,
+          "selector": "",
+          "state": "visible",
+          "waitUntil": "load",
+          "urlPattern": "",
+          "method": "any"
+        }
+      },
+      "sequence": {
+        "items": []
+      },
+      "_waitBefore": 0,
+      "_waitAfter": 0,
+      "_timeout": 0,
+      "_retry": 0,
+      "_retryDelay": 500,
+      "_continueOnError": false
+    },
+    "scroll": {
+      "type": "scroll",
+      "action": "bottom",
+      "mode": "element",
+      "element": {
+        "selector": "",
+        "index": 1,
+        "to": "center",
+        "behavior": "instant"
+      },
+      "page": {
+        "action": "bottom",
+        "amount": 500,
+        "axis": "y",
+        "behavior": "instant"
+      },
+      "infinite": {
+        "containerSelector": "",
+        "maxScrolls": 50,
+        "waitTime": 500,
+        "stopCond": "",
+        "scrollAmount": 800
+      },
+      "_waitBefore": 0,
+      "_waitAfter": 0,
+      "_timeout": 0,
+      "_retry": 0,
+      "_retryDelay": 500,
+      "_continueOnError": false
+    },
+    "upload": {
+      "type": "upload",
+      "mode": "file",
+      "file": {
+        "selector": "#f",
+        "index": 1,
+        "path": "a.csv"
+      },
+      "multi": {
+        "selector": "#f",
+        "index": 1,
+        "paths": []
+      },
+      "base64": {
+        "selector": "#f",
+        "index": 1,
+        "filename": "",
+        "mime": "application/octet-stream",
+        "base64": ""
+      },
+      "_waitBefore": 0,
+      "_waitAfter": 0,
+      "_timeout": 0,
+      "_retry": 0,
+      "_retryDelay": 500,
+      "_continueOnError": false
+    },
+    "screenshot": {
+      "type": "screenshot",
+      "mode": "viewport",
+      "viewport": {
+        "as": "screenshot",
+        "format": "png",
+        "quality": 80
+      },
+      "fullpage": {
+        "as": "screenshot",
+        "format": "png",
+        "quality": 80
+      },
+      "element": {
+        "selector": "",
+        "index": 1,
+        "as": "screenshot",
+        "format": "png",
+        "quality": 80
+      },
+      "region": {
+        "x": 0,
+        "y": 0,
+        "w": 400,
+        "h": 300,
+        "as": "screenshot",
+        "format": "png",
+        "quality": 80
+      },
+      "sequence": {
+        "items": []
+      },
+      "_waitBefore": 0,
+      "_waitAfter": 0,
+      "_timeout": 0,
+      "_retry": 0,
+      "_retryDelay": 500,
+      "_continueOnError": false
+    },
+    "sleep": {
+      "type": "sleep",
+      "mode": "fixed",
+      "fixed": {
+        "ms": 100
+      },
+      "random": {
+        "min": 500,
+        "max": 2000
+      },
+      "until": {
+        "cond": "{{ true }}",
+        "maxMs": 30000,
+        "interval": 500
+      },
+      "_waitBefore": 0,
+      "_waitAfter": 0,
+      "_timeout": 0,
+      "_retry": 0,
+      "_retryDelay": 500,
+      "_continueOnError": false
+    },
+    "log": {
+      "type": "log",
+      "message": {
+        "level": "info",
+        "message": "hi"
+      },
+      "mode": "message",
+      "structured": {
+        "level": "info",
+        "label": "",
+        "data": {}
+      },
+      "table": {
+        "level": "info",
+        "label": "",
+        "data": []
+      },
+      "_waitBefore": 0,
+      "_waitAfter": 0,
+      "_timeout": 0,
+      "_retry": 0,
+      "_retryDelay": 500,
+      "_continueOnError": false
+    },
+    "dialog": {
+      "type": "dialog",
+      "mode": "confirm",
+      "surface": "page",
+      "timeout": 60000,
+      "as": "dialogResult",
+      "asAction": "dialogAction",
+      "defaultValue": null,
+      "notify": {
+        "kind": "info",
+        "title": "T",
+        "message": "",
+        "icon": "",
+        "duration": 5000,
+        "actions": []
+      },
+      "alert": {
+        "title": "T",
+        "message": "",
+        "icon": "",
+        "okLabel": "OK"
+      },
+      "confirm": {
+        "title": "T",
+        "message": "",
+        "icon": "",
+        "okLabel": "Đồng ý",
+        "cancelLabel": "Hủy",
+        "okKind": "ok",
+        "cancelKind": "cancel"
+      },
+      "prompt": {
+        "title": "T",
+        "message": "",
+        "icon": "",
+        "placeholder": "",
+        "initialValue": "",
+        "password": false,
+        "okLabel": "Đồng ý",
+        "cancelLabel": "Hủy"
+      },
+      "custom": {
+        "title": "T",
+        "message": "",
+        "icon": "",
+        "buttons": [],
+        "input": {
+          "enabled": false,
+          "placeholder": "",
+          "initialValue": "",
+          "password": false
+        },
+        "closeOnEsc": true
+      },
+      "_waitBefore": 0,
+      "_waitAfter": 0,
+      "_timeout": 0,
+      "_retry": 0,
+      "_retryDelay": 500,
+      "_continueOnError": false
+    }
+  }
+}

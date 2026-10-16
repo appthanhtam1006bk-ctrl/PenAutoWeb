@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>PenAutoWeb — Designer</title>
+<link rel="stylesheet" href="designer.css">
+</head>
+<body class="theme-dark">
+
+<!-- ============================================================
+     RIBBON (phong cách Office 365 — đồng bộ icon với Bảng tính)
+     ============================================================ -->
+<header class="ribbon">
+  <!-- Quick Access Toolbar -->
+  <div class="qat">
+    <div class="mb-brand">
+      <span class="logo">P</span>
+      <span>PenAutoWeb</span>
+      <span class="ver" style="opacity:.4">Designer</span>
+    </div>
+    <span class="qat-sep"></span>
+    <button id="btnSave" class="qat-btn" title="Lưu (Ctrl+S)">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2.5h8l2 2v9H3z"/><rect x="5" y="2.5" width="4" height="3"/><rect x="5" y="8" width="6" height="5.5"/></svg>
+    </button>
+    <button id="btnUndo" class="qat-btn" title="Hoàn tác (Ctrl+Z)">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 4.5L3.5 7.5l3 3"/><path d="M3.5 7.5H9a3.5 3.5 0 010 7H7"/></svg>
+    </button>
+    <button id="btnRedo" class="qat-btn" title="Làm lại (Ctrl+Y)">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 4.5l3 3-3 3"/><path d="M12.5 7.5H7a3.5 3.5 0 000 7h2"/></svg>
+    </button>
+    <button id="btnTheme" class="qat-btn" title="Chuyển giao diện Sáng/Tối">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5a5.5 5.5 0 000 11z" fill="currentColor" stroke="none"/></svg>
+    </button>
+    <span class="qat-spacer"></span>
+    <span class="qat-scenario" id="designerScenarioInfo" title="Kịch bản hiện tại"></span>
+  </div>
+
+  <!-- Ribbon body — tất cả cụm icon theo tính năng (KHÔNG tab) -->
+  <div class="ribbon-body">
+    <div class="ribbon-groups">
+      <div class="ribbon-group">
+        <div class="rg-row">
+          <div class="mb-item rg-big" data-cmd="new" title="Tạo kịch bản mới">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 1.5h5l3 3v10H4z"/><path d="M9 1.5v3h3"/></svg>
+            <span class="rg-label">Mới</span>
+          </div>
+          <div class="mb-item rg-big" data-cmd="import" title="Nhập kịch bản từ file">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 11v2.5h12V11"/><path d="M8 2v7M5 6.5L8 9.5l3-3"/></svg>
+            <span class="rg-label">Import</span>
+          </div>
+          <div class="mb-item rg-big" data-cmd="export" title="Xuất kịch bản hiện tại">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 11v2.5h12V11"/><path d="M8 9.5V2.5M5 5.5L8 2.5l3 3"/></svg>
+            <span class="rg-label">Export</span>
+          </div>
+          <div class="mb-item rg-big" data-cmd="exportAll" title="Xuất tất cả kịch bản">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="9" height="9" rx="1"/><path d="M5 4.5V2.5h9v9h-2"/></svg>
+            <span class="rg-label">Export tất cả</span>
+          </div>
+        </div>
+        <div class="rg-label-group">Tệp</div>
+      </div>
+      <div class="ribbon-group">
+        <div class="rg-row">
+          <div class="mb-item rg-big" data-cmd="validate" title="Kiểm tra schema + health check">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.5"/><path d="M5.5 8l1.8 1.8L10.5 6.5"/></svg>
+            <span class="rg-label">Validate</span>
+          </div>
+          <div class="mb-item rg-big" data-cmd="ide" title="Mở IDE (trung tâm quản lý)">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4"/></svg>
+            <span class="rg-label">IDE</span>
+          </div>
+        </div>
+        <div class="rg-label-group">Công cụ</div>
+      </div>
+      <div class="ribbon-group">
+        <div class="rg-row">
+          <button id="btnUp" class="rg-btn rg-big" title="Lên (Ctrl+↑)">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12.5V3.5M4.5 7L8 3.5l3.5 3.5"/></svg>
+            <span class="rg-label">Lên</span>
+          </button>
+          <button id="btnDown" class="rg-btn rg-big" title="Xuống (Ctrl+↓)">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.5v9M4.5 9L8 12.5 11.5 9"/></svg>
+            <span class="rg-label">Xuống</span>
+          </button>
+          <button id="btnIndent" class="rg-btn rg-big" title="Indent (Tab)">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h12M6 8h8M6 13h8"/><path d="M2 6l2 2-2 2"/></svg>
+            <span class="rg-label">Indent</span>
+          </button>
+          <button id="btnOutdent" class="rg-btn rg-big" title="Outdent (Shift+Tab)">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h12M6 8h8M6 13h8"/><path d="M4 6L2 8l2 2"/></svg>
+            <span class="rg-label">Outdent</span>
+          </button>
+        </div>
+        <div class="rg-label-group">Sắp xếp bước</div>
+      </div>
+      <div class="ribbon-group">
+        <div class="rg-row">
+          <button id="btnRun" class="rg-btn rg-big rg-run" title="Chạy toàn bộ (F9)">
+            <svg viewBox="0 0 16 16" fill="none"><path d="M5 3l8 5-8 5z" fill="currentColor"/></svg>
+            <span class="rg-label">Bắt đầu</span>
+            <span class="rg-key">F9</span>
+          </button>
+          <button id="btnStop" class="rg-btn rg-big rg-stop" title="Dừng (F10)">
+            <svg viewBox="0 0 16 16" fill="none"><rect x="4" y="4" width="8" height="8" rx="1" fill="currentColor"/></svg>
+            <span class="rg-label">Dừng</span>
+            <span class="rg-key">F10</span>
+          </button>
+        </div>
+        <div class="rg-label-group">Điều khiển</div>
+      </div>
+      <div class="ribbon-group">
+        <div class="rg-row">
+          <div class="tab-picker">
+            <button id="btnTabPick" class="rg-btn rg-big tab-btn" title="Chọn tab đích để chạy">
+              <span id="tabPickIcon"></span>
+              <span id="tabPickLabel" class="tab-btn-label">Tab active</span>
+              <span class="tab-btn-caret">▾</span>
+            </button>
+            <div id="tabPickMenu" class="tab-menu" hidden></div>
+          </div>
+        </div>
+        <div class="rg-label-group">Tab đích</div>
+      </div>
+      <div class="ribbon-group">
+        <div class="rg-row">
+          <span id="statNodes" class="tb-stat">0/0 node bật</span>
+          <span id="statSel" class="tb-stat tb-sel"></span>
+        </div>
+        <div class="rg-label-group">Thống kê</div>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="fileInput" accept=".json,.paw.json,application/json" hidden>
+</header>
+
+<!-- ============================================================
+     BODY 3 CỘT
+     ============================================================ -->
+<div class="body">
+
+  <!-- ===== CỘT TRÁI: PALETTE ===== -->
+  <aside class="action-pane">
+    <div class="ap-head">Hành động</div>
+    <div class="ap-search-wrap">
+      <input id="apSearch" class="ap-search" placeholder="Tìm hành động… (Ctrl+K)" autocomplete="off">
+    </div>
+    <div id="apList" class="ap-list"></div>
+  </aside>
+
+  <!-- ===== CỘT GIỮA: STEP TABLE + LOG ===== -->
+  <main class="middle-col">
+
+    <section class="step-pane">
+      <div class="step-header" id="stepHeader">
+        <span class="col-en"><span>Bật</span><span class="col-resize" data-col="0"></span></span>
+        <span class="col-no"><span>#</span><span class="col-resize" data-col="1"></span></span>
+        <span class="col-type"><span>Loại</span><span class="col-resize" data-col="2"></span></span>
+        <span class="col-delay"><span>Delay</span><span class="col-resize" data-col="3"></span></span>
+        <span class="col-desc"><span>Mô tả</span><span class="col-resize" data-col="4"></span></span>
+        <span class="col-note"><span>Ghi chú</span><span class="col-resize" data-col="5"></span></span>
+      </div>
+      <div class="step-list" id="stepList"></div>
+    </section>
+
+    <!-- ===== LOG MASTER ===== -->
+    <footer class="logpane">
+      <div class="log-head">
+        <span class="log-title"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="2.5" width="10" height="11" rx="1"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg> Nhật ký</span>
+        <span id="logCount" class="log-count">0/500</span>
+        <span class="log-sep"></span>
+        <input id="logSearch" class="log-search" placeholder="Tìm log…" autocomplete="off">
+        <select id="logLevelFilter" class="log-filter" title="Lọc theo mức">
+          <option value="all">Mức: tất cả</option>
+          <option value="info">Info</option>
+          <option value="warn">Warn</option>
+          <option value="error">Error</option>
+          <option value="debug">Debug</option>
+        </select>
+        <select id="logTypeFilter" class="log-filter" title="Lọc theo loại">
+          <option value="all">Loại: tất cả</option>
+          <option value="flow">Flow</option>
+          <option value="step">Bước</option>
+          <option value="scenario">Scenario</option>
+          <option value="msg">Thông báo</option>
+        </select>
+        <span class="log-sep"></span>
+        <button id="logAutoScroll" class="log-tbtn active" title="Tự cuộn xuống cuối"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v8M5 8l3 3 3-3M4 13.5h8"/></svg> Auto</button>
+        <button id="logExport"     class="log-tbtn" title="Tải xuống file .log"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 11v2.5h12V11"/><path d="M8 2v7M5 6.5L8 9.5l3-3"/></svg></button>
+        <button id="btnClearLog"   class="log-tbtn danger" title="Xóa toàn bộ nhật ký"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h8M6.5 5V3.5h3V5M5 5l.6 8h4.8L11 5"/><path d="M7 7.5v3.5M9 7.5v3.5"/></svg></button>
+      </div>
+      <div id="logBody" class="log-body"></div>
+    </footer>
+  </main>
+
+  <!-- ===== CỘT PHẢI: PANEL 3 TAB ===== -->
+  <aside class="panel">
+    <div class="panel-tabs">
+      <button data-ptab="detail" class="active"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 2.5l3 3L6 13H3v-3z"/></svg> Chi tiết</button>
+      <button data-ptab="vars"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13V3M3 13h10"/><path d="M6 10V7M9 10V5M12 10V8"/></svg> Biến runtime</button>
+      <button data-ptab="config"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.5"/><path d="M8 7v4M8 5.2v.1"/></svg> Thông tin</button>
+    </div>
+
+    <div class="panel-body">
+
+      <!-- ================================================================
+           TAB 1: CHI TIẾT HÀNH ĐỘNG
+           ================================================================ -->
+      <div class="ptab active" id="ptab-detail">
+        <div id="pdEmpty" class="pd-empty">Chọn một hành động để chỉnh sửa chi tiết</div>
+        <div id="pdBody" hidden>
+          <div class="pd-head">
+            <span id="pdIcon"></span>
+            <span id="pdLabel"></span>
+            <span id="pdId" class="pd-id"></span>
+          </div>
+          <div id="pdFields" class="pd-fields"></div>
+          <div class="pd-note">
+            <label for="pdNote">Ghi chú</label>
+            <textarea id="pdNote" rows="3" placeholder="Ghi chú cho bước này…"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================
+           TAB 2: BIẾN RUNTIME (Phase 3 — master redesign)
+           ================================================================ -->
+      <div class="ptab" id="ptab-vars">
+
+        <!-- 1. Toolbar -->
+        <div class="vars-toolbar">
+          <input id="varsSearch" class="vars-search" placeholder="Tìm biến…" autocomplete="off">
+          <select id="varsKindFilter" class="vars-filter" title="Lọc theo loại biến">
+            <option value="all">Loại: tất cả</option>
+            <option value="input">Input</option>
+            <option value="assign">Gán</option>
+            <option value="extract">Extract</option>
+            <option value="loop">Vòng lặp</option>
+            <option value="error">Lỗi</option>
+          </select>
+          <select id="varsStateFilter" class="vars-filter" title="Lọc theo trạng thái sử dụng">
+            <option value="all">Trạng thái: tất cả</option>
+            <option value="used">Được dùng</option>
+            <option value="unused">Chưa dùng</option>
+            <option value="orphan">Orphan (không khai báo)</option>
+            <option value="undefined">Undefined ref</option>
+          </select>
+          <button id="varsRefresh" class="vars-icon-btn" title="Phân tích lại"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 8a4.5 4.5 0 11-1.3-3.2"/><path d="M12.5 3v3h-3"/></svg></button>
+          <button id="varsExport"  class="vars-icon-btn" title="Export JSON"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 11v2.5h12V11"/><path d="M8 2v7M5 6.5L8 9.5l3-3"/></svg></button>
+        </div>
+
+        <!-- Live mode toggle -->
+        <div class="vars-mode-bar">
+          <label class="vars-live-toggle" title="Bật để nhận giá trị runtime realtime từ MSG.EVT">
+            <input type="checkbox" id="varsLiveMode">
+            <span class="vars-live-dot" id="varsLiveDot"></span>
+            <span>Live mode</span>
+          </label>
+          <span class="vars-live-hint" id="varsLiveHint">Bật để nhận giá trị runtime realtime</span>
+        </div>
+
+        <!-- 2. Stats cards (6) -->
+        <div class="vars-stats" id="varsStats"></div>
+
+        <!-- 3. Warnings box (chỉ hiện khi có) -->
+        <div class="vars-warnings" id="varsWarnings" hidden></div>
+
+        <!-- 4. Variables list -->
+        <div id="varsList" class="vars-list"></div>
+
+      </div>
+
+      <!-- ================================================================
+           TAB 3: THÔNG TIN (Phase 2 — master redesign)
+           ================================================================ -->
+      <div class="ptab" id="ptab-config">
+
+        <!-- ===== 1. ACTIONS BAR ===== -->
+        <div class="cfg-actions-bar">
+          <button id="cfgSaveMeta"    class="cfg-action-btn primary" title="Lưu metadata vào scenario (Ctrl+S)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2.5h8l2 2v9H3z"/><rect x="5" y="2.5" width="4" height="3"/><rect x="5" y="8" width="6" height="5.5"/></svg> Lưu meta</button>
+          <button id="cfgDuplicate"   class="cfg-action-btn" title="Nhân bản kịch bản với ID mới"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="7.5" height="7.5" rx="1.2"/><path d="M10.5 6V4A1.4 1.4 0 009 2.6H4.4A1.4 1.4 0 003 4v4.6A1.4 1.4 0 004.4 10H6"/></svg> Nhân bản</button>
+          <button id="cfgExport"      class="cfg-action-btn" title="Export scenario ra file .paw.json"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 11v2.5h12V11"/><path d="M8 2v7M5 6.5L8 9.5l3-3"/></svg> Export</button>
+          <button id="cfgValidate"    class="cfg-action-btn" title="Kiểm tra schema + health check"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.5"/><path d="M5.5 8l1.8 1.8L10.5 6.5"/></svg> Validate</button>
+          <button id="cfgCleanUnused" class="cfg-action-btn danger" title="Xóa tất cả biến chưa dùng"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12l-2.5-2.5L9 4l4 4-4.5 4.5H6z"/><path d="M3 13.5h10"/></svg> Xóa biến chưa dùng</button>
+        </div>
+
+        <!-- ===== 2. THÔNG TIN CƠ BẢN ===== -->
+        <div class="cfg-card">
+          <div class="cfg-card-title"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="2.5" width="10" height="11" rx="1"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg> Thông tin cơ bản</div>
+
+          <div class="cfg-row">
+            <label>ID <span class="req">*</span></label>
+            <input id="metaId" type="text" placeholder="my.scenario" autocomplete="off">
+            <div class="cfg-hint" id="metaIdStatus">Định danh duy nhất, không dấu, phân cấp bằng dấu chấm</div>
+          </div>
+
+          <div class="cfg-row">
+            <label>Tên</label>
+            <input id="metaName" type="text" placeholder="Kịch bản mới" autocomplete="off">
+          </div>
+
+          <div class="cfg-row">
+            <label>Version</label>
+            <input id="metaVer" type="text" value="1.0.0" autocomplete="off">
+            <div class="cfg-hint" id="metaVerStatus">Semantic version (x.y.z)</div>
+          </div>
+
+          <div class="cfg-row">
+            <label>Mô tả</label>
+            <textarea id="metaDesc" rows="3" placeholder="Mô tả ngắn về kịch bản…"></textarea>
+          </div>
+
+          <div class="cfg-row">
+            <label>Author</label>
+            <input id="metaAuthor" type="text" placeholder="Tên tác giả" autocomplete="off">
+          </div>
+
+          <div class="cfg-row">
+            <label>Tags</label>
+            <div class="cfg-tags-input" id="metaTagsWrap">
+              <div class="cfg-tag-chips" id="metaTagsChips"></div>
+              <input id="metaTagsInput" type="text" placeholder="Enter để thêm tag…" autocomplete="off">
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== 3. INPUTS ===== -->
+        <div class="cfg-card">
+          <div class="cfg-card-title">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5V8M5 5.5L8 8.5l3-3"/><path d="M2.5 10v2.5h11V10"/></svg> Inputs
+            <span class="cfg-card-badge" id="inputsCount">0</span>
+          </div>
+
+          <div class="cfg-inputs-toolbar">
+            <button id="cfgAddInput"        class="cfg-mini-btn primary">+ Thêm input</button>
+            <button id="cfgEditInputsJson"  class="cfg-mini-btn">{ } Edit JSON</button>
+          </div>
+
+          <!-- Bảng input động (JS render) -->
+          <div id="inputsTableWrap"></div>
+
+          <!-- Preview JSON -->
+          <div class="cfg-inputs-preview" id="inputsPreview"></div>
+
+          <!-- Textarea JSON (ẩn — toggle bằng Edit JSON) -->
+          <div class="cfg-inputs-json-wrap" id="inputsJsonWrap" hidden>
+            <textarea id="metaInputs" class="script-inputs" rows="6" spellcheck="false"
+              placeholder='{"username":"admin"}'></textarea>
+            <div id="metaInputsStatus" class="cfg-hint"></div>
+          </div>
+        </div>
+
+        <!-- ===== 4. THỐNG KÊ ===== -->
+        <div class="cfg-card">
+          <div class="cfg-card-title"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13V3M3 13h10"/><path d="M6 10V7M9 10V5M12 10V8"/></svg> Thống kê</div>
+
+          <div class="cfg-stats-overview" id="cfgStatsOverview"></div>
+
+          <div class="cfg-stats-breakdown">
+            <div class="cfg-stats-breakdown-title">Phân loại theo nhóm</div>
+            <div id="cfgStatsBreakdown"></div>
+          </div>
+
+          <div class="cfg-stats-complexity">
+            <div class="cfg-stats-complexity-title">
+              Độ phức tạp
+              <span class="cfg-complexity-label" id="cfgComplexityLabel">0/10</span>
+            </div>
+            <div class="cfg-complexity-bar">
+              <div class="cfg-complexity-fill" id="cfgComplexityFill"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== 5. HEALTH CHECK ===== -->
+        <div class="cfg-card">
+          <div class="cfg-card-title">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8h11M8 2.5v3M8 10.5v3"/><circle cx="8" cy="8" r="1.6"/></svg> Health Check
+            <button id="cfgRecheck" class="cfg-mini-btn"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="4"/><path d="M10 10l3.5 3.5"/></svg> Chạy lại</button>
+          </div>
+          <div id="cfgHealthSummary" class="cfg-health-summary"></div>
+          <div id="cfgHealthList" class="cfg-health-list"></div>
+        </div>
+
+        <!-- ===== 6. METADATA ===== -->
+        <div class="cfg-card">
+          <div class="cfg-card-title"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5l4 1.5v4c0 2.5-2 4-4 4.8-2-.8-4-2.3-4-4.8v-4z"/></svg> Metadata</div>
+          <div class="cfg-meta-rows" id="cfgMetadataRows"></div>
+        </div>
+
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- ============================================================
+     MASTER TASKBAR (enhanced — Phase 1)
+     ============================================================ -->
+<footer class="master-taskbar" id="masterTaskbar">
+  <span class="mtb-icon" id="mtbIcon"><svg viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="8" r="3.5"/></svg></span>
+  <span class="mtb-text" id="mtbText">Sẵn sàng</span>
+  <span class="mtb-spacer"></span>
+  <span class="mtb-meta" id="mtbMeta"></span>
+  <span class="mtb-history" id="mtbHistory" title="Xem lịch sử thao tác"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.5"/><path d="M8 4.5V8l2.5 1.5"/></svg></span>
+</footer>
+
+<!-- ============================================================
+     CONTEXT MENU
+     ============================================================ -->
+<div id="ctxMenu" class="ctx" hidden></div>
+
+<!-- ============================================================
+     FILE PICKER MODAL (dùng cho field type "file")
+     ============================================================ -->
+<div id="filePicker" class="file-picker" hidden>
+  <div class="file-picker-card">
+    <div class="file-picker-head">
+      <span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h4l1.5 2H14v6H2z"/><path d="M2 5V3.5h4l1.5 2"/></svg> Chọn file</span>
+      <input id="fpSearch" placeholder="Tìm file…" class="file-picker-search" autocomplete="off">
+      <button id="fpClose" class="file-picker-close" title="Đóng"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+    </div>
+    <div id="fpList" class="file-picker-list"></div>
+  </div>
+</div>
+
+<script type="module" src="designer.js"></script>
+</body>
+</html>

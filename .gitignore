@@ -1,0 +1,24 @@
+# ---- Dependencies ----
+node_modules/
+
+# ---- Build / cache ----
+coverage/
+.cache/
+*.tsbuildinfo
+
+# ---- Logs & temp ----
+*.log
+npm-debug.log*
+*.tmp
+*.temp
+
+# ---- OS / editor junk ----
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+
+# ---- Local env ----
+.env
+.env.local

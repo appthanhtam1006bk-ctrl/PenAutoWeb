@@ -1,0 +1,326 @@
+{
+  "$schema": "penautoweb/test-fixture/1.0",
+  "tool": "PenAutoWeb",
+  "version": "1.0.0",
+  "kind": "expected",
+  "count": 9,
+  "op": "decompileStep",
+  "cases": {
+    "switch": {
+      "id": "*",
+      "type": "if",
+      "params": {
+        "condMode": "expression",
+        "cond": "{{ v === \"a\" }}",
+        "condVisual": {
+          "logic": "and",
+          "rows": []
+        },
+        "condPreset": {
+          "type": "",
+          "params": {}
+        },
+        "branches": [
+          {
+            "id": "*",
+            "cond": "{{ v === \"a\" }}"
+          }
+        ],
+        "_waitBefore": 0,
+        "_waitAfter": 0,
+        "_timeout": 0,
+        "_retry": 0,
+        "_retryDelay": 500,
+        "_continueOnError": false
+      },
+      "containers": {
+        "branches.0.do": [],
+        "default": []
+      },
+      "enabled": true,
+      "note": "",
+      "delay": 0
+    },
+    "waitFor": {
+      "id": "*",
+      "type": "wait",
+      "params": {
+        "mode": "element",
+        "selector": "#x",
+        "index": 1,
+        "state": "visible",
+        "waitUntil": "load",
+        "urlPattern": "",
+        "method": "any",
+        "statusCode": "",
+        "selectors": [],
+        "interval": 150,
+        "requireVisible": true,
+        "strategy": "first",
+        "as": "matched",
+        "asLabel": "matchedLabel",
+        "defaultValue": null,
+        "timeout": 10000,
+        "_waitBefore": 0,
+        "_waitAfter": 0,
+        "_timeout": 0,
+        "_retry": 0,
+        "_retryDelay": 500,
+        "_continueOnError": false
+      },
+      "containers": {},
+      "enabled": true,
+      "note": "",
+      "delay": 0
+    },
+    "waitNav": {
+      "id": "*",
+      "type": "wait",
+      "params": {
+        "mode": "nav",
+        "selector": "",
+        "index": 1,
+        "state": "visible",
+        "waitUntil": "load",
+        "urlPattern": "",
+        "method": "any",
+        "statusCode": "",
+        "selectors": [],
+        "interval": 150,
+        "requireVisible": true,
+        "strategy": "first",
+        "as": "matched",
+        "asLabel": "matchedLabel",
+        "defaultValue": null,
+        "timeout": 30000,
+        "_waitBefore": 0,
+        "_waitAfter": 0,
+        "_timeout": 0,
+        "_retry": 0,
+        "_retryDelay": 500,
+        "_continueOnError": false
+      },
+      "containers": {},
+      "enabled": true,
+      "note": "",
+      "delay": 0
+    },
+    "waitNet": {
+      "id": "*",
+      "type": "wait",
+      "params": {
+        "mode": "net",
+        "selector": "",
+        "index": 1,
+        "state": "visible",
+        "waitUntil": "load",
+        "urlPattern": "/api",
+        "method": "any",
+        "statusCode": "",
+        "selectors": [],
+        "interval": 150,
+        "requireVisible": true,
+        "strategy": "first",
+        "as": "matched",
+        "asLabel": "matchedLabel",
+        "defaultValue": null,
+        "timeout": 10000,
+        "_waitBefore": 0,
+        "_waitAfter": 0,
+        "_timeout": 0,
+        "_retry": 0,
+        "_retryDelay": 500,
+        "_continueOnError": false
+      },
+      "containers": {},
+      "enabled": true,
+      "note": "",
+      "delay": 0
+    },
+    "waitAny": {
+      "id": "*",
+      "type": "wait",
+      "params": {
+        "mode": "any",
+        "selector": "",
+        "index": 1,
+        "state": "visible",
+        "waitUntil": "load",
+        "urlPattern": "",
+        "method": "any",
+        "statusCode": "",
+        "selectors": [
+          {
+            "selector": "#a",
+            "label": "#a",
+            "priority": 0
+          }
+        ],
+        "interval": 150,
+        "requireVisible": true,
+        "strategy": "first",
+        "as": "m",
+        "asLabel": "matchedLabel",
+        "defaultValue": null,
+        "timeout": 10000,
+        "_waitBefore": 0,
+        "_waitAfter": 0,
+        "_timeout": 0,
+        "_retry": 0,
+        "_retryDelay": 500,
+        "_continueOnError": false
+      },
+      "containers": {},
+      "enabled": true,
+      "note": "",
+      "delay": 0
+    },
+    "if": {
+      "id": "*",
+      "type": "if",
+      "params": {
+        "cond": "{{x}}",
+        "_waitBefore": 0,
+        "_waitAfter": 0,
+        "_timeout": 0,
+        "_retry": 0,
+        "_retryDelay": 500,
+        "_continueOnError": false,
+        "condMode": "expression",
+        "condVisual": {
+          "logic": "and",
+          "rows": []
+        },
+        "condPreset": {
+          "type": "",
+          "params": {}
+        },
+        "branches": [
+          {
+            "id": "*",
+            "cond": "{{x}}"
+          }
+        ]
+      },
+      "enabled": true,
+      "note": "",
+      "delay": 0,
+      "containers": {
+        "branches.0.do": [],
+        "default": []
+      }
+    },
+    "extract": {
+      "id": "*",
+      "type": "extract",
+      "params": {
+        "_waitBefore": 0,
+        "_waitAfter": 0,
+        "_timeout": 0,
+        "_retry": 0,
+        "_retryDelay": 500,
+        "_continueOnError": false,
+        "extractBindings": [
+          {
+            "id": "*",
+            "enabled": true,
+            "name": "x",
+            "as": "x",
+            "mode": "attr",
+            "selector": "#e",
+            "index": 1,
+            "indexMode": "first",
+            "attr": "href",
+            "htmlType": "inner",
+            "cssProp": "",
+            "listObjectMode": false,
+            "listFields": [],
+            "tableOptions": {
+              "headerRow": -1,
+              "skipEmptyRows": true,
+              "maxRows": 0,
+              "trim": true,
+              "columns": []
+            },
+            "formOptions": {
+              "includeEmpty": false,
+              "includeDisabled": false,
+              "trim": true
+            },
+            "metaFields": [
+              "title",
+              "url"
+            ],
+            "transforms": [
+              {
+                "type": "trim"
+              }
+            ],
+            "defaultValue": null,
+            "required": false
+          }
+        ]
+      },
+      "enabled": true,
+      "note": "",
+      "delay": 0
+    },
+    "set": {
+      "id": "*",
+      "type": "set",
+      "params": {
+        "mode": "value",
+        "var": "v",
+        "scope": "local",
+        "valueType": "string",
+        "value": "s",
+        "transforms": [],
+        "assignments": [],
+        "source": {
+          "kind": "json_path",
+          "expr": "",
+          "index": 0
+        },
+        "expr": "",
+        "_waitBefore": 0,
+        "_waitAfter": 0,
+        "_timeout": 0,
+        "_retry": 0,
+        "_retryDelay": 500,
+        "_continueOnError": false
+      },
+      "containers": {},
+      "enabled": true,
+      "note": "",
+      "delay": 0
+    },
+    "math": {
+      "id": "*",
+      "type": "math",
+      "params": {
+        "mode": "basic",
+        "var": "n",
+        "op": "+",
+        "value": 1,
+        "output": "same",
+        "fn": "round",
+        "args": [
+          ""
+        ],
+        "left": "",
+        "right": "",
+        "expr": "",
+        "_waitBefore": 0,
+        "_waitAfter": 0,
+        "_timeout": 0,
+        "_retry": 0,
+        "_retryDelay": 500,
+        "_continueOnError": false
+      },
+      "containers": {},
+      "enabled": true,
+      "note": "",
+      "delay": 0
+    }
+  }
+}

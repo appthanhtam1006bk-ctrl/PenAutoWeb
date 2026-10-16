@@ -1,0 +1,91 @@
+{
+  "$schema": "penautoweb/test-fixture/1.0",
+  "tool": "PenAutoWeb",
+  "version": "1.0.0",
+  "kind": "legacy",
+  "count": 9,
+  "cases": [
+    {
+      "in": {
+        "type": "switch",
+        "expr": "{{v}}",
+        "cases": [
+          {
+            "match": "a",
+            "do": []
+          }
+        ],
+        "default": []
+      },
+      "expect": "if"
+    },
+    {
+      "in": {
+        "type": "waitFor",
+        "selector": "#x"
+      },
+      "expect": "wait"
+    },
+    {
+      "in": {
+        "type": "waitNav",
+        "waitUntil": "load"
+      },
+      "expect": "wait"
+    },
+    {
+      "in": {
+        "type": "waitNet",
+        "urlPattern": "/api"
+      },
+      "expect": "wait"
+    },
+    {
+      "in": {
+        "type": "waitAny",
+        "selectors": [
+          "#a"
+        ],
+        "as": "m"
+      },
+      "expect": "wait"
+    },
+    {
+      "in": {
+        "type": "if",
+        "cond": "{{x}}",
+        "then": [],
+        "else": []
+      },
+      "expect": "if"
+    },
+    {
+      "in": {
+        "type": "extract",
+        "selector": "#e",
+        "as": "x",
+        "opt": {
+          "attr": "href"
+        }
+      },
+      "expect": "extract"
+    },
+    {
+      "in": {
+        "type": "set",
+        "var": "v",
+        "value": "s"
+      },
+      "expect": "set"
+    },
+    {
+      "in": {
+        "type": "math",
+        "var": "n",
+        "op": "+",
+        "value": 1
+      },
+      "expect": "math"
+    }
+  ]
+}

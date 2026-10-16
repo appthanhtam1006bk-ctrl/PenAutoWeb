@@ -1,0 +1,13 @@
+# Chuẩn hoá xuống dòng: lưu trong repo bằng LF, checkout giữ LF.
+* text=auto eol=lf
+
+# Nhị phân — không chuyển đổi.
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.woff binary
+*.woff2 binary
+*.xlsx binary
+*.zip  binary

@@ -1,0 +1,98 @@
+{
+  "$schema": "penautoweb/test-fixture/1.0",
+  "tool": "PenAutoWeb",
+  "version": "1.0.0",
+  "kind": "flat",
+  "count": 21,
+  "cases": {
+    "click": {
+      "type": "click",
+      "selector": "#b"
+    },
+    "input": {
+      "type": "input",
+      "selector": "#u",
+      "value": "v"
+    },
+    "forEach": {
+      "type": "forEach",
+      "array": {
+        "expr": "{{xs}}"
+      }
+    },
+    "while": {
+      "type": "while",
+      "cond": "{{c}}"
+    },
+    "break": {
+      "type": "break"
+    },
+    "continue": {
+      "type": "continue",
+      "cond": "{{x}}"
+    },
+    "call": {
+      "type": "call",
+      "scenario": "a.b"
+    },
+    "return": {
+      "type": "return",
+      "value": 1
+    },
+    "throw": {
+      "type": "throw",
+      "message": "boom"
+    },
+    "try": {
+      "type": "try",
+      "do": []
+    },
+    "retry": {
+      "type": "retry",
+      "times": 2
+    },
+    "navigate": {
+      "type": "navigate",
+      "url": "https://x.com"
+    },
+    "select": {
+      "type": "select",
+      "selector": "#s",
+      "value": "v"
+    },
+    "check": {
+      "type": "check",
+      "selector": "#c"
+    },
+    "hover": {
+      "type": "hover",
+      "selector": "#h"
+    },
+    "scroll": {
+      "type": "scroll",
+      "action": "bottom"
+    },
+    "upload": {
+      "type": "upload",
+      "selector": "#f",
+      "path": "a.csv"
+    },
+    "screenshot": {
+      "type": "screenshot",
+      "mode": "viewport"
+    },
+    "sleep": {
+      "type": "sleep",
+      "ms": 100
+    },
+    "log": {
+      "type": "log",
+      "message": "hi"
+    },
+    "dialog": {
+      "type": "dialog",
+      "mode": "confirm",
+      "title": "T"
+    }
+  }
+}
