@@ -27,8 +27,9 @@
       expression/
         evaluator.js       🔥 Hot      Pratt parser + AST eval
       ir/
-        schema.js          🔥 Hot      Validation (validators + RE-EXPORT)
+        schema.js          🧩 Facade  validateScenario dispatcher + RE-EXPORT
         schema.constants.js ❄ Stable  VALID_* sets + STEP_TYPES (dữ liệu thuần)
+        schema.validate.data.js    ❄ Stable Validators input/click/set/math
         schema.validate.actions.js ❄ Stable Validators "9 action cuối"
         schema.validate.control.js ❄ Stable Validators control/exception
         schema.validate.misc.js    ❄ Stable Validators extract/if/wait/legacy

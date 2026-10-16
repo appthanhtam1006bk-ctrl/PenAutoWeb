@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.45.0
+Phiên bản: 3.46.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,17 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.46.0] — Tách god-file #8: hoàn tất schema.js (input/click/set/math)
+  ────────────────────────────────────────────────────────────────────
+
+    · REFACTOR `src/core/ir/schema.js` **930 → 361 dòng** (facade mỏng): tách nốt
+      nhóm validators **INPUT/CLICK/SET/MATH** → `schema.validate.data.js`.
+      `schema.js` còn imports + `makeScenario` + `validateScenario` + `listStepTypes`
+      + re-export API cũ. Gỡ import không còn dùng (shared/extract-transform) +
+      prune `VALID_MODIFIERS`/`IDENTIFIER_RE`.
+    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 873/873 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.45.0] — Tách god-file #7: validators dialog + extract/if/wait của schema.js
   ────────────────────────────────────────────────────────────────────
 
@@ -1225,18 +1236,7 @@ MỤC LỤC
       import lại 9 hàm entry. Nhóm tự chứa (không cross-ref ngoài).
     · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 873/873 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.43.0] — Tách god-file #5: validators "9 action cuối" của schema.js
-  ────────────────────────────────────────────────────────────────────
-
-    · REFACTOR `src/core/ir/schema.js` **3.178 → 2.343 dòng**: tách nhóm
-      validators **"9 action cuối"** (navigate/select/check/hover/scroll/upload/
-      screenshot/sleep/log, 55 hàm) → `schema.validate.actions.js`; 2 validator
-      dùng chung (preCondition/waitAfter) → `schema.validate.shared.js` (tránh
-      import vòng). Không đổi hành vi.
-    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 873/873 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.43.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.44.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)
