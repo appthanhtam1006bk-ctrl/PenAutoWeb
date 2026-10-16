@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.44.0
+Phiên bản: 3.45.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,17 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.45.0] — Tách god-file #7: validators dialog + extract/if/wait của schema.js
+  ────────────────────────────────────────────────────────────────────
+
+    · REFACTOR `src/core/ir/schema.js` **1.624 → 930 dòng**: tách nhóm
+      validators **DIALOG** (11 hàm) → `schema.validate.dialog.js`; nhóm
+      **EXTRACT/IF/WAIT/legacy** (11 hàm) → `schema.validate.misc.js`.
+      `validateExtractTransform` dùng chung với SET → export từ misc, import lại;
+      gỡ import thừa `MAX_DIALOG_*`.
+    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 873/873 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.44.0] — Tách god-file #6: validators control/exception của schema.js
   ────────────────────────────────────────────────────────────────────
 
@@ -1225,18 +1236,7 @@ MỤC LỤC
       import vòng). Không đổi hành vi.
     · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 873/873 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.42.0] — Tách god-file #4: wait/extract/sleep/log/dialog của VM
-  ────────────────────────────────────────────────────────────────────
-
-    · REFACTOR `src/core/vm/vm.js` **2.864 → 2.238 dòng**: tách cụm **wait**
-      (1883–1999) và **extract/sleep/log/dialog** (2038–2502) ra `vm.web.js`;
-      `_runIfStep` (control) giữ nguyên. Chuyển helper dùng chung sang
-      `vm.helpers.js` (`ensureWrapped` + `VALID_LOG_LEVELS`/dialog consts).
-    · `this.ctx` là method của `VM` → cast tại chỗ dùng (không shadow field).
-    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 873/873 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.42.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.43.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

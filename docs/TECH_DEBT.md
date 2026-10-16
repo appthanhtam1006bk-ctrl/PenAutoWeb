@@ -3,7 +3,7 @@
 > Danh sách **có chủ đích** các mục chưa xử lý (không chặn phát hành). Cập nhật
 > khi giải quyết/ thêm mới. Không phải checklist bắt buộc.
 
-Cập nhật: v3.44.0.
+Cập nhật: v3.45.0.
 
 ## 1. File lớn (god-file) — ứng viên tách module
 | File | Dòng | Ghi chú |
@@ -11,9 +11,11 @@ Cập nhật: v3.44.0.
 | `src/core/vm/vm.js` | ~2.240 | interpreter + dispatcher + control/exception/table |
 | `src/core/vm/vm.web.js` | ~1.650 | web-action + click/input + wait/extract/sleep/log/dialog (VMWeb) |
 | `src/core/vm/vm.helpers.js` | ~130 | helper dùng chung (sleep/modifiers/shape/ensureWrapped/dialog consts) |
-| `src/core/ir/schema.js` | ~1.620 | validators (data + actions + control đã tách) |
+| `src/core/ir/schema.js` | ~930 | validators input/click/set/math + validateScenario + RE-EXPORT |
 | `src/core/ir/schema.validate.actions.js` | ~830 | validators "9 action cuối" |
 | `src/core/ir/schema.validate.control.js` | ~720 | validators control/exception |
+| `src/core/ir/schema.validate.misc.js` | ~400 | validators extract/if/wait/legacy |
+| `src/core/ir/schema.validate.dialog.js` | ~310 | validators dialog |
 | `src/core/ir/schema.validate.shared.js` | ~60 | validator dùng chung (click preCondition/waitAfter) |
 | `src/ui/sheet.interaction.js` | ~2.200 | mouse/fill/context-menu |
 | `src/content/actions.js` | ~2.270 | mode-aware DOM handlers |
@@ -22,12 +24,12 @@ Cập nhật: v3.44.0.
 > Trạng thái: **tách theo từng bước nhỏ, mỗi bước verify xanh, không đổi hành vi.**
 > **Đã làm**: `schema.js` data → `schema.constants.js` (v3.39.0) · `vm.js` web-action
 > → `vm.web.js` (v3.40.0) · helper + click/input (v3.41.0) · wait/extract/sleep/log/
-> dialog (v3.42.0) · `schema.js` actions (v3.43.0) · `schema.js` control/exception
-> (v3.44.0). Kết quả: `vm.js` 3.969→**2.238**, `schema.js` 3.671→**1.624**.
-> **Tiếp theo (kế hoạch)**: `schema.js` tách nốt **dialog** + **extract/if/wait**
-> validators (có cross-ref dùng chung → cần module shared tương tự); `vm.js` nhóm
-> **control/exception** — lưu ý method gọi `this.runSteps`/`this.ctx` dày đặc
-> (coupling core) nên cần cast `this` hoặc giữ nguyên.
+> dialog (v3.42.0) · `schema.js` actions (v3.43.0) · control/exception (v3.44.0) ·
+> dialog + extract/if/wait (v3.45.0). Kết quả: `vm.js` 3.969→**2.238**,
+> `schema.js` 3.671→**930**.
+> **Tiếp theo (kế hoạch)**: `schema.js` tách nốt nhóm **input/click/set/math**
+> validators; `vm.js` nhóm **control/exception** — lưu ý method gọi `this.runSteps`/
+> `this.ctx` dày đặc (coupling core) nên cần cast `this` hoặc giữ nguyên.
 
 ## 2. Type-check (ratchet)
 - `npm run typecheck` (`tools/check-types.mjs`) = **ratchet gate**: chạy
@@ -104,7 +106,7 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - Git đã khởi tạo + CI workflow (`ci.yml`) nhưng **chưa đẩy lên remote** →
   CI chưa chạy thật; tag phát hành ở local.
 
-## 9. Độ phủ test (v3.44.0)
+## 9. Độ phủ test (v3.45.0)
 - Tổng: line ~74.3% · branches ~61.5% · functions ~61%. Đã phủ tốt: control/exception/
   Sheet, formula, xlsx, transforms, depgraph, notify, render + **tương tác** panel,
   schema validation, scheduler, bridge, storage, WebRouter/ChromeNet/CDPWeb/CDP,

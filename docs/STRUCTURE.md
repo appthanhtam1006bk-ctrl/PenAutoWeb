@@ -31,6 +31,8 @@
         schema.constants.js ❄ Stable  VALID_* sets + STEP_TYPES (dữ liệu thuần)
         schema.validate.actions.js ❄ Stable Validators "9 action cuối"
         schema.validate.control.js ❄ Stable Validators control/exception
+        schema.validate.misc.js    ❄ Stable Validators extract/if/wait/legacy
+        schema.validate.dialog.js  ❄ Stable Validators dialog
         schema.validate.shared.js  ❄ Stable Validator dùng chung (click pre/waitAfter)
       table/               ❄ Stable   Sheet engine (formula, xlsx, ...)
       vm/
