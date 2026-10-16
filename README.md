@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.47.0
+Phiên bản: 3.47.1
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,16 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.47.1] — Rà soát: 2 bản `decompile` trùng & drift (ghi TECH_DEBT)
+  ────────────────────────────────────────────────────────────────────
+
+    · REVIEW (không đổi code): `decompileStep`/`decompileScenario` tồn tại ở cả
+      `designer.core.js` (app dùng) và `blockDefs.compile.js` (chỉ tests dùng).
+      **Drift**: bản core thêm `containers:{}` cho block lá, bản blockDefs không →
+      golden test không phủ đường decompile thật của app. Ghi `TECH_DEBT §4c`.
+    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 873/873 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.47.0] — Tách god-file #9: analyzeVariables của designer.core.js
   ────────────────────────────────────────────────────────────────────
 
@@ -1225,18 +1235,7 @@ MỤC LỤC
       prune `VALID_MODIFIERS`/`IDENTIFIER_RE`.
     · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 873/873 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.45.0] — Tách god-file #7: validators dialog + extract/if/wait của schema.js
-  ────────────────────────────────────────────────────────────────────
-
-    · REFACTOR `src/core/ir/schema.js` **1.624 → 930 dòng**: tách nhóm
-      validators **DIALOG** (11 hàm) → `schema.validate.dialog.js`; nhóm
-      **EXTRACT/IF/WAIT/legacy** (11 hàm) → `schema.validate.misc.js`.
-      `validateExtractTransform` dùng chung với SET → export từ misc, import lại;
-      gỡ import thừa `MAX_DIALOG_*`.
-    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 873/873 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.45.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.46.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

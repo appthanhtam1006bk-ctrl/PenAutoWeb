@@ -3,7 +3,7 @@
 > Danh sách **có chủ đích** các mục chưa xử lý (không chặn phát hành). Cập nhật
 > khi giải quyết/ thêm mới. Không phải checklist bắt buộc.
 
-Cập nhật: v3.47.0.
+Cập nhật: v3.47.1.
 
 ## 1. File lớn (god-file) — ứng viên tách module
 | File | Dòng | Ghi chú |
@@ -79,6 +79,18 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
   luôn fallback. Nay dùng `FERR.*` dựng key — v3.35.0.
 - `panels.toggleLiveMode` **chưa export** → `designer.js` gọi `undefined`
   (TypeError khi mở tab "Biến" lúc bật Live mode) — v3.35.0.
+
+## 4c. Trùng lặp: 2 bản `decompile` (designer.core ↔ blockDefs.compile) — v3.47.1
+- `designer.core.js` có `decompileStep`/`decompileScenario` (**app dùng** — `designer.js`
+  import từ đây) **và** `blockDefs.compile.js` có bản thứ hai (re-export qua
+  `blockDefs.js`) — **chỉ tests dùng** (`blockDefs.compile.test`, `golden.test`).
+- **Drift đã xác nhận**: bản `designer.core` thêm `containers: {}` cho block lá
+  (click/input…), bản `blockDefs.compile` **không**. ⇒ golden fixtures encode shape
+  **không** `containers`, trong khi app phát shape **có** `containers` → golden test
+  đang **không phủ đường decompile thật của app**.
+- Hệ quả: 2 bản dễ lệch tiếp. **Cần quyết định**: (a) chọn 1 bản canonical
+  (designer.core) rồi repoint golden/test sang nó + xoá bản kia; hoặc (b) giữ cả hai
+  nhưng thêm test parity. **Chưa sửa mù** (đổi shape ảnh hưởng golden + hành vi UI).
 
 ## 5. Vùng chưa được test tự động (rủi ro cao nhất)
 - Đã có **smoke trên Chrome thật** (`npm run smoke:chrome`, zero-dep qua CDP):
