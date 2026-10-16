@@ -3,18 +3,23 @@
 > Danh sách **có chủ đích** các mục chưa xử lý (không chặn phát hành). Cập nhật
 > khi giải quyết/ thêm mới. Không phải checklist bắt buộc.
 
-Cập nhật: v3.31.0.
+Cập nhật: v3.38.0.
 
 ## 1. File lớn (god-file) — ứng viên tách module
 | File | Dòng | Ghi chú |
 |---|---|---|
-| `src/core/vm/vm.js` | ~3.600 | interpreter + dispatcher (nhiều nhánh mode) |
-| `src/core/ir/schema.js` | ~3.400 | validation + STEP_TYPES |
+| `src/core/vm/vm.js` | ~3.970 | interpreter + dispatcher (nhiều nhánh mode) |
+| `src/core/ir/schema.js` | ~3.670 | validation + STEP_TYPES |
 | `src/ui/sheet.interaction.js` | ~2.200 | mouse/fill/context-menu |
-| `src/content/actions.js` | ~1.990 | mode-aware DOM handlers |
-| `src/adapters/chrome/CDPWeb.js` | ~1.600 | CDP adapter |
+| `src/content/actions.js` | ~2.270 | mode-aware DOM handlers |
+| `src/adapters/chrome/CDPWeb.js` | ~1.690 | CDP adapter |
 | `src/ui/designer.core.js` | ~1.690 | BlockTree + compile state |
 > Trạng thái: **tách theo yêu cầu**, không refactor hàng loạt (tránh diff lớn).
+> Đã cân nhắc (v3.37–3.38) tách `schema.js` (dữ liệu VALID_*/STEP_TYPES ↔
+> validators): các file *cố kết*, private/public **interleaved** → tách chỉ giảm
+> số dòng, tăng import/export, ROI thấp + rủi ro churn ⇒ **hoãn**. Thay vào đó
+> ưu tiên khoá hành vi: `vm.js` lines 18%→**79%** (v3.37–3.38), type/lint về 0.
+> Khi tách sẽ làm **từng file, mỗi bước verify xanh, không đổi hành vi**.
 
 ## 2. Type-check (ratchet)
 - `npm run typecheck` (`tools/check-types.mjs`) = **ratchet gate**: chạy
@@ -91,14 +96,15 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - Git đã khởi tạo + CI workflow (`ci.yml`) nhưng **chưa đẩy lên remote** →
   CI chưa chạy thật; tag phát hành ở local.
 
-## 9. Độ phủ test (v3.37.0)
-- Tổng: line ~74% · branches ~61% · functions ~61%. Đã phủ tốt: control/exception/
+## 9. Độ phủ test (v3.38.0)
+- Tổng: line ~74.3% · branches ~61.5% · functions ~61%. Đã phủ tốt: control/exception/
   Sheet, formula, xlsx, transforms, depgraph, notify, render + **tương tác** panel,
   schema validation, scheduler, bridge, storage, WebRouter/ChromeNet/CDPWeb/CDP,
-  và **toàn bộ web-action step của VM** (`tests/vm.web.test.mjs`, mock adapter).
+  **toàn bộ web-action step của VM** (mock adapter, `vm.web.test`) và **đường tương
+  thích ngược flat/legacy + set/math modes** (`vm.flat.test`).
   Số liệu: CDPWeb 16→80.6 · ChromeWeb 54→84 · CDP.js →97 · scheduler 22→91 ·
   bridge 49→93 · ChromeStorage→98 · WebRouter→79 · ChromeNet→70 · schema
-  30→58.8 · formula 24→94 · xlsx 10→78 · **vm 18→74.8**.
+  30→58.8 · formula 24→94 · xlsx 10→78 · **vm 18→79.2**.
 - Còn lại: các nhánh CDPWeb rất sâu (settle/inject, error path hiếm), phần
   `_waitForLoadTarget` timeout của ChromeWeb, vài sub-validator schema, và
   tương tác nhiều panel hơn (hiện đại diện forEach + quét bind toàn bộ).

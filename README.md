@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.37.0
+Phiên bản: 3.38.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,17 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.38.0] — Test đường tương thích ngược (flat/legacy) + set/math modes
+  ────────────────────────────────────────────────────────────────────
+
+    · TEST `tests/vm.flat.test.mjs` (27 test): step dạng FLAT/legacy (đường
+      `_wrapFlat*`) + mode `set` (value/expression/from/multi) & `math`
+      (basic/function/compare/expression, output=new).
+    · COVERAGE `vm.js` **74.78% → 79.16%** lines (branches 84.1%); 846 → 873 test.
+      Hoãn tách god-file §1 (ROI thấp/rủi ro) — ưu tiên khoá hành vi.
+    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 873/873 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.37.0] — Test lõi VM: web-action steps (mock adapter) — vm.js 54% → 75%
   ────────────────────────────────────────────────────────────────────
 
@@ -1226,19 +1237,7 @@ MỤC LỤC
       (nay chặn tường minh) · dọn 26 dead-store, 5 escape thừa, 14 biến không dùng.
     · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 793/793 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.35.0] — Typecheck về 0 (800 → 0) + sửa 3 bug thật nhờ JSDoc
-  ────────────────────────────────────────────────────────────────────
-
-    · TYPE: `$()` → `any` (30 file) · ambient `src/paw-globals.d.ts` mở rộng
-      (DOM/window/Error/Event) · JSDoc/cast chính xác. Baseline ratchet = **0**.
-    · FIX bug: `getBorder` sai arity (`(s, addr)` vs caller `(s, r, c)`) → luôn
-      "không có viền"; `FERR.CYCLE` không tồn tại (đúng: `CIRCULAR`) → vòng lặp
-      trả undefined + bảng help key sai; `panels.toggleLiveMode` chưa export →
-      TypeError khi mở tab Biến lúc bật Live mode. +test.
-    · check-all PASS · check-types OK (0) · eslint 0 error · 793/793 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.35.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.36.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)
