@@ -32,9 +32,8 @@ Cập nhật: v3.31.0.
 ## 4. "Chưa nối dây" (định nghĩa nhưng không dùng — cần quyết định SP)
 Các hàm/validate được viết nhưng chưa được gọi; **giữ nguyên** (đổi = thay đổi
 hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
-- `src/ui/designer.js` — `bindSettingsSync()`: đăng ký `storage.onChanged` để
-  Designer cập nhật settings (logCap/autoScroll) theo thời gian thực khi đổi ở
-  IDE/options. Hiện chỉ đọc lúc mở.
+- ~~`src/ui/designer.js` — `bindSettingsSync()`~~ ✅ **đã nối dây v3.32.0**
+  (Designer đồng bộ settings real-time qua `storage.onChanged`).
 - `src/core/vm/vm.js` — `DIALOG_BUTTON_KINDS_VALID` (Set kinds nút dialog):
   chưa validate `kind` của nút.
 - `src/ui/panels/screenshot.js` — `hasValidAs()`: chưa validate định danh `as`.
@@ -60,7 +59,7 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - Git đã khởi tạo + CI workflow (`ci.yml`) nhưng **chưa đẩy lên remote** →
   CI chưa chạy thật; tag phát hành ở local.
 
-## 9. Độ phủ test (v3.31.5)
+## 9. Độ phủ test (v3.32.0)
 - Tổng: line ~67% · functions ~57%. Đã phủ tốt: control/exception/Sheet,
   formula, xlsx, transforms, depgraph, notify, render + **tương tác** panel,
   schema validation, scheduler, bridge, storage, WebRouter/ChromeNet/CDPWeb/CDP.

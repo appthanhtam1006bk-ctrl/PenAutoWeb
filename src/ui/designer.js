@@ -1192,6 +1192,7 @@ async function init() {
   bindRuntimeEvents();
   bindSheetUpdates();
   bindStorageSync();
+  bindSettingsSync();
   bindKeyboard();
   bindLogToolbar({
     onExport: (ok) => {

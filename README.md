@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.31.5
+Phiên bản: 3.32.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,15 +1205,24 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.32.0] — Nối dây bindSettingsSync (Designer đồng bộ settings real-time)
+  ────────────────────────────────────────────────────────────────────
+
+    · `bindSettingsSync()` đã có nhưng KHÔNG được gọi trong `init()` → Designer
+      chỉ đọc settings lúc mở. Đã gọi trong init (cạnh bindStorageSync): lắng
+      nghe `chrome.storage.onChanged` cho `paw:settings` → áp ngay logCap
+      (setMaxLogLines) + autoScroll (toggle nút) + renderLog.
+    · TEST +5: guard wiring (init gọi · handler onChanged/lọc area·key · áp
+      logCap/autoScroll/renderLog · loadAndApplySettings · SETTINGS_KEY khớp).
+    · check-all PASS · eslint 0 error · 782/782 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.31.5] — Test nốt CDPWeb/ChromeWeb/schema + TƯƠNG TÁC panels
   ────────────────────────────────────────────────────────────────────
 
     · TEST +27: CDPWeb (+9: select/check/hover/scroll/preCondition) ·
-      ChromeWeb (+8: navigate simple/relative/history + wait/waitFor/waitNav/
-      waitNet/waitAny + extract/screenshot) · schema (+7: sub-validator từng
-      action) · panels.interaction (MỚI, +3: DOM harness parse innerHTML
-      #pdFields → mô phỏng click mode forEach + blur field + quét bind mọi
-      loại block).
+      ChromeWeb (+8: navigate + wait + extract/screenshot) · schema (+7) ·
+      panels.interaction (MỚI, +3: DOM harness mô phỏng click/blur).
     · COVERAGE: CDPWeb 60→80.6 · ChromeWeb 54→84 · schema 54→58.8. Toàn cục:
       lines 65→66.8 · functions 55→56.9.
     · check-all PASS · eslint 0 error · 777/777 xanh.
@@ -1228,17 +1237,7 @@ MỤC LỤC
     · COVERAGE: CDPWeb 16→60 · CDP.js →97. Toàn cục: lines 64→65 · fn 53→55.
     · check-all PASS · eslint 0 error · 750/750 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.31.3] — Test schema/bridge/scheduler/adapters — độ phủ hạ tầng tăng mạnh
-  ────────────────────────────────────────────────────────────────────
-
-    · TEST +142: schema.validate (75) · scheduler (19) · bridge (17) ·
-      adapters.storage (8) · adapters.chrome (23).
-    · COVERAGE: scheduler 22→91 · bridge 49→93 · ChromeStorage→98 ·
-      WebRouter→79 · ChromeNet→70 · ChromeWeb→54 · schema 30→54.
-    · check-all PASS · eslint 0 error · 713/713 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.31.2) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.31.3) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)
@@ -1266,6 +1265,7 @@ MỤC LỤC
     notify (DOM stub) · schema + schema.validate · scheduler · bridge ·
     adapters.storage · adapters.chrome (ChromeWeb/ChromeNet/WebRouter) ·
     adapters.cdpweb (fake cdp.send) · cdp (chrome.debugger stub) ·
+    designer.settings (guard wiring settings sync) ·
     evaluator · state · checkpoint · errors · version (+ helpers.mjs).
   Golden fixtures versioned ở tests/fixtures/ (flat/nested/legacy +
     expected): refactor thuần túy không được làm golden đỏ.
