@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as bd from '../src/ui/blockDefs.js';
+import { decompileStep } from '../src/ui/designer.core.js';
 import { normIds } from './helpers.mjs';
 
 const FX = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures');
@@ -38,7 +39,7 @@ describe('golden decompile (nested → block)', () => {
   checkMeta(expected, 'expected-decompile');
   for (const [k, v] of Object.entries(input.cases)) {
     it(`decompile ${k}`, () => {
-      const got = normIds(bd.decompileStep(JSON.parse(JSON.stringify(v))));
+      const got = normIds(decompileStep(JSON.parse(JSON.stringify(v))));
       assert.deepEqual(got, expected.cases[k]);
     });
   }
@@ -51,7 +52,7 @@ describe('golden legacy shapes', () => {
   checkMeta(expected, 'expected-legacy');
   for (const c of input.cases) {
     it(`legacy ${c.in.type} → ${c.expect}`, () => {
-      const got = normIds(bd.decompileStep(JSON.parse(JSON.stringify(c.in))));
+      const got = normIds(decompileStep(JSON.parse(JSON.stringify(c.in))));
       assert.equal(got.type, c.expect);
       assert.deepEqual(got, expected.cases[c.in.type]);
     });

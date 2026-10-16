@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.48.0
+Phiên bản: 3.49.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,18 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.49.0] — Hợp nhất 2 bản decompile (xoá trùng) — đóng §4c
+  ────────────────────────────────────────────────────────────────────
+
+    · REFACTOR `src/ui/blockDefs.compile.js` **1.106 → 152 dòng**: xoá nhánh
+      decompile **trùng** (29 hàm — trước chỉ tests dùng; prod dùng
+      `designer.core.decompile*`; xác định bằng call-graph). Repoint
+      `golden.test`/`blockDefs.compile.test` sang `designer.core`; **regenerate
+      golden fixtures** theo shape app (`containers:{}`) → golden giờ phủ đúng
+      đường decompile thật. Prod **không đổi hành vi**.
+    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 883/883 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.48.0] — Test đường decompile THẬT của app + analyzeVariables (đóng §4c)
   ────────────────────────────────────────────────────────────────────
 
@@ -1224,17 +1236,7 @@ MỤC LỤC
       golden test không phủ đường decompile thật của app. Ghi `TECH_DEBT §4c`.
     · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 873/873 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.47.0] — Tách god-file #9: analyzeVariables của designer.core.js
-  ────────────────────────────────────────────────────────────────────
-
-    · REFACTOR `src/ui/designer.core.js` **1.845 → 1.463 dòng**: tách
-      **`analyzeVariables` + `inferVarType`** (phân tích biến, pure, ~385 dòng)
-      → `src/ui/designer.analyze.js`; `designer.core` **re-export** giữ nguyên API.
-      Gỡ `countSheets` khỏi import core.
-    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 873/873 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.47.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.48.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

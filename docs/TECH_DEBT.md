@@ -3,7 +3,7 @@
 > Danh sách **có chủ đích** các mục chưa xử lý (không chặn phát hành). Cập nhật
 > khi giải quyết/ thêm mới. Không phải checklist bắt buộc.
 
-Cập nhật: v3.48.0.
+Cập nhật: v3.49.0.
 
 ## 1. File lớn (god-file) — ứng viên tách module
 | File | Dòng | Ghi chú |
@@ -80,20 +80,16 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - `panels.toggleLiveMode` **chưa export** → `designer.js` gọi `undefined`
   (TypeError khi mở tab "Biến" lúc bật Live mode) — v3.35.0.
 
-## 4c. Trùng lặp: 2 bản `decompile` (designer.core ↔ blockDefs.compile) — v3.47.1
-- `designer.core.js` có `decompileStep`/`decompileScenario` (**app dùng** — `designer.js`
-  import từ đây) **và** `blockDefs.compile.js` có bản thứ hai (re-export qua
-  `blockDefs.js`) — **chỉ tests dùng** (`blockDefs.compile.test`, `golden.test`).
-- **Drift đã xác nhận**: bản `designer.core` thêm `containers: {}` cho block lá
-  (click/input…), bản `blockDefs.compile` **không**. ⇒ golden fixtures encode shape
-  **không** `containers`, trong khi app phát shape **có** `containers` → golden test
-  đang **không phủ đường decompile thật của app**.
-- Hệ quả: 2 bản dễ lệch tiếp. **Cần quyết định**: (a) chọn 1 bản canonical
-  (designer.core) rồi repoint golden/test sang nó + xoá bản kia; hoặc (b) giữ cả hai
-  nhưng thêm test parity. **Chưa sửa mù** (đổi shape ảnh hưởng golden + hành vi UI).
-- **Đã giảm nhẹ rủi ro (v3.48.0)**: thêm `tests/designer.decompile.test.mjs` phủ
-  **đường decompile của app** (`designer.core`) — trước đó chỉ golden phủ bản
-  `blockDefs.compile`. Giờ shape app được khoá test; việc hợp nhất 2 bản vẫn chờ quyết.
+## 4c. Trùng lặp: 2 bản `decompile` (designer.core ↔ blockDefs.compile) — ✅ ĐÃ XỬ LÝ
+- ~~`designer.core.js` có `decompileStep`/`decompileScenario` (**app dùng**) **và**
+  `blockDefs.compile.js` có bản thứ hai (chỉ tests dùng), đã **drift**
+  (`containers:{}`) khiến golden không phủ đường app.~~ ✅ **Hợp nhất v3.49.0**:
+  - Xoá **29 hàm decompile trùng** khỏi `blockDefs.compile.js` (1.106 → 152 dòng);
+    xác định bằng call-graph (không reachable từ `createBlock`/`compileBlock`/
+    `compileScenario`).
+  - Repoint `golden.test` + `blockDefs.compile.test` sang `designer.core.decompile*`;
+    **regenerate golden fixtures** theo shape app (`containers:{}`).
+  - `designer.core` là **canonical duy nhất**; prod không đổi hành vi.
 
 ## 5. Vùng chưa được test tự động (rủi ro cao nhất)
 - Đã có **smoke trên Chrome thật** (`npm run smoke:chrome`, zero-dep qua CDP):
@@ -119,7 +115,7 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - Git đã khởi tạo + CI workflow (`ci.yml`) nhưng **chưa đẩy lên remote** →
   CI chưa chạy thật; tag phát hành ở local.
 
-## 9. Độ phủ test (v3.48.0)
+## 9. Độ phủ test (v3.49.0)
 - Tổng: line ~74.3% · branches ~61.5% · functions ~61%. Đã phủ tốt: control/exception/
   Sheet, formula, xlsx, transforms, depgraph, notify, render + **tương tác** panel,
   schema validation, scheduler, bridge, storage, WebRouter/ChromeNet/CDPWeb/CDP,

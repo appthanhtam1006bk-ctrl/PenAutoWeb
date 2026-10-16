@@ -65,7 +65,7 @@
       blockDefs.helpers.js ❄ Stable   setNested/getNested/makeId + detect
       blockDefs.defaults.js🎯 Contract Mọi *_DEFAULTS + BLOCK_DEFS + factory
       blockDefs.migrate.js 🔥 Hot      27 cặp is*/migrate* + registry generic
-      blockDefs.compile.js 🔥 Hot      createBlock + compile/decompile
+      blockDefs.compile.js ❄ Stable   createBlock + compileBlock/compileScenario (decompile → designer.core)
       panelRegistry.js     🎯 Contract Registry cho panel
       designer.html/js     🔥 Hot      Designer entry (init + wire)
       designer.state.js    ❄ Stable   State singleton + undo/redo

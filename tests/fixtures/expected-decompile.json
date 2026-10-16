@@ -56,6 +56,7 @@
         "_retryDelay": 500,
         "_continueOnError": false
       },
+      "containers": {},
       "enabled": true,
       "note": "",
       "delay": 0
@@ -94,6 +95,7 @@
         "_retryDelay": 500,
         "_continueOnError": false
       },
+      "containers": {},
       "enabled": true,
       "note": "",
       "delay": 0
@@ -347,38 +349,8 @@
       "params": {
         "extractBindings": [
           {
-            "id": "*",
-            "enabled": true,
-            "name": "newExtract",
-            "as": "x",
-            "mode": "text",
             "selector": "#e",
-            "index": 1,
-            "indexMode": "first",
-            "attr": "",
-            "htmlType": "inner",
-            "cssProp": "",
-            "listObjectMode": false,
-            "listFields": [],
-            "tableOptions": {
-              "headerRow": -1,
-              "skipEmptyRows": true,
-              "maxRows": 0,
-              "trim": true,
-              "columns": []
-            },
-            "formOptions": {
-              "includeEmpty": false,
-              "includeDisabled": false,
-              "trim": true
-            },
-            "metaFields": [
-              "title",
-              "url"
-            ],
-            "transforms": [],
-            "defaultValue": null,
-            "required": false
+            "as": "x"
           }
         ],
         "_waitBefore": 0,

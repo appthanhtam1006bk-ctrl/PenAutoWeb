@@ -214,52 +214,17 @@
       "id": "*",
       "type": "extract",
       "params": {
+        "selector": "#e",
+        "as": "x",
+        "opt": {
+          "attr": "href"
+        },
         "_waitBefore": 0,
         "_waitAfter": 0,
         "_timeout": 0,
         "_retry": 0,
         "_retryDelay": 500,
-        "_continueOnError": false,
-        "extractBindings": [
-          {
-            "id": "*",
-            "enabled": true,
-            "name": "x",
-            "as": "x",
-            "mode": "attr",
-            "selector": "#e",
-            "index": 1,
-            "indexMode": "first",
-            "attr": "href",
-            "htmlType": "inner",
-            "cssProp": "",
-            "listObjectMode": false,
-            "listFields": [],
-            "tableOptions": {
-              "headerRow": -1,
-              "skipEmptyRows": true,
-              "maxRows": 0,
-              "trim": true,
-              "columns": []
-            },
-            "formOptions": {
-              "includeEmpty": false,
-              "includeDisabled": false,
-              "trim": true
-            },
-            "metaFields": [
-              "title",
-              "url"
-            ],
-            "transforms": [
-              {
-                "type": "trim"
-              }
-            ],
-            "defaultValue": null,
-            "required": false
-          }
-        ]
+        "_continueOnError": false
       },
       "enabled": true,
       "note": "",

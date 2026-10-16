@@ -2,6 +2,10 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import * as bd from '../src/ui/blockDefs.js';
+import {
+  decompileStep, decompileScenario,
+} from '../src/ui/designer.core.js';
+import { state } from '../src/ui/designer.state.js';
 
 const WB = { sheets: [{ name: 'S1', cells: {} }] };
 
@@ -67,7 +71,7 @@ describe('decompile', () => {
   ];
   for (const s of NESTED) {
     it(`decompile + round-trip: ${s.type}`, () => {
-      const b = bd.decompileStep(JSON.parse(JSON.stringify(s)));
+      const b = decompileStep(JSON.parse(JSON.stringify(s)));
       assert.equal(b.type, s.type);
       assert.ok(b.params && b.id);
       const back = bd.compileBlock(b);
@@ -88,19 +92,20 @@ describe('decompile', () => {
   ];
   for (const [s, expect] of LEGACY) {
     it(`legacy ${s.type} → ${expect}`, () => {
-      assert.equal(bd.decompileStep(JSON.parse(JSON.stringify(s))).type, expect);
+      assert.equal(decompileStep(JSON.parse(JSON.stringify(s))).type, expect);
     });
   }
 
   it('type lạ throw tiếng Việt', () => {
-    assert.throws(() => bd.decompileStep({ type: 'nope_xyz' }), /không hỗ trợ/);
+    assert.throws(() => decompileStep({ type: 'nope_xyz' }), /không hỗ trợ/);
   });
 
-  it('decompileScenario thuần (không đụng state)', () => {
-    const d = bd.decompileScenario({ id: 'x', name: 'X', steps: [{ type: 'click', mode: 'simple', simple: { selector: '#a' } }] });
-    assert.equal(d.meta.id, 'x');
-    assert.equal(d.blocks.length, 1);
-    assert.equal(d.blocks[0].type, 'click');
+  it('decompileScenario (app) nạp vào state', () => {
+    state.blocks = [];
+    decompileScenario({ id: 'x', name: 'X', steps: [{ type: 'click', mode: 'simple', simple: { selector: '#a' } }] });
+    assert.equal(state.meta.id, 'x');
+    assert.equal(state.blocks.length, 1);
+    assert.equal(state.blocks[0].type, 'click');
   });
 
   it('helpers export qua facade', () => {
