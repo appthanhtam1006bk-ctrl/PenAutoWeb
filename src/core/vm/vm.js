@@ -3527,6 +3527,16 @@ export class VM {
       opt[mode] = {};
     }
 
+    // Chuẩn hoá kind nút dialog custom: giữ giá trị hợp lệ, còn lại (nếu có)
+    // → "ok"; nút không có kind vẫn neutral.
+    if (mode === "custom" && opt.custom && Array.isArray(opt.custom.buttons)) {
+      for (const bt of opt.custom.buttons) {
+        if (bt && bt.kind != null && !DIALOG_BUTTON_KINDS_VALID.has(bt.kind)) {
+          bt.kind = "ok";
+        }
+      }
+    }
+
     return opt;
   }
 

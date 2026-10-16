@@ -778,3 +778,28 @@ describe('Bảng tính — TÍCH HỢP: ghi nhóm + đọc nhóm + tính toán l
     assert.deepEqual((await runMain(steps)).result, { ok: 12, err: 12 });
   });
 });
+
+// ============================================================
+describe('VM — dialog custom: chuẩn hoá kind nút', () => {
+  it('kind lạ → "ok"; thiếu kind → neutral; hợp lệ giữ nguyên', async () => {
+    const captured = [];
+    const vm = new VM({
+      adapters: { web: { dialog: async (opt) => { captured.push(opt); return { button: 'b1' }; } } },
+      logger: { debug() {}, info() {}, warn() {}, error() {} },
+      storage: {}, onEvent() {},
+    });
+    vm.register({ id: 'main', steps: [{
+      type: 'dialog', mode: 'custom',
+      custom: { buttons: [
+        { id: 'b1', label: 'A', kind: 'weird' },
+        { id: 'b2', label: 'B' },
+        { id: 'b3', label: 'C', kind: 'danger' },
+      ] },
+    }] });
+    await vm.run('main', {});
+    const btns = captured[0].custom.buttons;
+    assert.equal(btns[0].kind, 'ok');
+    assert.equal(btns[1].kind, undefined);
+    assert.equal(btns[2].kind, 'danger');
+  });
+});

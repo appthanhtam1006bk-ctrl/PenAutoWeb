@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.32.0
+Phiên bản: 3.32.1
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,22 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.32.1] — Sửa template literal vỡ (panel Multi-Catch) + nối dây validators
+  ────────────────────────────────────────────────────────────────────
+
+    · FIX try.js: `renderMultiCatchMode` có backtick chưa escape trong hint
+      (`` Wildcard `*` ``) → template literal vỡ → hàm trả **NaN** → panel
+      "Multi-Catch" hiển thị "NaN" (bug cũ; test chỉ render mode mặc định nên
+      không lộ). Sửa `` `*` `` → `<code>*</code>`.
+    · WIRE: `KNOWN_CODES` → render `<datalist id="try-codes-datalist">` cho
+      matchCode (trước đó `list=` trỏ datalist không tồn tại) ·
+      `DIALOG_BUTTON_KINDS_VALID` → chuẩn hoá kind nút dialog custom.
+    · XOÁ `hasValidAs` (screenshot.js) — trùng validate IDENTIFIER_RE.
+    · TEST +3: datalist render + quét **type × mode** phát hiện "NaN" +
+      dialog custom chuẩn hoá kind. 785/785.
+    · check-all PASS · eslint 0 error · 785/785 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.32.0] — Nối dây bindSettingsSync (Designer đồng bộ settings real-time)
   ────────────────────────────────────────────────────────────────────
 
@@ -1212,32 +1228,19 @@ MỤC LỤC
       chỉ đọc settings lúc mở. Đã gọi trong init (cạnh bindStorageSync): lắng
       nghe `chrome.storage.onChanged` cho `paw:settings` → áp ngay logCap
       (setMaxLogLines) + autoScroll (toggle nút) + renderLog.
-    · TEST +5: guard wiring (init gọi · handler onChanged/lọc area·key · áp
-      logCap/autoScroll/renderLog · loadAndApplySettings · SETTINGS_KEY khớp).
-    · check-all PASS · eslint 0 error · 782/782 xanh.
+    · TEST +5: guard wiring. check-all PASS · eslint 0 error · 782/782 xanh.
 
   ────────────────────────────────────────────────────────────────────
   [3.31.5] — Test nốt CDPWeb/ChromeWeb/schema + TƯƠNG TÁC panels
   ────────────────────────────────────────────────────────────────────
 
-    · TEST +27: CDPWeb (+9: select/check/hover/scroll/preCondition) ·
-      ChromeWeb (+8: navigate + wait + extract/screenshot) · schema (+7) ·
+    · TEST +27: CDPWeb (+9) · ChromeWeb (+8) · schema (+7) ·
       panels.interaction (MỚI, +3: DOM harness mô phỏng click/blur).
     · COVERAGE: CDPWeb 60→80.6 · ChromeWeb 54→84 · schema 54→58.8. Toàn cục:
       lines 65→66.8 · functions 55→56.9.
     · check-all PASS · eslint 0 error · 777/777 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.31.4] — Test CDPWeb + CDP (stub chrome.debugger) & sửa bug waitAfter
-  ────────────────────────────────────────────────────────────────────
-
-    · FIX CDPWeb._runWaitAfterClick: crash khi navigate không cấu hình
-      waitAfter (`wait.kind` trên undefined) → thêm guard.
-    · TEST +37: adapters.cdpweb (31) · cdp (6).
-    · COVERAGE: CDPWeb 16→60 · CDP.js →97. Toàn cục: lines 64→65 · fn 53→55.
-    · check-all PASS · eslint 0 error · 750/750 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.31.3) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.31.4) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

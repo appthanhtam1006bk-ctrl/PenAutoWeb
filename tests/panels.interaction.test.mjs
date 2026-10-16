@@ -135,4 +135,39 @@ describe('panels — tương tác (bind + sự kiện)', () => {
       assert.doesNotThrow(() => { panels.renderPanel(); panels.bindDetailNote(); panels.updateDetailTabBadge(); }, type);
     }
   });
+
+  it('try/multiCatch: render <datalist id="try-codes-datalist"> từ KNOWN_CODES', () => {
+    const b = bd.createBlock('try');
+    b.params.mode = 'multiCatch';
+    b.params.multiCatch = { catchers: [{ id: 'c1', matchCode: 'E_TIMEOUT', as: 'e', do: [] }] };
+    state.blocks = [b]; state.selectedId = b.id;
+    panels.renderPanel();
+    const html = pdFields().innerHTML;
+    assert.match(html, /id="try-codes-datalist"/);
+    assert.match(html, /list="try-codes-datalist"/);
+    assert.match(html, /<option value="E_TIMEOUT">/);
+    assert.match(html, /<option value="E_ABORTED">/);
+  });
+
+  it('quét type × mode: KHÔNG có "NaN" trong HTML (bắt template literal vỡ)', () => {
+    const MODES = ['simple', 'array', 'object', 'range', 'times', 'condition', 'doWhile', 'until',
+      'value', 'label', 'optionIndex', 'multi', 'text', 'sequence', 'mixed', 'element', 'page',
+      'infinite', 'viewport', 'fullpage', 'region', 'custom', 'multiCatch', 'withFinally',
+      'retryCatch', 'fixed', 'exponential', 'conditional', 'any', 'net', 'nav', 'preset',
+      'message', 'structured', 'expression', 'from', 'output', 'chain', 'parallel', 'alert',
+      'confirm', 'prompt', 'notify', 'reload', 'back', 'forward', 'relative', 'history'];
+    const bad = [];
+    for (const type of Object.keys(bd.BLOCK_DEFS)) {
+      for (const mode of MODES) {
+        const b = bd.createBlock(type);
+        b.params.mode = mode;
+        state.workbook = { sheets: [{ name: 'S1', rows: 20, cols: 10, cells: {}, formats: {}, borders: {} }], activeSheet: 'S1', namedRanges: {} };
+        state.blocks = [b]; state.selectedId = b.id;
+        panels.renderPanel();
+        const html = pdFields().innerHTML;
+        if (html.includes('NaN')) bad.push(`${type}/${mode}`);
+      }
+    }
+    assert.deepEqual(bad, []);
+  });
 });

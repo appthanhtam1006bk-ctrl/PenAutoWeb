@@ -531,11 +531,6 @@ function isTrusted(b) {
   return b.params?.trusted === true;
 }
 
-function hasValidAs(sub) {
-  if (!sub || typeof sub.as !== "string") return false;
-  return IDENTIFIER_RE.test(sub.as.trim());
-}
-
 // ============================================================
 // RENDER — MAIN
 // ============================================================

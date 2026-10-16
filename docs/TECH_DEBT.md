@@ -32,14 +32,19 @@ Cập nhật: v3.31.0.
 ## 4. "Chưa nối dây" (định nghĩa nhưng không dùng — cần quyết định SP)
 Các hàm/validate được viết nhưng chưa được gọi; **giữ nguyên** (đổi = thay đổi
 hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
-- ~~`src/ui/designer.js` — `bindSettingsSync()`~~ ✅ **đã nối dây v3.32.0**
-  (Designer đồng bộ settings real-time qua `storage.onChanged`).
-- `src/core/vm/vm.js` — `DIALOG_BUTTON_KINDS_VALID` (Set kinds nút dialog):
-  chưa validate `kind` của nút.
-- `src/ui/panels/screenshot.js` — `hasValidAs()`: chưa validate định danh `as`.
-- `src/ui/panels/try.js` — `KNOWN_CODES`: chưa dùng (gợi ý/validate mã lỗi).
-- `src/content/actions.js` — `isCE` (contentEditable) từng tính nhưng không
-  nhánh; `dlgEsc` (escape) không cần vì dialog dùng `textContent` (đã xoá).
+- ~~`bindSettingsSync()` (designer.js)~~ ✅ **nối dây v3.32.0**.
+- ~~`KNOWN_CODES` (try.js)~~ ✅ **nối dây v3.32.1** (render `<datalist>`).
+- ~~`DIALOG_BUTTON_KINDS_VALID` (vm.js)~~ ✅ **nối dây v3.32.1** (chuẩn hoá kind).
+- ~~`hasValidAs` (screenshot.js)~~ ✅ **đã xoá v3.32.1** (trùng `IDENTIFIER_RE`).
+- ~~`isCE`/`dlgEsc` (actions.js)~~ ✅ đã xoá (v3.30.3).
+→ Mục này hiện **trống**; không còn symbol "định nghĩa nhưng không dùng".
+
+## 4b. Bug hành vi đã tìm & sửa nhờ test (hồi quy)
+- `evaluator` thiếu postfix index `a[i]` (tính năng "Phần tử mảng [i]" hỏng) — v3.31.0.
+- `formula.js` MEDIAN dangling-else → `#NUM!`; `c2` range rỗng = NaN — v3.30.1/3.31.1.
+- Thiếu import khi tách sheet.js (`normRange`/`esc`/`FN_DESCRIPTIONS`/`ctx`) — v3.30.1.
+- `CDPWeb._runWaitAfterClick` crash khi navigate không có `waitAfter` — v3.31.4.
+- `try.js` `renderMultiCatchMode` template vỡ (backtick) → panel hiện "NaN" — v3.32.1.
 
 ## 5. Vùng chưa được test tự động (rủi ro cao nhất)
 - Đường thật cần Chrome: `chrome.debugger` (CDP) · `offscreen` (download lớn) ·
@@ -59,7 +64,7 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - Git đã khởi tạo + CI workflow (`ci.yml`) nhưng **chưa đẩy lên remote** →
   CI chưa chạy thật; tag phát hành ở local.
 
-## 9. Độ phủ test (v3.32.0)
+## 9. Độ phủ test (v3.32.1)
 - Tổng: line ~67% · functions ~57%. Đã phủ tốt: control/exception/Sheet,
   formula, xlsx, transforms, depgraph, notify, render + **tương tác** panel,
   schema validation, scheduler, bridge, storage, WebRouter/ChromeNet/CDPWeb/CDP.

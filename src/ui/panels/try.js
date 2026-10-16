@@ -633,9 +633,13 @@ function renderMultiCatchMode(b) {
 
       <button type="button" class="add-binding-btn" data-try-add-catcher>+ Thêm catcher</button>
 
+      <datalist id="try-codes-datalist">
+        ${KNOWN_CODES.map((code) => `<option value="${esc(code)}"></option>`).join("")}
+      </datalist>
+
       <div class="try-hint-box">
         <b>Thứ tự duyệt:</b> VM duyệt catchers từ trên xuống, chọn catcher ĐẦU TIÊN match <code>error.code</code>.<br>
-        <b>Wildcard `*`:</b> Match mọi error code — phải ở CUỐI cùng (fallback handler).
+        <b>Wildcard <code>*</code>:</b> Match mọi error code — phải ở CUỐI cùng (fallback handler).
       </div>
     </div>
 
@@ -658,7 +662,7 @@ function renderCatcherRow(c, idx, total) {
     <input type="text" data-try-catcher="matchCode" data-try-catcher-idx="${idx}"
            value="${esc(matchCode)}"
            placeholder="E_TIMEOUT hoặc *"
-           list="try-codes-${esc("datalist")}"
+           list="try-codes-datalist"
            spellcheck="false">
     <input type="text" data-try-catcher="as" data-try-catcher-idx="${idx}"
            value="${esc(asName)}"
