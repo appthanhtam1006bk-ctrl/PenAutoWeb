@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.38.0
+Phiên bản: 3.39.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,17 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.39.0] — Tách god-file #1: dữ liệu schema → schema.constants.js
+  ────────────────────────────────────────────────────────────────────
+
+    · REFACTOR `src/core/ir/schema.js` **3.671 → 3.178 dòng**: tách DỮ LIỆU
+      THUẦN (69 khai báo `VALID_*` Set + `STEP_TYPES` + `IDENTIFIER_RE`/caps) ra
+      `src/core/ir/schema.constants.js`; `schema.js` import + **re-export** đúng
+      API cũ → **backward-compatible 100%**, không đổi hành vi.
+    · Bước #3 đầu tiên & an toàn nhất (chỉ dữ liệu). 873/873 test · 0 vòng import.
+    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 873/873 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.38.0] — Test đường tương thích ngược (flat/legacy) + set/math modes
   ────────────────────────────────────────────────────────────────────
 
@@ -1212,7 +1223,6 @@ MỤC LỤC
       `_wrapFlat*`) + mode `set` (value/expression/from/multi) & `math`
       (basic/function/compare/expression, output=new).
     · COVERAGE `vm.js` **74.78% → 79.16%** lines (branches 84.1%); 846 → 873 test.
-      Hoãn tách god-file §1 (ROI thấp/rủi ro) — ưu tiên khoá hành vi.
     · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 873/873 xanh.
 
   ────────────────────────────────────────────────────────────────────
@@ -1227,17 +1237,7 @@ MỤC LỤC
     · COVERAGE `vm.js` **53.72% → 74.78%** lines (branches 81.5%); 793 → 846 test.
     · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 846/846 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.36.0] — Lint về 0 warning + khoá gate `--max-warnings 0`
-  ────────────────────────────────────────────────────────────────────
-
-    · LINT 187 → **0**: rule không soi THAM SỐ (chữ ký đồng nhất) nhưng vẫn soi
-      biến/hàm; `lint`/`verify`/CI chạy `eslint . --max-warnings 0`.
-    · FIX: xoá `isContentEditable` (dead) · `evaluator` fallthrough `"un"→"bin"`
-      (nay chặn tường minh) · dọn 26 dead-store, 5 escape thừa, 14 biến không dùng.
-    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 793/793 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.36.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.37.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)
