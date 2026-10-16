@@ -32,7 +32,8 @@
       table/               ❄ Stable   Sheet engine (formula, xlsx, ...)
       vm/
         vm.js              🔥 Hot      Interpreter + dispatcher
-        vm.web.js          ❄ Stable   Cụm web-action (VM extends VMWeb)
+        vm.web.js          ❄ Stable   Web-action + click/input (VM extends VMWeb)
+        vm.helpers.js      ❄ Stable   Helper dùng chung (sleep/modifiers/shape)
         scope.js           ❄ Stable   Scope chain
         transforms.js      ❄ Stable   Transform chain
 

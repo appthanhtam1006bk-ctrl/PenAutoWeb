@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.40.0
+Phiên bản: 3.41.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,16 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.41.0] — Tách god-file #3: click/input của VM + helper dùng chung
+  ────────────────────────────────────────────────────────────────────
+
+    · REFACTOR `src/core/vm/vm.js` **3.307 → 2.864 dòng**: tách helper
+      `sleep`/`normalizeModifiers` + 6 shape normalizer ra `vm.helpers.js`;
+      tách cụm **click + input** ra `vm.web.js` (cùng cụm web-action). Dispatcher
+      giữ nguyên, `this` y như cũ, không đổi hành vi.
+    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 873/873 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.40.0] — Tách god-file #2: cụm web-action của VM → vm.web.js
   ────────────────────────────────────────────────────────────────────
 
@@ -1226,17 +1236,7 @@ MỤC LỤC
     · Bước #3 đầu tiên & an toàn nhất (chỉ dữ liệu). 873/873 test · 0 vòng import.
     · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 873/873 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.38.0] — Test đường tương thích ngược (flat/legacy) + set/math modes
-  ────────────────────────────────────────────────────────────────────
-
-    · TEST `tests/vm.flat.test.mjs` (27 test): step dạng FLAT/legacy (đường
-      `_wrapFlat*`) + mode `set` (value/expression/from/multi) & `math`
-      (basic/function/compare/expression, output=new).
-    · COVERAGE `vm.js` **74.78% → 79.16%** lines (branches 84.1%); 846 → 873 test.
-    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 873/873 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.38.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.39.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

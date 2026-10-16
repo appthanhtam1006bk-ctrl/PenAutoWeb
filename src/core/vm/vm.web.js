@@ -6,12 +6,19 @@
 // ============================================================
 
 import { RpaError, ErrCode } from "../exception/errors.js";
+import {
+  sleep, normalizeModifiers,
+  ensureClickSimpleShape, ensureClickConditionalShape, ensureClickSequenceShape,
+  ensureInputTextShape, ensureInputSequenceShape, ensureInputMixedShape
+} from "./vm.helpers.js";
 
 export class VMWeb {
   /** @type {any} */
   adapters;
   /** @type {any} */
   logger;
+  /** @type {boolean} */
+  aborted;
 
   // ============================================================
   // ⭐ v3.16.0 — NAVIGATE (3 mode)
@@ -677,4 +684,373 @@ export class VMWeb {
     }
     return map;
   }
+  // ============================================================
+  // CLICK MASTER (v3.14.1)
+  // ============================================================
+  async _runClickStep(step, scope, ev) {
+    if (!this._isClickNestedStep(step)) {
+      step = this._wrapFlatClick(step);
+    }
+    const mode = step.mode || "simple";
+    switch (mode) {
+      case "simple":      return this._runClickSimple(step, scope, ev);
+      case "conditional": return this._runClickConditional(step, scope, ev);
+      case "sequence":    return this._runClickSequence(step, scope, ev);
+      default:
+        this.logger.warn(`[click] mode không hợp lệ "${mode}" — fallback simple`);
+        return this._runClickSimple(step, scope, ev);
+    }
+  }
+
+  _isClickNestedStep(step) {
+    const s = step.simple, c = step.conditional, q = step.sequence;
+    return (s && typeof s === "object" && !Array.isArray(s))
+        || (c && typeof c === "object" && !Array.isArray(c))
+        || (q && typeof q === "object" && !Array.isArray(q));
+  }
+
+  _wrapFlatClick(step) {
+    const mode = step.mode || "simple";
+    const flat = {
+      selector: step.selector || "",
+      index: Number(step.index) || 1,
+      button: step.button || "left",
+      clickCount: Number(step.clickCount) || 1,
+      modifiers: Array.isArray(step.modifiers) ? step.modifiers : normalizeModifiers(step.modifiers),
+      fallback: Array.isArray(step.fallback) ? step.fallback : [],
+      scrollIntoView: step.scrollIntoView !== false,
+      trusted: step.opt?.trusted === true || step.trusted === true
+    };
+    if (typeof flat.modifiers === "string") {
+      flat.modifiers = flat.modifiers ? flat.modifiers.split("+").map(s => s.trim()).filter(Boolean) : [];
+    }
+
+    const out = { ...step, mode };
+
+    if (mode === "simple") {
+      out.simple = flat;
+    } else if (mode === "conditional") {
+      out.conditional = {
+        ...flat,
+        preCondition: step.preCondition && typeof step.preCondition === "object"
+          ? step.preCondition : { state: "visible", textMatch: "" },
+        waitAfter: step.waitAfter && typeof step.waitAfter === "object"
+          ? step.waitAfter
+          : { kind: "none", time: 0, selector: "", state: "visible", waitUntil: "load", urlPattern: "", method: "any" }
+      };
+    } else if (mode === "sequence") {
+      if (Array.isArray(step.sequence)) {
+        out.sequence = { selector: "", index: 1, items: step.sequence };
+      } else if (step.sequence && typeof step.sequence === "object") {
+        out.sequence = step.sequence;
+      } else {
+        out.sequence = { selector: "", index: 1, items: [] };
+      }
+    }
+    return out;
+  }
+
+  async _runClickSimple(step, scope, ev) {
+    const sub = ensureClickSimpleShape(step.simple);
+    const selector = sub.selector != null ? ev(sub.selector) : "";
+    if (!selector) throw new RpaError(ErrCode.USER, "click/mode=simple: thiếu selector");
+    const opt = this._buildClickOpt(sub, step);
+    return this.adapters.web.click(selector, opt);
+  }
+
+  async _runClickConditional(step, scope, ev) {
+    const sub = ensureClickConditionalShape(step.conditional);
+    const selector = sub.selector != null ? ev(sub.selector) : "";
+    if (!selector) throw new RpaError(ErrCode.USER, "click/mode=conditional: thiếu selector");
+    const index = Number(sub.index) || 1;
+
+    await this._checkClickPreCondition(selector, index, sub.preCondition);
+
+    const opt = this._buildClickOpt(sub, step);
+    const clickResult = await this.adapters.web.click(selector, opt);
+
+    const wait = sub.waitAfter;
+    if (wait && wait.kind && wait.kind !== "none") {
+      await this._runWaitAfterClick(wait, scope, ev, step);
+    }
+    return clickResult;
+  }
+
+  async _runClickSequence(step, scope, ev) {
+    const seq = ensureClickSequenceShape(step.sequence);
+    const items = seq.items;
+    if (items.length === 0) {
+      throw new RpaError(ErrCode.USER, "click/mode=sequence: sequence rỗng");
+    }
+
+    const fallbackSelector = seq.selector ? ev(seq.selector) : "";
+    const fallbackIndex = Number(seq.index) || 1;
+    const results = [];
+
+    for (let i = 0; i < items.length; i++) {
+      if (this.aborted) throw new RpaError(ErrCode.ABORTED, "Đã abort");
+
+      const item = items[i];
+      if (!item || typeof item !== "object") continue;
+
+      const delayBefore = Math.max(0, Number(item.delayBefore) || 0);
+      if (delayBefore > 0) await sleep(delayBefore);
+
+      const selector = item.selector ? ev(item.selector) : fallbackSelector;
+      if (!selector) {
+        this.logger.warn(`[click/sequence] item #${i} không có selector — bỏ qua`);
+        continue;
+      }
+
+      const subForOpt = {
+        index: Number(item.index) || fallbackIndex,
+        button: item.button || "left",
+        clickCount: Number(item.clickCount) || 1,
+        modifiers: Array.isArray(item.modifiers) ? item.modifiers : [],
+        fallback: [],
+        scrollIntoView: step.scrollIntoView !== false,
+        trusted: step.trusted === true || step.opt?.trusted === true
+      };
+      const opt = this._buildClickOpt(subForOpt, step);
+
+      try {
+        const r = await this.adapters.web.click(selector, opt);
+        results.push(r);
+      } catch (e) {
+        this.logger.warn(`[click/sequence] item #${i} lỗi: ${e.message}`);
+        throw e;
+      }
+
+      const delayAfter = Math.max(0, Number(item.delayAfter) || 0);
+      if (delayAfter > 0) await sleep(delayAfter);
+    }
+    return results;
+  }
+
+  _buildClickOpt(sub, step) {
+    const trusted = sub.trusted === true || step.trusted === true || step.opt?.trusted === true;
+    const opt = {
+      index: Number(sub.index) || 1,
+      button: sub.button || "left",
+      clickCount: Math.max(1, Number(sub.clickCount) || 1),
+      modifiers: normalizeModifiers(sub.modifiers),
+      fallback: Array.isArray(sub.fallback) ? sub.fallback : [],
+      scrollIntoView: sub.scrollIntoView !== false
+    };
+    if (trusted) opt.trusted = true;
+    return opt;
+  }
+
+  async _checkClickPreCondition(selector, index, pre) {
+    if (!pre || typeof pre !== "object") return;
+
+    const state = pre.state;
+    const textMatch = pre.textMatch;
+
+    if (state === "enabled" || state === "disabled") {
+      let disabledAttr = null;
+      try {
+        disabledAttr = await this.adapters.web.extract(selector, {
+          mode: "attr", attr: "disabled", index, defaultValue: null
+        });
+      } catch (e) {
+        this.logger.warn(`[click/conditional] pre-check attr disabled lỗi: ${e.message}`);
+      }
+      const isDisabled = disabledAttr !== null && disabledAttr !== undefined;
+      if (state === "enabled" && isDisabled) {
+        throw new RpaError(ErrCode.SELECTOR,
+          `click/mode=conditional: element bị disabled (selector=${selector})`);
+      }
+      if (state === "disabled" && !isDisabled) {
+        throw new RpaError(ErrCode.SELECTOR,
+          `click/mode=conditional: element không bị disabled (selector=${selector})`);
+      }
+    } else if (state === "visible" || state === "attached") {
+      try {
+        await this.adapters.web.waitFor(selector, { index, state, timeout: 5000 });
+      } catch (e) {
+        throw new RpaError(ErrCode.SELECTOR,
+          `click/mode=conditional: pre-check state="${state}" fail — ${e.message}`);
+      }
+    }
+
+    if (textMatch && typeof textMatch === "string") {
+      let text = "";
+      try {
+        text = await this.adapters.web.extract(selector, {
+          mode: "text", index, trim: true, defaultValue: ""
+        });
+      } catch (e) {
+        this.logger.warn(`[click/conditional] extract text lỗi: ${e.message}`);
+      }
+      let re;
+      try { re = new RegExp(textMatch); }
+      catch (e) {
+        throw new RpaError(ErrCode.USER,
+          `click/mode=conditional: regex textMatch không hợp lệ "${textMatch}" — ${e.message}`);
+      }
+      if (!re.test(String(text))) {
+        throw new RpaError(ErrCode.SELECTOR,
+          `click/mode=conditional: text "${text}" không khớp regex "${textMatch}"`);
+      }
+    }
+  }
+
+  async _runWaitAfterClick(wait, scope, ev, clickStep) {
+    const kind = wait.kind;
+    const stepTimeout = Number(clickStep && clickStep._timeout) || 0;
+
+    switch (kind) {
+      case "time": {
+        const ms = Math.max(0, Number(wait.time) || 0);
+        if (ms > 0) await sleep(ms);
+        return;
+      }
+      case "element": {
+        const sel = wait.selector != null ? ev(wait.selector) : "";
+        if (!sel) {
+          this.logger.warn("[click/conditional] waitAfter kind=element nhưng thiếu selector");
+          return;
+        }
+        const timeout = stepTimeout > 0 ? stepTimeout : 10000;
+        try {
+          await this.adapters.web.waitFor(sel, { state: wait.state || "visible", timeout });
+        } catch (e) {
+          throw new RpaError(ErrCode.TIMEOUT,
+            `click/conditional/waitAfter=element timeout: ${sel} — ${e.message}`);
+        }
+        return;
+      }
+      case "nav": {
+        const timeout = stepTimeout > 0 ? stepTimeout : 30000;
+        try {
+          await this.adapters.web.waitNav({ waitUntil: wait.waitUntil || "load", timeout });
+        } catch (e) {
+          throw new RpaError(ErrCode.TIMEOUT,
+            `click/conditional/waitAfter=nav timeout — ${e.message}`);
+        }
+        return;
+      }
+      case "net": {
+        const pattern = wait.urlPattern != null ? ev(wait.urlPattern) : "";
+        if (!pattern) {
+          this.logger.warn("[click/conditional] waitAfter kind=net nhưng thiếu urlPattern");
+          return;
+        }
+        const timeout = stepTimeout > 0 ? stepTimeout : 30000;
+        try {
+          await this.adapters.web.waitNet(pattern, { method: wait.method || "any", timeout });
+        } catch (e) {
+          throw new RpaError(ErrCode.TIMEOUT,
+            `click/conditional/waitAfter=net timeout (pattern=${pattern}) — ${e.message}`);
+        }
+        return;
+      }
+    }
+  }
+
+  // ============================================================
+  // INPUT MASTER (v3.14.1)
+  // ============================================================
+  async _runInputStep(step, scope, ev) {
+    if (!this._isInputNestedStep(step)) {
+      step = this._wrapFlatInput(step);
+    }
+    const mode = step.mode || "text";
+    switch (mode) {
+      case "text":     return this._runInputText(step, scope, ev);
+      case "sequence": return this._runInputSequence(step, scope, ev);
+      case "mixed":    return this._runInputMixed(step, scope, ev);
+      default:
+        this.logger.warn(`[input] mode không hợp lệ "${mode}" — fallback text`);
+        return this._runInputText(step, scope, ev);
+    }
+  }
+
+  _isInputNestedStep(step) {
+    const t = step.text, m = step.mixed;
+    return (t && typeof t === "object" && !Array.isArray(t))
+        || (m && typeof m === "object" && !Array.isArray(m));
+  }
+
+  _wrapFlatInput(step) {
+    const mode = step.mode || "text";
+    const out = { ...step, mode };
+    out.text = {
+      selector: step.selector || "", index: Number(step.index) || 1,
+      value: step.value != null ? step.value : "",
+      clear: step.opt?.clear !== false
+    };
+    out.sequence = {
+      selector: step.selector || "", index: Number(step.index) || 1,
+      sequence: Array.isArray(step.sequence) ? step.sequence : []
+    };
+    out.mixed = {
+      selector: step.selector || "", index: Number(step.index) || 1,
+      text: typeof step.text === "string" ? step.text : "",
+      parseMacros: step.parseMacros !== false
+    };
+    if (out.typeDelay === undefined) out.typeDelay = Number(step.typeDelay) || 0;
+    if (out.humanLike === undefined) out.humanLike = step.humanLike === true;
+    if (out.pressEnter === undefined) out.pressEnter = step.pressEnter === true;
+    if (out.blurAfter === undefined) out.blurAfter = step.blurAfter === true;
+    if (out.trusted === undefined) out.trusted = step.opt?.trusted === true || step.trusted === true;
+    return out;
+  }
+
+  async _runInputText(step, scope, ev) {
+    const sub = ensureInputTextShape(step.text);
+    const selector = sub.selector != null ? ev(sub.selector) : "";
+    const value = sub.value != null ? ev(sub.value) : "";
+    const opt = this._buildInputOpt(step, {
+      index: Number(sub.index) || 1,
+      clear: sub.clear !== false
+    });
+    return this.adapters.web.input(selector, value, opt);
+  }
+
+  async _runInputSequence(step, scope, ev) {
+    const sub = ensureInputSequenceShape(step.sequence);
+    const selector = sub.selector != null ? ev(sub.selector) : "";
+    const sequence = sub.sequence;
+    const opt = this._buildInputOpt(step, {
+      index: Number(sub.index) || 1,
+      sequence
+    });
+    return this.adapters.web.input(selector, "", opt);
+  }
+
+  async _runInputMixed(step, scope, ev) {
+    const sub = ensureInputMixedShape(step.mixed);
+    const selector = sub.selector != null ? ev(sub.selector) : "";
+    const text = sub.text != null ? ev(sub.text) : "";
+    const opt = this._buildInputOpt(step, {
+      index: Number(sub.index) || 1,
+      text,
+      parseMacros: sub.parseMacros !== false
+    });
+    return this.adapters.web.input(selector, "", opt);
+  }
+
+  _buildInputOpt(step, extras) {
+    const mode = step.mode || "text";
+    const opt = {
+      mode,
+      index: extras.index || 1,
+      typeDelay: Number(step.typeDelay) || 0,
+      humanLike: step.humanLike === true,
+      pressEnter: step.pressEnter === true,
+      blurAfter: step.blurAfter === true
+    };
+    if (step.trusted === true || step.opt?.trusted === true) opt.trusted = true;
+
+    if (mode === "text") opt.opt = { clear: extras.clear !== false };
+    else if (mode === "sequence") opt.sequence = Array.isArray(extras.sequence) ? extras.sequence : [];
+    else if (mode === "mixed") {
+      opt.text = extras.text != null ? extras.text : "";
+      opt.parseMacros = extras.parseMacros !== false;
+    }
+    return opt;
+  }
+
 }

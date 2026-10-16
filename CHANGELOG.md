@@ -4,42 +4,40 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.38.0) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.39.0) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
 
 ================================================================================
-[3.40.0] — Tách god-file #2: cụm web-action của VM → vm.web.js
+[3.41.0] — Tách god-file #3: click/input của VM + helper dùng chung
 ================================================================================
 
-REFACTOR · `src/core/vm/vm.js` **3.969 → 3.307 dòng**
-  · Tách cụm **web-action** (navigate · select · check · hover · scroll ·
-    upload · screenshot) ra `src/core/vm/vm.web.js` dưới dạng `class VMWeb`
-    (~660 dòng); `vm.js` dùng `VM extends VMWeb` → methods dùng `this` **y như
-    cũ**, dispatcher không đổi. Cụm này **không dùng helper module-level** nên
-    tách an toàn tuyệt đối về hành vi.
-  · Thêm `super()` trong constructor `VM` (bắt buộc khi `extends`) + khai
-    `adapters`/`logger` trên `VMWeb` để checkJs sạch.
+REFACTOR · `src/core/vm/vm.js` **3.307 → 2.864 dòng**
+  · Tách helper module-level `sleep`/`normalizeModifiers` + 6 shape normalizer
+    (`ensureClick*`/`ensureInput*`) ra `src/core/vm/vm.helpers.js` (dùng chung).
+  · Tách cụm **click + input** (mode-aware) ra `vm.web.js` (`VMWeb`) cùng với
+    cụm web-action đã có. `vm.js` giữ dispatcher; `this` y như cũ.
   · Không đổi hành vi: 873/873 test xanh · 0 vòng import · check-types 0.
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
 (0) · 873/873 test.
 
 ================================================================================
-[3.39.0] — Tách god-file #1: DỮ LIỆU schema ra schema.constants.js
+[3.40.0] — Tách god-file #2: cụm web-action của VM → vm.web.js
 ================================================================================
 
-REFACTOR · `src/core/ir/schema.js` **3.671 → 3.178 dòng**
-  · Tách DỮ LIỆU THUẦN (69 khai báo: `VALID_*` Set + `STEP_TYPES` +
-    `IDENTIFIER_RE`/caps) ra `src/core/ir/schema.constants.js`; `schema.js`
-    import + **re-export** đúng API cũ → **backward-compatible 100%**.
+REFACTOR · `src/core/vm/vm.js` **3.969 → 3.307 dòng**: tách cụm web-action
+  (navigate/select/check/hover/scroll/upload/screenshot) ra `vm.web.js`
+  (`class VMWeb`); `vm.js` dùng `VM extends VMWeb` → `this` y như cũ, dispatcher
+  không đổi. Thêm `super()` + khai `adapters`/`logger` trên VMWeb.
 XÁC MINH: check-all PASS · eslint 0 · check-types OK (0) · 873/873.
 
 ================================================================================
-[3.38.0] — Test đường tương thích ngược (flat/legacy) + set/math modes
+[3.39.0] — Tách god-file #1: DỮ LIỆU schema ra schema.constants.js
 ================================================================================
 
-TEST · `tests/vm.flat.test.mjs` (27 test): step FLAT/legacy (đường `_wrapFlat*`)
-  + mode `set` (value/expression/from/multi) & `math` (basic/function/compare/
-  expression, output=new). COVERAGE `vm.js` 74.78% → 79.16% lines; 846 → 873 test.
+REFACTOR · `src/core/ir/schema.js` **3.671 → 3.178 dòng**: tách DỮ LIỆU THUẦN
+  (69 khai báo `VALID_*` + `STEP_TYPES` + `IDENTIFIER_RE`/caps) ra
+  `schema.constants.js`; `schema.js` import + **re-export** đúng API cũ →
+  **backward-compatible 100%**.
 XÁC MINH: check-all PASS · eslint 0 · check-types OK (0) · 873/873.
 
 ================================================================================
