@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.54.0
+Phiên bản: 3.55.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,16 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.55.0] — Test panels/table.js + panels/if.js (render qua registry)
+  ────────────────────────────────────────────────────────────────────
+
+    · TEST `tests/panels.table.test.mjs` (4) + `tests/panels.if.test.mjs` (5):
+      test hàm private qua entry render — table (subtab workbook/rỗng/read/write/
+      advanced) · if (actions bar + đếm nhánh · default "+ else" · 0 nhánh · null).
+      934 → **943 test**.
+    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 943/943 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.54.0] — Test panels/extract.js (render qua registry)
   ────────────────────────────────────────────────────────────────────
 
@@ -1223,16 +1233,7 @@ MỤC LỤC
       `renderSimpleForm` · `bind` có/không `#pdFields`). 923 → **928 test**.
     · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 928/928 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.52.0] — Test panels/_formFields.js (renderSimpleForm)
-  ────────────────────────────────────────────────────────────────────
-
-    · TEST `tests/panels.formfields.test.mjs` (8 test): `renderSimpleForm`
-      (rỗng/type lạ/advanced fields/escape `< > &`/checkbox checked/divider) +
-      `bindSimpleFormEvents` (không ném trên DOM stub). 915 → **923 test**.
-    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 923/923 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.52.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.53.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)
