@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.36.0
+Phiên bản: 3.37.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,18 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.37.0] — Test lõi VM: web-action steps (mock adapter) — vm.js 54% → 75%
+  ────────────────────────────────────────────────────────────────────
+
+    · TEST `tests/vm.web.test.mjs` (53 test) chạy MỌI web-action step qua VM với
+      `adapters.web` MOCK → kiểm tra contract VM → adapter (navigate/click/input/
+      select/check/hover/scroll/upload/screenshot/extract/wait/dialog/log/sleep)
+      + lớp `runStepWithAdvanced` (`_condition`/`_retry`/`_timeout`/
+      `_continueOnError`/`step.error`/`abort`).
+    · COVERAGE `vm.js` **53.72% → 74.78%** lines (branches 81.5%); 793 → 846 test.
+    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 846/846 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.36.0] — Lint về 0 warning + khoá gate `--max-warnings 0`
   ────────────────────────────────────────────────────────────────────
 
@@ -1226,18 +1238,7 @@ MỤC LỤC
       TypeError khi mở tab Biến lúc bật Live mode. +test.
     · check-all PASS · check-types OK (0) · eslint 0 error · 793/793 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.34.1] — Hạ baseline typecheck 800 → 624 + sửa latent (STORAGE_BATCH_MS)
-  ────────────────────────────────────────────────────────────────────
-
-    · TYPE/JSDOC giảm lỗi 800 → 624: `{object}`→`Object<string, any>` (opts) ·
-      ambient `src/paw-globals.d.ts` (window.*) · interface `@returns
-      {Promise<any>}` (hết TS2416) · sửa TS1127/scheduler. Baseline = 624.
-    · FIX latent: thêm `LIMITS.STORAGE_BATCH_MS` (thiếu → batchMs undefined →
-      flush ngay); +test. REFACTOR: `sheet.io.js walk()` trả boolean.
-    · check-all PASS · check-types OK (624) · eslint 0 error · 787/787 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.34.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.35.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)
