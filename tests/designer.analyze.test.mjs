@@ -123,14 +123,16 @@ describe('analyzeVariables — refs / orphans / shadow', () => {
     assert.ok(a.orphans.some((o) => o.name === 'ghost'));
   });
 
-  it('shadowed trả mảng (hiện rỗng — declared Map ghi đè cùng tên)', () => {
+  it('global + local cùng tên → shadowed phát hiện', () => {
     reset([
       blk('set', { mode: 'value', var: 'v', valueType: 'number', scope: 'global' }),
       blk('set', { mode: 'value', var: 'v', valueType: 'number', scope: 'local' }),
     ]);
     const a = analyzeVariables();
     assert.ok(a.declared.has('v'));
-    assert.ok(Array.isArray(a.shadowed));
+    const s = a.shadowed.find((x) => x.name === 'v');
+    assert.ok(s, 'phải phát hiện shadow');
+    assert.ok(s.globalBlock && s.localBlock);
   });
 });
 

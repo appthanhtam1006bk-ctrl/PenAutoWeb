@@ -14,6 +14,17 @@ export function analyzeVariables() {
   const usedSet = new Set();
   const usedInBlocks = new Map();
 
+  // Theo dõi scope mọi lần khai báo để phát hiện SHADOW (local trùng tên global).
+  // `declared` vẫn last-wins (giữ nguyên shape cho consumer).
+  const scopeSeen = new Map(); // name → { global?: blockId, local?: blockId }
+  const declare = (name, info) => {
+    declared.set(name, info);
+    const sc = info.scope || "local";
+    const rec = scopeSeen.get(name) || {};
+    rec[sc] = info.source ? info.source.blockId : null;
+    scopeSeen.set(name, rec);
+  };
+
   const DECL_KEYWORDS = new Set([
     "true", "false", "null", "undefined",
     "if", "else", "return", "for", "while", "row", "nr"
@@ -68,7 +79,7 @@ export function analyzeVariables() {
             if (!a || !a.var) continue;
             const aScope = a.scope === "global" ? "global" : sc;
             const vt = a.valueType || "string";
-            declared.set(a.var, {
+            declare(a.var, {
               kind: "assign",
               type: vt === "number" ? "number"
                 : vt === "boolean" ? "boolean"
@@ -80,7 +91,7 @@ export function analyzeVariables() {
           }
         } else if (b.params.var) {
           const vt = b.params.valueType || "string";
-          declared.set(b.params.var, {
+          declare(b.params.var, {
             kind: "assign",
             type: vt === "number" ? "number"
               : vt === "boolean" ? "boolean"
@@ -95,7 +106,7 @@ export function analyzeVariables() {
       else if (b.type === "math") {
         const mathMode = b.params.mode || "basic";
         if (b.params.var && !declared.has(b.params.var)) {
-          declared.set(b.params.var, {
+          declare(b.params.var, {
             kind: "assign",
             type: mathMode === "compare" ? "boolean" : "number",
             source: { blockId: b.id, summary: `math/${mathMode}` },
@@ -105,14 +116,14 @@ export function analyzeVariables() {
       }
       // ─── extract / table ───
       else if (b.type === "extract" && b.params.as) {
-        declared.set(b.params.as, {
+        declare(b.params.as, {
           kind: "extract",
           type: b.params.multi ? "array" : "string",
           source: { blockId: b.id, summary: `từ ${b.params.selector || "?"}` },
           scope: "local"
         });
       } else if (b.type === "table" && b.params.as) {
-        declared.set(b.params.as, {
+        declare(b.params.as, {
           kind: "extract",
           type: "workbook",
           source: {
@@ -126,25 +137,25 @@ export function analyzeVariables() {
       else if (b.type === "screenshot") {
         const mode = b.params.mode || "viewport";
         if (mode === "viewport" && b.params.viewport?.as) {
-          declared.set(b.params.viewport.as, {
+          declare(b.params.viewport.as, {
             kind: "extract", type: "string",
             source: { blockId: b.id, summary: "screenshot/viewport (data URL)" },
             scope: "local"
           });
         } else if (mode === "fullpage" && b.params.fullpage?.as) {
-          declared.set(b.params.fullpage.as, {
+          declare(b.params.fullpage.as, {
             kind: "extract", type: "string",
             source: { blockId: b.id, summary: "screenshot/fullpage (data URL)" },
             scope: "local"
           });
         } else if (mode === "element" && b.params.element?.as) {
-          declared.set(b.params.element.as, {
+          declare(b.params.element.as, {
             kind: "extract", type: "string",
             source: { blockId: b.id, summary: "screenshot/element (data URL)" },
             scope: "local"
           });
         } else if (mode === "region" && b.params.region?.as) {
-          declared.set(b.params.region.as, {
+          declare(b.params.region.as, {
             kind: "extract", type: "string",
             source: { blockId: b.id, summary: "screenshot/region (data URL)" },
             scope: "local"
@@ -153,7 +164,7 @@ export function analyzeVariables() {
           const items = Array.isArray(b.params.sequence?.items) ? b.params.sequence.items : [];
           for (const it of items) {
             if (it?.as) {
-              declared.set(it.as, {
+              declare(it.as, {
                 kind: "extract", type: "string",
                 source: { blockId: b.id, summary: `screenshot/sequence → ${it.selector || "?"}` },
                 scope: "local"
@@ -175,14 +186,14 @@ export function analyzeVariables() {
         else if (mode === "notify") resultType = "undefined";
 
         if (asName) {
-          declared.set(asName, {
+          declare(asName, {
             kind: "extract", type: resultType,
             source: { blockId: b.id, summary: `dialog/${mode} kết quả` },
             scope: "local"
           });
         }
         if (mode === "custom" && asActionName && asActionName !== asName) {
-          declared.set(asActionName, {
+          declare(asActionName, {
             kind: "extract", type: "string",
             source: { blockId: b.id, summary: "dialog/custom button id" },
             scope: "local"
@@ -199,7 +210,7 @@ export function analyzeVariables() {
         else if (mode === "times") { as = b.params.times?.as || "n"; }
 
         if (as && !declared.has(as)) {
-          declared.set(as, {
+          declare(as, {
             kind: "loop",
             type: mode === "range" || mode === "times" ? "number" : "any",
             source: { blockId: b.id, summary: `forEach/${mode}` },
@@ -207,14 +218,14 @@ export function analyzeVariables() {
           });
         }
         if (indexAs && !declared.has(indexAs)) {
-          declared.set(indexAs, {
+          declare(indexAs, {
             kind: "loop", type: "number",
             source: { blockId: b.id, summary: `index của ${as}` },
             scope: "loop"
           });
         }
         if (!declared.has("$index")) {
-          declared.set("$index", {
+          declare("$index", {
             kind: "loop", type: "number",
             source: { blockId: b.id, summary: "index (built-in)" },
             scope: "loop"
@@ -225,7 +236,7 @@ export function analyzeVariables() {
       else if (b.type === "call") {
         const mode = b.params.mode || "simple";
         if (mode === "output" && b.params.output?.as) {
-          declared.set(b.params.output.as, {
+          declare(b.params.output.as, {
             kind: "extract", type: "any",
             source: { blockId: b.id, summary: `call/output → ${b.params.output.scenario || "?"}` },
             scope: "local"
@@ -234,7 +245,7 @@ export function analyzeVariables() {
           const steps = Array.isArray(b.params.chain?.steps) ? b.params.chain.steps : [];
           for (const st of steps) {
             if (st?.as) {
-              declared.set(st.as, {
+              declare(st.as, {
                 kind: "extract", type: "any",
                 source: { blockId: b.id, summary: `call/chain → ${st.scenario || "?"}` },
                 scope: "local"
@@ -242,7 +253,7 @@ export function analyzeVariables() {
             }
           }
         } else if (mode === "parallel" && b.params.parallel?.as) {
-          declared.set(b.params.parallel.as, {
+          declare(b.params.parallel.as, {
             kind: "extract", type: "array",
             source: {
               blockId: b.id,
@@ -256,13 +267,13 @@ export function analyzeVariables() {
       else if (b.type === "try") {
         const mode = b.params.mode || "simple";
         if (mode === "simple" && b.params.simple?.catchAs) {
-          declared.set(b.params.simple.catchAs, {
+          declare(b.params.simple.catchAs, {
             kind: "error", type: "Error",
             source: { blockId: b.id, summary: "try/catch" },
             scope: "catch"
           });
         } else if (mode === "withFinally" && b.params.withFinally?.catchAs) {
-          declared.set(b.params.withFinally.catchAs, {
+          declare(b.params.withFinally.catchAs, {
             kind: "error", type: "Error",
             source: { blockId: b.id, summary: "try/withFinally" },
             scope: "catch"
@@ -271,7 +282,7 @@ export function analyzeVariables() {
           const catchers = Array.isArray(b.params.multiCatch?.catchers) ? b.params.multiCatch.catchers : [];
           catchers.forEach(c => {
             if (c?.as) {
-              declared.set(c.as, {
+              declare(c.as, {
                 kind: "error", type: "Error",
                 source: { blockId: b.id, summary: `try/multiCatch[${c.matchCode || "*"}]` },
                 scope: "catch"
@@ -279,7 +290,7 @@ export function analyzeVariables() {
             }
           });
         } else if (mode === "retryCatch" && b.params.retryCatch?.catchAs) {
-          declared.set(b.params.retryCatch.catchAs, {
+          declare(b.params.retryCatch.catchAs, {
             kind: "error", type: "Error",
             source: { blockId: b.id, summary: "try/retryCatch" },
             scope: "catch"
@@ -288,26 +299,26 @@ export function analyzeVariables() {
       }
       // ─── wait/any ───
       else if (b.type === "wait" && b.params.mode === "any" && b.params.as) {
-        declared.set(b.params.as, {
+        declare(b.params.as, {
           kind: "extract", type: "string",
           source: { blockId: b.id, summary: "wait/any selector" },
           scope: "local"
         });
         if (b.params.asLabel && !declared.has(b.params.asLabel)) {
-          declared.set(b.params.asLabel, {
+          declare(b.params.asLabel, {
             kind: "extract", type: "string",
             source: { blockId: b.id, summary: "wait/any label" },
             scope: "local"
           });
         }
       } else if (b.type === "waitAny" && b.params.as) {
-        declared.set(b.params.as, {
+        declare(b.params.as, {
           kind: "extract", type: "string",
           source: { blockId: b.id, summary: "waitAny selector" },
           scope: "local"
         });
         if (b.params.asLabel && !declared.has(b.params.asLabel)) {
-          declared.set(b.params.asLabel, {
+          declare(b.params.asLabel, {
             kind: "extract", type: "string",
             source: { blockId: b.id, summary: "waitAny label" },
             scope: "local"
@@ -319,7 +330,7 @@ export function analyzeVariables() {
       if (b.type === "table" && Array.isArray(b.params.readBindings)) {
         for (const rb of b.params.readBindings) {
           if (rb.as) {
-            declared.set(rb.as, {
+            declare(rb.as, {
               kind: "extract",
               type: (rb.mode === "dataRows" || rb.mode === "all") ? "array" : "any",
               source: { blockId: b.id, summary: `read ${rb.name || rb.as}` },
@@ -341,7 +352,7 @@ export function analyzeVariables() {
 
   for (const k of Object.keys(state.meta.inputs || {})) {
     if (!declared.has(k)) {
-      declared.set(k, {
+      declare(k, {
         kind: "input",
         type: typeof state.meta.inputs[k],
         source: { blockId: null, summary: "từ Inputs" },
@@ -359,17 +370,9 @@ export function analyzeVariables() {
   }
 
   const shadowed = [];
-  const globalVars = new Map();
-  for (const [name, info] of declared) {
-    if (info.scope === "global") globalVars.set(name, info);
-  }
-  for (const [name, info] of declared) {
-    if (info.scope === "local" && globalVars.has(name)) {
-      shadowed.push({
-        name,
-        globalBlock: globalVars.get(name).source.blockId,
-        localBlock: info.source.blockId
-      });
+  for (const [name, rec] of scopeSeen) {
+    if (rec.global != null && rec.local != null) {
+      shadowed.push({ name, globalBlock: rec.global, localBlock: rec.local });
     }
   }
 

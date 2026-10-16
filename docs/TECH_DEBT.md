@@ -3,7 +3,7 @@
 > Danh sách **có chủ đích** các mục chưa xử lý (không chặn phát hành). Cập nhật
 > khi giải quyết/ thêm mới. Không phải checklist bắt buộc.
 
-Cập nhật: v3.55.0.
+Cập nhật: v3.56.0.
 
 ## 1. File lớn (god-file) — ứng viên tách module
 | File | Dòng | Ghi chú |
@@ -91,14 +91,13 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
     **regenerate golden fixtures** theo shape app (`containers:{}`).
   - `designer.core` là **canonical duy nhất**; prod không đổi hành vi.
 
-## 4d. Nghi vấn: `analyzeVariables().shadowed` luôn rỗng — v3.51.0
-- `analyzeVariables` lưu biến vào **Map theo tên** (`declared`), nên khi một biến
-  vừa khai `global` vừa khai `local` cùng tên thì **ghi đè** → bản ghi cuối cùng
-  (local). Do đó `globalVars` (lọc `scope==='global'`) không bao giờ chứa tên đó
-  ⇒ **`shadowed` luôn rỗng** (logic phát hiện shadow hiện không hoạt động).
-- Test `tests/designer.analyze.test.mjs` phản ánh đúng contract hiện tại (mảng).
-  Cần chủ code xác nhận: có muốn phát hiện shadow thật không (cần lưu đa bản ghi
-  theo tên) hay bỏ hẳn nhánh `shadowed`.
+## 4d. `analyzeVariables().shadowed` luôn rỗng — ✅ ĐÃ SỬA
+- ~~`analyzeVariables` lưu biến vào Map theo tên (`declared`) → global+local cùng
+  tên bị ghi đè ⇒ `shadowed` luôn rỗng (feature tab Biến hỏng: đếm/badge/cảnh báo
+  shadow không bao giờ hiện).~~ ✅ **Sửa v3.56.0**: thêm `scopeSeen` (theo dõi mọi
+  lần khai báo theo scope) + helper `declare()`; `shadowed` tính từ `scopeSeen`
+  (phát hiện `global` & `local` cùng tên). **Giữ nguyên shape `declared`** (last-wins)
+  → không đổi consumer. Test cập nhật khẳng định phát hiện được.
 
 ## 5. Vùng chưa được test tự động (rủi ro cao nhất)
 - Đã có **smoke trên Chrome thật** (`npm run smoke:chrome`, zero-dep qua CDP):
@@ -124,7 +123,7 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - Git đã khởi tạo + CI workflow (`ci.yml`) nhưng **chưa đẩy lên remote** →
   CI chưa chạy thật; tag phát hành ở local.
 
-## 9. Độ phủ test (v3.55.0)
+## 9. Độ phủ test (v3.56.0)
 - Tổng: line ~74.3% · branches ~61.5% · functions ~61%. Đã phủ tốt: control/exception/
   Sheet, formula, xlsx, transforms, depgraph, notify, render + **tương tác** panel,
   schema validation, scheduler, bridge, storage, WebRouter/ChromeNet/CDPWeb/CDP,

@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.55.0
+Phiên bản: 3.56.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,15 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.56.0] — Sửa §4d: analyzeVariables.shadowed phát hiện thật
+  ────────────────────────────────────────────────────────────────────
+
+    · FIX tab Biến: đếm/badge/cảnh báo **shadow** không bao giờ hiện (declared Map
+      last-wins → shadowed luôn rỗng). Nay thêm `scopeSeen` + `declare()` → phát
+      hiện `global`+`local` cùng tên; giữ nguyên shape `declared`.
+    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 943/943 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.55.0] — Test panels/table.js + panels/if.js (render qua registry)
   ────────────────────────────────────────────────────────────────────
 
@@ -1224,16 +1233,7 @@ MỤC LỤC
       928 → **934 test**.
     · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 934/934 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.53.0] — Test panels/_formPanel.js (makeFormPanel factory)
-  ────────────────────────────────────────────────────────────────────
-
-    · TEST `tests/panels.formpanel.test.mjs` (5 test): `makeFormPanel`
-      (type không hợp lệ → ném · trả `{render,bind}` · `render` uỷ thác
-      `renderSimpleForm` · `bind` có/không `#pdFields`). 923 → **928 test**.
-    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 928/928 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.53.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.54.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)
