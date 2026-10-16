@@ -34,6 +34,7 @@ import {
   $,
   FILTER_OPS,
   clamp,
+  esc,
   filterDD,
   hasActiveFilter,
   invalidateFormulaCache,

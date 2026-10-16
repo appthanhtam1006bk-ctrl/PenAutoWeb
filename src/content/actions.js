@@ -321,7 +321,7 @@
       try {
         re = new RegExp(textMatch);
       } catch (e) {
-        throw new Error(`preCondition: regex textMatch không hợp lệ "${textMatch}" — ${e.message}`);
+        throw new Error(`preCondition: regex textMatch không hợp lệ "${textMatch}" — ${e.message}`, { cause: e });
       }
       if (!re.test(text)) {
         throw new Error(

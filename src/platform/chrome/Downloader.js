@@ -191,7 +191,7 @@ export async function downloadBase64(base64, filename, mime) {
         saveAs: false
       });
     } catch (e) {
-      throw new Error(`downloadBase64 (data URL) thất bại: ${e.message}`);
+      throw new Error(`downloadBase64 (data URL) thất bại: ${e.message}`, { cause: e });
     }
   }
 
@@ -241,7 +241,7 @@ export async function downloadBase64(base64, filename, mime) {
     // Revoke ngay nếu không start được
     askOffscreen({ target: "offscreen", type: "revoke-blob-url", url: blobUrl }, 2000)
       .catch(() => {});
-    throw new Error(`downloadBase64 (blob URL) thất bại: ${e.message}`);
+    throw new Error(`downloadBase64 (blob URL) thất bại: ${e.message}`, { cause: e });
   }
 }
 

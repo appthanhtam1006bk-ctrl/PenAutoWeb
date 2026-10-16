@@ -17,5 +17,10 @@ jobs:
         run: node tools/check-all.mjs
       - name: Smoke UI (DOM stub)
         run: node tools/smoke-ui.mjs
+      - name: ESLint
+        run: npx eslint .
+      - name: Type-check (informational)
+        run: npx tsc -p tsconfig.json
+        continue-on-error: true
       - name: Bộ test đơn vị
         run: node --test "tests/**/*.test.mjs"

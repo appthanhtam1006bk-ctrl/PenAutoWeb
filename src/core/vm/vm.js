@@ -3827,7 +3827,7 @@ export class VM {
         }
       }
     } catch (e) {
-      throw new Error(`eval data lỗi: ${e.message}`);
+      throw new Error(`eval data lỗi: ${e.message}`, { cause: e });
     }
 
     const isDryRun = bind.dryRun || advanced.dryRunAll;

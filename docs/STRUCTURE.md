@@ -122,11 +122,15 @@
     smoke-ui.mjs           nạp đồ thị Sheet IDE dưới DOM stub
     logging-allowlist.json allowlist console.* theo file (ratchet)
 
-  .github/workflows/ci.yml  CI: check-all + test (GitHub Actions)
+  .github/workflows/ci.yml  CI: check-all + smoke + eslint + tsc + test
   .gitignore · .gitattributes  Git: bỏ file rác · thống nhất LF
+  eslint.config.js          ESLint 10 flat config (npm run lint — gate 0 error)
+  tsconfig.json             TypeScript checkJs (npm run typecheck — informational)
+  package.json (devDeps)    ESLint · TypeScript (dev/CI) — runtime vẫn zero-dep
 
   docs/
     STRUCTURE.md           File này (cấu trúc dự án)
+    CONTRIBUTING.md        Quy trình Git + lint/typecheck + bump/CHANGELOG
     CONVENTIONS.md         Nested/migrate/đặt tên/signal/routing
     API_CONTRACTS.md       IWeb/MSG/panel-registry/logger/VM-dispatcher
     STANDARDS.md           Chuẩn tổng hợp (chuẩn hóa v3.20.7)

@@ -5,7 +5,8 @@
 
 ## 1. Yêu cầu
 - **Node 24+** (chỉ cho tooling/test). Runtime extension: **zero-dependency**.
-- Không có build step: nạp thư mục làm **unpacked extension** là chạy.
+- Lần đầu: `npm install` (cài **devDependencies**: ESLint · TypeScript) — chỉ
+  cho dev/CI, KHÔNG ảnh hưởng bản ship. Không có build step.
 
 ## 2. Nhánh & commit
 - Nhánh chính: `main` (hoặc `master`). Làm việc qua nhánh phụ: `feat/…`,
@@ -22,11 +23,15 @@
 
 ## 3. Trước khi commit — bắt buộc xanh
 ```bash
-npm run verify      # check-all (gate) + toàn bộ test
+npm install         # lần đầu (devDependencies)
+npm run verify      # check-all + smoke-ui + eslint + toàn bộ test
 ```
-- `check-all` gồm: syntax · imports · cycles · limits · logging ·
+- `check-all` gồm: syntax · imports · cycles · limits · logging · headers ·
   **war** (web_accessible_resources) · **version** (đồng bộ 6 nơi).
-- Thêm/sửa UI: chạy thêm `npm run smoke`.
+- `npm run lint` — **gate**: phải **0 error** (warning = backlog ratchet,
+  không chặn; ưu tiên dọn dần `no-unused-vars` import thừa).
+- `npm run typecheck` — **informational** (baseline lỗi JSDoc chưa xử lý,
+  không chặn; mục tiêu ratchet sau).
 
 ## 4. Thêm module UI mới
 1. Đặt file trong `src/ui/` (hoặc `src/ui/panels/`).

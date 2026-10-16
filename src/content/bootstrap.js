@@ -86,7 +86,7 @@
       if (r && typeof r.then === "function") return await r;
       return r;
     } catch (e) {
-      throw new Error("evalJS: " + e.message);
+      throw new Error("evalJS: " + e.message, { cause: e });
     }
   }
 

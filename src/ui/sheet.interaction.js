@@ -40,6 +40,7 @@ import {
   computeCell,
   ctxMenu,
   esc,
+  FN_DESCRIPTIONS,
   fbValue,
   fillHandle,
   findColByX,

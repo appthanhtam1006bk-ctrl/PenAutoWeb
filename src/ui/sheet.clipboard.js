@@ -43,6 +43,7 @@ import {
 import {
   getAllRanges,
   getSelectionRange,
+  normRange,
   render
 } from "./sheet.render.js";
 import {

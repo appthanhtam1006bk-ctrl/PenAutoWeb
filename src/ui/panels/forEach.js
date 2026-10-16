@@ -777,7 +777,7 @@ function bindModeSelector(root, b, ctx) {
 // ============================================================
 // BIND — field commit chung (dùng cho cả 4 mode)
 // ============================================================
-function bindFieldCommits(root, b, mode, fieldNames) {
+function bindFieldCommits(root, b, ctx, mode, fieldNames) {
   const sub = getSub(b, mode);
   root.querySelectorAll("[data-fe-field]").forEach(el => {
     const field = el.dataset.feField;
@@ -827,14 +827,14 @@ function refreshAsHint(root, newName) {
 // BIND — MODE ARRAY
 // ============================================================
 function bindArrayMode(root, b, ctx) {
-  bindFieldCommits(root, b, "array", ["list", "as", "indexAs", "filter", "limit", "reverse"]);
+  bindFieldCommits(root, b, ctx, "array", ["list", "as", "indexAs", "filter", "limit", "reverse"]);
 }
 
 // ============================================================
 // BIND — MODE OBJECT
 // ============================================================
 function bindObjectMode(root, b, ctx) {
-  bindFieldCommits(root, b, "object", ["expr", "keyAs", "valueAs"]);
+  bindFieldCommits(root, b, ctx, "object", ["expr", "keyAs", "valueAs"]);
   // Khi đổi keyAs/valueAs → re-render để cập nhật hint box
   const keyAsInput = root.querySelector('[data-fe-field="keyAs"]');
   const valueAsInput = root.querySelector('[data-fe-field="valueAs"]');
@@ -852,7 +852,7 @@ function bindObjectMode(root, b, ctx) {
 // BIND — MODE RANGE
 // ============================================================
 function bindRangeMode(root, b, ctx) {
-  bindFieldCommits(root, b, "range", ["from", "to", "step", "as"]);
+  bindFieldCommits(root, b, ctx, "range", ["from", "to", "step", "as"]);
   // Đổi as → re-render để cập nhật hint box
   const asInput = root.querySelector('[data-fe-field="as"]');
   if (asInput) {
@@ -868,7 +868,7 @@ function bindRangeMode(root, b, ctx) {
 // BIND — MODE TIMES
 // ============================================================
 function bindTimesMode(root, b, ctx) {
-  bindFieldCommits(root, b, "times", ["count", "as"]);
+  bindFieldCommits(root, b, ctx, "times", ["count", "as"]);
   const asInput = root.querySelector('[data-fe-field="as"]');
   if (asInput) {
     asInput.addEventListener("blur", () => {

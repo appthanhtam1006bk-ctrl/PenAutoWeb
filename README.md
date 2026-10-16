@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.30.0
+Phiên bản: 3.30.1
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,22 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.30.1] — ESLint + TypeScript (dev) & sửa bug no-undef do refactor
+  ────────────────────────────────────────────────────────────────────
+
+    · DEV TOOLING: ESLint 10 (flat config) + TypeScript 7 → devDependencies
+      (không ảnh hưởng runtime zero-dep). `npm run lint` = gate 0 error;
+      `npm run typecheck` = informational (baseline ~802 lỗi JSDoc).
+      verify += eslint; CI thêm ESLint (gate) + tsc (continue-on-error).
+    · FIX bug thật do ESLint `no-undef` bắt (import bỏ sót khi tách sheet.js):
+      sheet.clipboard.js thiếu `normRange` · sheet.filtersort.js thiếu `esc` ·
+      sheet.interaction.js thiếu `FN_DESCRIPTIONS` · panels/forEach.js thiếu
+      tham số `ctx` · formula.js `c2` = NaN khi range rỗng (đã sửa).
+    · Thêm `{ cause }` cho 5 chỗ throw trong catch (actions/bootstrap/vm/
+      Downloader).
+    · check-all PASS · eslint 0 error · 348/348 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.30.0] — Git + tự động hoá cấu hình (version & web_accessible_resources)
   ────────────────────────────────────────────────────────────────────
 
@@ -1231,31 +1247,24 @@ MỤC LỤC
       override màu cho theme Sáng (body.theme-light / [data-theme="light"]).
     · +3 test. check-all PASS · 348/348 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.29.1] — IDE: Save lên QAT + bỏ card "Giao diện" ở Cài đặt
-  ────────────────────────────────────────────────────────────────────
-
-    · Đưa nút Save (#edSave) lên QAT cạnh nút Theme (Save trước Theme) —
-      đồng bộ Designer; bỏ Save khỏi editor-toolbar.
-    · Tab Cài đặt: xóa card "Giao diện" (Theme + Mật độ) — chỉ còn
-      "Cấu hình chung" + "Thông tin"; gỡ #setTheme/#setDensity khỏi HTML + JS.
-    · +1 test. check-all PASS · 346/346 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.29.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.29.1) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)
 ================================================================================
 
-  Chạy toàn bộ test (zero-dependency, dùng node:test có sẵn, Node 18+):
+  Chạy toàn bộ test (dùng node:test có sẵn, Node 18+):
 
     node --test "tests/**/*.test.mjs"
 
-  Tooling chuẩn hóa (zero-dep, xem docs/STANDARDS.md · docs/DEFINITION_OF_DONE.md ·
-    docs/RELEASE_CADENCE.md):
-    node tools/check-all.mjs     — syntax · imports · cycles · limits · logging (gate) + headers
+  Tooling chuẩn hóa (xem docs/STANDARDS.md · docs/DEFINITION_OF_DONE.md ·
+    docs/RELEASE_CADENCE.md · docs/CONTRIBUTING.md):
+    node tools/check-all.mjs     — syntax · imports · cycles · limits · logging · headers · war · version (gate)
     node tools/smoke-ui.mjs      — nạp đồ thị Sheet IDE dưới DOM stub
-  (hoặc: npm run check · npm run smoke · npm test — package.json chỉ có scripts)
+    npm run lint                 — ESLint (gate: 0 error; warning = backlog)
+    npm run typecheck            — tsc (informational, baseline JSDoc)
+  (npm install cho dev tooling — runtime extension vẫn zero-dependency.
+   Hoặc: npm run check · npm run smoke · npm test · npm run verify.)
 
   Khung tests/ mirror src/ — 1 file test cho 1 module:
     blockDefs.migrate/compile · designer.core/store/log.format/panels ·

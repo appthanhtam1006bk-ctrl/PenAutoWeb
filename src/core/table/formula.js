@@ -1071,7 +1071,7 @@ FN.ARRAY_CONSTRAIN = (args, ctx) => {
   for (let r = 0; r < Math.min(rows, data.length); r++) {
     out.push(data[r].slice(0, cols));
   }
-  const c2 = out[0]?.length - 1 ?? 0;
+  const c2 = (out[0]?.length ?? 0) - 1;
   return { __range: true, sheet: null, r1: 0, c1: 0, r2: out.length - 1, c2, __data: out };
 };
 
