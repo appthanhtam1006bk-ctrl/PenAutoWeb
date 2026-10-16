@@ -24,7 +24,7 @@ import { LIMITS } from "../../shared/constants.js";
 // ============================================================
 export class ChromeStorage extends IStorage {
   /**
-   * @param {object} [opts]
+   * @param {Object<string, any>} [opts]
    *   · logger?: Logger
    *   · batchMs?: number — debounce queue (default LIMITS.STORAGE_BATCH_MS)
    */

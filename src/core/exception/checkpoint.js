@@ -21,7 +21,7 @@ const FORMAT_VERSION    = 2;
 export class Checkpoint {
   /**
    * @param {IStorage} storage
-   * @param {object} [opts]
+   * @param {Object<string, any>} [opts]
    *   · debounceMs?: number
    *   · batchSize?: number
    *   · lruSize?: number

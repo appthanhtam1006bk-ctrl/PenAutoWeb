@@ -10,7 +10,7 @@
 //   · Giữ 100% tương thích scenario JSON + checkpoint format cũ
 // ============================================================
 
-export const VERSION       = "3.34.0";
+export const VERSION       = "3.34.1";
 export const TOOL_NAME     = "PenAutoWeb";
 export const SCHEMA_ID     = "penautoweb/1.0";
 export const SCHEMA_VERSION = "1.0";
@@ -77,7 +77,11 @@ export const LIMITS = Object.freeze({
 
   // ─── Net ───
   NET_DEFAULT_TIMEOUT_MS: 30000,
-  NET_MAX_LISTENERS:      50
+  NET_MAX_LISTENERS:      50,
+
+  // ─── Storage ───
+  STORAGE_BATCH_MS:       200,       // debounce batch non-critical writes (ChromeStorage.queueSet)
+  STORAGE_WRITE_LRU:      100
 });
 
 // ============================================================

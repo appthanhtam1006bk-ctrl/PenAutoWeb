@@ -836,8 +836,8 @@ export const notify = {
    *
    * @param {string} kind       — "ok" | "warn" | "error" | "info" | "busy"
    * @param {string} title      — Tiêu đề ngắn (có thể null)
-   * @param {string} [message]  — Nội dung chi tiết (có thể null)
-   * @param {object} [opts]     — Tùy chọn:
+   * @param {string} [message]  - Nội dung chi tiết (có thể null)
+   * @param {Object<string, any>} [opts]     - Tùy chọn:
    *     · duration?: number     — ms, override default (0 = không tự đóng)
    *     · id?: string           — dedup key (toast cũ cùng id sẽ bị thay)
    *     · icon?: string         — icon override
@@ -859,7 +859,7 @@ export const notify = {
     /**
      * @param {string} kind      — "warn" | "error" | "info"
      * @param {string} message   — Nội dung
-     * @param {object} [opts]
+     * @param {Object<string, any>} [opts]
      *     · id?: string
      *     · icon?: string
      *     · dismissible?: boolean (default true)

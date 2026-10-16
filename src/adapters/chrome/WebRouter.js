@@ -26,7 +26,7 @@ import { RpaError, ErrCode } from "../../core/exception/errors.js";
 // ============================================================
 export class WebRouter extends IWeb {
   /**
-   * @param {object} opts
+   * @param {Object<string, any>} opts
    *   · tabId: number
    *   · logger?: Logger
    *   · cdpFailThreshold?: number — số failure liên tiếp để disable CDP

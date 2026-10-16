@@ -108,7 +108,7 @@ function formatTable(rows) {
 export class Logger {
   /**
    * @param {string} [level="info"]
-   * @param {object} [opts]
+   * @param {Object<string, any>} [opts]
    *   · max?: number — buffer size (default LIMITS.LOG_BUF_SIZE)
    *   · batchInterval?: number — ms (default LIMITS.LOG_BATCH_INTERVAL)
    *   · consoleEcho?: boolean — in ra console (default true)

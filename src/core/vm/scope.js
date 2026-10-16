@@ -67,8 +67,8 @@ function safeClone(v, partial) {
 export class Scope {
   /**
    * @param {Scope|null} [parent]
-   * @param {object} [initial]
-   * @param {object} [opts] — { internal?: boolean }
+   * @param {Object<string, any>} [initial]
+   * @param {Object<string, any>} [opts] - { internal?: boolean }
    */
   constructor(parent = null, initial = {}, opts = {}) {
     this.parent = parent;
@@ -129,7 +129,7 @@ export class Scope {
   // SNAPSHOT
   // ============================================================
   /**
-   * @param {object} [opts]
+   * @param {Object<string, any>} [opts]
    *   · partial?: boolean — skip non-serializable (DOM/function/class)
    *     → dùng cho checkpoint (mặc định false = giữ ref, backward-compat)
    *   · lazy?: boolean — trả về Proxy resolve on-access

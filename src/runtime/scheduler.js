@@ -23,13 +23,12 @@ import { RpaError, ErrCode, isRpaError } from "../core/exception/errors.js";
 // ============================================================
 export class Scheduler {
   /**
-   * @param {object} opts
-   * @param {object}   opts.adapters          — { web, net }
-   * @param {object}   opts.logger            — Logger
-   * @param {object}   opts.storage           — IStorage (ChromeStorage / MemoryStorage)
-   * @param {function} opts.onEvent           — broadcast event ra UI
-   * @param {function} opts.onWorkbookChange  — persist workbook khi table ghi
-   *                                            signature: ({flowId, scenarioId, blockId, workbook}) => Promise
+   * @param {Object<string, any>} opts
+   *   · adapters: { web, net }
+   *   · logger: Logger
+   *   · storage: IStorage (ChromeStorage / MemoryStorage)
+   *   · onEvent: function(e) — broadcast event ra UI
+   *   · onWorkbookChange: function({flowId, scenarioId, blockId, workbook}) => Promise
    */
   constructor({ adapters, logger, storage, onEvent, onWorkbookChange }) {
     this.adapters = adapters;
@@ -155,8 +154,8 @@ export class Scheduler {
   // ============================================================
   /**
    * @param {string} scenarioId — id đã register
-   * @param {object} inputs
-   * @param {object} [opts]
+   * @param {Object<string, any>} inputs
+   * @param {Object<string, any>} [opts]
    *   · flowId?
    *   · resumeFromFlowId?
    *   · resumeFromCheckpoint? { stepIndex, scope }

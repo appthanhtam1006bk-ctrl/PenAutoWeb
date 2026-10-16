@@ -33,8 +33,8 @@ export class ChromeWeb extends IWeb {
   // ============================================================
   /**
    * @param {string} cmd
-   * @param {object} [args]
-   * @param {object} [opt] — { timeout?: number, signal?: AbortSignal }
+   * @param {Object<string, any>} [args]
+   * @param {Object<string, any>} [opt] - { timeout?: number, signal?: AbortSignal }
    */
   async _send(cmd, args = {}, opt = {}) {
     const timeoutMs = Number.isFinite(opt.timeout) && opt.timeout > 0

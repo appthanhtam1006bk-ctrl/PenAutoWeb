@@ -26,10 +26,10 @@ import { MSG, k } from "../../shared/constants.js";
  * Message khác (vault, sheet, waitNet, screenshot, cs.ready, file)
  * do listener riêng trong background.js xử lý — bridge KHÔNG đụng vào.
  *
- * @param {object} scheduler — Scheduler instance
- * @param {object} logger    — Logger
- * @param {object} storage   — IStorage
- * @param {object} hooks     — { refreshActiveTab, setActiveTab, scheduleKeepAlive? }
+ * @param {Object<string, any>} scheduler — Scheduler instance
+ * @param {Object<string, any>} logger    — Logger
+ * @param {Object<string, any>} storage   — IStorage
+ * @param {Object<string, any>} hooks     — { refreshActiveTab, setActiveTab, scheduleKeepAlive? }
  */
 export function bindUIHandlers(scheduler, logger, storage, hooks = {}) {
   const CORE = new Set([

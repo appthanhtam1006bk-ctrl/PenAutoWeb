@@ -60,7 +60,7 @@ export class RpaError extends Error {
   /**
    * @param {string} code — ErrCode.*
    * @param {string} message
-   * @param {object} [meta] — metadata tự do
+   * @param {Object<string, any>} [meta] - metadata tự do
    *   · retryable?: boolean — override auto-detect
    *   · fatal?: boolean — override auto-detect
    *   · cause?: Error — error gốc (nếu wrap)

@@ -71,6 +71,11 @@ describe('ChromeStorage', () => {
     assert.equal(store.get('k3'), 3);
   });
 
+  it('batchMs mặc định = LIMITS.STORAGE_BATCH_MS (200)', () => {
+    const s = new ChromeStorage();
+    assert.equal(s.batchMs, 200); // hồi quy: trước thiếu LIMITS.STORAGE_BATCH_MS → batchMs undefined
+  });
+
   it('tx passthrough', async () => {
     store.clear();
     const s = new ChromeStorage();

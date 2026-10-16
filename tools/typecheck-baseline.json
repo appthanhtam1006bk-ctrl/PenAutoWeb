@@ -1,4 +1,4 @@
 {
-  "errors": 800,
-  "_note": "Ratchet typecheck — số lỗi JSDoc tối đa cho phép (chỉ giảm, không tăng). Cập nhật bằng: node tools/check-types.mjs --update"
+  "errors": 624,
+  "_note": "Ratchet typecheck — số lỗi JSDoc tối đa cho phép (chỉ giảm, không tăng). Lowered 800 -> 624 (v3.34.1): {object}->Object<string,any>, globals .d.ts, interface @returns, TS1127/scheduler. Cập nhật bằng: node tools/check-types.mjs --update"
 }

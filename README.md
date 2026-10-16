@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.34.0
+Phiên bản: 3.34.1
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,17 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.34.1] — Hạ baseline typecheck 800 → 624 + sửa latent (STORAGE_BATCH_MS)
+  ────────────────────────────────────────────────────────────────────
+
+    · TYPE/JSDOC giảm lỗi 800 → 624: `{object}`→`Object<string, any>` (opts) ·
+      ambient `src/paw-globals.d.ts` (window.*) · interface `@returns
+      {Promise<any>}` (hết TS2416) · sửa TS1127/scheduler. Baseline = 624.
+    · FIX latent: thêm `LIMITS.STORAGE_BATCH_MS` (thiếu → batchMs undefined →
+      flush ngay); +test. REFACTOR: `sheet.io.js walk()` trả boolean.
+    · check-all PASS · check-types OK (624) · eslint 0 error · 787/787 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.34.0] — Smoke Chrome thật mở rộng + WAR = 0
   ────────────────────────────────────────────────────────────────────
 
@@ -1223,20 +1234,10 @@ MỤC LỤC
 
     · WAR: 83 → **1 mục** (offscreen.html). Xác nhận bằng Chromium thật:
       content script · Designer · executeScript KHÔNG cần WAR.
-    · TOOL `tools/smoke-chrome.mjs` (`npm run smoke:chrome`): nạp unpacked
-      extension trên Chrome/Chromium thật, kiểm content script (isolated world)
-      · Designer page · executeScript.
+    · TOOL `tools/smoke-chrome.mjs` (`npm run smoke:chrome`).
     · check-all PASS · eslint 0 error · 786/786 xanh · smoke:chrome PASS.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.32.2] — Ratchet typecheck (gate) + mở rộng quét "NaN"
-  ────────────────────────────────────────────────────────────────────
-
-    · TOOL `tools/check-types.mjs`: chặn nếu số lỗi type TĂNG quá baseline (800).
-      Nối vào typecheck/verify/CI. TEST: quét tab Biến + Thông tin không "NaN".
-    · check-all PASS · eslint 0 error · 786/786 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.32.1) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.32.2) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

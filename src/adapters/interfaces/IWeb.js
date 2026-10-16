@@ -19,17 +19,25 @@ export class IWeb {
   // ============================================================
   // NAVIGATION
   // ============================================================
+  /** @returns {Promise<any>} */
   async navigate(url, opt) { throw new Error("IWeb.navigate chưa cài"); }
 
   // ============================================================
   // ELEMENT INTERACTION
   // ============================================================
+  /** @returns {Promise<any>} */
   async click(selector, opt) { throw new Error("IWeb.click chưa cài"); }
+  /** @returns {Promise<any>} */
   async input(selector, value, opt) { throw new Error("IWeb.input chưa cài"); }
+  /** @returns {Promise<any>} */
   async select(selector, value, opt) { throw new Error("IWeb.select chưa cài"); }
+  /** @returns {Promise<any>} */
   async check(selector, value, opt) { throw new Error("IWeb.check chưa cài"); }
+  /** @returns {Promise<any>} */
   async hover(selector, opt) { throw new Error("IWeb.hover chưa cài"); }
+  /** @returns {Promise<any>} */
   async scroll(selector, opt) { throw new Error("IWeb.scroll chưa cài"); }
+  /** @returns {Promise<any>} */
   async upload(selector, path, opt) { throw new Error("IWeb.upload chưa cài"); }
 
   // ============================================================
@@ -38,32 +46,39 @@ export class IWeb {
   /**
    * Chờ theo mode — dispatch nội bộ đến method tương ứng.
    *
-   * @param {object} args — { mode, ...mode-specific fields, timeout }
+   * @param {Object<string, any>} args — { mode, ...mode-specific fields, timeout }
    *   · mode="element" → { selector, index?, state? }
    *   · mode="nav"     → { waitUntil? }
    *   · mode="net"     → { urlPattern, method?, statusCode? }
    *   · mode="any"     → { selectors[], strategy?, interval?, ... }
-   * @param {object} [opt] — { trusted?, timeout? }
+   * @param {Object<string, any>} [opt] - { trusted?, timeout? }
    * @returns {Promise<*>}
    */
+  /** @returns {Promise<any>} */
   async wait(args, opt) { throw new Error("IWeb.wait chưa cài"); }
 
   // ============================================================
   // LEGACY WAIT METHODS (backward compat v3.12)
   // ============================================================
+  /** @returns {Promise<any>} */
   async waitFor(selector, opt) { throw new Error("IWeb.waitFor chưa cài"); }
+  /** @returns {Promise<any>} */
   async waitNav(opt) { throw new Error("IWeb.waitNav chưa cài"); }
+  /** @returns {Promise<any>} */
   async waitNet(pattern, opt) { throw new Error("IWeb.waitNet chưa cài"); }
+  /** @returns {Promise<any>} */
   async waitAny(args, opt) { throw new Error("IWeb.waitAny chưa cài"); }
 
   // ============================================================
   // EXTRACT
   // ============================================================
+  /** @returns {Promise<any>} */
   async extract(selector, opt) { throw new Error("IWeb.extract chưa cài"); }
 
   // ============================================================
   // OUTPUT
   // ============================================================
+  /** @returns {Promise<any>} */
   async screenshot(opt) { throw new Error("IWeb.screenshot chưa cài"); }
 
   // ============================================================
@@ -83,7 +98,7 @@ export class IWeb {
    *   · custom  — blocking, N nút (≤5) + input optional
    *               → return { button, index, value? } | null
    *
-   * @param {object} opt
+   * @param {Object<string, any>} opt
    *   Shared:
    *     · mode          — "notify" | "alert" | "confirm" | "prompt" | "custom"
    *     · surface       — "page" (v1 chỉ support page)
@@ -107,5 +122,6 @@ export class IWeb {
    *   · E_USER      — mode không hợp lệ / tham số sai
    *   · E_INTERNAL  — lỗi render overlay
    */
+  /** @returns {Promise<any>} */
   async dialog(opt) { throw new Error("IWeb.dialog chưa cài"); }
 }

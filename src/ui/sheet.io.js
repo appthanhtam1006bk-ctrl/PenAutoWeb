@@ -65,19 +65,20 @@ async function loadEditingSession() {
         for (const st of steps || []) {
             if (st.type === "table" && st.__blockId === qsBlockId) {
                 wb = st.workbook;
-                return;
+                return true;
             }
             for (const sub of ["then", "else", "do", "finally"]) {
-                if (Array.isArray(st[sub]) && walk(st[sub])) return;
+                if (Array.isArray(st[sub]) && walk(st[sub])) return true;
             }
-            if (st.catch && Array.isArray(st.catch.do) && walk(st.catch.do)) return;
+            if (st.catch && Array.isArray(st.catch.do) && walk(st.catch.do)) return true;
             if (Array.isArray(st.cases)) {
-                for (const c of st.cases) if (Array.isArray(c.do) && walk(c.do)) return;
+                for (const c of st.cases) if (Array.isArray(c.do) && walk(c.do)) return true;
             }
             if (Array.isArray(st.branches)) {
-                for (const b of st.branches) if (Array.isArray(b.do) && walk(b.do)) return;
+                for (const b of st.branches) if (Array.isArray(b.do) && walk(b.do)) return true;
             }
         }
+        return false;
     };
     walk(sc.steps || []);
     if (!wb) return false;
@@ -138,15 +139,16 @@ async function reloadFromScenario() {
         let wb = null;
         const walk = (steps) => {
             for (const st of steps || []) {
-                if (st.type === "table" && st.__blockId === state.blockId) { wb = st.workbook; return; }
+                if (st.type === "table" && st.__blockId === state.blockId) { wb = st.workbook; return true; }
                 for (const sub of ["then", "else", "do", "finally"]) {
-                    if (Array.isArray(st[sub]) && walk(st[sub])) return;
+                    if (Array.isArray(st[sub]) && walk(st[sub])) return true;
                 }
-                if (st.catch && Array.isArray(st.catch.do) && walk(st.catch.do)) return;
+                if (st.catch && Array.isArray(st.catch.do) && walk(st.catch.do)) return true;
                 if (Array.isArray(st.cases)) {
-                    for (const c of st.cases) if (Array.isArray(c.do) && walk(c.do)) return;
+                    for (const c of st.cases) if (Array.isArray(c.do) && walk(c.do)) return true;
                 }
             }
+            return false;
         };
         walk(sc.steps || []);
         if (!wb) {

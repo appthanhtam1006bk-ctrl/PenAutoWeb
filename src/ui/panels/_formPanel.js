@@ -33,8 +33,8 @@ export function makeFormPanel(type) {
   return {
     /**
      * Render form HTML.
-     * @param {object} b   — block object
-     * @param {object} ctx — panel context
+     * @param {Object<string, any>} b   — block object
+     * @param {Object<string, any>} ctx — panel context
      * @returns {string}
      */
     render(b, ctx) {
@@ -44,8 +44,8 @@ export function makeFormPanel(type) {
     /**
      * Bind events sau khi HTML đã vào DOM.
      * Tự tìm root container `#pdFields` để bind.
-     * @param {object} b   — block object
-     * @param {object} ctx — panel context
+     * @param {Object<string, any>} b   — block object
+     * @param {Object<string, any>} ctx — panel context
      */
     bind(b, ctx) {
       const root = document.getElementById("pdFields");

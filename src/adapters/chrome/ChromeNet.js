@@ -17,7 +17,7 @@ import { RpaError, ErrCode } from "../../core/exception/errors.js";
 
 export class ChromeNet extends INet {
   /**
-   * @param {object} [opts]
+   * @param {Object<string, any>} [opts]
    *   · logger?: Logger
    *   · defaultTimeout?: number — ms (mặc định LIMITS.NET_DEFAULT_TIMEOUT_MS)
    */
@@ -33,7 +33,7 @@ export class ChromeNet extends INet {
   // REQUEST — fetch với AbortController timeout
   // ============================================================
   /**
-   * @param {object} opts
+   * @param {Object<string, any>} opts
    *   · url          — string (bắt buộc)
    *   · method?      — "GET" | "POST" | ... (default "GET")
    *   · headers?     — object
@@ -132,7 +132,7 @@ export class ChromeNet extends INet {
 
   /**
    * @param {string} pattern — regex URL pattern
-   * @param {object} [opt]
+   * @param {Object<string, any>} [opt]
    *   · method?      — "any" | "GET" | "POST" | ...
    *   · statusCode?  — regex string
    *   · timeout?     — ms

@@ -123,8 +123,8 @@ export class CDP {
   // ============================================================
   /**
    * @param {string} method — CDP method (Runtime.evaluate, Page.navigate…)
-   * @param {object} [params]
-   * @param {object} [opts] — { timeout?: number }
+   * @param {Object<string, any>} [params]
+   * @param {Object<string, any>} [opts] - { timeout?: number }
    */
   async send(method, params = {}, opts = {}) {
     await this.attach();

@@ -4,51 +4,48 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.32.1) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.32.2) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.34.1] — Hạ baseline typecheck 800 → 624 + sửa latent (STORAGE_BATCH_MS)
+================================================================================
+
+TYPE/JSDOC · giảm lỗi type 800 → 624 (−22%)
+  · `{object}`/`{Object}` → `Object<string, any>` cho opts/opt (38 token, 16
+    file) — trước đây `opts.x` báo "không tồn tại trên type object".
+  · Ambient `src/paw-globals.d.ts`: bổ sung `window.__PenAutoWeb`, `__PAW_*`,
+    index signature string+symbol → hết lỗi `window.*` (content script).
+  · Interface base (`IWeb/INet/IStorage/IData`) thêm `@returns {Promise<any>}`
+    cho method `throw …chưa cài` → sửa hết TS2416 (impl trả boolean/object).
+  · Sửa TS1127 (dấu `—` U+2014 trên dòng `@param`) + JSDoc scheduler.
+  · Baseline ratchet cập nhật: `tools/typecheck-baseline.json` = 624.
+
+FIX latent · `LIMITS.STORAGE_BATCH_MS` bị THIẾU
+  · `ChromeStorage` đọc `LIMITS.STORAGE_BATCH_MS` nhưng constants không có →
+    `batchMs = undefined` ⇒ `setTimeout(..., undefined)` = flush ngay (mất
+    debounce 200ms). Đã thêm hằng `STORAGE_BATCH_MS: 200` + test hồi quy.
+
+REFACTOR · `sheet.io.js` — `walk()` trả `void` nhưng dùng như boolean (TS1345);
+  nay trả `true/false` (đúng ngữ nghĩa + sớm dừng).
+
+XÁC MINH: check-all PASS · smoke-ui PASS · check-types OK (624 = baseline) ·
+eslint 0 error · 787/787 test.
 
 ================================================================================
 [3.34.0] — Smoke Chrome thật mở rộng (debugger/offscreen/webRequest/SW) + WAR = 0
 ================================================================================
 
-FEATURE · tools/smoke-chrome.mjs — phủ thêm các đường THẬT
-  · Thêm kiểm tra qua CDP (Service Worker): **chrome.debugger** attach/sendCommand/
-    detach (nền tảng CDP adapter) · **offscreen.createDocument** ·
-    **chrome.webRequest** · **chrome.alarms / keep-alive** ·
-    **service-worker restart** (đóng SW rồi xác nhận tự khởi động lại).
-  · Mặc định chạy **headed** (đủ hơn); `--headless` để chạy nhanh.
-  · CORE phải PASS: extension load · content script · Designer · executeScript ·
-    debugger. offscreen/webRequest/alarms/swRestart là thông tin.
-
-FEATURE · web_accessible_resources: 1 → **0 (rỗng)**
-  · Xác nhận bằng Chromium thật: cả content script · extension page ·
-    executeScript · **offscreen** · **debugger** · **webRequest** đều KHÔNG cần
-    WAR (PASS với WAR = []).
-  · `tools/check-war.mjs`: `REQUIRED = []` (ràng buộc rỗng); nếu sau này có
-    luồng thật cần WAR → thêm vào REQUIRED rồi `--write`.
-
-DOCS · STRUCTURE · STANDARDS · RELEASE_CADENCE · TECH_DEBT (§5/§6/§9) · README.
-
-XÁC MINH: check-all PASS (check-war OK 0 mục) · smoke-ui PASS · check-types OK ·
-eslint 0 error · 786/786 test · `npm run smoke:chrome` PASS (debugger ok: 2 ·
-offscreen ok · webRequest ok · alarms ok: 1 · swRestart true).
+FEATURE · `smoke-chrome.mjs` phủ thêm: chrome.debugger · offscreen · webRequest
+  · alarms/keep-alive · SW restart. WAR: 1 → 0 (rỗng).
+XÁC MINH: check-all PASS · eslint 0 error · 786/786 · smoke:chrome PASS.
 
 ================================================================================
 [3.33.0] — Trim web_accessible_resources + smoke trên Chrome THẬT
 ================================================================================
 
-FEATURE · WAR 83 → 1 (xác nhận bằng Chromium thật) + tool `smoke-chrome.mjs`
-  (extension load · content script isolated world · Designer · executeScript).
-  check-war đổi sang chính sách tối thiểu. DOCS cập nhật.
-XÁC MINH: check-all PASS · eslint 0 error · 786/786 test · smoke:chrome PASS.
-
-================================================================================
-[3.32.2] — Ratchet typecheck (gate) + mở rộng quét "NaN"
-================================================================================
-
-TOOL · tools/check-types.mjs (ratchet, baseline 800) nối typecheck/verify/CI.
-  TEST: quét tab Biến + Thông tin không "NaN".
-XÁC MINH: check-all PASS · eslint 0 error · 786/786 test.
+FEATURE · WAR 83 → 1 (xác nhận Chromium thật) + tool `smoke-chrome.mjs`.
+XÁC MINH: check-all PASS · eslint 0 error · 786/786 · smoke:chrome PASS.
 
 ================================================================================
 END OF CHANGELOG

@@ -34,7 +34,7 @@ export function getFlowHistory() {
 // ============================================================
 export class RunContext {
   /**
-   * @param {object} opts
+   * @param {Object<string, any>} opts
    *   · flowId: string
    *   · scenarioId: string
    *   · inputs?: object

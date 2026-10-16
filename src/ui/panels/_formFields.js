@@ -31,8 +31,8 @@ function esc(s) {
  * Cấu trúc:
  *   [action fields] → [divider "Tùy chọn nâng cao"] → [advanced fields]
  *
- * @param {object} b   — block object (có .params + .type)
- * @param {object} ctx — panel context (không dùng ở đây nhưng giữ
+ * @param {Object<string, any>} b   — block object (có .params + .type)
+ * @param {Object<string, any>} ctx — panel context (không dùng ở đây nhưng giữ
  *                       cho API đồng nhất với master panel)
  * @returns {string}   — HTML string
  */
@@ -76,8 +76,8 @@ export function renderSimpleForm(b, ctx) {
  *   - .pf-btn-file → mở file picker
  *
  * @param {HTMLElement} root — container DOM (thường là #pdFields)
- * @param {object} b         — block object
- * @param {object} ctx       — panel context, cần có:
+ * @param {Object<string, any>} b         — block object
+ * @param {Object<string, any>} ctx       — panel context, cần có:
  *   · renderTable()      — refresh step table sau khi commit
  *   · renderPanel()      — refresh panel (cho file picker)
  *   · openFilePicker(accept, callback)

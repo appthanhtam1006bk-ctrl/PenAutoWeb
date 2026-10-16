@@ -19,10 +19,16 @@ Cập nhật: v3.31.0.
 ## 2. Type-check (ratchet)
 - `npm run typecheck` (`tools/check-types.mjs`) = **ratchet gate**: chạy
   `tsc --noEmit`, chặn nếu số lỗi type **tăng** quá baseline
-  (`tools/typecheck-baseline.json`, hiện 800). Không cần sửa hết JSDoc ngay.
+  (`tools/typecheck-baseline.json`, hiện **624**). Không cần sửa hết JSDoc ngay.
 - Cập nhật baseline khi có lý do: `node tools/check-types.mjs --update`.
-- Mục tiêu dài hạn: hạ dần baseline (chỉnh JSDoc interface/impl — vd
-  `IWeb.navigate` khai `Promise<void>` nhưng impl trả `Promise<boolean>`).
+- **Đã hạ 800 → 624 (v3.34.1)**: `{object}`→`Object<string, any>` cho opts/opt
+  (38 token/16 file) · ambient `src/paw-globals.d.ts` (`window.__PenAutoWeb`,
+  index string+symbol) · `@returns {Promise<any>}` cho method `throw` của
+  `IWeb/INet/IStorage/IData` (hết TS2416) · sửa TS1127 (em dash `@param`) +
+  JSDoc scheduler.
+- Còn lại chủ yếu **TS2339** (~580): DOM element (`Element.focus`, expando
+  `el._timer`), `msg: unknown` (background.js), object literal thiếu trường →
+  cần cast/typing DOM chi tiết (backlog; chỉ hạ khi có thời gian).
 
 ## 3. Lint backlog (warning, KHÔNG chặn)
 - Còn **~188 warning**; gate là **0 error**.
@@ -47,6 +53,10 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - Thiếu import khi tách sheet.js (`normRange`/`esc`/`FN_DESCRIPTIONS`/`ctx`) — v3.30.1.
 - `CDPWeb._runWaitAfterClick` crash khi navigate không có `waitAfter` — v3.31.4.
 - `try.js` `renderMultiCatchMode` template vỡ (backtick) → panel hiện "NaN" — v3.32.1.
+- `LIMITS.STORAGE_BATCH_MS` **thiếu** trong constants → `ChromeStorage.batchMs`
+  = `undefined` ⇒ `setTimeout(..., undefined)` = flush ngay, mất debounce 200ms
+  — v3.34.1 (thêm hằng + test hồi quy). `sheet.io.js` `walk()` trả `void` nhưng
+  dùng như boolean (TS1345) — nay trả `true/false` — v3.34.1.
 
 ## 5. Vùng chưa được test tự động (rủi ro cao nhất)
 - Đã có **smoke trên Chrome thật** (`npm run smoke:chrome`, zero-dep qua CDP):
@@ -72,7 +82,7 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - Git đã khởi tạo + CI workflow (`ci.yml`) nhưng **chưa đẩy lên remote** →
   CI chưa chạy thật; tag phát hành ở local.
 
-## 9. Độ phủ test (v3.34.0)
+## 9. Độ phủ test (v3.34.1)
 - Tổng: line ~67% · functions ~57%. Đã phủ tốt: control/exception/Sheet,
   formula, xlsx, transforms, depgraph, notify, render + **tương tác** panel,
   schema validation, scheduler, bridge, storage, WebRouter/ChromeNet/CDPWeb/CDP.
