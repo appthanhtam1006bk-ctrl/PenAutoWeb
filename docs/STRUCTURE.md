@@ -27,10 +27,12 @@
       expression/
         evaluator.js       🔥 Hot      Pratt parser + AST eval
       ir/
-        schema.js          🔥 Hot      Validation + STEP_TYPES
+        schema.js          🔥 Hot      Validation (validators + RE-EXPORT)
+        schema.constants.js ❄ Stable  VALID_* sets + STEP_TYPES (dữ liệu thuần)
       table/               ❄ Stable   Sheet engine (formula, xlsx, ...)
       vm/
         vm.js              🔥 Hot      Interpreter + dispatcher
+        vm.web.js          ❄ Stable   Cụm web-action (VM extends VMWeb)
         scope.js           ❄ Stable   Scope chain
         transforms.js      ❄ Stable   Transform chain
 

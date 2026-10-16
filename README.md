@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.39.0
+Phiên bản: 3.40.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,17 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.40.0] — Tách god-file #2: cụm web-action của VM → vm.web.js
+  ────────────────────────────────────────────────────────────────────
+
+    · REFACTOR `src/core/vm/vm.js` **3.969 → 3.307 dòng**: tách cụm web-action
+      (navigate/select/check/hover/scroll/upload/screenshot) ra
+      `src/core/vm/vm.web.js` (`class VMWeb`); `vm.js` dùng `VM extends VMWeb`
+      → `this` y như cũ, dispatcher không đổi (cụm không dùng helper module-level).
+    · Thêm `super()` (bắt buộc khi `extends`) + khai `adapters`/`logger` trên VMWeb.
+    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 873/873 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.39.0] — Tách god-file #1: dữ liệu schema → schema.constants.js
   ────────────────────────────────────────────────────────────────────
 
@@ -1225,19 +1236,7 @@ MỤC LỤC
     · COVERAGE `vm.js` **74.78% → 79.16%** lines (branches 84.1%); 846 → 873 test.
     · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 873/873 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.37.0] — Test lõi VM: web-action steps (mock adapter) — vm.js 54% → 75%
-  ────────────────────────────────────────────────────────────────────
-
-    · TEST `tests/vm.web.test.mjs` (53 test) chạy MỌI web-action step qua VM với
-      `adapters.web` MOCK → kiểm tra contract VM → adapter (navigate/click/input/
-      select/check/hover/scroll/upload/screenshot/extract/wait/dialog/log/sleep)
-      + lớp `runStepWithAdvanced` (`_condition`/`_retry`/`_timeout`/
-      `_continueOnError`/`step.error`/`abort`).
-    · COVERAGE `vm.js` **53.72% → 74.78%** lines (branches 81.5%); 793 → 846 test.
-    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 846/846 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.37.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.38.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)
