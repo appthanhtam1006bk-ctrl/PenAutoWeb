@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.51.0
+Phiên bản: 3.52.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,15 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.52.0] — Test panels/_formFields.js (renderSimpleForm)
+  ────────────────────────────────────────────────────────────────────
+
+    · TEST `tests/panels.formfields.test.mjs` (8 test): `renderSimpleForm`
+      (rỗng/type lạ/advanced fields/escape `< > &`/checkbox checked/divider) +
+      `bindSimpleFormEvents` (không ném trên DOM stub). 915 → **923 test**.
+    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 923/923 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.51.0] — Test analyzeVariables (mọi nhánh) + phát hiện `shadowed` rỗng
   ────────────────────────────────────────────────────────────────────
 
@@ -1227,19 +1236,7 @@ MỤC LỤC
       883 → **899 test**. (Ghi nhận: `flatten` không sinh row `end` cho block lá.)
     · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 899/899 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.49.0] — Hợp nhất 2 bản decompile (xoá trùng) — đóng §4c
-  ────────────────────────────────────────────────────────────────────
-
-    · REFACTOR `src/ui/blockDefs.compile.js` **1.106 → 152 dòng**: xoá nhánh
-      decompile **trùng** (29 hàm — trước chỉ tests dùng; prod dùng
-      `designer.core.decompile*`; xác định bằng call-graph). Repoint
-      `golden.test`/`blockDefs.compile.test` sang `designer.core`; **regenerate
-      golden fixtures** theo shape app (`containers:{}`) → golden giờ phủ đúng
-      đường decompile thật. Prod **không đổi hành vi**.
-    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 883/883 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.50.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.49.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)
