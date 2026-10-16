@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.31.1
+Phiên bản: 3.31.2
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,18 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.31.2] — Test transforms/depgraph/notify/panels — độ phủ tăng mạnh
+  ────────────────────────────────────────────────────────────────────
+
+    · TEST +89: transforms (22: 11 loại + entity + chain/lỗi) · depgraph (18:
+      cell/range/named theo bậc + range-level 1000 ô + invalidate/singleton) ·
+      notify (15: DOM stub + import tươi — toast/banner/progress/ESC/dedup/
+      actions) · panels (34: render+bind MỌI loại block → phủ 32 panel).
+    · COVERAGE: transforms 35→97 · depgraph 25→92 · notify 20→71. Toàn cục:
+      lines 50→63 · functions 29→51.
+    · check-all PASS · eslint 0 error · 571/571 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.31.1] — Test formula + xlsx (độ phủ cao) & sửa bug MEDIAN
   ────────────────────────────────────────────────────────────────────
 
@@ -1235,22 +1247,7 @@ MỤC LỤC
       lookup 30→54 · workbook 38→53; tổng functions 15.9→21.9.
     · check-all PASS · eslint 0 error · 417/417 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.30.3] — Dọn dead-code (đã xác minh) + tài liệu nợ kỹ thuật
-  ────────────────────────────────────────────────────────────────────
-
-    · Xoá 10 leftover chết (không đổi hành vi): vm.deepClone ·
-      actions.batchIsVisible/isCE×2/dlgEsc · CDPWeb.buildScrollIntoViewExpr +
-      parseModifiers (legacy) · designer.log.LOG_RENDER_BATCH_MS ·
-      input.getSeqObj · try.NUMERIC · if.tipMap. Warning 198 → 188.
-    · Thêm docs/TECH_DEBT.md: god-file · typecheck baseline (~800) · lint
-      backlog · mục "chưa nối dây" (bindSettingsSync, DIALOG_BUTTON_KINDS_VALID,
-      hasValidAs, KNOWN_CODES) · vùng chưa test (CDP/offscreen/SW)…
-    · check-all PASS · eslint 0 error · 348/348 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.30.2) xem git history / CHANGELOG.md.
-
-  Các phiên bản cũ hơn (≤ v3.30.2) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.30.3) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)
@@ -1271,10 +1268,11 @@ MỤC LỤC
 
   Khung tests/ mirror src/ — 1 file test cho 1 module:
     blockDefs.migrate/compile · designer.core/store/log.format/panels ·
-    panels.dom (DOM giả) · vm.wrap · vm.control (CHẠY scenario thật qua VM:
-    control/exception/data/Sheet) · table.formula · table.xlsx (round-trip) ·
-    schema · evaluator · state · checkpoint · errors · version
-    (+ helpers.mjs dùng chung).
+    panels.dom + panels.render (DOM giả; render MỌI loại block) · vm.wrap ·
+    vm.control (CHẠY scenario thật qua VM: control/exception/data/Sheet) ·
+    transforms · depgraph · table.formula · table.xlsx (round-trip) ·
+    notify (DOM stub) · schema · evaluator · state · checkpoint · errors ·
+    version (+ helpers.mjs dùng chung).
   Golden fixtures versioned ở tests/fixtures/ (flat/nested/legacy +
     expected): refactor thuần túy không được làm golden đỏ.
   Checklist thủ công trên Chrome thật: docs/RELEASE_CHECKLIST.md.
