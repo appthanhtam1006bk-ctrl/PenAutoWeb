@@ -19,8 +19,7 @@ jobs:
         run: node tools/smoke-ui.mjs
       - name: ESLint
         run: npx eslint .
-      - name: Type-check (informational)
-        run: npx tsc -p tsconfig.json
-        continue-on-error: true
+      - name: Type-check (ratchet)
+        run: node tools/check-types.mjs
       - name: Bộ test đơn vị
         run: node --test "tests/**/*.test.mjs"

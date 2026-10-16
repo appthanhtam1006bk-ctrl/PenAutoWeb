@@ -170,4 +170,21 @@ describe('panels — tương tác (bind + sự kiện)', () => {
     }
     assert.deepEqual(bad, []);
   });
+
+  it('tab Biến + Thông tin: KHÔNG có "NaN" trong DOM (template vỡ)', () => {
+    els.clear();
+    const blocks = ['set', 'if', 'forEach', 'table', 'call'].map((t) => bd.createBlock(t));
+    state.blocks = blocks;
+    state.selectedId = blocks[0].id;
+    state.meta = { id: 't.t', name: 'T', version: '1.0.0' };
+    state.workbook = { sheets: [{ name: 'S1', rows: 20, cols: 10, cells: { A1: 1 }, formats: {}, borders: {} }], activeSheet: 'S1', namedRanges: {} };
+    panels.renderPanel();
+    panels.renderVarsTab();
+    panels.renderConfigTab();
+    const bad = [];
+    for (const [id, el] of els) {
+      if (el && typeof el.innerHTML === 'string' && el.innerHTML.includes('NaN')) bad.push(id);
+    }
+    assert.deepEqual(bad, []);
+  });
 });

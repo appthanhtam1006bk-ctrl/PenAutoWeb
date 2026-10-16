@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.32.1
+Phiên bản: 3.32.2
 ================================================================================
 
 MỤC LỤC
@@ -1205,42 +1205,38 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.32.2] — Ratchet typecheck (gate) + mở rộng quét "NaN"
+  ────────────────────────────────────────────────────────────────────
+
+    · TOOL `tools/check-types.mjs`: chạy `tsc --noEmit`, chặn nếu số lỗi type
+      TĂNG quá baseline (`tools/typecheck-baseline.json`, hiện 800). SKIP nếu
+      chưa `npm install`; `--update` để cập nhật. Nối vào `npm run typecheck`,
+      `verify` và CI (thay bước `continue-on-error` bằng gate thật).
+    · TEST: quét thêm **tab Biến + Thông tin** không có "NaN" trong DOM.
+    · check-all PASS · eslint 0 error · check-types OK · 786/786 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.32.1] — Sửa template literal vỡ (panel Multi-Catch) + nối dây validators
   ────────────────────────────────────────────────────────────────────
 
     · FIX try.js: `renderMultiCatchMode` có backtick chưa escape trong hint
       (`` Wildcard `*` ``) → template literal vỡ → hàm trả **NaN** → panel
-      "Multi-Catch" hiển thị "NaN" (bug cũ; test chỉ render mode mặc định nên
-      không lộ). Sửa `` `*` `` → `<code>*</code>`.
+      "Multi-Catch" hiển thị "NaN" (bug cũ). Sửa → `<code>*</code>`.
     · WIRE: `KNOWN_CODES` → render `<datalist id="try-codes-datalist">` cho
-      matchCode (trước đó `list=` trỏ datalist không tồn tại) ·
-      `DIALOG_BUTTON_KINDS_VALID` → chuẩn hoá kind nút dialog custom.
+      matchCode · `DIALOG_BUTTON_KINDS_VALID` → chuẩn hoá kind nút dialog.
     · XOÁ `hasValidAs` (screenshot.js) — trùng validate IDENTIFIER_RE.
-    · TEST +3: datalist render + quét **type × mode** phát hiện "NaN" +
-      dialog custom chuẩn hoá kind. 785/785.
-    · check-all PASS · eslint 0 error · 785/785 xanh.
+    · TEST +3 · check-all PASS · eslint 0 error · 785/785 xanh.
 
   ────────────────────────────────────────────────────────────────────
   [3.32.0] — Nối dây bindSettingsSync (Designer đồng bộ settings real-time)
   ────────────────────────────────────────────────────────────────────
 
-    · `bindSettingsSync()` đã có nhưng KHÔNG được gọi trong `init()` → Designer
-      chỉ đọc settings lúc mở. Đã gọi trong init (cạnh bindStorageSync): lắng
-      nghe `chrome.storage.onChanged` cho `paw:settings` → áp ngay logCap
-      (setMaxLogLines) + autoScroll (toggle nút) + renderLog.
+    · `bindSettingsSync()` đã có nhưng KHÔNG được gọi trong `init()`. Đã gọi
+      (cạnh bindStorageSync): lắng nghe `chrome.storage.onChanged` cho
+      `paw:settings` → áp ngay logCap + autoScroll + renderLog.
     · TEST +5: guard wiring. check-all PASS · eslint 0 error · 782/782 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.31.5] — Test nốt CDPWeb/ChromeWeb/schema + TƯƠNG TÁC panels
-  ────────────────────────────────────────────────────────────────────
-
-    · TEST +27: CDPWeb (+9) · ChromeWeb (+8) · schema (+7) ·
-      panels.interaction (MỚI, +3: DOM harness mô phỏng click/blur).
-    · COVERAGE: CDPWeb 60→80.6 · ChromeWeb 54→84 · schema 54→58.8. Toàn cục:
-      lines 65→66.8 · functions 55→56.9.
-    · check-all PASS · eslint 0 error · 777/777 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.31.4) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.31.5) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)
@@ -1255,7 +1251,7 @@ MỤC LỤC
     node tools/check-all.mjs     — syntax · imports · cycles · limits · logging · headers · war · version (gate)
     node tools/smoke-ui.mjs      — nạp đồ thị Sheet IDE dưới DOM stub
     npm run lint                 — ESLint (gate: 0 error; warning = backlog)
-    npm run typecheck            — tsc (informational, baseline JSDoc)
+    npm run typecheck            — ratchet: số lỗi type không tăng (baseline JSDoc)
   (npm install cho dev tooling — runtime extension vẫn zero-dependency.
    Hoặc: npm run check · npm run smoke · npm test · npm run verify.)
 

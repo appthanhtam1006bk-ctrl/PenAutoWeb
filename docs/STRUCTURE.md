@@ -116,11 +116,13 @@
     check-limits.mjs       hợp đồng LIMITS (frozen + khóa bound)
     check-logging.mjs      ratchet console.* (+ allowlist JSON)
     check-war.mjs          web_accessible_resources ↔ asset phát hành (--write)
+    check-types.mjs        ratchet typecheck (tsc) ↔ typecheck-baseline.json
     version.mjs            quản lý phiên bản một nguồn (check/set/bump)
     check-headers.mjs      header comment mỗi module (--strict = gate)
     check-all.mjs          chạy các cổng trên (gate: +war +version)
     smoke-ui.mjs           nạp đồ thị Sheet IDE dưới DOM stub
     logging-allowlist.json allowlist console.* theo file (ratchet)
+    typecheck-baseline.json số lỗi type tối đa cho phép (ratchet)
 
   .github/workflows/ci.yml  CI: check-all + smoke + eslint + tsc + test
   .gitignore · .gitattributes  Git: bỏ file rác · thống nhất LF

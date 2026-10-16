@@ -36,11 +36,12 @@ Nếu buộc phải phá → phải có migration + ghi rõ "BREAKING" và tăng
 ```bash
 node tools/check-all.mjs          # syntax · imports · cycles · limits · logging · headers · war · version
 node tools/smoke-ui.mjs           # nạp đồ thị UI dưới DOM stub
+node tools/check-types.mjs        # ratchet: số lỗi type không tăng (cần npm install)
 node --test "tests/**/*.test.mjs" # bộ test đơn vị
 ```
 `check-all` đã bao gồm `check-war` (web_accessible_resources đầy đủ) và
-`version check` (6 nơi đồng bộ). Tất cả phải **PASS** (xem
-`docs/DEFINITION_OF_DONE.md`).
+`version check` (6 nơi đồng bộ). `check-types` là **ratchet** (baseline ở
+`tools/typecheck-baseline.json`). Tất cả phải **PASS** (xem `docs/DEFINITION_OF_DONE.md`).
 
 ## 4b. Git & phát hành
 - Repo dùng Git; mọi thay đổi đi qua commit (xem `docs/CONTRIBUTING.md`).

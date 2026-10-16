@@ -31,8 +31,8 @@ npm run verify      # check-all + smoke-ui + eslint + toàn bộ test
 - `npm run lint` — **gate**: phải **0 error** (warning = backlog ratchet,
   không chặn). Import thừa là **error** (autofix): dọn bằng
   `npm run lint -- --fix`.
-- `npm run typecheck` — **informational** (baseline lỗi JSDoc chưa xử lý,
-  không chặn; mục tiêu ratchet sau).
+- `npm run typecheck` — **ratchet gate**: chặn lỗi type MỚI (không cần sửa hết
+  baseline ~800 JSDoc). Cập nhật baseline: `node tools/check-types.mjs --update`.
 
 ## 4. Thêm module UI mới
 1. Đặt file trong `src/ui/` (hoặc `src/ui/panels/`).

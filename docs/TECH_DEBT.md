@@ -16,11 +16,13 @@ Cập nhật: v3.31.0.
 | `src/ui/designer.core.js` | ~1.690 | BlockTree + compile state |
 > Trạng thái: **tách theo yêu cầu**, không refactor hàng loạt (tránh diff lớn).
 
-## 2. Type-check (informational)
-- `npm run typecheck` báo **~800 lỗi JSDoc/interface** (vd `IWeb.navigate` khai
-  `Promise<void>` nhưng impl trả `Promise<boolean>`). Chưa đủ sạch để làm gate.
-- Mục tiêu ratchet: chọn 1 vùng nhỏ (vd `src/core/table`) → chỉnh JSDoc → gate
-  dần. Hiện **không vùng nào sạch** để gate.
+## 2. Type-check (ratchet)
+- `npm run typecheck` (`tools/check-types.mjs`) = **ratchet gate**: chạy
+  `tsc --noEmit`, chặn nếu số lỗi type **tăng** quá baseline
+  (`tools/typecheck-baseline.json`, hiện 800). Không cần sửa hết JSDoc ngay.
+- Cập nhật baseline khi có lý do: `node tools/check-types.mjs --update`.
+- Mục tiêu dài hạn: hạ dần baseline (chỉnh JSDoc interface/impl — vd
+  `IWeb.navigate` khai `Promise<void>` nhưng impl trả `Promise<boolean>`).
 
 ## 3. Lint backlog (warning, KHÔNG chặn)
 - Còn **~188 warning**; gate là **0 error**.
@@ -64,7 +66,7 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - Git đã khởi tạo + CI workflow (`ci.yml`) nhưng **chưa đẩy lên remote** →
   CI chưa chạy thật; tag phát hành ở local.
 
-## 9. Độ phủ test (v3.32.1)
+## 9. Độ phủ test (v3.32.2)
 - Tổng: line ~67% · functions ~57%. Đã phủ tốt: control/exception/Sheet,
   formula, xlsx, transforms, depgraph, notify, render + **tương tác** panel,
   schema validation, scheduler, bridge, storage, WebRouter/ChromeNet/CDPWeb/CDP.

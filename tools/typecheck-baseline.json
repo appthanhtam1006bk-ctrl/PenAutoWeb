@@ -1,0 +1,4 @@
+{
+  "errors": 800,
+  "_note": "Ratchet typecheck — số lỗi JSDoc tối đa cho phép (chỉ giảm, không tăng). Cập nhật bằng: node tools/check-types.mjs --update"
+}
