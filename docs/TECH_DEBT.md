@@ -50,17 +50,19 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 
 ## 5. Vùng chưa được test tự động (rủi ro cao nhất)
 - Đã có **smoke trên Chrome thật** (`npm run smoke:chrome`, zero-dep qua CDP):
-  extension load · content script inject · trang Designer nạp · executeScript.
-- Còn **thủ công** (headless không đủ): `chrome.debugger` (CDP adapter) ·
-  `offscreen` (createDocument fail ở headless) · service-worker restart ·
-  `chrome.webRequest` · quota storage → xem `docs/RELEASE_CHECKLIST.md`.
+  extension load · content script inject · trang Designer nạp · executeScript ·
+  **chrome.debugger attach/sendCommand (CDP)** · **offscreen** · **webRequest** ·
+  **alarms/keep-alive** · **SW restart**.
+- Còn **thủ công**: quota storage thật · Vault (passphrase) · vài flow E2E
+  nhiều bước trên tab thật → xem `docs/RELEASE_CHECKLIST.md`.
 
-## 6. `web_accessible_resources` — đã TRIM về tối thiểu
-- Đã xác nhận bằng Chromium thật (`smoke-chrome`): content script khai báo,
-  extension page (Designer/Sheet), và `executeScript(files)` đều **KHÔNG cần
-  WAR**. → WAR giảm 83 → **1 mục** (`src/platform/chrome/offscreen.html`, giữ
-  thận trọng cho API offscreen). `tools/check-war.mjs` nay ràng buộc danh sách
-  tối thiểu (không còn superset).
+## 6. `web_accessible_resources` — đã TRIM về 0 (rỗng)
+- Xác nhận bằng Chromium thật (`smoke-chrome`): content script khai báo,
+  extension page (Designer/Sheet), `executeScript`, `offscreen.createDocument`,
+  `chrome.debugger`, `webRequest` đều **KHÔNG cần WAR**.
+  → WAR = **[] (rỗng)**; `tools/check-war.mjs` ràng buộc danh sách tối thiểu.
+- Nếu sau này thêm luồng thật cần WAR (vd iframe nhúng từ web page) → thêm vào
+  `REQUIRED` trong `check-war.mjs` + `--write`.
 
 ## 7. CSS lớn, không scoped
 - `src/ui/sheet.css` ~2.500 · `src/ui/designer.css` ~2.100 dòng, không CSS
@@ -70,7 +72,7 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - Git đã khởi tạo + CI workflow (`ci.yml`) nhưng **chưa đẩy lên remote** →
   CI chưa chạy thật; tag phát hành ở local.
 
-## 9. Độ phủ test (v3.33.0)
+## 9. Độ phủ test (v3.34.0)
 - Tổng: line ~67% · functions ~57%. Đã phủ tốt: control/exception/Sheet,
   formula, xlsx, transforms, depgraph, notify, render + **tương tác** panel,
   schema validation, scheduler, bridge, storage, WebRouter/ChromeNet/CDPWeb/CDP.

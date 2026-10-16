@@ -64,7 +64,7 @@
 |---|---|
 | `node tools/check-all.mjs` | syntax · imports · cycles · limits · logging · headers · war · version (tất cả là gate) |
 | `node tools/check-war.mjs` | web_accessible_resources = danh sách **tối thiểu** (đã xác nhận cần WAR) |
-| `npm run smoke:chrome` | smoke trên Chrome/Chromium **thật** (CDP) — cần trình duyệt cho phép `--load-extension` |
+| `npm run smoke:chrome` | smoke trên Chrome/Chromium **thật** (CDP): extension · content · designer · executeScript · **debugger/offscreen/webRequest/alarms/SW-restart** |
 | `node tools/version.mjs` | quản lý phiên bản một nguồn (`check`/`set`/`bump`) |
 | `npm run lint` (eslint .) | **gate**: 0 error (warning = backlog ratchet); `-- --fix` dọn import thừa |
 | `npm run typecheck` (check-types) | **ratchet gate**: số lỗi type không tăng quá baseline (`tools/typecheck-baseline.json`) |
