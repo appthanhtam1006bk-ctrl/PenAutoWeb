@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.42.0
+Phiên bản: 3.43.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,17 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.43.0] — Tách god-file #5: validators "9 action cuối" của schema.js
+  ────────────────────────────────────────────────────────────────────
+
+    · REFACTOR `src/core/ir/schema.js` **3.178 → 2.343 dòng**: tách nhóm
+      validators **"9 action cuối"** (navigate/select/check/hover/scroll/upload/
+      screenshot/sleep/log, 55 hàm) → `schema.validate.actions.js`; 2 validator
+      dùng chung (preCondition/waitAfter) → `schema.validate.shared.js` (tránh
+      import vòng). Không đổi hành vi.
+    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 873/873 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.42.0] — Tách god-file #4: wait/extract/sleep/log/dialog của VM
   ────────────────────────────────────────────────────────────────────
 
@@ -1225,18 +1236,7 @@ MỤC LỤC
       giữ nguyên, `this` y như cũ, không đổi hành vi.
     · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 873/873 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.40.0] — Tách god-file #2: cụm web-action của VM → vm.web.js
-  ────────────────────────────────────────────────────────────────────
-
-    · REFACTOR `src/core/vm/vm.js` **3.969 → 3.307 dòng**: tách cụm web-action
-      (navigate/select/check/hover/scroll/upload/screenshot) ra
-      `src/core/vm/vm.web.js` (`class VMWeb`); `vm.js` dùng `VM extends VMWeb`
-      → `this` y như cũ, dispatcher không đổi (cụm không dùng helper module-level).
-    · Thêm `super()` (bắt buộc khi `extends`) + khai `adapters`/`logger` trên VMWeb.
-    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 873/873 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.40.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.41.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)
