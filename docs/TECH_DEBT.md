@@ -60,11 +60,14 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - Git đã khởi tạo + CI workflow (`ci.yml`) nhưng **chưa đẩy lên remote** →
   CI chưa chạy thật; tag phát hành ở local.
 
-## 9. Độ phủ test (v3.31.0)
-- Tổng: line ~47% · functions ~22%. Vùng **control/exception/Sheet** đã phủ
-  tốt nhờ `tests/vm.control.test.mjs` (chạy scenario thật): vm.js 18→52%,
-  evaluator 81→88%, addr 28→96%, lookup 30→54%, workbook 38→53%.
-- Còn thấp / nên bổ sung tiếp: `core/table/formula.js` (~24% — engine công
-  thức), `core/table/xlsx.js` (~10% — import/export), `core/vm/transforms.js`
-  (~35%), `ui/panels/*` (render chưa test hành vi).
+## 9. Độ phủ test (v3.31.1)
+- Tổng: line ~50% · functions ~29%. Vùng đã phủ tốt: control/exception/Sheet
+  (`tests/vm.control.test.mjs`), formula engine (`table.formula.test.mjs`),
+  xlsx read/write (`table.xlsx.test.mjs`, round-trip với polyfill DOMParser).
+  Số liệu: vm.js 18→52 · evaluator 81→88 · formula 24→94 · xlsx 10→78 ·
+  addr 28→96 · lookup 30→54 · workbook 38→53.
+- Còn thấp / nên bổ sung tiếp: `core/vm/transforms.js` (~35%),
+  `core/table/depgraph.js` (~25%), `ui/panels/*` (render chưa test hành vi),
+  `shared/notify.js` (~20%), `platform/*` (bridge/CDP — cần Chrome thật).
+
 

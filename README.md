@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.31.0
+Phiên bản: 3.31.1
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,20 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.31.1] — Test formula + xlsx (độ phủ cao) & sửa bug MEDIAN
+  ────────────────────────────────────────────────────────────────────
+
+    · FIX formula: `MEDIAN(1,3,2)` trả `#NUM!` do dangling-else (thiếu `{}`
+      quanh `for` → `else` bám nhầm `if` trong) ⇒ bỏ qua tham số vô hướng.
+      Đã thêm `{}` → MEDIAN nhận cả vô hướng lẫn range.
+    · TEST +65: tests/table.formula.test.mjs (52: 82 hàm + toán tử + tham chiếu
+      + mảng hằng + lỗi + parse/cache/deps) · tests/table.xlsx.test.mjs (13:
+      polyfill DOMParser, round-trip write→read: giá trị/entity/nhiều sheet/
+      merge/format/validation/lưới 1000 ô/progress/cap).
+    · COVERAGE: formula.js 24→93.6 · xlsx.js 10.5→77.8; tổng functions 21.9→29.3.
+    · check-all PASS · eslint 0 error · 482/482 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.31.0] — Khôi phục index `a[i]` + test tổng lực control/exception/Sheet
   ────────────────────────────────────────────────────────────────────
 
@@ -1234,15 +1248,7 @@ MỤC LỤC
       hasValidAs, KNOWN_CODES) · vùng chưa test (CDP/offscreen/SW)…
     · check-all PASS · eslint 0 error · 348/348 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.30.2] — Dọn 1324 import thừa (autofix ESLint) + siết gate import
-  ────────────────────────────────────────────────────────────────────
-
-    · Thêm `eslint-plugin-unused-imports`; rule `unused-imports/no-unused-
-      imports` = error (autofixable). `eslint . --fix` xoá 1324 import thừa
-      trên ~40 file (di truyền từ sheet.js gốc) → warning 1522 → 198.
-    · `npm run lint -- --fix` để tự dọn; gate vẫn 0 error.
-    · check-all PASS · eslint 0 error · 348/348 xanh.
+  Các phiên bản cũ hơn (≤ v3.30.2) xem git history / CHANGELOG.md.
 
   Các phiên bản cũ hơn (≤ v3.30.2) xem git history / CHANGELOG.md.
 
@@ -1266,8 +1272,9 @@ MỤC LỤC
   Khung tests/ mirror src/ — 1 file test cho 1 module:
     blockDefs.migrate/compile · designer.core/store/log.format/panels ·
     panels.dom (DOM giả) · vm.wrap · vm.control (CHẠY scenario thật qua VM:
-    control/exception/data/Sheet) · schema · evaluator · state ·
-    checkpoint · errors · version (+ helpers.mjs dùng chung).
+    control/exception/data/Sheet) · table.formula · table.xlsx (round-trip) ·
+    schema · evaluator · state · checkpoint · errors · version
+    (+ helpers.mjs dùng chung).
   Golden fixtures versioned ở tests/fixtures/ (flat/nested/legacy +
     expected): refactor thuần túy không được làm golden đỏ.
   Checklist thủ công trên Chrome thật: docs/RELEASE_CHECKLIST.md.

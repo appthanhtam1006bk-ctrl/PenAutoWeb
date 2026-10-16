@@ -623,8 +623,11 @@ FN.LCM   = (args) => {
 FN.MEDIAN = (args, ctx) => {
   const arr = [];
   for (const a of args) {
-    if (a && a.__range) for (const v of flattenRange(a, ctx)) if (isNumeric(v)) arr.push(toNum(v));
-    else if (isNumeric(a)) arr.push(toNum(a));
+    if (a && a.__range) {
+      for (const v of flattenRange(a, ctx)) if (isNumeric(v)) arr.push(toNum(v));
+    } else if (isNumeric(a)) {
+      arr.push(toNum(a));
+    }
   }
   if (!arr.length) return FERR.NUM;
   arr.sort((a, b) => a - b);
