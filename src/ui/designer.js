@@ -687,7 +687,7 @@ function bindScenarioFileInput() {
     const reader = new FileReader();
     reader.onload = async () => {
       try {
-        const data = JSON.parse(reader.result);
+        const data = JSON.parse(/** @type {string} */ (reader.result));
         if (data && data.kind === "pack" && Array.isArray(data.scenarios)) {
           const total = data.scenarios.length;
           let count = 0;
@@ -1113,7 +1113,7 @@ async function loadFromQuery() {
 async function loadAndApplySettings() {
   try {
     const o = await chrome.storage.local.get(SETTINGS_KEY);
-    const s = o[SETTINGS_KEY] || {};
+    const s = /** @type {any} */ (o[SETTINGS_KEY]) || {};
     if (s.logCap && Number.isFinite(Number(s.logCap))) {
       setMaxLogLines(s.logCap);
     }
@@ -1128,7 +1128,7 @@ async function loadAndApplySettings() {
 function bindSettingsSync() {
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== "local" || !changes[SETTINGS_KEY]) return;
-    const s = changes[SETTINGS_KEY].newValue || {};
+    const s = /** @type {any} */ (changes[SETTINGS_KEY].newValue) || {};
     if (s.logCap && Number.isFinite(Number(s.logCap))) setMaxLogLines(s.logCap);
     if (typeof s.autoScroll === "boolean") {
       state.logAutoScroll = s.autoScroll;

@@ -7,6 +7,9 @@ import { validateScenario } from "../core/ir/schema.js";
 import { notify } from "../shared/notify.js";
 import { emojisToSvg, UI_ICONS } from "./designer.icons.js";
 
+/** @param {string} id @returns {any} */
+
+
 const $ = (id) => document.getElementById(id);
 const send = (m) => new Promise(res => {
   chrome.runtime.sendMessage(m, (r) => {
@@ -57,7 +60,7 @@ const DEFAULT_SETTINGS = {
 
 async function loadSettings() {
   const o = await chrome.storage.local.get(SETTINGS_KEY);
-  return { ...DEFAULT_SETTINGS, ...(o[SETTINGS_KEY] || {}) };
+  return { ...DEFAULT_SETTINGS, ...(/** @type {any} */ (o[SETTINGS_KEY]) || {}) };
 }
 
 async function saveSettings(patch) {
@@ -619,7 +622,7 @@ $("scenarioFileInput").onchange = (e) => {
   const reader = new FileReader();
   reader.onload = async () => {
     try {
-      const data = JSON.parse(reader.result);
+      const data = JSON.parse(/** @type {string} */ (reader.result));
       if (data && data.kind === "pack" && Array.isArray(data.scenarios)) {
         const total = data.scenarios.length;
         let count = 0;
@@ -1533,7 +1536,7 @@ chrome.storage.onChanged.addListener(async (changes, area) => {
 
   const curKey = state.currentId ? "paw:scenario:" + state.currentId : null;
   if (curKey && changes[curKey]) {
-    const newSc = changes[curKey].newValue;
+    const newSc = /** @type {any} */ (changes[curKey].newValue);
     if (!newSc) {
       state.currentId = null;
       clearEditor();

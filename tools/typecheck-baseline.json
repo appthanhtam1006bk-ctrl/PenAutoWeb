@@ -1,4 +1,4 @@
 {
-  "errors": 624,
-  "_note": "Ratchet typecheck — số lỗi JSDoc tối đa cho phép (chỉ giảm, không tăng). Lowered 800 -> 624 (v3.34.1): {object}->Object<string,any>, globals .d.ts, interface @returns, TS1127/scheduler. Cập nhật bằng: node tools/check-types.mjs --update"
+  "errors": 0,
+  "_note": "Ratchet typecheck — số lỗi JSDoc tối đa cho phép (chỉ giảm, không tăng). Đã về 0 (v3.35.0) từ 800: {object}->Object<string,any>, $()->any, ambient src/paw-globals.d.ts (DOM/window), interface @returns/params, và hàng loạt JSDoc/cast chính xác. Cập nhật bằng: node tools/check-types.mjs --update"
 }

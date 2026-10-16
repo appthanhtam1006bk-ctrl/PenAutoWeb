@@ -631,6 +631,9 @@ export const STEP_TYPES = {
 // ============================================================
 // FACTORY — makeScenario
 // ============================================================
+/**
+ * @param {Object<string, any>} [opts]
+ */
 export function makeScenario({ id, name, version = "1.0.0", inputs = {}, steps } = {}) {
   if (!id) throw new Error("scenario.id bắt buộc");
   return {

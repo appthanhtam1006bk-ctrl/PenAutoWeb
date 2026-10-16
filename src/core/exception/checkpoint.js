@@ -20,7 +20,7 @@ const FORMAT_VERSION    = 2;
 // ============================================================
 export class Checkpoint {
   /**
-   * @param {IStorage} storage
+   * @param {import("../../adapters/interfaces/IStorage.js").IStorage} storage
    * @param {Object<string, any>} [opts]
    *   · debounceMs?: number
    *   · batchSize?: number
@@ -44,6 +44,10 @@ export class Checkpoint {
   // ============================================================
   // PUBLIC — SAVE (debounced)
   // ============================================================
+  /**
+   * @param {string} flowId
+   * @param {Object<string, any>} [opts]
+   */
   async save(flowId, { stepIndex, scope } = {}) {
     if (!flowId) return;
 

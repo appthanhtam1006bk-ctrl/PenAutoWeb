@@ -21,6 +21,7 @@ export const FERR = Object.freeze({
   CIRCULAR: "#CIRCULAR!"
 });
 
+/** @type {Set<string>} */
 const _ERR_SET = new Set(Object.values(FERR));
 
 export function isError(v) {

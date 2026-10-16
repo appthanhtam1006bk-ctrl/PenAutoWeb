@@ -3,6 +3,10 @@
 // ============================================================
 import { isSignal } from "./errors.js";
 
+/**
+ * @param {function} fn
+ * @param {Object<string, any>} [opts]
+ */
 export async function withRetry(fn, { times = 0, delay = 500, backoff = 1.5, onRetry, signal } = {}) {
   let lastErr;
   for (let i = 0; i <= times; i++) {

@@ -37,8 +37,9 @@ async function hasOffscreen() {
     if (typeof chrome.offscreen.hasDocument === "function") {
       return await chrome.offscreen.hasDocument();
     }
-    if (typeof chrome.offscreen.getContexts === "function") {
-      const contexts = await chrome.offscreen.getContexts();
+    const off = /** @type {any} */ (chrome.offscreen);
+    if (typeof off.getContexts === "function") {
+      const contexts = await off.getContexts();
       return contexts.some(c => c.contextType === "OFFSCREEN_DOCUMENT");
     }
   } catch {}

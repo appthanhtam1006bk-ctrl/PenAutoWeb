@@ -10,6 +10,7 @@ import {
   extractDependencies, isErrTolerant, isError, isFormula, isErr,
   clearFormulaAstCache, getFormulaCacheSize,
 } from '../src/core/table/formula.js';
+import { resolveCellValue } from '../src/core/table/lookup.js';
 
 // ─── ctx builder ───
 function makeCtx(o = {}) {
@@ -367,5 +368,16 @@ describe('Lỗi · parse · cache · introspection', () => {
   it('isErrTolerant', () => {
     assert.equal(isErrTolerant('iferror'), true);
     assert.equal(isErrTolerant('sum'), false);
+  });
+});
+
+describe('hằng số lỗi — hồi quy FERR.CYCLE', () => {
+  it('FERR.CIRCULAR tồn tại (không còn FERR.CYCLE undefined)', () => {
+    assert.equal(FERR.CIRCULAR, '#CIRCULAR!');
+    assert.equal(FERR.CYCLE, undefined);
+  });
+  it('tham chiếu vòng → trả FERR.CIRCULAR (không phải undefined)', () => {
+    const wb = { activeSheet: 'S', sheets: [{ name: 'S', cells: { A1: '=A1' }, rows: 4, cols: 4 }] };
+    assert.equal(resolveCellValue(wb, 'S', 0, 0), FERR.CIRCULAR);
   });
 });

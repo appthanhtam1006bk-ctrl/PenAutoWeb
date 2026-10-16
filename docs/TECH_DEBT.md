@@ -19,19 +19,17 @@ Cập nhật: v3.31.0.
 ## 2. Type-check (ratchet)
 - `npm run typecheck` (`tools/check-types.mjs`) = **ratchet gate**: chạy
   `tsc --noEmit`, chặn nếu số lỗi type **tăng** quá baseline
-  (`tools/typecheck-baseline.json`, hiện **624**). Không cần sửa hết JSDoc ngay.
+  (`tools/typecheck-baseline.json`, hiện **0**). Không cần sửa hết JSDoc ngay.
 - Cập nhật baseline khi có lý do: `node tools/check-types.mjs --update`.
-- **Đã hạ 800 → 624 (v3.34.1)**: `{object}`→`Object<string, any>` cho opts/opt
-  (38 token/16 file) · ambient `src/paw-globals.d.ts` (`window.__PenAutoWeb`,
-  index string+symbol) · `@returns {Promise<any>}` cho method `throw` của
-  `IWeb/INet/IStorage/IData` (hết TS2416) · sửa TS1127 (em dash `@param`) +
-  JSDoc scheduler.
-- Còn lại chủ yếu **TS2339** (~580): DOM element (`Element.focus`, expando
-  `el._timer`), `msg: unknown` (background.js), object literal thiếu trường →
-  cần cast/typing DOM chi tiết (backlog; chỉ hạ khi có thời gian).
+- **Đã hạ 800 → 0 (v3.35.0)**: `$()`→`any` (30 file) · ambient
+  `src/paw-globals.d.ts` (DOM element động, `window.*`, `Error.code`,
+  `Event.key`, `Node/Document`) · `{object}`→`Object<string, any>` ·
+  `@returns {Promise<any>}` cho interface `throw` · `Set<string>` ·
+  `import(...).IStorage` · nhiều cast/JSDoc chính xác.
+- **Baseline = 0**: mọi lỗi type mới sẽ chặn gate → giữ JSDoc sạch khi sửa code.
 
 ## 3. Lint backlog (warning, KHÔNG chặn)
-- Còn **~188 warning**; gate là **0 error**.
+- Còn **~187 warning**; gate là **0 error**.
 - Phần lớn: **~139 unused args** — chữ ký interface/hook cố ý (vd `navigate(url, opt)`).
 - ~25 `no-useless-assignment` (gán trước rồi ghi đè) · vài `no-useless-escape` ·
   1 `no-fallthrough` · 1 `no-control-regex`.
@@ -57,6 +55,14 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
   = `undefined` ⇒ `setTimeout(..., undefined)` = flush ngay, mất debounce 200ms
   — v3.34.1 (thêm hằng + test hồi quy). `sheet.io.js` `walk()` trả `void` nhưng
   dùng như boolean (TS1345) — nay trả `true/false` — v3.34.1.
+- `getBorder(sheet, addr)` nhưng 4 caller UI truyền `(s, r, c)` → khoá tra sai
+  (`String(r)`) → info pane / dialog Borders / mini-toolbar **luôn null**. Nay
+  nhận cả `(sheet, addr)` và `(sheet, row, col)` — v3.35.0 (+`table.border.test`).
+- `FERR.CYCLE` **không tồn tại** (đúng là `FERR.CIRCULAR`) → tham chiếu vòng
+  tròn trả `undefined` thay `#CIRCULAR!`; bảng help key sai (`"#DIV/0!!"`…) →
+  luôn fallback. Nay dùng `FERR.*` dựng key — v3.35.0.
+- `panels.toggleLiveMode` **chưa export** → `designer.js` gọi `undefined`
+  (TypeError khi mở tab "Biến" lúc bật Live mode) — v3.35.0.
 
 ## 5. Vùng chưa được test tự động (rủi ro cao nhất)
 - Đã có **smoke trên Chrome thật** (`npm run smoke:chrome`, zero-dep qua CDP):
@@ -82,7 +88,7 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - Git đã khởi tạo + CI workflow (`ci.yml`) nhưng **chưa đẩy lên remote** →
   CI chưa chạy thật; tag phát hành ở local.
 
-## 9. Độ phủ test (v3.34.1)
+## 9. Độ phủ test (v3.35.0)
 - Tổng: line ~67% · functions ~57%. Đã phủ tốt: control/exception/Sheet,
   formula, xlsx, transforms, depgraph, notify, render + **tương tác** panel,
   schema validation, scheduler, bridge, storage, WebRouter/ChromeNet/CDPWeb/CDP.

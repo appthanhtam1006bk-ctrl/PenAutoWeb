@@ -134,7 +134,7 @@ const webProxy = new Proxy({}, {
   get: (_, prop) => (...args) => {
     const r = getRouter();
     const fn = r[prop];
-    if (typeof fn !== "function") throw new Error("WebRouter không có: " + prop);
+    if (typeof fn !== "function") throw new Error("WebRouter không có: " + String(prop));
     return fn.apply(r, args);
   }
 });
@@ -159,7 +159,7 @@ async function persistWorkbook({ flowId, scenarioId, blockId, workbook }) {
   }
 
   const scKey = k("scenario:" + scenarioId);
-  const sc = await storage.get(scKey);
+  const sc = /** @type {any} */ (await storage.get(scKey));
   if (!sc || !Array.isArray(sc.steps)) {
     logger.warn(`[persist] scenario invalid (${scenarioId})`);
     return;
@@ -218,7 +218,7 @@ async function persistWorkbook({ flowId, scenarioId, blockId, workbook }) {
   // ─── Update session editing (nếu Sheet IDE đang mở) ───
   try {
     const sess = await chrome.storage.session.get("paw:sheet:editing");
-    const editing = sess["paw:sheet:editing"];
+    const editing = /** @type {any} */ (sess["paw:sheet:editing"]);
     if (editing && editing.scenarioId === scenarioId && editing.blockId === blockId) {
       await chrome.storage.session.set({
         "paw:sheet:editing": { ...editing, workbook, ts: Date.now() }
@@ -508,7 +508,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
       if (msg.type === MSG.FILE_GET) {
         if (!msg.name) return sendResponse({ ok: false, error: "Thiếu tên file" });
-        const data = await storage.get("paw:file:" + msg.name);
+        const data = /** @type {any} */ (await storage.get("paw:file:" + msg.name));
         if (data == null) return sendResponse({ ok: false, error: "File không tồn tại: " + msg.name });
         return sendResponse({ ok: true, data });
       }
@@ -537,7 +537,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
       if (msg.type === MSG.FILE_DOWNLOAD) {
         if (!msg.name) return sendResponse({ ok: false, error: "Thiếu tên file" });
-        const data = await storage.get("paw:file:" + msg.name);
+        const data = /** @type {any} */ (await storage.get("paw:file:" + msg.name));
         if (data == null) return sendResponse({ ok: false, error: "File không tồn tại: " + msg.name });
 
         const ext = (msg.name.split(".").pop() || "").toLowerCase();

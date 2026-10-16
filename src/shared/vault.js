@@ -22,7 +22,7 @@ function makeVaultError(message, code) {
 
 export class Vault {
   /**
-   * @param {IStorage} storage - adapter ChromeStorage hoặc MemoryStorage
+   * @param {import("../adapters/interfaces/IStorage.js").IStorage} storage - adapter ChromeStorage hoặc MemoryStorage
    */
   constructor(storage) {
     this.storage = storage;
@@ -176,7 +176,7 @@ export class Vault {
       // ⭐ Defensive — gọi flush khi chưa unlock là lỗi lập trình
       throw makeVaultError("Vault chưa unlock", VAULT_ERR.LOCKED);
     }
-    const blob = await encryptJSON(this._cache || {}, pass);
+    const blob = await encryptJSON(this._cache || {}, /** @type {string} */ (pass));
     await this.storage.set(STORAGE_DATA_KEY, blob);
   }
 

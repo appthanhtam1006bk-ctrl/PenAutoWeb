@@ -271,7 +271,7 @@ function openRemoveDuplicatesDialog() {
     sel.innerHTML = `<option value="__all__">Tất cả cột</option>`;
     for (let c = 0; c < s.cols; c++) {
         const opt = document.createElement("option");
-        opt.value = c;
+        opt.value = String(c);
         opt.textContent = `${numToCol(c)}${s.hasHeader ? " — " + (getCellAt(s.cells, 0, c) || "(trống)") : ""}`;
         sel.appendChild(opt);
     }

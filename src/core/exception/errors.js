@@ -37,6 +37,7 @@ export const ErrCode = Object.freeze({
 // RETRYABILITY MAP — v3.18.0
 // Xác định error nào có thể retry được (dùng trong withRetry tự động)
 // ============================================================
+/** @type {Set<string>} */
 const RETRYABLE_CODES = new Set([
   ErrCode.TIMEOUT,
   ErrCode.SELECTOR,
@@ -46,6 +47,7 @@ const RETRYABLE_CODES = new Set([
   ErrCode.RACE       // retry sau delay cho SW/lock ổn định
 ]);
 
+/** @type {Set<string>} */
 const FATAL_CODES = new Set([
   ErrCode.USER,      // user config sai → không retry
   ErrCode.DATA,      // data corrupt → không retry
@@ -71,7 +73,7 @@ export class RpaError extends Error {
     super(`[${TOOL}] ${message}`);
     this.name = "PenAutoWebError";
     this.code = code;
-    this.meta = { tool: TOOL, ...meta };
+    this.meta = /** @type {Object<string, any>} */ ({ tool: TOOL, ...meta });
 
     // Auto-detect retryable/fatal nếu không explicit
     if (this.meta.retryable === undefined) {
@@ -111,6 +113,8 @@ export class BreakSignal extends Error {
     super("__break__");
     this.signal = true;
     this.name = "BreakSignal";
+    this.__stepIndex = null;
+    this.__stepType = null;
   }
 }
 
@@ -119,6 +123,8 @@ export class ContinueSignal extends Error {
     super("__continue__");
     this.signal = true;
     this.name = "ContinueSignal";
+    this.__stepIndex = null;
+    this.__stepType = null;
   }
 }
 
@@ -128,6 +134,8 @@ export class ReturnSignal extends Error {
     this.signal = true;
     this.name = "ReturnSignal";
     this.value = v;
+    this.__stepIndex = null;
+    this.__stepType = null;
   }
 }
 

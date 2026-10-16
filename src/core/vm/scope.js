@@ -74,7 +74,7 @@ export class Scope {
     this.parent = parent;
     this.vars = Object.create(null);
     this._internal = opts.internal === true;
-    this._depth = parent ? (parent._depth + 1) : 0;
+    this._depth = parent ? ((/** @type {any} */ (parent))._depth + 1) : 0;
     if (initial) {
       const keys = Object.keys(initial);
       for (let i = 0; i < keys.length; i++) {
@@ -108,7 +108,7 @@ export class Scope {
    * ở scope non-internal gần nhất. Dùng cho USER-VAR (set/math/extract…).
    */
   setClimbing(name, v) {
-    let s = this;
+    let s = /** @type {Scope} */ (this);
     let createTarget = null;
     while (s) {
       if (name in s.vars) { s.vars[name] = v; return; }
@@ -120,7 +120,7 @@ export class Scope {
 
   /** Global: ghi vào scope gốc (root). */
   setGlobal(name, v) {
-    let s = this;
+    let s = /** @type {Scope} */ (this);
     while (s.parent) s = s.parent;
     s.vars[name] = v;
   }
@@ -145,7 +145,7 @@ export class Scope {
   _eagerSnapshot(partial) {
     const out = {};
     const chain = [];
-    let s = this;
+    let s = /** @type {Scope} */ (this);
     while (s) { chain.unshift(s); s = s.parent; }
 
     for (let i = 0; i < chain.length; i++) {
@@ -191,7 +191,7 @@ export class Scope {
 
   _collectKeys() {
     const set = new Set();
-    let s = this;
+    let s = /** @type {Scope} */ (this);
     while (s) {
       const keys = Object.keys(s.vars);
       for (let i = 0; i < keys.length; i++) set.add(keys[i]);

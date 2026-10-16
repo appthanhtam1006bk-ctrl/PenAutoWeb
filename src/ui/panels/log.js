@@ -387,6 +387,8 @@ injectCss("paw-panel-log", LOG_CSS);
 // ============================================================
 // HELPERS
 // ============================================================
+/** @param {string} id @returns {any} */
+
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"

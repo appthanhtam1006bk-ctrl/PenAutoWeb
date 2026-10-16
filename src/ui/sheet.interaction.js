@@ -9,7 +9,7 @@ import {
     getCellAt, setCellAt
 } from "../core/table/sparse.js";
 import { makeAddr, parseAddr, numToCol, parseRange } from "../core/table/addr.js";
-import { isFormula, listFunctions } from "../core/table/formula.js";
+import { isFormula, listFunctions, FERR } from "../core/table/formula.js";
 import { notify } from "../shared/notify.js";
 import {
   $,
@@ -691,13 +691,13 @@ function errorCheckMenu() {
         return;
     }
     const help = {
-        "#DIV/0!!": "Chia cho 0 — kiểm tra mẫu số.",
-        "#REF!!": "Tham chiếu ô không tồn tại (xóa hàng/cột?).",
-        "#VALUE!!": "Kiểu dữ liệu sai trong công thức.",
-        "#NAME!!": "Tên hàm/vùng không tồn tại.",
-        "#N/A!": "Không tìm thấy giá trị (VLOOKUP/MATCH).",
-        "#CYCLE!!": "Công thức tham chiếu vòng tròn.",
-        "#PARSE!!": "Cú pháp công thức sai.",
+        [FERR.DIV]: "Chia cho 0 — kiểm tra mẫu số.",
+        [FERR.REF]: "Tham chiếu ô không tồn tại (xóa hàng/cột?).",
+        [FERR.VALUE]: "Kiểu dữ liệu sai trong công thức.",
+        [FERR.NAME]: "Tên hàm/vùng không tồn tại.",
+        [FERR.NA]: "Không tìm thấy giá trị (VLOOKUP/MATCH).",
+        [FERR.CIRCULAR]: "Công thức tham chiếu vòng tròn.",
+        [FERR.PARSE]: "Cú pháp công thức sai.",
     }[String(computed)] || "Lỗi công thức — kiểm tra tham chiếu và kiểu dữ liệu.";
     const choice = prompt(`Lỗi ${addr}: ${computed}\n${help}\nRaw: ${String(raw).slice(0, 80)}\n\n1. Giữ nguyên\n2. Xóa thành trống\n3. Chuyển thành giá trị hiển thị`, "1");
     if (choice === "2") {
@@ -1370,6 +1370,7 @@ function detectFlashPattern(exVals, srcVals) {
     const nums = (a) => (a.match(/\d+/g) || []).join(" ");
     const upper = (a) => a.toUpperCase();
     const lower = (a) => a.toLowerCase();
+    /** @type {[string, function][]} */
     const cands = [
         ["first", first], ["last", last], ["numbers", nums],
         ["upper", upper], ["lower", lower],

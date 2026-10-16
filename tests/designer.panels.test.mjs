@@ -6,7 +6,7 @@ import * as panels from '../src/ui/designer.panels.js';
 describe('facade exports (12 contract)', () => {
   for (const n of ['setHooks', 'getPanelCtx', 'renderPanel', 'bindDetailNote', 'updateDetailTabBadge',
     'renderVarsTab', 'jumpToBlock', 'updateRuntimeVarFromEvent', 'bindVarsToolbar',
-    'renderConfigTab', 'bindConfigTab', 'toggleInputsJsonView']) {
+    'renderConfigTab', 'bindConfigTab', 'toggleInputsJsonView', 'toggleLiveMode']) {
     it(`export ${n}`, () => assert.equal(typeof panels[n], 'function'));
   }
   it('bulkDeleteUnused vẫn private', () => {

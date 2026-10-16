@@ -136,6 +136,8 @@ export class BoundedMap extends Map {
 // ═══════════════════════════════════════════════════════════
 // HELPERS
 // ═══════════════════════════════════════════════════════════
+/** @param {string} id @returns {any} */
+
 export const $ = (id) => document.getElementById(id);
 
 export const send = (m) => new Promise(res => {

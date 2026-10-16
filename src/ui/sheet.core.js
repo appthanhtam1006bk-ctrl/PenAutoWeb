@@ -157,6 +157,7 @@ const state = {
 // ============================================================
 // DOM
 // ============================================================
+/** @param {string} id @returns {any} */
 const $ = (id) => document.getElementById(id);
 const gridScroll = $("gridScroll");
 const gridSpacer = $("gridSpacer");
@@ -294,7 +295,7 @@ function computeCell(sheetName, row, col) {
     if (!isFormula(raw)) return raw;
     const cacheKey = sheetName + "!" + addr;
     if (state.formulaCache.has(cacheKey)) return state.formulaCache.get(cacheKey);
-    if (state.formulaStack.has(cacheKey)) return FERR.CYCLE;
+    if (state.formulaStack.has(cacheKey)) return FERR.CIRCULAR;
     if (state.formulaStack.size > MAX_DEPTH) return FERR.REF;
     state.formulaStack.add(cacheKey);
     let result;

@@ -755,9 +755,16 @@ export function setBorder(sheet, addr, edges, style, color) {
     for (const edge of list) setBorderEdge(sheet, addr, edge, style, color);
 }
 
-export function getBorder(sheet, addr) {
+/**
+ * Lấy viền của một ô. Chấp nhận (sheet, addr) hoặc tiện dụng (sheet, row, col).
+ * @param {Object<string, any>} sheet
+ * @param {string|number} addr - địa chỉ "A1" hoặc số hàng (khi có col)
+ * @param {number} [col] - số cột (khi addr là số hàng)
+ */
+export function getBorder(sheet, addr, col) {
     if (!sheet || !sheet.borders) return null;
-    const e = sheet.borders[String(addr).toUpperCase()];
+    const key = String(col === undefined ? addr : makeAddr(addr, col)).toUpperCase();
+    const e = sheet.borders[key];
     if (!e) return null;
     const out = {};
     let has = false;

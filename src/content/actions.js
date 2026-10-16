@@ -1745,11 +1745,11 @@
 
   function dlgFadeOut(root, durationMs = 160) {
     return new Promise((resolve) => {
-      if (!root || !root.parentNode) return resolve();
+      if (!root || !root.parentNode) return resolve(undefined);
       root.classList.remove("paw-show");
       setTimeout(() => {
         dlgCleanupRoot(root);
-        resolve();
+        resolve(undefined);
       }, durationMs);
     });
   }
@@ -1845,6 +1845,7 @@
     let resolved = false;
     let timerId = null;
     let cleanupFns = [];
+    /** @type {(value?: any) => void} */
     let _resolveFn = () => {};
 
     const removeAllListeners = () => {
@@ -1979,6 +1980,7 @@
     dlgCancelActive();
 
     const sub = (opt.alert && typeof opt.alert === "object") ? opt.alert : {};
+    /** @type {any} */
     const merged = {
       ...opt,
       title:   sub.title   != null ? sub.title   : (opt.title   || ""),
@@ -2011,6 +2013,7 @@
     dlgCancelActive();
 
     const sub = (opt.confirm && typeof opt.confirm === "object") ? opt.confirm : {};
+    /** @type {any} */
     const merged = {
       ...opt,
       title:       sub.title       != null ? sub.title       : (opt.title   || ""),
@@ -2051,6 +2054,7 @@
     dlgCancelActive();
 
     const sub = (opt.prompt && typeof opt.prompt === "object") ? opt.prompt : {};
+    /** @type {any} */
     const merged = {
       ...opt,
       title:        sub.title        != null ? sub.title        : (opt.title   || ""),
@@ -2107,6 +2111,7 @@
     dlgCancelActive();
 
     const sub = (opt.custom && typeof opt.custom === "object") ? opt.custom : {};
+    /** @type {any} */
     const merged = {
       ...opt,
       title:      sub.title      != null ? sub.title      : (opt.title   || ""),

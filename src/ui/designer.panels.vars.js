@@ -501,7 +501,7 @@ async function exportVarsSnapshot() {
 }
 
 
-function toggleLiveMode(enabled) {
+export function toggleLiveMode(enabled) {
   state.varsLiveMode = !!enabled;
   const hint = $("varsLiveHint");
   if (hint) hint.textContent = state.varsLiveMode

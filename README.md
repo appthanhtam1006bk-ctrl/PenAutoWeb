@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.34.1
+Phiên bản: 3.35.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,18 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.35.0] — Typecheck về 0 (800 → 0) + sửa 3 bug thật nhờ JSDoc
+  ────────────────────────────────────────────────────────────────────
+
+    · TYPE: `$()` → `any` (30 file) · ambient `src/paw-globals.d.ts` mở rộng
+      (DOM/window/Error/Event) · JSDoc/cast chính xác. Baseline ratchet = **0**.
+    · FIX bug: `getBorder` sai arity (`(s, addr)` vs caller `(s, r, c)`) → luôn
+      "không có viền"; `FERR.CYCLE` không tồn tại (đúng: `CIRCULAR`) → vòng lặp
+      trả undefined + bảng help key sai; `panels.toggleLiveMode` chưa export →
+      TypeError khi mở tab Biến lúc bật Live mode. +test.
+    · check-all PASS · check-types OK (0) · eslint 0 error · 793/793 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.34.1] — Hạ baseline typecheck 800 → 624 + sửa latent (STORAGE_BATCH_MS)
   ────────────────────────────────────────────────────────────────────
 
@@ -1228,16 +1240,7 @@ MỤC LỤC
     · check-all PASS (check-war OK 0) · eslint 0 error · 786/786 xanh ·
       smoke:chrome PASS (debugger ok · offscreen ok · webRequest ok · SW restart).
 
-  ────────────────────────────────────────────────────────────────────
-  [3.33.0] — Trim web_accessible_resources + smoke trên Chrome THẬT
-  ────────────────────────────────────────────────────────────────────
-
-    · WAR: 83 → **1 mục** (offscreen.html). Xác nhận bằng Chromium thật:
-      content script · Designer · executeScript KHÔNG cần WAR.
-    · TOOL `tools/smoke-chrome.mjs` (`npm run smoke:chrome`).
-    · check-all PASS · eslint 0 error · 786/786 xanh · smoke:chrome PASS.
-
-  Các phiên bản cũ hơn (≤ v3.32.2) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.33.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

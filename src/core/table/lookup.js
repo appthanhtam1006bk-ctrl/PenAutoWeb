@@ -122,7 +122,7 @@ export function resolveCellValue(wb, sheetName, row, col, _cache) {
   if (cached !== undefined) return cached;
 
   if (!cache._stack) cache._stack = new Set();
-  if (cache._stack.has(cacheKey)) return FERR.CYCLE;
+  if (cache._stack.has(cacheKey)) return FERR.CIRCULAR;
   if (cache._stack.size > 500) return FERR.REF;
 
   cache._stack.add(cacheKey);
