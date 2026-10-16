@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.53.0
+Phiên bản: 3.54.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,16 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.54.0] — Test panels/extract.js (render qua registry)
+  ────────────────────────────────────────────────────────────────────
+
+    · TEST `tests/panels.extract.test.mjs` (6 test): test hàm **private** qua
+      entry render của panel — empty state · binding text (card + selector +
+      `{{as}}`) · summary `attr`+transforms · binding disabled · thiếu params → `""`.
+      928 → **934 test**.
+    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 934/934 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.53.0] — Test panels/_formPanel.js (makeFormPanel factory)
   ────────────────────────────────────────────────────────────────────
 
@@ -1222,19 +1232,7 @@ MỤC LỤC
       `bindSimpleFormEvents` (không ném trên DOM stub). 915 → **923 test**.
     · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 923/923 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.51.0] — Test analyzeVariables (mọi nhánh) + phát hiện `shadowed` rỗng
-  ────────────────────────────────────────────────────────────────────
-
-    · TEST `tests/designer.analyze.test.mjs` (16 test): phủ mọi nhánh khai báo
-      biến (set/multi/global · math · extract · table+readBindings · screenshot ·
-      dialog+asAction · forEach+$index · call · try · wait/any · meta.inputs) +
-      collectVarRefs/orphans/inferVarType. 899 → **915 test**.
-    · REVIEW: phát hiện `shadowed` **luôn rỗng** (declared Map ghi đè cùng tên) →
-      ghi `TECH_DEBT §4d`.
-    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 915/915 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.50.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.52.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)
