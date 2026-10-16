@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.41.0
+Phiên bản: 3.42.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,17 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.42.0] — Tách god-file #4: wait/extract/sleep/log/dialog của VM
+  ────────────────────────────────────────────────────────────────────
+
+    · REFACTOR `src/core/vm/vm.js` **2.864 → 2.238 dòng**: tách cụm **wait**
+      (1883–1999) và **extract/sleep/log/dialog** (2038–2502) ra `vm.web.js`;
+      `_runIfStep` (control) giữ nguyên. Chuyển helper dùng chung sang
+      `vm.helpers.js` (`ensureWrapped` + `VALID_LOG_LEVELS`/dialog consts).
+    · `this.ctx` là method của `VM` → cast tại chỗ dùng (không shadow field).
+    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 873/873 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.41.0] — Tách god-file #3: click/input của VM + helper dùng chung
   ────────────────────────────────────────────────────────────────────
 
@@ -1225,18 +1236,7 @@ MỤC LỤC
     · Thêm `super()` (bắt buộc khi `extends`) + khai `adapters`/`logger` trên VMWeb.
     · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 873/873 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.39.0] — Tách god-file #1: dữ liệu schema → schema.constants.js
-  ────────────────────────────────────────────────────────────────────
-
-    · REFACTOR `src/core/ir/schema.js` **3.671 → 3.178 dòng**: tách DỮ LIỆU
-      THUẦN (69 khai báo `VALID_*` Set + `STEP_TYPES` + `IDENTIFIER_RE`/caps) ra
-      `src/core/ir/schema.constants.js`; `schema.js` import + **re-export** đúng
-      API cũ → **backward-compatible 100%**, không đổi hành vi.
-    · Bước #3 đầu tiên & an toàn nhất (chỉ dữ liệu). 873/873 test · 0 vòng import.
-    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 873/873 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.39.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.40.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

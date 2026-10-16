@@ -3,14 +3,14 @@
 > Danh sách **có chủ đích** các mục chưa xử lý (không chặn phát hành). Cập nhật
 > khi giải quyết/ thêm mới. Không phải checklist bắt buộc.
 
-Cập nhật: v3.41.0.
+Cập nhật: v3.42.0.
 
 ## 1. File lớn (god-file) — ứng viên tách module
 | File | Dòng | Ghi chú |
 |---|---|---|
-| `src/core/vm/vm.js` | ~2.860 | interpreter + dispatcher (web-action + click/input đã tách) |
-| `src/core/vm/vm.web.js` | ~1.060 | web-action + click/input (class VMWeb) |
-| `src/core/vm/vm.helpers.js` | ~85 | helper dùng chung (sleep/modifiers/shape) |
+| `src/core/vm/vm.js` | ~2.240 | interpreter + dispatcher + control/exception/table |
+| `src/core/vm/vm.web.js` | ~1.650 | web-action + click/input + wait/extract/sleep/log/dialog (VMWeb) |
+| `src/core/vm/vm.helpers.js` | ~130 | helper dùng chung (sleep/modifiers/shape/ensureWrapped/dialog consts) |
 | `src/core/ir/schema.js` | ~3.180 | validators (dữ liệu đã tách) |
 | `src/ui/sheet.interaction.js` | ~2.200 | mouse/fill/context-menu |
 | `src/content/actions.js` | ~2.270 | mode-aware DOM handlers |
@@ -18,11 +18,11 @@ Cập nhật: v3.41.0.
 | `src/ui/designer.core.js` | ~1.690 | BlockTree + compile state |
 > Trạng thái: **tách theo từng bước nhỏ, mỗi bước verify xanh, không đổi hành vi.**
 > **Đã làm**: `schema.js` data → `schema.constants.js` (v3.39.0) · `vm.js` web-action
-> → `vm.web.js` `VM extends VMWeb` (v3.40.0) · helper `sleep`/`modifiers`/shape →
-> `vm.helpers.js` + click/input → `vm.web.js` (v3.41.0). `vm.js` 3.969→**2.864**.
-> **Tiếp theo (kế hoạch)**: `vm.js` tách tiếp `wait`/`extract`/`sleep`/`log`/`dialog`
-> (web-ish) rồi nhóm control/exception; `schema.js` tách validators theo nhóm step.
-> Ưu tiên nhóm **ít coupling trước**, verify sau mỗi nhóm.
+> → `vm.web.js` (v3.40.0) · helper + click/input (v3.41.0) · wait/extract/sleep/log/
+> dialog (v3.42.0). `vm.js` **3.969 → 2.238**.
+> **Tiếp theo (kế hoạch)**: `vm.js` tách nhóm **control/exception** (forEach/while/
+> break/continue/call/return/throw/try/retry) + `table`; `schema.js` tách validators
+> theo nhóm step. Ưu tiên nhóm **ít coupling trước**, verify sau mỗi nhóm.
 
 ## 2. Type-check (ratchet)
 - `npm run typecheck` (`tools/check-types.mjs`) = **ratchet gate**: chạy
@@ -99,7 +99,7 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - Git đã khởi tạo + CI workflow (`ci.yml`) nhưng **chưa đẩy lên remote** →
   CI chưa chạy thật; tag phát hành ở local.
 
-## 9. Độ phủ test (v3.41.0)
+## 9. Độ phủ test (v3.42.0)
 - Tổng: line ~74.3% · branches ~61.5% · functions ~61%. Đã phủ tốt: control/exception/
   Sheet, formula, xlsx, transforms, depgraph, notify, render + **tương tác** panel,
   schema validation, scheduler, bridge, storage, WebRouter/ChromeNet/CDPWeb/CDP,

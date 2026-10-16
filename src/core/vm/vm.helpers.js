@@ -81,3 +81,50 @@ export function ensureInputMixedShape(sub) {
   if (!sub || typeof sub !== "object" || Array.isArray(sub)) return base;
   return { ...base, ...sub };
 }
+
+// ─── chia sẻ với cluster wait/extract/sleep/log/dialog (v3.42.0) ───
+export function ensureWrapped(s) {
+  if (typeof s !== "string") return s;
+  const t = s.trim();
+  if (t === "") return t;
+  if (t.startsWith("{{") && t.endsWith("}}")) return s;
+  return `{{ ${s} }}`;
+}
+
+export const VALID_LOG_LEVELS = new Set(["debug", "info", "warn", "error"]);
+
+export const VALID_DIALOG_MODES = new Set([
+  "notify", "alert", "confirm", "prompt", "custom"
+]);
+
+// ============================================================
+// ⭐ v3.17.0 — DIALOG NORMALIZERS
+// ============================================================
+export const DIALOG_MODE_DEFAULTS = {
+  notify: {
+    kind: "info", title: "", message: "", icon: "",
+    duration: 5000, actions: []
+  },
+  alert: {
+    title: "", message: "", icon: "", okLabel: "OK"
+  },
+  confirm: {
+    title: "", message: "", icon: "",
+    okLabel: "Đồng ý", cancelLabel: "Hủy",
+    okKind: "ok", cancelKind: "cancel"
+  },
+  prompt: {
+    title: "", message: "", icon: "",
+    placeholder: "", initialValue: "", password: false,
+    okLabel: "Đồng ý", cancelLabel: "Hủy"
+  },
+  custom: {
+    title: "", message: "", icon: "",
+    buttons: [],
+    input: { enabled: false, placeholder: "", initialValue: "", password: false },
+    closeOnEsc: true
+  }
+};
+
+export const DIALOG_BUTTON_KINDS_VALID = new Set(["ok", "cancel", "danger"]);
+export const DIALOG_NOTIFY_KINDS_VALID = new Set(["ok", "info", "warn", "error", "busy"]);
