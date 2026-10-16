@@ -12,7 +12,6 @@
 //   · Cleanup offscreen doc khi không cần (SAU idle 5 phút)
 // ============================================================
 
-import { LIMITS } from "../../shared/constants.js";
 
 // ============================================================
 // CONSTANTS

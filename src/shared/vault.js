@@ -3,7 +3,6 @@
 // ============================================================
 
 import { encryptJSON, decryptJSON } from "./crypto.js";
-import { k } from "./constants.js";
 
 const SESSION_PASS_KEY = "paw:vault.pass";
 const STORAGE_DATA_KEY = "paw:vault.data";

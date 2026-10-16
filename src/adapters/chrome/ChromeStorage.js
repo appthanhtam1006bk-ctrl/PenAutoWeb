@@ -18,7 +18,6 @@
 
 import { IStorage } from "../interfaces/IStorage.js";
 import { LIMITS } from "../../shared/constants.js";
-import { RpaError, ErrCode } from "../../core/exception/errors.js";
 
 // ============================================================
 // CHROME STORAGE

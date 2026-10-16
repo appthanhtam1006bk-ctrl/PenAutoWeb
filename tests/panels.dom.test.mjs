@@ -1,7 +1,6 @@
 // panels runtime với DOM giả — bắt ReferenceError (thiếu import) và
 // bao phủ đúng nhánh từng lỗi production (timestamp truthy).
 import { describe, it, before } from 'node:test';
-import assert from 'node:assert/strict';
 import { installDom, panelHooks } from './helpers.mjs';
 
 installDom();

@@ -52,12 +52,11 @@ import {
   resolveNamedRange
 } from "../table/workbook.js";
 import {
-  parseAddr, parseRange, colToNum, makeAddr, numToCol
+  parseAddr, parseRange, colToNum, numToCol
 } from "../table/addr.js";
-import { setCellAt, getCellAt } from "../table/sparse.js";
+import { setCellAt } from "../table/sparse.js";
 import {
-  lookupSheet, lookupCell, lookupRow, lookupCol, lookupRange, lookupDataRows,
-  resolveCellValue
+  lookupSheet, lookupCell, lookupRow, lookupCol, lookupRange, lookupDataRows
 } from "../table/lookup.js";
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));

@@ -12,7 +12,7 @@
 //   · Dispose — clear timers, flush pending, detach vm
 // ============================================================
 
-import { k, LIMITS } from "../shared/constants.js";
+import { LIMITS } from "../shared/constants.js";
 import { VM } from "../core/vm/vm.js";
 import { Checkpoint } from "../core/exception/checkpoint.js";
 import { RunContext, getFlowHistory } from "./context.js";

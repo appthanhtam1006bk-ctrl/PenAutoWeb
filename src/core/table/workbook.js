@@ -1,7 +1,7 @@
 // ============================================================
 // Workbook DTO — sheets[], activeSheet, soft cap .xls
 // ============================================================
-import { numToCol, makeAddr, parseAddr, parseRange } from "./addr.js";
+import { numToCol, makeAddr, parseRange } from "./addr.js";
 import { getRowValues } from "./sparse.js";
 
 export const SOFT_CAPS = {

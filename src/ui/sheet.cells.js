@@ -2,33 +2,18 @@
 // PenAutoWeb Sheet IDE — Cells (validation dropdown · Excel B insert/delete/painter/zoom · cell info · merge/comment/validation/CF) (v3.20.6 · P5)
 // ============================================================
 
-import {
-    createWorkbook, normalizeWorkbook, findSheet, getActiveSheet,
-    getDataSheets, addSheet, removeSheet, renameSheet,
-    setActiveSheet, checkSoftCaps,
-    addNamedRange, removeNamedRange, listNamedRanges, resolveNamedRange,
+import { getActiveSheet,
     addMerge, removeMerge, findMergeAt,
     setComment, removeComment, getComment,
-    setValidation, removeValidation, getValidation, validateValue,
-    addConditionalFormat, removeConditionalFormat, getFormatsForCell,
-    BORDER_STYLES, BORDER_EDGES,
-    applyBorders, getBorder, borderStyleForCell,
-    clearBorder, clearAllBorders,
-    hideRows, showRows, hideCols, showCols,
-    isRowHidden, isColHidden,
-    setFreeze, isRowFrozen, isColFrozen,
-    setPrintArea, clearPrintArea,
-    getVisibleRowCount, getVisibleColCount
+    setValidation, removeValidation, getValidation,
+    addConditionalFormat, removeConditionalFormat, getFormatsForCell, getBorder,
+    setFreeze
 } from "../core/table/workbook.js";
 import {
-    getCellAt, setCellAt,
-    insertRow, insertCol, deleteRow, deleteCol
+    getCellAt, setCellAt
 } from "../core/table/sparse.js";
-import { makeAddr, parseAddr, numToCol, colToNum, parseRange } from "../core/table/addr.js";
-import { parseClipboard, toTSV, toHTML } from "../core/table/clipboard.js";
-import { isFormula, evaluateFormula, FERR, listFunctions } from "../core/table/formula.js";
-import { readXLSX, writeXLSX, isXlsxAvailable } from "../core/table/xlsx.js";
-import { MSG } from "../shared/constants.js";
+import { makeAddr, parseAddr, numToCol } from "../core/table/addr.js";
+import { isFormula } from "../core/table/formula.js";
 import { notify } from "../shared/notify.js";
 import {
   $,

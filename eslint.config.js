@@ -1,11 +1,13 @@
 // ============================================================
 // PenAutoWeb — ESLint flat config (ESLint 10)
-// Mục tiêu: bắt lỗi logic (no-undef, no-unused-vars, ...) mà 8 gate tĩnh
-// không phủ. Chỉ áp cho src/ (browser + web-extensions) và tools/tests (node).
-//   npm run lint
+// Mục tiêu: bắt lỗi logic (no-undef, no-unused-vars, ...) mà các gate tĩnh
+// không phủ. Áp cho src/ (browser + web-extensions) và tools/tests (node).
+//   npm run lint            → gate: 0 error
+//   npm run lint -- --fix   → tự xoá import thừa (unused-imports)
 // ============================================================
 import js from '@eslint/js';
 import globals from 'globals';
+import unusedImports from 'eslint-plugin-unused-imports';
 
 export default [
   { ignores: ['node_modules/**', '*.min.js'] },
@@ -38,10 +40,21 @@ export default [
     },
   },
 
+  // ---- Import thừa (autofix) + biến/hàm không dùng ----
+  {
+    plugins: { 'unused-imports': unusedImports },
+    rules: {
+      'no-unused-vars': 'off',
+      'unused-imports/no-unused-imports': 'error',
+      'unused-imports/no-unused-vars': ['warn', {
+        args: 'after-used', argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrors: 'none',
+      }],
+    },
+  },
+
   // ---- Tinh chỉnh (ratchet: bật lỗi dần, không phá diff lớn) ----
   {
     rules: {
-      'no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrors: 'none' }],
       'no-useless-assignment': 'warn',
       'no-empty': ['warn', { allowEmptyCatch: true }],
       'no-prototype-builtins': 'warn',

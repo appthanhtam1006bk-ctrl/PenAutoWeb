@@ -11,7 +11,7 @@
 import { IWeb } from "../interfaces/IWeb.js";
 import { CDP } from "../../platform/cdp/CDP.js";
 import { RpaError, ErrCode } from "../../core/exception/errors.js";
-import { MSG, LIMITS } from "../../shared/constants.js";
+import { MSG } from "../../shared/constants.js";
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 

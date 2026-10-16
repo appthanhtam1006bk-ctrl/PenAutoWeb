@@ -1,5 +1,5 @@
 // expression evaluator — {{ }} an toàn, không eval().
-import { describe, it, beforeEach } from 'node:test';
+import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { evaluate, compileExpr, clearExprCache, getExprStats } from '../src/core/expression/evaluator.js';
 

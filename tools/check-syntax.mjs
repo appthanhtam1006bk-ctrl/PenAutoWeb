@@ -5,7 +5,7 @@
 // Exit 0 nếu toàn bộ hợp lệ; exit 1 nếu có file lỗi cú pháp.
 // Zero-dependency — chỉ dùng Node built-in.
 // ============================================================
-import { readdirSync, statSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';

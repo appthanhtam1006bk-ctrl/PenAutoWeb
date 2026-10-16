@@ -9,7 +9,7 @@
 //   · setMany nếu storage hỗ trợ (fallback individual set)
 // ============================================================
 
-import { k, LIMITS, FLAGS } from "../../shared/constants.js";
+import { k, LIMITS } from "../../shared/constants.js";
 
 const STORAGE_PREFIX    = "checkpoint:";
 const INDEX_KEY         = "checkpoint:index";

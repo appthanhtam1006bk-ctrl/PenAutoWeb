@@ -18,7 +18,6 @@ import { LIMITS } from "../shared/constants.js";
 import { state } from "./designer.state.js";
 import { esc, $, BoundedMap, downloadBlob } from "./designer.core.js";
 import { emojisToSvg, UI_ICONS } from "./designer.icons.js";
-import { countSheets } from "./workbookHelpers.js";
 
 // ═══════════════════════════════════════════════════════════
 // CONSTANTS

@@ -8,7 +8,7 @@
 //   · Giữ 100% API: readXLSX, writeXLSX, isXlsxAvailable
 // ============================================================
 
-import { colToNum, numToCol, makeAddr, parseRange } from "./addr.js";
+import { colToNum, makeAddr, parseRange } from "./addr.js";
 import { LIMITS } from "../../shared/constants.js";
 import { RpaError, ErrCode } from "../exception/errors.js";
 

@@ -12,7 +12,6 @@ import {
   MATH_BASIC_OPS,
   MATH_FUNCTIONS,
   MATH_COMPARE_OPS,
-  MATH_DEFAULTS,
   ADVANCED_FIELDS,
   getNested,
   setNested

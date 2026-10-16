@@ -65,7 +65,7 @@
 | `node tools/check-all.mjs` | syntax · imports · cycles · limits · logging · headers · war · version (tất cả là gate) |
 | `node tools/check-war.mjs` | manifest.web_accessible_resources khớp asset phát hành (`--write` để ghi) |
 | `node tools/version.mjs` | quản lý phiên bản một nguồn (`check`/`set`/`bump`) |
-| `npm run lint` (eslint .) | **gate**: 0 error (warning = backlog ratchet) |
+| `npm run lint` (eslint .) | **gate**: 0 error (warning = backlog ratchet); `-- --fix` dọn import thừa |
 | `npm run typecheck` (tsc) | **informational**: baseline lỗi JSDoc, chưa gate |
 | `node tools/smoke-ui.mjs` | nạp đồ thị Sheet IDE dưới DOM stub |
 | `node --test "tests/**/*.test.mjs"` | bộ test đơn vị |

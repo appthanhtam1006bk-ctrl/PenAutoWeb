@@ -2,7 +2,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import * as bd from '../src/ui/blockDefs.js';
-import { normIds } from './helpers.mjs';
 
 const WB = { sheets: [{ name: 'S1', cells: {} }] };
 

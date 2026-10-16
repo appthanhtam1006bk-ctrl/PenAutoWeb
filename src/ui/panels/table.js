@@ -9,15 +9,13 @@ import "./_baseCss.js"; // side-effect: inject PANEL_BASE_CSS (form + adv + subt
 import { MSG } from "../../shared/constants.js";
 import { notify } from "../../shared/notify.js";
 
-import { makeAddr, parseAddr, numToCol, colToNum } from "../../core/table/addr.js";
 import { getCellAt, setCellAt } from "../../core/table/sparse.js";
 import { parseTSV, toTSV } from "../../core/table/clipboard.js";
 import { readXLSX, writeXLSX, isXlsxAvailable } from "../../core/table/xlsx.js";
 
 import {
   createReadBinding, createWriteBinding,
-  TABLE_ADVANCED_DEFAULTS,
-  READ_BINDING_DEFAULTS, WRITE_BINDING_DEFAULTS
+  TABLE_ADVANCED_DEFAULTS
 } from "../blockDefs.js";
 
 import {

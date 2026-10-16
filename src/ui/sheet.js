@@ -1,33 +1,8 @@
 // ============================================================
 // PenAutoWeb Sheet IDE
 // ============================================================
-import {
-    createWorkbook, normalizeWorkbook, findSheet, getActiveSheet,
-    getDataSheets, addSheet, removeSheet, renameSheet,
-    setActiveSheet, checkSoftCaps,
-    addNamedRange, removeNamedRange, listNamedRanges, resolveNamedRange,
-    addMerge, removeMerge, findMergeAt,
-    setComment, removeComment, getComment,
-    setValidation, removeValidation, getValidation, validateValue,
-    addConditionalFormat, removeConditionalFormat, getFormatsForCell,
-    BORDER_STYLES, BORDER_EDGES,
-    applyBorders, getBorder, borderStyleForCell,
-    clearBorder, clearAllBorders,
-    hideRows, showRows, hideCols, showCols,
-    isRowHidden, isColHidden,
-    setFreeze, isRowFrozen, isColFrozen,
-    setPrintArea, clearPrintArea,
-    getVisibleRowCount, getVisibleColCount
-} from "../core/table/workbook.js";
-import {
-    getCellAt, setCellAt,
-    insertRow, insertCol, deleteRow, deleteCol
-} from "../core/table/sparse.js";
-import { makeAddr, parseAddr, numToCol, colToNum, parseRange } from "../core/table/addr.js";
-import { parseClipboard, toTSV, toHTML } from "../core/table/clipboard.js";
-import { isFormula, evaluateFormula, FERR, listFunctions } from "../core/table/formula.js";
-import { readXLSX, writeXLSX, isXlsxAvailable } from "../core/table/xlsx.js";
-import { MSG } from "../shared/constants.js";
+
+
 import { notify } from "../shared/notify.js";
 
 // Khởi tạo notify (idempotent)
@@ -35,153 +10,45 @@ notify.init();
 
 
 import {
-  $,
-  BUFFER_COLS,
-  BUFFER_ROWS,
-  EDGE_MODE_LABELS,
-  FILTER_OPS,
-  FN_DESCRIPTIONS,
-  MAX_COL_W,
-  MAX_ROW_H,
-  MAX_UNDO,
-  MIN_COL_W,
-  MIN_ROW_H,
   SHEET_READY_TEXT,
-  adjustFormula,
-  applyNumberFormat,
-  buildColOffsets,
-  buildRowOffsets,
-  clamp,
-  clone,
-  colHeadInner,
-  colHeadScroll,
-  computeCell,
-  conditionalStyleForCell,
-  ctxMenu,
-  downloadBlob,
-  ensureAllSizes,
-  ensureSizes,
-  esc,
-  fbAddr,
-  fbValue,
-  fillHandle,
-  filterDD,
-  findColByX,
-  findRowByY,
-  formatStyle,
-  getColWidth,
-  getFormat,
-  getRowHeight,
   gridScroll,
-  gridSpacer,
-  hasActiveFilter,
-  invalidateFormulaCache,
-  isErrorValue,
-  isRowVisible,
-  rowHeadInner,
-  rowHeadScroll,
-  setFormat,
   setStatus,
-  snapVisibleCol,
-  snapVisibleRow,
-  state,
-  tabListEl,
-  warnBanner
+  state
 } from "./sheet.core.js";
 
 import {
-  clearExtras,
-  getAllRanges,
-  getSelectionRange,
-  isInAnySelection,
-  isInFillPreview,
-  normRange,
-  pushPrimaryToExtras,
-  rangesEqual,
-  refreshSelection,
-  render,
-  scrollIntoView,
-  setSelection,
-  startEdgeScroll,
-  stopEdgeScroll,
-  toggleExtraSingle,
-  trackMouse
+  render
 } from "./sheet.render.js";
 import { H } from "./sheet.hooks.js";
 
 import {
-  loadEditingSession,
-  reloadFromScenario
+  loadEditingSession
 } from "./sheet.io.js";
 import {
-  markDirty,
-  pushHistory,
-  redo,
-  saveToDesigner,
-  toggleUndoPanel,
-  undo,
   updateUndoButtons
 } from "./sheet.history.js";
 
 import {
-  beginEdit,
   clearFxRefs,
-  coerce,
   commitEdit,
-  editingInputEl,
   fxClassFor,
   hideFormulaTip,
-  isFormulaLike,
   onEditKey,
-  paintPickPreview,
-  pickInsertRef,
   renderFormulaBar,
   updateAutocompleteFromInput,
   updateFormulaTip
 } from "./sheet.edit.js";
+
+
 import {
-  clearSelectedCells,
-  doCopy,
-  doCut,
-  doPaste,
-  forEachSelectedCell,
-  openPasteSpecialDialog
-} from "./sheet.clipboard.js";
-import {
-  applyDrawAt,
-  applyFillColor,
-  applyFontColor,
-  clearBorderAtCursor,
-  clearBorderSelection,
-  ensureBorderDialog,
-  openBorderDialog,
-  openColorPopup,
-  openExcelBorderGallery,
-  stopDrawBorder
+  ensureBorderDialog
 } from "./sheet.borders.js";
+
+
 import {
-  compareValues,
-  openFilterDropdown,
-  openSortDialog,
-  sortColumn
-} from "./sheet.filtersort.js";
-import {
-  autofitSelectionCols,
-  autofitSelectionRows,
-  doClearSheet,
-  doDeleteActiveSheet,
-  doDuplicateSheet,
-  doExportSheetTSV,
-  doExportWorkbookJSON,
-  doRenameActive,
   hiddenRanges,
   renderSheetTabs,
-  renderToolbarState,
-  switchSheet,
-  unhideColsInSelection,
-  unhideColsRange,
-  unhideRowsInSelection,
-  unhideRowsRange
+  renderToolbarState
 } from "./sheet.layout.js";
 
 import "./sheet.cells.js"; // side-effect

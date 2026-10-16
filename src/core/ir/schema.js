@@ -58,7 +58,7 @@
 //     rules. Chỉ thêm điều kiện `mode === X` ở dispatcher.
 // ============================================================
 
-import { SCHEMA_ID, SCHEMA_VERSION, TOOL_NAME } from "../../shared/constants.js";
+import { SCHEMA_ID, TOOL_NAME } from "../../shared/constants.js";
 
 // ============================================================
 // VALID SETS — GENERAL

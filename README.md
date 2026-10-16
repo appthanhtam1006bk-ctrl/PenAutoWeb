@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.30.1
+Phiên bản: 3.30.2
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,18 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.30.2] — Dọn 1324 import thừa (autofix ESLint) + siết gate import
+  ────────────────────────────────────────────────────────────────────
+
+    · Thêm `eslint-plugin-unused-imports`; rule `unused-imports/no-unused-
+      imports` = error (autofixable). `eslint . --fix` xoá 1324 import thừa
+      trên ~40 file (di truyền từ sheet.js gốc) → warning 1522 → 198.
+    · `npm run lint -- --fix` để tự dọn; gate vẫn 0 error.
+    · Còn lại (backlog): 139 unused args (chữ ký interface) · 28 biến/hàm
+      không dùng (ứng viên dead-code) · 25+6 rule phụ.
+    · check-all PASS · eslint 0 error · 348/348 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.30.1] — ESLint + TypeScript (dev) & sửa bug no-undef do refactor
   ────────────────────────────────────────────────────────────────────
 
@@ -1235,19 +1247,7 @@ MỤC LỤC
     · check-all bổ sung gate: check-war + version check.
     · check-all PASS · 348/348 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.29.2] — QAT IDE đồng bộ Designer + thiết kế lại popup toast
-  ────────────────────────────────────────────────────────────────────
-
-    · IDE .qat-btn khớp Designer: min-width 26 · height 26 · padding 0 5px ·
-      svg 16px → icon Save/Theme đồng cỡ với Designer.
-    · Toast (notify.js) thiết kế lại: neo GÓC TRÊN-PHẢI (right:16px), gọn
-      hơn (icon 22px · padding 8×11 · width 340 · font 12), nền trung tính
-      + viền-trái màu theo kind (thay gradient nặng), icon SVG 13px; thêm
-      override màu cho theme Sáng (body.theme-light / [data-theme="light"]).
-    · +3 test. check-all PASS · 348/348 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.29.1) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.30.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)
