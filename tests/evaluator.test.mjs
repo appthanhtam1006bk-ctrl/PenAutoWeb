@@ -52,3 +52,26 @@ describe('bảo mật + cache', () => {
     assert.equal(s.pathMax, 1000);
   });
 });
+
+describe('index postfix a[i] (khôi phục tính năng "Phần tử mảng [i]")', () => {
+  it('items[0], items[1]', () => {
+    assert.equal(evaluate('{{ items[0] }}', CTX), 10);
+    assert.equal(evaluate('{{ items[1] }}', CTX), 20);
+  });
+  it('index là biểu thức + index lồng', () => {
+    const c = { ...CTX, rows: [[1, 2], [3, 4]] };
+    assert.equal(evaluate('{{ items[a - 1] }}', c), 10); // a = 1 → items[0]
+    assert.equal(evaluate('{{ rows[1][0] }}', c), 3);
+    assert.equal(evaluate('{{ rows[rows.length - 1][1] }}', c), 4);
+  });
+  it('ngoài biên / null-safe → undefined (không throw)', () => {
+    assert.equal(evaluate('{{ items[9] }}', CTX), undefined);
+    assert.equal(evaluate('{{ missing[0] }}', CTX), undefined);
+    assert.equal(evaluate('{{ missing[0][1] }}', CTX), undefined);
+  });
+  it('index trong phép toán + ternary', () => {
+    assert.equal(evaluate('{{ items[0] + items[1] }}', CTX), 30);
+    assert.equal(evaluate('{{ items[0] > items[1] ? "x" : "y" }}', CTX), 'y');
+  });
+});
+

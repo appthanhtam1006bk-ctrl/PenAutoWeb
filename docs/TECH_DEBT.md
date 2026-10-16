@@ -3,7 +3,7 @@
 > Danh sách **có chủ đích** các mục chưa xử lý (không chặn phát hành). Cập nhật
 > khi giải quyết/ thêm mới. Không phải checklist bắt buộc.
 
-Cập nhật: v3.30.3.
+Cập nhật: v3.31.0.
 
 ## 1. File lớn (god-file) — ứng viên tách module
 | File | Dòng | Ghi chú |
@@ -59,3 +59,12 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 ## 8. Chưa có VCS từ xa / CI thực thi
 - Git đã khởi tạo + CI workflow (`ci.yml`) nhưng **chưa đẩy lên remote** →
   CI chưa chạy thật; tag phát hành ở local.
+
+## 9. Độ phủ test (v3.31.0)
+- Tổng: line ~47% · functions ~22%. Vùng **control/exception/Sheet** đã phủ
+  tốt nhờ `tests/vm.control.test.mjs` (chạy scenario thật): vm.js 18→52%,
+  evaluator 81→88%, addr 28→96%, lookup 30→54%, workbook 38→53%.
+- Còn thấp / nên bổ sung tiếp: `core/table/formula.js` (~24% — engine công
+  thức), `core/table/xlsx.js` (~10% — import/export), `core/vm/transforms.js`
+  (~35%), `ui/panels/*` (render chưa test hành vi).
+

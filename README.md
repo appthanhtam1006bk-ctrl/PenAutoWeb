@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.30.3
+Phiên bản: 3.31.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,23 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.31.0] — Khôi phục index `a[i]` + test tổng lực control/exception/Sheet
+  ────────────────────────────────────────────────────────────────────
+
+    · FIX evaluator: thêm postfix `a[i]`, `a[i][j]`, `.prop`/`.method()` sau
+      index (null-safe). Khôi phục tính năng "Phần tử mảng [i]"
+      (set/from array_index) — trước hỏng (lỗi parse). Backward-compat: trước
+      `x[i]` là lỗi cú pháp nên không phá gì.
+    · TEST +69 (tests/vm.control.test.mjs + evaluator): CHẠY scenario thật qua
+      VM — If/ForEach/While/Break/Continue/Call/Return/Throw/Try-Catch/Retry
+      (mọi mode), lồng sâu, lặp 1000 vòng, biến đa tầng + toán, đọc/ghi Bảng
+      tính lẻ + nhóm (cell/row/col/range/dataRows/all · setCell/writeRange/
+      appendRow/dryRun/strictWrite), mix tích hợp.
+    · COVERAGE: vm.js 17.8→51.8 · evaluator 80.7→87.8 · addr 28→96 ·
+      lookup 30→54 · workbook 38→53; tổng functions 15.9→21.9.
+    · check-all PASS · eslint 0 error · 417/417 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.30.3] — Dọn dead-code (đã xác minh) + tài liệu nợ kỹ thuật
   ────────────────────────────────────────────────────────────────────
 
@@ -1227,23 +1244,7 @@ MỤC LỤC
     · `npm run lint -- --fix` để tự dọn; gate vẫn 0 error.
     · check-all PASS · eslint 0 error · 348/348 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.30.1] — ESLint + TypeScript (dev) & sửa bug no-undef do refactor
-  ────────────────────────────────────────────────────────────────────
-
-    · DEV TOOLING: ESLint 10 (flat config) + TypeScript 7 → devDependencies
-      (không ảnh hưởng runtime zero-dep). `npm run lint` = gate 0 error;
-      `npm run typecheck` = informational (baseline ~802 lỗi JSDoc).
-      verify += eslint; CI thêm ESLint (gate) + tsc (continue-on-error).
-    · FIX bug thật do ESLint `no-undef` bắt (import bỏ sót khi tách sheet.js):
-      sheet.clipboard.js thiếu `normRange` · sheet.filtersort.js thiếu `esc` ·
-      sheet.interaction.js thiếu `FN_DESCRIPTIONS` · panels/forEach.js thiếu
-      tham số `ctx` · formula.js `c2` = NaN khi range rỗng (đã sửa).
-    · Thêm `{ cause }` cho 5 chỗ throw trong catch (actions/bootstrap/vm/
-      Downloader).
-    · check-all PASS · eslint 0 error · 348/348 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.30.1) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.30.2) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)
@@ -1264,7 +1265,8 @@ MỤC LỤC
 
   Khung tests/ mirror src/ — 1 file test cho 1 module:
     blockDefs.migrate/compile · designer.core/store/log.format/panels ·
-    panels.dom (DOM giả) · vm.wrap · schema · evaluator · state ·
+    panels.dom (DOM giả) · vm.wrap · vm.control (CHẠY scenario thật qua VM:
+    control/exception/data/Sheet) · schema · evaluator · state ·
     checkpoint · errors · version (+ helpers.mjs dùng chung).
   Golden fixtures versioned ở tests/fixtures/ (flat/nested/legacy +
     expected): refactor thuần túy không được làm golden đỏ.

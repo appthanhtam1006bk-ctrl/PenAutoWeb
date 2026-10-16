@@ -122,6 +122,7 @@ function tokenize(src){
     if (c === "]"){ out.push({t:"]"}); i++; continue; }
     if (c === "{"){ out.push({t:"{"}); i++; continue; }
     if (c === "}"){ out.push({t:"}"}); i++; continue; }
+    if (c === "."){ out.push({t:"."}); i++; continue; }
     throw new Error("Expr: ký tự lạ ở " + i + ": " + c);
   }
   return out;
@@ -212,13 +213,51 @@ function parse(tokens){
       return {k:"id", path:tk.v};
     }
     if (tk.t === "("){ pos++; const e = parseExpr(0); eat(")"); return e; }
-    if (tk.t === "op" && tk.v === "!"){ pos++; return {k:"un", op:"!", v:parsePrimary()}; }
-    if (tk.t === "op" && tk.v === "-"){ pos++; return {k:"un", op:"-", v:parsePrimary()}; }
+    if (tk.t === "op" && tk.v === "!"){ pos++; return {k:"un", op:"!", v:parsePostfix()}; }
+    if (tk.t === "op" && tk.v === "-"){ pos++; return {k:"un", op:"-", v:parsePostfix()}; }
     throw new Error("Expr: không hiểu " + JSON.stringify(tk));
   }
 
+  function parsePostfix(){
+    let node = parsePrimary();
+    while (peek()){
+      const tk = peek();
+      if (tk.t === "["){
+        pos++;
+        const idx = parseExpr(0);
+        eat("]");
+        node = { k: "index", obj: node, idx };
+        continue;
+      }
+      if (tk.t === "."){
+        pos++;
+        const idt = peek();
+        if (!idt || idt.t !== "id") throw new Error("Expr: sau '.' cần tên thuộc tính");
+        pos++;
+        const parts = String(idt.v).split(".");
+        if (peek() && peek().t === "("){
+          pos++;
+          const args = [];
+          if (peek() && peek().t !== ")"){
+            args.push(parseExpr(0));
+            while (peek() && peek().t === ","){ pos++; args.push(parseExpr(0)); }
+          }
+          eat(")");
+          let obj = node;
+          for (let i = 0; i < parts.length - 1; i++) obj = { k: "member", obj, name: parts[i] };
+          node = { k: "mcall2", obj, method: parts[parts.length - 1], args };
+        } else {
+          for (const p of parts) node = { k: "member", obj: node, name: p };
+        }
+        continue;
+      }
+      break;
+    }
+    return node;
+  }
+
   function parseExpr(minP){
-    let left = parsePrimary();
+    let left = parsePostfix();
     while (true){
       const tk = peek();
       if (!tk) break;
@@ -339,6 +378,19 @@ function evalNode(node, ctx){
       return o;
     }
     case "id": return getPath(ctx, node.path);
+    case "index": {
+      const o = evalNode(node.obj, ctx);
+      if (o == null) return undefined;
+      return o[evalNode(node.idx, ctx)];
+    }
+    case "member": {
+      const o = evalNode(node.obj, ctx);
+      return o == null ? undefined : o[node.name];
+    }
+    case "mcall2": {
+      const o = evalNode(node.obj, ctx);
+      return callMethod(o, node.method, node.args.map(a => evalNode(a, ctx)));
+    }
     case "un": {
       const v = evalNode(node.v, ctx);
       if (node.op === "!") return !v;
