@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.52.0
+Phiên bản: 3.53.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,15 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.53.0] — Test panels/_formPanel.js (makeFormPanel factory)
+  ────────────────────────────────────────────────────────────────────
+
+    · TEST `tests/panels.formpanel.test.mjs` (5 test): `makeFormPanel`
+      (type không hợp lệ → ném · trả `{render,bind}` · `render` uỷ thác
+      `renderSimpleForm` · `bind` có/không `#pdFields`). 923 → **928 test**.
+    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 928/928 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.52.0] — Test panels/_formFields.js (renderSimpleForm)
   ────────────────────────────────────────────────────────────────────
 
@@ -1225,18 +1234,7 @@ MỤC LỤC
       ghi `TECH_DEBT §4d`.
     · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 915/915 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.50.0] — Test BlockTree + selection của designer.core.js
-  ────────────────────────────────────────────────────────────────────
-
-    · TEST `tests/designer.blocktree.test.mjs` (16 test): `makeBlock`/`reId` ·
-      `findPath`/`findBlock`/`removeBlock`/`insertAfter` · `moveUp`/`moveDown` ·
-      `indentBlock`/`outdentBlock` · `flatten` (leaf/collapsed/end) · selection
-      (`setSingleSelection`/`toggleSelection`/`rangeSelection`/`clearSelection`).
-      883 → **899 test**. (Ghi nhận: `flatten` không sinh row `end` cho block lá.)
-    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 899/899 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.49.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.50.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)
