@@ -20,7 +20,7 @@
   if (!NS) return;
   if (NS.actions && Object.keys(NS.actions).length > 0) return;
 
-  const { resolve, resolveAll, isVisible, batchIsVisible } = NS.selector;
+  const { resolve, resolveAll, isVisible } = NS.selector;
   const M = NS.MSG;
 
   const MSG_FILE_GET = (M && M.FILE_GET) || "paw.file.get";
@@ -544,7 +544,6 @@
 
   async function runText(value, opt, el) {
     const isInput = isTextInput(el);
-    const isCE = isContentEditable(el);
 
     if (opt.opt?.clear !== false && isInput) {
       setNativeValue(el, "");
@@ -605,7 +604,6 @@
       : [{ type: "text", value: String(text ?? "") }];
 
     const isInput = isTextInput(el);
-    const isCE = isContentEditable(el);
 
     let currentValue = isInput ? (el.value || "") : "";
     if (opt.opt?.clear !== false && isInput) {
@@ -1716,12 +1714,6 @@
   // ============================================================
   // DIALOG HELPERS
   // ============================================================
-  function dlgEsc(s) {
-    return String(s ?? "").replace(/[&<>"']/g, c => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    }[c]));
-  }
-
   function dlgEnsureCss() {
     if (document.getElementById(DLG_STYLE_ID)) return;
     const style = document.createElement("style");

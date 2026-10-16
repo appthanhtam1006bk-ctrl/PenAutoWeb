@@ -134,6 +134,7 @@
     CONVENTIONS.md         Nested/migrate/đặt tên/signal/routing
     API_CONTRACTS.md       IWeb/MSG/panel-registry/logger/VM-dispatcher
     STANDARDS.md           Chuẩn tổng hợp (chuẩn hóa v3.20.7)
+    TECH_DEBT.md           Nợ kỹ thuật đã biết (god-file · typecheck · lint · chưa nối dây)
     DEFINITION_OF_DONE.md  Checklist hoàn thành cho mọi thay đổi
     RELEASE_CADENCE.md     Quy ước phiên bản + cổng + nhịp phát hành
     RELEASE_CHECKLIST.md   Checklist thủ công trên Chrome thật

@@ -1063,7 +1063,6 @@ function bindRetryCatchMode(root, b, ctx) {
   const sub = getSub(b, "retryCatch");
 
   // Numeric fields
-  const NUMERIC = new Set(["retryTimes", "retryDelay"]);
   root.querySelectorAll('[data-try-field="retryTimes"], [data-try-field="retryDelay"]').forEach(el => {
     const field = el.dataset.tryField;
     const commit = () => {

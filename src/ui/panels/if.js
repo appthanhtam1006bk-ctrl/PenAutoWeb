@@ -771,11 +771,6 @@ function renderBranchEditor(b, branch, idx, ctx) {
 // ============================================================
 function renderBranchModeSelector(branch) {
   const cur = branch.condMode || "expression";
-  const tipMap = {
-    expression: TIP.mode_expression,
-    preset: TIP.mode_preset,
-    visual: TIP.mode_visual
-  };
   const btns = IF_COND_MODES.map(m => `
     <button type="button"
             class="if-mode-btn${m.value === cur ? " active" : ""}"

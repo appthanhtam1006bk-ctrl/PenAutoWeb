@@ -587,16 +587,6 @@ function buildTextExpr(selector, index) {
   })()`;
 }
 
-function buildScrollIntoViewExpr(selector, index) {
-  const expr = elExpr(selector, index);
-  return `(() => {
-    const el = ${expr};
-    if (!el) return false;
-    el.scrollIntoView({ block: "center", behavior: "instant" });
-    return true;
-  })()`;
-}
-
 // ============================================================
 // ⭐ v3.18.0 — Single evaluate cho fallback selector list
 // ============================================================
@@ -1698,17 +1688,4 @@ export class CDPWeb extends IWeb {
     }
     return results;
   }
-}
-
-// ============================================================
-// parseModifiers — legacy helper
-// ============================================================
-function parseModifiers(str) {
-  const s = String(str || "").toLowerCase();
-  return {
-    ctrl: s.includes("ctrl"),
-    shift: s.includes("shift"),
-    alt: s.includes("alt"),
-    meta: s.includes("meta") || s.includes("cmd")
-  };
 }

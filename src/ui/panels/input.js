@@ -731,13 +731,6 @@ function getTrusted(b) {
   return b.params?.trusted === true;
 }
 
-// ---- Sequence sub-object ----
-function getSeqObj(b) {
-  const s = getSub(b, "sequence");
-  if (!Array.isArray(s.sequence)) s.sequence = [];
-  return s;
-}
-
 // ============================================================
 // KEY LABEL
 // ============================================================

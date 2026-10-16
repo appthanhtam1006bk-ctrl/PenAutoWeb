@@ -101,12 +101,6 @@ function ensureWrapped(s) {
   return `{{ ${s} }}`;
 }
 
-function deepClone(v) {
-  if (v == null || typeof v !== "object") return v;
-  try { return JSON.parse(JSON.stringify(v)); }
-  catch { return v; }
-}
-
 // ─── THROW PRESETS (frozen lookup — v3.18.0 reuse) ─────────
 const THROW_PRESET_CODES = Object.freeze({
   timeout:    "E_TIMEOUT",

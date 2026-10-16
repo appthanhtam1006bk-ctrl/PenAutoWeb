@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.30.2
+Phiên bản: 3.30.3
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,19 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.30.3] — Dọn dead-code (đã xác minh) + tài liệu nợ kỹ thuật
+  ────────────────────────────────────────────────────────────────────
+
+    · Xoá 10 leftover chết (không đổi hành vi): vm.deepClone ·
+      actions.batchIsVisible/isCE×2/dlgEsc · CDPWeb.buildScrollIntoViewExpr +
+      parseModifiers (legacy) · designer.log.LOG_RENDER_BATCH_MS ·
+      input.getSeqObj · try.NUMERIC · if.tipMap. Warning 198 → 188.
+    · Thêm docs/TECH_DEBT.md: god-file · typecheck baseline (~800) · lint
+      backlog · mục "chưa nối dây" (bindSettingsSync, DIALOG_BUTTON_KINDS_VALID,
+      hasValidAs, KNOWN_CODES) · vùng chưa test (CDP/offscreen/SW)…
+    · check-all PASS · eslint 0 error · 348/348 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.30.2] — Dọn 1324 import thừa (autofix ESLint) + siết gate import
   ────────────────────────────────────────────────────────────────────
 
@@ -1212,8 +1225,6 @@ MỤC LỤC
       imports` = error (autofixable). `eslint . --fix` xoá 1324 import thừa
       trên ~40 file (di truyền từ sheet.js gốc) → warning 1522 → 198.
     · `npm run lint -- --fix` để tự dọn; gate vẫn 0 error.
-    · Còn lại (backlog): 139 unused args (chữ ký interface) · 28 biến/hàm
-      không dùng (ứng viên dead-code) · 25+6 rule phụ.
     · check-all PASS · eslint 0 error · 348/348 xanh.
 
   ────────────────────────────────────────────────────────────────────
@@ -1232,22 +1243,7 @@ MỤC LỤC
       Downloader).
     · check-all PASS · eslint 0 error · 348/348 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.30.0] — Git + tự động hoá cấu hình (version & web_accessible_resources)
-  ────────────────────────────────────────────────────────────────────
-
-    · GIT: khởi tạo repo + .gitignore/.gitattributes; tag phiên bản; thêm
-      CI (.github/workflows/ci.yml) chạy check-all + toàn bộ test.
-    · VERSION: tools/version.mjs (in · check · set · bump) — một nguồn duy
-      nhất, đồng bộ 6 nơi (manifest · package · constants · namespace ·
-      README · CHANGELOG), hết sửa tay.
-    · WAR: tools/check-war.mjs (check / --write) — manifest.web_accessible_
-      resources tự đầy đủ theo asset phát hành (83 mục), không lo thiếu khi
-      thêm module mới.
-    · check-all bổ sung gate: check-war + version check.
-    · check-all PASS · 348/348 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.30.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.30.1) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

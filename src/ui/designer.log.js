@@ -23,7 +23,6 @@ import { emojisToSvg, UI_ICONS } from "./designer.icons.js";
 // CONSTANTS
 // ═══════════════════════════════════════════════════════════
 const STEP_KEY_INDEX_MAX = LIMITS.LOG_LRU_INDEX || 5000;
-const LOG_RENDER_BATCH_MS = LIMITS.LOG_BATCH_INTERVAL || 16;
 
 let MAX_LOG_LINES = 2000;
 
