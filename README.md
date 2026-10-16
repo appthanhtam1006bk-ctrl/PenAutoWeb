@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.46.0
+Phiên bản: 3.47.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,16 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.47.0] — Tách god-file #9: analyzeVariables của designer.core.js
+  ────────────────────────────────────────────────────────────────────
+
+    · REFACTOR `src/ui/designer.core.js` **1.845 → 1.463 dòng**: tách
+      **`analyzeVariables` + `inferVarType`** (phân tích biến, pure, ~385 dòng)
+      → `src/ui/designer.analyze.js`; `designer.core` **re-export** giữ nguyên API.
+      Gỡ `countSheets` khỏi import core.
+    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 873/873 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.46.0] — Tách god-file #8: hoàn tất schema.js (input/click/set/math)
   ────────────────────────────────────────────────────────────────────
 
@@ -1226,17 +1236,7 @@ MỤC LỤC
       gỡ import thừa `MAX_DIALOG_*`.
     · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 873/873 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.44.0] — Tách god-file #6: validators control/exception của schema.js
-  ────────────────────────────────────────────────────────────────────
-
-    · REFACTOR `src/core/ir/schema.js` **2.343 → 1.624 dòng**: tách nhóm
-      validators **CONTROL + EXCEPTION** (forEach/while/break/continue/call/
-      return/throw/try/retry, 43 hàm) → `schema.validate.control.js`; `validateScenario`
-      import lại 9 hàm entry. Nhóm tự chứa (không cross-ref ngoài).
-    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 873/873 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.44.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.45.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

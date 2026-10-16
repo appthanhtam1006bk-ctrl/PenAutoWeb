@@ -69,7 +69,8 @@
       panelRegistry.js     🎯 Contract Registry cho panel
       designer.html/js     🔥 Hot      Designer entry (init + wire)
       designer.state.js    ❄ Stable   State singleton + undo/redo
-      designer.core.js     🔥 Hot      Pure logic (BlockTree + compile state)
+      designer.core.js     🔥 Hot      Pure logic (BlockTree + compile)
+      designer.analyze.js  ❄ Stable   analyzeVariables + inferVarType (pure)
       designer.log.js      ❄ Stable   Log buffer + RAF render (facade)
       designer.log.format.js ❄ Stable  fmtStepStart/fmtStepEnd (pure)
       designer.panels.js   🎯 Contract Facade re-export 3 tab

@@ -3,7 +3,7 @@
 > Danh sách **có chủ đích** các mục chưa xử lý (không chặn phát hành). Cập nhật
 > khi giải quyết/ thêm mới. Không phải checklist bắt buộc.
 
-Cập nhật: v3.46.0.
+Cập nhật: v3.47.0.
 
 ## 1. File lớn (god-file) — ứng viên tách module
 | File | Dòng | Ghi chú |
@@ -14,18 +14,20 @@ Cập nhật: v3.46.0.
 | `src/ui/sheet.interaction.js` | ~2.200 | mouse/fill/context-menu |
 | `src/content/actions.js` | ~2.270 | mode-aware DOM handlers |
 | `src/adapters/chrome/CDPWeb.js` | ~1.690 | CDP adapter |
-| `src/ui/designer.core.js` | ~1.690 | BlockTree + compile state |
+| `src/ui/designer.core.js` | ~1.460 | BlockTree + compile (analyze đã tách) |
+| `src/ui/designer.analyze.js` | ~385 | analyzeVariables + inferVarType |
 | `src/core/ir/schema.js` | ~360 | **facade** (validateScenario dispatcher + RE-EXPORT) |
 | `src/core/ir/schema.validate.*.js` | 60–830 | validators theo nhóm (data/actions/control/misc/dialog/shared) |
 > Trạng thái: **tách theo từng bước nhỏ, mỗi bước verify xanh, không đổi hành vi.**
 > **Đã làm**: `schema.js` → `schema.constants.js` (v3.39.0) · `vm.js` web-action →
 > `vm.web.js` (v3.40.0) · helper + click/input (v3.41.0) · wait/extract/sleep/log/
 > dialog (v3.42.0) · `schema.js` actions (v3.43.0) · control/exception (v3.44.0) ·
-> dialog + extract/if/wait (v3.45.0) · input/click/set/math (v3.46.0).
-> Kết quả: `vm.js` 3.969→**2.238** (−44%), `schema.js` 3.671→**361** (−90%).
-> **Tiếp theo (kế hoạch)**: `vm.js` nhóm **control/exception** — lưu ý method gọi
-> `this.runSteps`/`this.ctx` dày đặc (coupling core) nên cần cast `this` hoặc giữ
-> nguyên; cân nhắc tách `sheet.interaction.js`/`actions.js`/`CDPWeb.js`.
+> dialog + extract/if/wait (v3.45.0) · input/click/set/math (v3.46.0) ·
+> `designer.analyze` (v3.47.0). Kết quả: `vm.js` 3.969→**2.238** (−44%),
+> `schema.js` 3.671→**361** (−90%), `designer.core.js` 1.845→**1.463**.
+> **Tiếp theo (kế hoạch)**: `vm.js` control/exception (coupling core cao) ·
+> `designer.core.js` decompile* (vướng `branchId`/`uid`/`decompileList` → cần
+> module shared) · `sheet.interaction.js`/`actions.js`/`CDPWeb.js`.
 
 ## 2. Type-check (ratchet)
 - `npm run typecheck` (`tools/check-types.mjs`) = **ratchet gate**: chạy
@@ -102,7 +104,7 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - Git đã khởi tạo + CI workflow (`ci.yml`) nhưng **chưa đẩy lên remote** →
   CI chưa chạy thật; tag phát hành ở local.
 
-## 9. Độ phủ test (v3.46.0)
+## 9. Độ phủ test (v3.47.0)
 - Tổng: line ~74.3% · branches ~61.5% · functions ~61%. Đã phủ tốt: control/exception/
   Sheet, formula, xlsx, transforms, depgraph, notify, render + **tương tác** panel,
   schema validation, scheduler, bridge, storage, WebRouter/ChromeNet/CDPWeb/CDP,
