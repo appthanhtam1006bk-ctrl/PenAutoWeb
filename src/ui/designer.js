@@ -1021,7 +1021,6 @@ function bindKeyboard() {
       return;
     }
     if (!state.selectedId) return;
-    const id = state.selectedId;
 
     if (e.key === "Delete") { e.preventDefault(); table.runCmd("del"); }
     else if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); table.runCmd("indent"); }

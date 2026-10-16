@@ -1146,7 +1146,7 @@ function renderModeMeta(bind) {
 function renderEditorTransformsSection(bind) {
   const transforms = Array.isArray(bind.transforms) ? bind.transforms : [];
 
-  let rowsHtml = "";
+  let rowsHtml;
   if (transforms.length === 0) {
     rowsHtml = `<div class="ex-list-fields-empty">Chưa có transform nào — kết quả trả về nguyên gốc từ extract</div>`;
   } else {

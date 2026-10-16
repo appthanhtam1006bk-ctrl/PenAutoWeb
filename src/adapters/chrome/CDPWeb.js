@@ -774,7 +774,7 @@ export class CDPWeb extends IWeb {
     const start = Date.now();
     try { await this.cdp.send("Page.enable"); } catch {}
     while (Date.now() - start < timeout) {
-      let rs = "";
+      let rs;
       try { rs = await this._evaluate("document.readyState"); } catch { rs = ""; }
       if (waitUntil === "domcontentloaded") {
         if (rs === "interactive" || rs === "complete") return true;
@@ -1470,7 +1470,7 @@ export class CDPWeb extends IWeb {
     const expr = buildWaitForStateExpr(selector, opt.index, state);
     const start = Date.now();
     while (Date.now() - start < timeout) {
-      let ok = false;
+      let ok;
       try { ok = await this._evaluate(expr); } catch { ok = false; }
       if (ok) return true;
       await sleep(150);
@@ -1485,7 +1485,7 @@ export class CDPWeb extends IWeb {
     const start = Date.now();
     try { await this.cdp.send("Page.enable"); } catch {}
     while (Date.now() - start < timeout) {
-      let rs = "";
+      let rs;
       try { rs = await this._evaluate(`document.readyState`); } catch { rs = ""; }
       if (waitUntil === "domcontentloaded") {
         if (rs === "interactive" || rs === "complete") return true;

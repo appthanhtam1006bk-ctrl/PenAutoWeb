@@ -31,9 +31,9 @@ describe('Sheet IDE — toolbar Clipboard', () => {
   });
 
   it('không còn getCellAt(s, / setCellAt(s, (truyền sheet thay vì cells)', () => {
-    assert.doesNotMatch(src, /getCellAt\(s[,\)]/,
+    assert.doesNotMatch(src, /getCellAt\(s[,)]/,
       'getCellAt phải nhận s.cells, không phải sheet object');
-    assert.doesNotMatch(src, /setCellAt\(s[,\)]/,
+    assert.doesNotMatch(src, /setCellAt\(s[,)]/,
       'setCellAt phải nhận s.cells, không phải sheet object');
   });
 });

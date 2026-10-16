@@ -79,7 +79,7 @@ function validateMetaId() {
   if (!el || !status) return;
   const v = (el.value || "").trim();
   if (!v) { status.innerHTML = emojisToSvg("⚠ ID không được trống"); status.className = "cfg-hint warn"; return; }
-  if (!/^[a-zA-Z_][a-zA-Z0-9_.\-]*$/.test(v)) {
+  if (!/^[a-zA-Z_][a-zA-Z0-9_.-]*$/.test(v)) {
     status.innerHTML = emojisToSvg("✗ ID chỉ dùng chữ, số, _, -, . (bắt đầu bằng chữ hoặc _)");
     status.className = "cfg-hint err"; return;
   }
@@ -337,7 +337,7 @@ function runHealthCheck() {
   const result = { errors: [], warnings: [], infos: [], ts: Date.now() };
 
   if (!state.meta.id) result.errors.push({ code: "id-empty", title: "ID trống", detail: "Scenario phải có ID" });
-  else if (!/^[a-zA-Z_][a-zA-Z0-9_.\-]*$/.test(state.meta.id)) {
+  else if (!/^[a-zA-Z_][a-zA-Z0-9_.-]*$/.test(state.meta.id)) {
     result.errors.push({ code: "id-invalid", title: "ID không hợp lệ", detail: state.meta.id });
   }
   if (state.meta.version && !/^\d+\.\d+\.\d+/.test(state.meta.version)) {

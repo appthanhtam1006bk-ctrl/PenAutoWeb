@@ -1006,7 +1006,6 @@ function bindValueInput(root, sub, ctx, b, prefix) {
     : `[data-ret-input][data-ret-branch="${prefix}"]`;
 
   root.querySelectorAll(selector).forEach(el => {
-    const field = el.dataset.retInput; // "value" | "boolTrue" | "boolFalse"
     const tag = el.tagName.toLowerCase();
     const commit = () => {
       let v = el.value;

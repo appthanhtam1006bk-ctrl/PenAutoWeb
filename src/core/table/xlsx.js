@@ -801,7 +801,7 @@ function buildDataValidationsXml(sheet) {
         break;
       }
       case "number": {
-        let operator = null, f1 = "", f2 = "";
+        let operator, f1, f2 = "";
         if (v.min != null && v.max != null) {
           operator = "between"; f1 = String(v.min); f2 = String(v.max);
         } else if (v.min != null) {
@@ -816,7 +816,7 @@ function buildDataValidationsXml(sheet) {
         break;
       }
       case "text": {
-        let operator = null, f1 = "", f2 = "";
+        let operator, f1, f2 = "";
         if (v.minLen != null && v.maxLen != null) {
           operator = "between"; f1 = String(v.minLen); f2 = String(v.maxLen);
         } else if (v.minLen != null) {

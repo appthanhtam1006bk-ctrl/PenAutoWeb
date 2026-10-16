@@ -17,8 +17,8 @@ jobs:
         run: node tools/check-all.mjs
       - name: Smoke UI (DOM stub)
         run: node tools/smoke-ui.mjs
-      - name: ESLint
-        run: npx eslint .
+      - name: ESLint (0 warning)
+        run: npx eslint . --max-warnings 0
       - name: Type-check (ratchet)
         run: node tools/check-types.mjs
       - name: Bộ test đơn vị

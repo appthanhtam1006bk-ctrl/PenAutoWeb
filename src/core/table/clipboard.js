@@ -14,7 +14,6 @@ export function parseHTML(html) {
     const doc = new DOMParser().parseFromString(html, "text/html");
     const table = doc.querySelector("table");
     if (!table) return [];
-    const rows = [];
     const trs = table.querySelectorAll("tr");
     let maxCols = 0;
     const grid = [];

@@ -2286,7 +2286,7 @@ export class VM {
     const mode = step.mode || "simple";
     if (mode === "conditional") {
       const cond = step.conditional?.cond || "false";
-      let ok = false;
+      let ok;
       try { ok = !!evaluate(ensureWrapped(cond), this.ctx(scope)); }
       catch (e) {
         this.logger.warn(`[break/conditional] cond lỗi: ${e.message}`);
@@ -2312,7 +2312,7 @@ export class VM {
     const mode = step.mode || "simple";
     if (mode === "conditional") {
       const cond = step.conditional?.cond || "false";
-      let ok = false;
+      let ok;
       try { ok = !!evaluate(ensureWrapped(cond), this.ctx(scope)); }
       catch (e) {
         this.logger.warn(`[continue/conditional] cond lỗi: ${e.message}`);
@@ -2556,7 +2556,7 @@ export class VM {
   _runReturnConditional(step, scope, ev) {
     const sub = step.conditional || {};
     const cond = sub.cond || "true";
-    let ok = false;
+    let ok;
     try { ok = !!evaluate(ensureWrapped(cond), this.ctx(scope)); }
     catch (e) {
       this.logger.warn(`[return/conditional] cond lỗi: ${e.message}`);
@@ -2954,7 +2954,7 @@ export class VM {
 
       attempt++;
 
-      let done = false;
+      let done;
       try {
         const temp = new Scope(scope);
         temp.set("result", lastResult);
@@ -3114,7 +3114,7 @@ export class VM {
         const br = branches[i];
         if (!br || typeof br !== "object") continue;
         const cond = (typeof br.cond === "string" && br.cond.trim() !== "") ? br.cond : "true";
-        let ok = false;
+        let ok;
         try { ok = !!ev(cond); }
         catch (e) {
           this.logger.warn(`[if] branch #${i} cond lỗi: ${e.message}`);
@@ -3129,7 +3129,7 @@ export class VM {
     }
 
     const cond = typeof step.cond === "string" ? step.cond : "true";
-    let ok = false;
+    let ok;
     try { ok = !!ev(cond); }
     catch (e) {
       this.logger.warn(`[if] cond lỗi: ${e.message}`);
@@ -3617,9 +3617,7 @@ export class VM {
     const wbRaw = step.workbook || makeEmptyWorkbook();
     const wb = normalizeWorkbook(JSON.parse(JSON.stringify(wbRaw)));
 
-    let snapshot = null;
     if (advanced.snapshotAtStart) {
-      snapshot = JSON.parse(JSON.stringify(wb));
       this.logger.debug(`[table] Snapshot workbook (${wb.sheets.length} sheets)`);
     }
 

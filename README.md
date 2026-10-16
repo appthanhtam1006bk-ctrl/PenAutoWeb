@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.35.0
+Phiên bản: 3.36.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,16 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.36.0] — Lint về 0 warning + khoá gate `--max-warnings 0`
+  ────────────────────────────────────────────────────────────────────
+
+    · LINT 187 → **0**: rule không soi THAM SỐ (chữ ký đồng nhất) nhưng vẫn soi
+      biến/hàm; `lint`/`verify`/CI chạy `eslint . --max-warnings 0`.
+    · FIX: xoá `isContentEditable` (dead) · `evaluator` fallthrough `"un"→"bin"`
+      (nay chặn tường minh) · dọn 26 dead-store, 5 escape thừa, 14 biến không dùng.
+    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 793/793 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.35.0] — Typecheck về 0 (800 → 0) + sửa 3 bug thật nhờ JSDoc
   ────────────────────────────────────────────────────────────────────
 
@@ -1227,20 +1237,7 @@ MỤC LỤC
       flush ngay); +test. REFACTOR: `sheet.io.js walk()` trả boolean.
     · check-all PASS · check-types OK (624) · eslint 0 error · 787/787 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.34.0] — Smoke Chrome thật mở rộng + WAR = 0
-  ────────────────────────────────────────────────────────────────────
-
-    · TOOL `smoke-chrome.mjs` phủ thêm đường THẬT qua CDP: **chrome.debugger**
-      (attach/sendCommand — nền tảng CDP adapter) · **offscreen** ·
-      **webRequest** · **alarms/keep-alive** · **service-worker restart**.
-      Mặc định headed; `--headless` để chạy nhanh.
-    · WAR: 1 → **0 (rỗng)** — xác nhận cả debugger/offscreen/webRequest cũng
-      KHÔNG cần WAR. `check-war.mjs` ràng buộc rỗng.
-    · check-all PASS (check-war OK 0) · eslint 0 error · 786/786 xanh ·
-      smoke:chrome PASS (debugger ok · offscreen ok · webRequest ok · SW restart).
-
-  Các phiên bản cũ hơn (≤ v3.33.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.34.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)
@@ -1255,7 +1252,7 @@ MỤC LỤC
     node tools/check-all.mjs     — syntax · imports · cycles · limits · logging · headers · war · version (gate)
     node tools/smoke-ui.mjs      — nạp đồ thị Sheet IDE dưới DOM stub
     npm run smoke:chrome         — smoke Chrome/Chromium THẬT (CDP): extension · content · Designer · executeScript · debugger · offscreen · webRequest · SW restart
-    npm run lint                 — ESLint (gate: 0 error; warning = backlog)
+    npm run lint                 — ESLint (gate: 0 error + 0 warning, `--max-warnings 0`)
     npm run typecheck            — ratchet: số lỗi type không tăng (baseline JSDoc)
   (npm install cho dev tooling — runtime extension vẫn zero-dependency.
    Hoặc: npm run check · npm run smoke · npm test · npm run verify.)

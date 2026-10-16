@@ -395,6 +395,7 @@ function evalNode(node, ctx){
       const v = evalNode(node.v, ctx);
       if (node.op === "!") return !v;
       if (node.op === "-") return -v;
+      throw new Error("Toán tử một ngôi không hỗ trợ: " + node.op);
     }
     case "bin": {
       // Short-circuit

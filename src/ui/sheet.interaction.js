@@ -301,7 +301,7 @@ function jumpToDataEdge(r, c, dir) {
         const v = getCellAt(s.cells, rr, cc);
         return v == null || v === "";
     };
-    let nc = c;
+    let nc;
     if (dir === 0) {
         if (!isEmpty(r, c + 1)) { nc = c + 1; while (nc + 1 < s.cols && !isEmpty(r, nc + 1)) nc++; }
         else { nc = c + 1; while (nc < s.cols && isEmpty(r, nc)) nc++; if (nc >= s.cols) return false; while (nc + 1 < s.cols && !isEmpty(r, nc + 1)) nc++; }
@@ -1330,11 +1330,11 @@ function doFlashFill() {
         return;
     }
     const c = c1;
-    let exEnd = r1 - 1;
+    const exEnd = r1 - 1;
     const examples = [];
     for (let r = exEnd; r >= 0 && examples.length < 2; r--) {
         const v = getCellAt(s.cells, r, c);
-        if (v !== "" && v != null) { examples.unshift({ r, v: String(v) }); exEnd = r - 1; }
+        if (v !== "" && v != null) { examples.unshift({ r, v: String(v) }); }
         else if (examples.length) break;
     }
     if (!examples.length) {

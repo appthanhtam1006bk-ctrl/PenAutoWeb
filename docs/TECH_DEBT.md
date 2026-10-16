@@ -31,9 +31,12 @@ Cập nhật: v3.31.0.
 ## 3. Lint backlog (warning, KHÔNG chặn)
 - Còn **~187 warning**; gate là **0 error**.
 - Phần lớn: **~139 unused args** — chữ ký interface/hook cố ý (vd `navigate(url, opt)`).
-- ~25 `no-useless-assignment` (gán trước rồi ghi đè) · vài `no-useless-escape` ·
-  1 `no-fallthrough` · 1 `no-control-regex`.
-> Import thừa đã bị chặn ở mức **error** (`unused-imports`) — dọn bằng `npm run lint -- --fix`.
+## 3. Lint — đã về **0 warning** (v3.36.0)
+- Gate: `eslint . --max-warnings 0` (chặn cả warning). Import thừa là **error**
+  (`unused-imports`); dọn bằng `npm run lint -- --fix`.
+- Rule **không soi THAM SỐ hàm** (`args: 'none'`) vì nhiều chữ ký đồng nhất
+  (interface stub `IWeb/IData/…`, handler `(scope, ev)`); vẫn soi **biến/hàm**
+  (dead code thật) → đã dọn 14 biến + 26 dead-store + 5 escape + 1 fallthrough.
 
 ## 4. "Chưa nối dây" (định nghĩa nhưng không dùng — cần quyết định SP)
 Các hàm/validate được viết nhưng chưa được gọi; **giữ nguyên** (đổi = thay đổi
@@ -88,7 +91,7 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - Git đã khởi tạo + CI workflow (`ci.yml`) nhưng **chưa đẩy lên remote** →
   CI chưa chạy thật; tag phát hành ở local.
 
-## 9. Độ phủ test (v3.35.0)
+## 9. Độ phủ test (v3.36.0)
 - Tổng: line ~67% · functions ~57%. Đã phủ tốt: control/exception/Sheet,
   formula, xlsx, transforms, depgraph, notify, render + **tương tác** panel,
   schema validation, scheduler, bridge, storage, WebRouter/ChromeNet/CDPWeb/CDP.

@@ -47,7 +47,10 @@ export default [
       'no-unused-vars': 'off',
       'unused-imports/no-unused-imports': 'error',
       'unused-imports/no-unused-vars': ['warn', {
-        args: 'after-used', argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrors: 'none',
+        // Không soi THAM SỐ: nhiều chữ ký đồng nhất (interface stub IWeb/IData/…,
+        // handler sự kiện `(scope, ev)`, callback `(ctx)`). Vẫn soi BIẾN/HÀM dùng
+        // không hết — nơi dead code thật sự xuất hiện.
+        args: 'none', vars: 'all', varsIgnorePattern: '^_', caughtErrors: 'none',
       }],
     },
   },

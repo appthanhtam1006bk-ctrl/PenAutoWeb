@@ -1311,7 +1311,7 @@ async function previewFile(name) {
   }
   const ext = (name.split(".").pop() || "").toLowerCase();
 
-  let content = "";
+  let content;
   if (["csv", "txt", "json"].includes(ext)) {
     content = r.data;
     if (content.length > 20000) content = content.slice(0, 20000) + "\n\n... (đã cắt bớt)";

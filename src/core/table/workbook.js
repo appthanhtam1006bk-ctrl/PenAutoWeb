@@ -731,7 +731,7 @@ export function setBorderEdge(sheet, addr, edge, style, color) {
     if (normStyle == null) {
         return removeBorderEdge(sheet, addr, edge);
     }
-    const { key, entry } = ensureBorderEntry(sheet, addr);
+    const { entry } = ensureBorderEntry(sheet, addr);
     entry[edge] = {
         style: normStyle,
         color: normalizeBorderColor(color)

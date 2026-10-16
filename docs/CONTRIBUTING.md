@@ -28,8 +28,8 @@ npm run verify      # check-all + smoke-ui + eslint + toàn bộ test
 ```
 - `check-all` gồm: syntax · imports · cycles · limits · logging · headers ·
   **war** (web_accessible_resources) · **version** (đồng bộ 6 nơi).
-- `npm run lint` — **gate**: phải **0 error** (warning = backlog ratchet,
-  không chặn). Import thừa là **error** (autofix): dọn bằng
+- `npm run lint` — **gate**: `eslint . --max-warnings 0` (**0 error, 0 warning**).
+  Import thừa là **error** (autofix): dọn bằng
   `npm run lint -- --fix`.
 - `npm run typecheck` — **ratchet gate**: chặn lỗi type MỚI. Hiện baseline = **0**
   (đã dọn sạch JSDoc); mọi lỗi mới sẽ đỏ. Cập nhật baseline khi cần:

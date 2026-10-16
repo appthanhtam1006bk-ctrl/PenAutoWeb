@@ -146,11 +146,6 @@
     return el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement;
   }
 
-  function isContentEditable(el) {
-    if (!el) return false;
-    return el.isContentEditable === true;
-  }
-
   // ============================================================
   // KEY DISPATCH
   // ============================================================
@@ -519,7 +514,7 @@
   async function input(selector, value, opt = {}) {
     const mode = opt.mode || "text";
 
-    let el = null;
+    let el;
     if (selector) {
       el = await waitFor(selector, opt);
       el.scrollIntoView({ block: "center", behavior: "instant" });
@@ -1137,7 +1132,7 @@
 
     while (true) {
       for (const item of ordered) {
-        let el = null;
+        let el;
         try { el = resolve(item.selector); } catch { el = null; }
         if (!el) continue;
 
@@ -1224,7 +1219,7 @@
     const el = await waitFor(selector, opt);
     const type = opt.htmlType || "inner";
 
-    let val = "";
+    let val;
     if (type === "outer")      val = el.outerHTML || "";
     else if (type === "text")  val = el.textContent || "";
     else                       val = el.innerHTML || "";
@@ -1376,8 +1371,8 @@
       }
     }
 
-    let colNames = null;
-    let dataStartIdx = 0;
+    let colNames;
+    let dataStartIdx;
 
     if (headerRowIdx >= 0 && headerRowIdx < grid.length) {
       if (columnsConfig.length > 0) {

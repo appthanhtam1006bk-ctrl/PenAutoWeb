@@ -44,12 +44,6 @@ function ensureBorderDialog() {
     dlg.className = "dialog";
     dlg.id = "borderDialog";
     dlg.hidden = true;
-    var styleOpts = BORDER_STYLES.filter(function(s) { return s !== "none"; }).map(function(s) {
-        return '<option value="' + s + '">' + s + '</option>';
-    }).join("");
-    var edgeOpts = Object.entries(EDGE_MODE_LABELS).map(function(e) {
-        return '<option value="' + e[0] + '">' + e[1] + '</option>';
-    }).join("");
     dlg.innerHTML =
         '<div class="dialog-card" style="min-width:420px;max-width:480px;">' +
             '<div class="dialog-title">' +

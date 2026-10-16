@@ -22,7 +22,7 @@ if (!existsSync(TSC)) {
   process.exit(0);
 }
 
-let out = '';
+let out;
 try {
   out = execFileSync(process.execPath,
     [TSC, '--noEmit', '-p', 'tsconfig.json', '--pretty', 'false'],

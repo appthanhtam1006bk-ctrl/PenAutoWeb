@@ -521,7 +521,7 @@ function renderFunctionMode(b) {
   `).join("");
 
   // Args list
-  let argsHtml = "";
+  let argsHtml;
   if (isVariadic) {
     argsHtml = `
       <div class="mathm-field">

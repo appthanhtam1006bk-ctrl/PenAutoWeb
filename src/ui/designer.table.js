@@ -562,7 +562,6 @@ export function showContextMenu(x, y) {
 
 export function runCmd(cmd) {
   const id = state.selectedId;
-  const multi = state.selectedIds.size > 1;
 
   if (cmd === "info") {
     _hooks.showInfoDialog?.();

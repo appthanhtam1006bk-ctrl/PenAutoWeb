@@ -1051,7 +1051,6 @@ function bindCustomMode(root, b, ctx) {
 
   // Delay value edits
   root.querySelectorAll("[data-rty-delay][data-rty-delay-idx]").forEach(el => {
-    const field = el.dataset.rtyDelay;
     const idx = parseInt(el.dataset.rtyDelayIdx, 10);
     const commit = () => {
       if (idx < 0 || idx >= delays.length) return;

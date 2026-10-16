@@ -66,7 +66,7 @@
 | `node tools/check-war.mjs` | web_accessible_resources = danh sách **tối thiểu** (đã xác nhận cần WAR) |
 | `npm run smoke:chrome` | smoke trên Chrome/Chromium **thật** (CDP): extension · content · designer · executeScript · **debugger/offscreen/webRequest/alarms/SW-restart** |
 | `node tools/version.mjs` | quản lý phiên bản một nguồn (`check`/`set`/`bump`) |
-| `npm run lint` (eslint .) | **gate**: 0 error (warning = backlog ratchet); `-- --fix` dọn import thừa |
+| `npm run lint` (eslint . --max-warnings 0) | **gate**: 0 error + 0 warning; `-- --fix` dọn import thừa |
 | `npm run typecheck` (check-types) | **ratchet gate**: số lỗi type không tăng quá baseline (`tools/typecheck-baseline.json`) |
 | `node tools/smoke-ui.mjs` | nạp đồ thị Sheet IDE dưới DOM stub |
 | `node --test "tests/**/*.test.mjs"` | bộ test đơn vị |

@@ -279,7 +279,6 @@ tabListEl.addEventListener("scroll", updateTabNavButtons);
             document.body.style.cursor = "grabbing";
         }
         if (!drag.active) return;
-        const tabs = [...tabListEl.querySelectorAll(".sheet-tab")];
         const over = document.elementFromPoint(e.clientX, e.clientY)?.closest?.(".sheet-tab");
         if (!over || over.dataset.sheet === drag.name) return;
         const sheets = state.workbook.sheets;

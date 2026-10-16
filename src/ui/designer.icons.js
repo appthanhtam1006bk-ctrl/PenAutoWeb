@@ -173,6 +173,7 @@ export function emojisToSvg(html) {
   const opts = [];
   s = s.replace(/<option\b[^>]*>[\s\S]*?<\/option>/gi, (m) => { opts.push(m); return `\u0000${opts.length - 1}\u0000`; });
   s = s.replace(EMOJI_RE, (ch) => EMOJI_SVG[ch] || ch);
+  // eslint-disable-next-line no-control-regex -- NUL placeholder (\u0000) là chủ ý, khôi phục <option> đã che
   s = s.replace(/\u0000(\d+)\u0000/g, (_, i) => opts[+i]);
   return s;
 }

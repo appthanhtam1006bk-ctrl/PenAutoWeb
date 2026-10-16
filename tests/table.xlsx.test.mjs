@@ -50,7 +50,7 @@ function makeElement(qname, attrs) {
   Object.defineProperty(el, 'textContent', { get() { return collectText(this); } });
   return el;
 }
-const ATTR_RE = /([^\s=\/]+)\s*=\s*"([^"]*)"/g;
+const ATTR_RE = /([^\s=/]+)\s*=\s*"([^"]*)"/g;
 function parseXMLDoc(str) {
   const doc = { nodeType: 9, childNodes: [], documentElement: null };
   doc.querySelector = (sel) => querySelector(doc, sel);

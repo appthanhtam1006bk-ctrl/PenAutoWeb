@@ -1158,8 +1158,6 @@ function renderPreviewSection(b, ctx, mode) {
 
   const listHtml = mode === "any" ? renderAnyPreviewList(b) : "";
   const resultHtml = renderPreviewResult(b, ctx, mode);
-  const as = b.params?.as || "matched";
-  const asLabel = b.params?.asLabel || "matchedLabel";
 
   return `<div class="wait-section">
     <div class="wait-section-title">
@@ -1373,8 +1371,6 @@ function bindActionsBar(root, b, ctx) {
 function bindElementMode(root, b, ctx) {
   if (getMode(b) !== "element") return;
 
-  const selInput = root.querySelector('[data-wait-field="selector"][data-wait-row-idx]') ||
-                   root.querySelector('.wait-field [data-wait-field="selector"]');
   // Chỉ bind input trong .wait-field (không phải trong bảng selector)
   const selectorField = Array.from(root.querySelectorAll('[data-wait-field="selector"]'))
     .find(el => !el.dataset.waitRowIdx);
