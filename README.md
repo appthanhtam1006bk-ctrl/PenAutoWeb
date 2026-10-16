@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.47.1
+Phiên bản: 3.48.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,16 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.48.0] — Test đường decompile THẬT của app + analyzeVariables (đóng §4c)
+  ────────────────────────────────────────────────────────────────────
+
+    · TEST `tests/designer.decompile.test.mjs` (10 test): khoá shape
+      **`designer.core.decompileStep`/`decompileScenario`** (đường APP dùng — golden
+      cũ chỉ phủ bản `blockDefs.compile`) + `analyzeVariables`/`inferVarType`.
+      873 → **883 test**.
+    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 883/883 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.47.1] — Rà soát: 2 bản `decompile` trùng & drift (ghi TECH_DEBT)
   ────────────────────────────────────────────────────────────────────
 
@@ -1224,18 +1234,7 @@ MỤC LỤC
       Gỡ `countSheets` khỏi import core.
     · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 873/873 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.46.0] — Tách god-file #8: hoàn tất schema.js (input/click/set/math)
-  ────────────────────────────────────────────────────────────────────
-
-    · REFACTOR `src/core/ir/schema.js` **930 → 361 dòng** (facade mỏng): tách nốt
-      nhóm validators **INPUT/CLICK/SET/MATH** → `schema.validate.data.js`.
-      `schema.js` còn imports + `makeScenario` + `validateScenario` + `listStepTypes`
-      + re-export API cũ. Gỡ import không còn dùng (shared/extract-transform) +
-      prune `VALID_MODIFIERS`/`IDENTIFIER_RE`.
-    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 873/873 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.46.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.47.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

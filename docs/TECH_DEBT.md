@@ -3,7 +3,7 @@
 > Danh sách **có chủ đích** các mục chưa xử lý (không chặn phát hành). Cập nhật
 > khi giải quyết/ thêm mới. Không phải checklist bắt buộc.
 
-Cập nhật: v3.47.1.
+Cập nhật: v3.48.0.
 
 ## 1. File lớn (god-file) — ứng viên tách module
 | File | Dòng | Ghi chú |
@@ -91,6 +91,9 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - Hệ quả: 2 bản dễ lệch tiếp. **Cần quyết định**: (a) chọn 1 bản canonical
   (designer.core) rồi repoint golden/test sang nó + xoá bản kia; hoặc (b) giữ cả hai
   nhưng thêm test parity. **Chưa sửa mù** (đổi shape ảnh hưởng golden + hành vi UI).
+- **Đã giảm nhẹ rủi ro (v3.48.0)**: thêm `tests/designer.decompile.test.mjs` phủ
+  **đường decompile của app** (`designer.core`) — trước đó chỉ golden phủ bản
+  `blockDefs.compile`. Giờ shape app được khoá test; việc hợp nhất 2 bản vẫn chờ quyết.
 
 ## 5. Vùng chưa được test tự động (rủi ro cao nhất)
 - Đã có **smoke trên Chrome thật** (`npm run smoke:chrome`, zero-dep qua CDP):
@@ -116,7 +119,7 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - Git đã khởi tạo + CI workflow (`ci.yml`) nhưng **chưa đẩy lên remote** →
   CI chưa chạy thật; tag phát hành ở local.
 
-## 9. Độ phủ test (v3.47.0)
+## 9. Độ phủ test (v3.48.0)
 - Tổng: line ~74.3% · branches ~61.5% · functions ~61%. Đã phủ tốt: control/exception/
   Sheet, formula, xlsx, transforms, depgraph, notify, render + **tương tác** panel,
   schema validation, scheduler, bridge, storage, WebRouter/ChromeNet/CDPWeb/CDP,
