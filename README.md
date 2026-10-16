@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.58.0
+Phiên bản: 3.59.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,17 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.59.0] — Fix Bảng tính: icon "viền ô" + statusbar theo theme
+  ────────────────────────────────────────────────────────────────────
+
+    · FIX (Sheet theme Tối): icon "viền ô" (`#btnBorders`) bị ép
+      `color: var(--accent-blue)` → dark = `#60a5fa` xanh, lệch tông. Bỏ ép màu +
+      hover riêng → dùng màu mặc định `.rg-btn` (đồng bộ SVG).
+    · FIX: `.statusbar` hardcode `linear-gradient(#f3f2f1…)` → dark vẫn sáng/trắng.
+      Nay dùng `var(--bg-panel)` (theo theme). +test `sheet.theme` (2).
+    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 949/949 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.58.0] — Đồng bộ icon SVG: bổ sung 20 emoji thiếu vào EMOJI_SVG
   ────────────────────────────────────────────────────────────────────
 
@@ -1225,16 +1236,7 @@ MỤC LỤC
       `countSheets` trùng nhưng giống hệt. Ghi `TECH_DEBT §4c`.
     · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 942/942 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.56.0] — Sửa §4d: analyzeVariables.shadowed phát hiện thật
-  ────────────────────────────────────────────────────────────────────
-
-    · FIX tab Biến: đếm/badge/cảnh báo **shadow** không bao giờ hiện (declared Map
-      last-wins → shadowed luôn rỗng). Nay thêm `scopeSeen` + `declare()` → phát
-      hiện `global`+`local` cùng tên; giữ nguyên shape `declared`.
-    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 943/943 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.56.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.57.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)
