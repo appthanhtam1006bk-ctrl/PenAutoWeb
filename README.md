@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.43.0
+Phiên bản: 3.44.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,16 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.44.0] — Tách god-file #6: validators control/exception của schema.js
+  ────────────────────────────────────────────────────────────────────
+
+    · REFACTOR `src/core/ir/schema.js` **2.343 → 1.624 dòng**: tách nhóm
+      validators **CONTROL + EXCEPTION** (forEach/while/break/continue/call/
+      return/throw/try/retry, 43 hàm) → `schema.validate.control.js`; `validateScenario`
+      import lại 9 hàm entry. Nhóm tự chứa (không cross-ref ngoài).
+    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 873/873 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.43.0] — Tách god-file #5: validators "9 action cuối" của schema.js
   ────────────────────────────────────────────────────────────────────
 
@@ -1226,17 +1236,7 @@ MỤC LỤC
     · `this.ctx` là method của `VM` → cast tại chỗ dùng (không shadow field).
     · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 873/873 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.41.0] — Tách god-file #3: click/input của VM + helper dùng chung
-  ────────────────────────────────────────────────────────────────────
-
-    · REFACTOR `src/core/vm/vm.js` **3.307 → 2.864 dòng**: tách helper
-      `sleep`/`normalizeModifiers` + 6 shape normalizer ra `vm.helpers.js`;
-      tách cụm **click + input** ra `vm.web.js` (cùng cụm web-action). Dispatcher
-      giữ nguyên, `this` y như cũ, không đổi hành vi.
-    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 873/873 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.41.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.42.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)
