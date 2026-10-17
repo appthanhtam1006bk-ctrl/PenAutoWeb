@@ -195,7 +195,8 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
   mini/menu), menu tab·ô·cột·hàng, KeyTips 2 cấp, hết `window.prompt`.
 - **P8 — Typography/icons/theme + đo**: icon SVG đồng bộ, light theme khớp Excel,
   screenshot-diff, smoke, a11y/keyboard. `[x]` 3.69 typography; 3.78 ARIA/keyboard;
-  3.79 **0 emoji** + icon SVG dùng chung. Screenshot-diff vẫn kiểm tra thủ công.
+  3.79 **0 emoji** + icon SVG dùng chung. 3.87 screenshot-diff tự động
+  (CDP, 16 baseline; `npm run shots`).
 - **Bổ sung Help**: ✅ 3.60 — bỏ doc-sheet, Help dialog + F1 (thay vì worksheet).
 - Trạng thái: `[ ]` chưa · `[~]` một phần · `[x]` xong. Mỗi bước verify xanh.
 
