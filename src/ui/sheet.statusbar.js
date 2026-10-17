@@ -209,7 +209,7 @@ function readZoomPct() {
     return 100;
 }
 
-const initialZoom = clamp(Math.round(readZoomPct() / 10) * 10, 50, 200);
+const initialZoom = clamp(Math.round(readZoomPct() / 10) * 10, 10, 400);
 state.zoom = initialZoom / 100;
 
 function syncZoomUi(pct) {
@@ -220,7 +220,7 @@ function syncZoomUi(pct) {
 }
 
 function applyZoomPct(pct) {
-    const v = clamp(Math.round(pct / 10) * 10, 50, 200);
+    const v = clamp(Math.round(pct / 10) * 10, 10, 400);
     state.zoom = v / 100;
     syncZoomUi(v);
     try { localStorage.setItem(ZOOM_KEY, String(v)); } catch { /* no storage */ }
@@ -267,6 +267,7 @@ function showWarnings() {
 // EXPORTS
 // ============================================================
 export {
+  applyZoomPct,
   updateStatusMeta,
   selectionLabel,
   updateSelectionStats,

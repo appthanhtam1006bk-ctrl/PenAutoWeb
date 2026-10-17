@@ -4,8 +4,27 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.87.0) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.88.0) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.89.0] — Excel 2021 View: nhóm Zoom + hộp thoại Zoom (10–400%)
+================================================================================
+
+FEATURE · View ▸ Zoom
+  · Nhóm **Zoom** mới: **Zoom…** (hộp thoại), **100%**, **Vừa vùng chọn**
+    (icon SVG, nhãn tiếng Việt).
+  · Hộp thoại Zoom: preset 200/100/75/50/25%, **Tùy chỉnh** 10–400%,
+    **Vừa vùng chọn**; Enter = OK, Escape/click nền = đóng.
+  · `Zoom to Selection` tính theo kích thước cột/hàng thực tế (kể cả ẩn/zoom
+    hiện tại) và khung `gridScroll`; kẹp 10–400%.
+  · Mở rộng dải zoom chuẩn Excel: thanh trạng thái + lưu `paw:sheet.zoom`
+    từ 50–200% → **10–400%**; module mới `src/ui/sheet.zoom.js`.
+TEST
+  · `tests/sheet.zoom.test.mjs` (5, có runtime `currentPct`) + scenario
+    screenshot `zoom` (9 ảnh baseline).
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
+(0) · **1120 → 1125 test** · shots 9/9 OK (0.00%).
 
 ================================================================================
 [3.88.0] — Excel 2021 Review: Protect Sheet (khóa chỉnh sửa)
@@ -46,23 +65,6 @@ OTHER
     baseline hợp lệ, docs).
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
 (0) · **1110 → 1114 test** · `shots` 7/7 OK (0.00%).
-
-================================================================================
-[3.86.0] — Excel 2021 Insert: Table gallery + Symbol dialog
-================================================================================
-
-FEATURE · Insert tab
-  · Nhóm **Tables & Symbols**: nút **Bảng** mở gallery Format as Table
-    (Blue/Green/Orange/Gray, dùng lại `sheet.styles.js`).
-  · Nút **Ký tự** mở **Symbol dialog**: 30 ký tự thông dụng (© ® ™ € £ ¥ ₫ ± ×
-    ÷ ≤ ≥ ≠ ∞ µ ° α β π ∑ √ → ← ↑ ↓ • … § ¶ †), grid 10 cột.
-  · Chèn ký tự vào ô đang sửa hoặc thanh công thức tại vị trí con trỏ; đóng
-    dialog; Escape/click nền để đóng.
-  · Module mới `src/ui/sheet.insert.js`; dialog + CSS `.symbol-grid`.
-OTHER
-  · `tests/sheet.insert.test.mjs` (3 test).
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
-(0) · **1107 → 1110 test**. Đã kiểm tra trực quan Symbol dialog.
 
 ================================================================================
 END OF CHANGELOG

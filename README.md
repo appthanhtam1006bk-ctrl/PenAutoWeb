@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.88.0
+Phiên bản: 3.89.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,17 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.89.0] — Excel 2021 View: nhóm Zoom + hộp thoại Zoom (10–400%)
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: nhóm **Zoom** ở tab View — **Zoom…** (dialog preset 200/100/
+      75/50/25%, tùy chỉnh, vừa vùng chọn), **100%**, **Vừa vùng chọn**.
+      Enter = OK, Escape/click nền = đóng. Module `sheet.zoom.js`.
+    · Dải zoom mở rộng 50–200% → **10–400%** (status bar + lưu localStorage).
+    · +test `sheet.zoom` (5) + ảnh `zoom`; check-all PASS · eslint 0 ·
+      check-types OK (0) · 1125/1125 · shots 9/9 OK.
+
+  ────────────────────────────────────────────────────────────────────
   [3.88.0] — Excel 2021 Review: Protect Sheet (khóa chỉnh sửa)
   ────────────────────────────────────────────────────────────────────
 
@@ -1228,16 +1239,7 @@ MỤC LỤC
     · +test `screenshots` (4). check-all PASS · eslint 0 (warning=0) ·
       check-types OK (0) · 1114/1114 · shots 7/7 OK.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.86.0] — Excel 2021 Insert: Table gallery + Symbol dialog
-  ────────────────────────────────────────────────────────────────────
-
-    · FEATURE: Insert tab có **Bảng** (gallery Format as Table) + **Ký tự**
-      (dialog 30 ký tự, chèn vào ô đang sửa/formula bar). Module `sheet.insert.js`.
-    · +test `sheet.insert` (3). check-all PASS · eslint 0 (warning=0) ·
-      check-types OK (0) · 1110/1110.
-
-  Các phiên bản cũ hơn (≤ v3.85.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.86.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)
