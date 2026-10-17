@@ -490,25 +490,68 @@ padding: 5px 10px;
 background: var(--bg-elevated);
 border-bottom: 1px solid var(--border-1);
 z-index: 23;
+position: relative;
 }
+.fb-name { display: flex; align-items: stretch; flex-shrink: 0; }
 .fb-addr {
-width: 90px;
+width: 108px;
 flex-shrink: 0;
 font: 12px ui-monospace, monospace;
 padding: 5px 8px;
 border: 1px solid var(--border-2);
-border-radius: 4px;
+border-right: none;
+border-radius: 4px 0 0 4px;
 background: var(--bg-input);
-color: var(--accent-blue);
-text-align: center;
-font-weight: 600;
+color: var(--text-1);
+text-align: left;
 }
-.fb-fx {
+.fb-addr:focus {
+outline: none;
+border-color: var(--accent-blue-d);
+box-shadow: 0 0 0 3px rgba(33,115,70,.15);
+}
+.fb-name-btn {
+width: 18px;
+padding: 0;
+border: 1px solid var(--border-2);
+border-radius: 0 4px 4px 0;
+background: var(--bg-input);
 color: var(--text-3);
+cursor: pointer;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+}
+.fb-name-btn:hover { background: var(--bg-hover); color: var(--text-1); }
+.fb-fx {
+border: 1px solid transparent;
+border-radius: 3px;
+background: transparent;
+color: var(--text-3);
+font: inherit;
 font-style: italic;
 font-size: 12px;
-padding: 0 4px;
+padding: 2px 5px;
+cursor: pointer;
 }
+.fb-fx:hover { background: var(--bg-hover); color: var(--text-1); }
+.fb-act {
+width: 22px;
+height: 22px;
+padding: 0;
+border: 1px solid transparent;
+border-radius: 3px;
+background: transparent;
+color: var(--text-3);
+cursor: pointer;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+}
+.fb-act[hidden] { display: none; }
+.fb-act:hover { background: var(--bg-hover); color: var(--text-1); }
+.fb-cancel:hover { color: var(--accent-red); }
+.fb-enter:hover { color: var(--accent-green); }
 .fb-value {
 flex: 1;
 font: 12px ui-monospace, monospace;
@@ -524,6 +567,115 @@ border-color: var(--accent-blue-d);
 box-shadow: 0 0 0 3px rgba(33,115,70,.15);
 }
 .fb-value:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Name Box dropdown */
+.name-dd {
+position: absolute;
+top: calc(100% + 2px);
+left: 10px;
+z-index: 80;
+min-width: 280px;
+max-width: 380px;
+max-height: 340px;
+overflow-y: auto;
+padding: 4px;
+background: var(--bg-elevated);
+border: 1px solid var(--border-2);
+border-radius: 6px;
+box-shadow: 0 8px 24px rgba(0,0,0,.28);
+}
+.name-dd[hidden] { display: none !important; }
+.nd-section {
+padding: 6px 8px 3px;
+font-size: 10.5px;
+letter-spacing: .04em;
+text-transform: uppercase;
+color: var(--text-4);
+}
+.nd-item {
+display: flex;
+justify-content: space-between;
+gap: 12px;
+width: 100%;
+padding: 6px 8px;
+border: none;
+border-radius: 4px;
+background: transparent;
+color: var(--text-1);
+font: inherit;
+font-size: 12px;
+text-align: left;
+cursor: pointer;
+}
+.nd-item:hover { background: var(--bg-hover); }
+.nd-item small { color: var(--text-4); font-family: ui-monospace, monospace; }
+.nd-empty { padding: 8px; color: var(--text-4); font-size: 12px; }
+
+/* Insert Function dialog */
+.ifx-dialog { width: min(720px, 92vw); max-width: 720px; }
+.ifx-top { display: flex; margin-bottom: 10px; }
+.ifx-top input {
+flex: 1;
+padding: 6px 9px;
+border: 1px solid var(--border-2);
+border-radius: 4px;
+background: var(--bg-input);
+color: var(--text-1);
+font: inherit;
+font-size: 12.5px;
+}
+.ifx-top input:focus { outline: none; border-color: var(--accent-blue-d); }
+.ifx-cats { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
+.ifx-cat {
+padding: 4px 9px;
+border: 1px solid var(--border-1);
+border-radius: 12px;
+background: transparent;
+color: var(--text-2);
+font: inherit;
+font-size: 11.5px;
+cursor: pointer;
+}
+.ifx-cat:hover { background: var(--bg-hover); color: var(--text-1); }
+.ifx-cat.active { background: var(--accent-blue); border-color: var(--accent-blue); color: #fff; }
+.ifx-body { display: flex; gap: 12px; min-height: 260px; }
+.ifx-list {
+flex: 1;
+min-width: 0;
+max-height: 320px;
+overflow-y: auto;
+border: 1px solid var(--border-1);
+border-radius: 6px;
+}
+.ifx-item {
+display: block;
+width: 100%;
+padding: 6px 10px;
+border: none;
+background: transparent;
+color: var(--text-1);
+font: inherit;
+font-size: 12px;
+text-align: left;
+cursor: pointer;
+}
+.ifx-item:hover { background: var(--bg-hover); }
+.ifx-item.active { background: var(--accent-blue); color: #fff; }
+.ifx-item small { margin-left: 8px; color: var(--text-4); }
+.ifx-item.active small { color: rgba(255,255,255,.82); }
+.ifx-info { flex: 0 0 240px; font-size: 12px; line-height: 1.5; color: var(--text-2); }
+.ifx-info h4 { margin: 0 0 6px; font-size: 13px; color: var(--text-1); font-family: ui-monospace, monospace; }
+.ifx-info p { margin: 0 0 8px; }
+.ifx-syntax {
+padding: 4px 6px;
+border: 1px solid var(--border-1);
+border-radius: 4px;
+background: var(--bg-code);
+font-family: ui-monospace, monospace;
+font-size: 11.5px;
+word-break: break-all;
+}
+.ifx-count { color: var(--text-4); font-size: 11px; margin-top: 6px; }
 
 /* ============================================================
 WARN BANNER

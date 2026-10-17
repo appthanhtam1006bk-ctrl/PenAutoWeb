@@ -70,6 +70,8 @@ import {
   renderTab,
   setCommandContext
 } from "./sheet.commands.js";
+import "./sheet.namebox.js"; // side-effect (Name Box dropdown)
+import "./sheet.functions.js"; // side-effect (Insert Function dialog + fbFx)
 import {
   showWarnings,
   updateSelectionStats,

@@ -690,9 +690,27 @@ RIBBON (Excel 365 style — 2 rows: tabs + groups)
 FORMULA BAR
 ============================================================ -->
 <div class="formula-bar">
-<input class="fb-addr" id="fbAddr" readonly value="A1">
-<span class="fb-fx">ƒx</span>
-<input class="fb-value" id="fbValue" placeholder="Nhập giá trị hoặc công thức (bắt đầu bằng =)">
+  <div class="fb-name">
+    <input class="fb-addr" id="fbAddr" value="A1" title="Name Box — nhập địa chỉ, vùng hoặc tên, rồi Enter" autocomplete="off" spellcheck="false">
+    <button type="button" class="fb-name-btn" id="fbAddrDrop" title="Danh sách tên &amp; trang tính">
+      <svg width="8" height="8" viewBox="0 0 8 8" fill="none">
+        <path d="M2 3l2 2 2-2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </div>
+  <button type="button" class="fb-fx" id="fbFx" title="Chèn hàm (Shift+F3)">ƒx</button>
+  <button type="button" class="fb-act fb-cancel" id="fbCancel" title="Hủy (Esc)" hidden>
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+      <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>
+  </button>
+  <button type="button" class="fb-act fb-enter" id="fbEnter" title="Nhập (Enter)" hidden>
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+      <path d="M3 8.5l3.2 3.2L13 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+  <input class="fb-value" id="fbValue" placeholder="Nhập giá trị hoặc công thức (bắt đầu bằng =)">
+  <div class="name-dd" id="nameDropdown" hidden></div>
 </div>
 
 <!-- ============================================================
@@ -1009,6 +1027,28 @@ TEXT TO COLUMNS DIALOG
 <button class="tb-btn primary" id="ttcApply">Tách</button>
 </div>
 </div>
+</div>
+
+<!-- ============================================================
+INSERT FUNCTION DIALOG (v3.63.0)
+============================================================ -->
+<div class="dialog" id="insertFunctionDialog" hidden>
+  <div class="dialog-card ifx-dialog">
+    <div class="dialog-title">Chèn hàm</div>
+    <div class="ifx-top">
+      <input type="text" id="ifxSearch" placeholder="Tìm hàm (ví dụ SUM, IF, VLOOKUP…)" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="ifx-cats" id="ifxCats"></div>
+    <div class="ifx-count" id="ifxCount"></div>
+    <div class="ifx-body">
+      <div class="ifx-list" id="ifxList"></div>
+      <div class="ifx-info" id="ifxInfo"></div>
+    </div>
+    <div class="dialog-actions">
+      <button class="tb-btn" id="ifxCancel">Hủy</button>
+      <button class="tb-btn primary" id="ifxInsert" disabled>Chèn hàm</button>
+    </div>
+  </div>
 </div>
 
 <script type="module" src="sheet.js"></script>

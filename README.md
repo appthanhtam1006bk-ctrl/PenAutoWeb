@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.62.0
+Phiên bản: 3.63.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,21 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.63.0] — Excel 2021 P3: Formula bar — Name Box · ✕/✓ · Insert Function
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: **Name Box** nhập được địa chỉ/vùng/tên đã đặt/tên sheet +
+      dropdown (Tên đã đặt · Trang tính); Enter/ArrowDown/Escape; địa chỉ sai →
+      cảnh báo, khôi phục. `renderFormulaBar` không ghi đè khi đang gõ.
+    · FEATURE: nút **✕/✓** khi focus thanh công thức (dùng chung
+      `cancelFormulaBar`/`commitFormulaBar`); `mousedown` preventDefault.
+    · FEATURE: **Insert Function dialog** thật (`sheet.functions.js`) — tìm kiếm,
+      9 nhóm, mô tả + cú pháp, chèn `=HÀM(...)` (tự điền vùng chọn), double-click.
+      `fx` + `btnFxInsert` + Shift+F3 dùng chung; bỏ `prompt` khỏi interaction.
+    · +test `sheet.formulabar` (13). check-all PASS · eslint 0 (warning=0) ·
+      check-types OK (0) · 992/992 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.62.0] — Excel 2021 P7: Command Registry · Data tab · tab PenAutoWeb
   ────────────────────────────────────────────────────────────────────
 
@@ -1233,17 +1248,7 @@ MỤC LỤC
       F1 chỉ mở Help khi không giữ Ctrl. +test (8).
     · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 964/964 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.60.0] — "Hướng dẫn" → Help dialog (bỏ doc-sheet) · bắt đầu Excel 2021
-  ────────────────────────────────────────────────────────────────────
-
-    · FEATURE: bỏ doc-sheet `ℹ️ Hướng dẫn` khỏi `createWorkbook`/`normalizeWorkbook`
-      (ngừng tự tạo; workbook cũ giữ nguyên). Thêm `src/ui/sheet.help.js`: dialog
-      Hướng dẫn (mục lục + nội dung + tìm kiếm, theme-aware, 10 mục); tab Help có
-      nút `Hướng dẫn`/`Phím tắt` (SVG) + **F1**. +test (7). Ghi lộ trình §10.
-    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 956/956 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.60.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.61.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

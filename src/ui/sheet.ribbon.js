@@ -43,10 +43,10 @@ import {
   mergeSelection
 } from "./sheet.cells.js";
 import {
-  openInsertFunctionDialog,
   errorCheckMenu,
   bumpDecimals
 } from "./sheet.interaction.js";
+import { openInsertFunctionDialog } from "./sheet.functions.js";
 
 // ============================================================
 // RIBBON EXCEL 365 — Chuyển tab + Xử lý nút mới

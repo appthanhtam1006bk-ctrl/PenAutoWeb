@@ -10,6 +10,7 @@ import {
 import { makeAddr, parseAddr, parseRange } from "../core/table/addr.js";
 import { listFunctions } from "../core/table/formula.js";
 import {
+  $,
   FN_DESCRIPTIONS,
   clamp,
   esc,
@@ -478,11 +479,54 @@ function renderFormulaBar() {
     const { focus } = state.selection;
     const s = getActiveSheet(state.workbook);
     if (!s) return;
-    fbAddr.value = makeAddr(focus.r, focus.c);
+    // ⭐ Không ghi đè khi người dùng đang gõ ở Name Box / thanh công thức.
+    const active = typeof document !== "undefined" ? document.activeElement : null;
+    if (active !== fbAddr) fbAddr.value = makeAddr(focus.r, focus.c);
     const v = getCellAt(s.cells, focus.r, focus.c);
-    fbValue.value = v == null ? "" : String(v);
+    if (active !== fbValue) fbValue.value = v == null ? "" : String(v);
     fbValue.disabled = !!s.isDoc;
+    if (s.isDoc) showFormulaBarActions(false);
 }
+
+// ⭐ Excel: nút ✕ (hủy) / ✓ (nhập) chỉ hiện khi đang sửa thanh công thức.
+function showFormulaBarActions(on) {
+    const cancel = $("fbCancel");
+    const enter = $("fbEnter");
+    if (cancel) cancel.hidden = !on;
+    if (enter) enter.hidden = !on;
+}
+
+function commitFormulaBar() {
+    const { focus } = state.selection;
+    const s = getActiveSheet(state.workbook);
+    if (!s || s.isDoc) return;
+    const cur = getCellAt(s.cells, focus.r, focus.c);
+    const curStr = cur == null ? "" : String(cur);
+    if (curStr !== fbValue.value) {
+        pushHistory(`Formula bar ${makeAddr(focus.r, focus.c)}`);
+        setCellAt(s.cells, focus.r, focus.c, coerce(fbValue.value));
+        invalidateFormulaCache();
+        markDirty();
+    }
+    hideFormulaTip();
+    clearFxRefs();
+    hideAutocomplete();
+    showFormulaBarActions(false);
+    setSelection(focus.r + 1, focus.c);
+    render();
+}
+
+function cancelFormulaBar() {
+    hideFormulaTip();
+    hideAutocomplete();
+    clearFxRefs();
+    showFormulaBarActions(false);
+    renderFormulaBar();
+}
+fbValue.addEventListener("focus", () => {
+    const s = getActiveSheet(state.workbook);
+    if (s && !s.isDoc) showFormulaBarActions(true);
+});
 fbValue.addEventListener("input", () => {
     updateAutocompleteFromInput(fbValue);
     updateFormulaTip(fbValue);
@@ -519,26 +563,14 @@ fbValue.addEventListener("keydown", (e) => {
     }
     if (e.key === "Enter") {
         e.preventDefault();
-        const { focus } = state.selection;
-        const s = getActiveSheet(state.workbook);
-        if (!s || s.isDoc) return;
-        pushHistory(`Formula bar ${makeAddr(focus.r, focus.c)}`);
-        setCellAt(s.cells, focus.r, focus.c, coerce(fbValue.value));
-        hideFormulaTip();
-        clearFxRefs();
-        invalidateFormulaCache();
-        markDirty();
-        setSelection(focus.r + 1, focus.c);
-        render();
+        commitFormulaBar();
     } else if (e.key === "Escape") {
+        cancelFormulaBar();
         fbValue.blur();
-        hideAutocomplete();
-        hideFormulaTip();
-        clearFxRefs();
-        renderFormulaBar();
     }
 });
 fbValue.addEventListener("blur", () => {
+    showFormulaBarActions(false);
     hideFormulaTip();
     const { focus } = state.selection;
     const s = getActiveSheet(state.workbook);
@@ -553,6 +585,18 @@ fbValue.addEventListener("blur", () => {
         render();
     }
 });
+
+// ⭐ Excel: ✕ hủy · ✓ nhập (mousedown preventDefault để không mất focus trước click).
+const fbCancelBtn = $("fbCancel");
+if (fbCancelBtn) {
+    fbCancelBtn.addEventListener("mousedown", (e) => e.preventDefault());
+    fbCancelBtn.addEventListener("click", cancelFormulaBar);
+}
+const fbEnterBtn = $("fbEnter");
+if (fbEnterBtn) {
+    fbEnterBtn.addEventListener("mousedown", (e) => e.preventDefault());
+    fbEnterBtn.addEventListener("click", commitFormulaBar);
+}
 
 
 

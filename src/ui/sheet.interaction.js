@@ -9,7 +9,7 @@ import {
     getCellAt, setCellAt
 } from "../core/table/sparse.js";
 import { makeAddr, parseAddr, numToCol, parseRange } from "../core/table/addr.js";
-import { isFormula, listFunctions, FERR } from "../core/table/formula.js";
+import { isFormula, FERR } from "../core/table/formula.js";
 import { notify } from "../shared/notify.js";
 import {
   $,
@@ -21,7 +21,6 @@ import {
   computeCell,
   ctxMenu,
   esc,
-  FN_DESCRIPTIONS,
   fbValue,
   fillHandle,
   findColByX,
@@ -625,13 +624,6 @@ colHeadScroll.addEventListener("click", (e) => {
         b.addEventListener("click", () => startPaintFormat(false));
         b.addEventListener("dblclick", (e) => { e.stopPropagation(); startPaintFormat(true); });
     }
-    const fx = document.querySelector(".fb-fx");
-    if (fx && !fx.dataset.pawBound) {
-        fx.dataset.pawBound = "1";
-        fx.title = "Chèn hàm (Shift+F3)";
-        fx.style.cursor = "pointer";
-        fx.addEventListener("click", openInsertFunctionDialog);
-    }
     const meta = document.querySelector(".sb-meta");
     if (meta && !document.getElementById("zoomRange")) {
         const wrap = document.createElement("span");
@@ -655,29 +647,6 @@ colHeadScroll.addEventListener("click", (e) => {
         });
     }
 })();
-// ⭐ Excel: Insert Function dialog (Shift+F3)
-function openInsertFunctionDialog() {
-    const s = getActiveSheet(state.workbook);
-    if (!s || s.isDoc) return;
-    const fns = listFunctions();
-    const q = prompt(`Chèn hàm — tìm (${fns.length} hàm):\n` + fns.slice(0, 30).join(", ") + (fns.length > 30 ? ` …\nNhập tên hàm:` : "\nNhập tên hàm:"), "SUM");
-    if (!q) return;
-    const name = q.trim().toUpperCase().replace(/\(.*$/, "");
-    if (!fns.includes(name)) {
-        const hit = fns.filter(f => f.includes(name)).slice(0, 5);
-        notify.toast("warn", `Không có hàm ${name}`, hit.length ? "Gợi ý: " + hit.join(", ") : null, { id: "sheet-fx" });
-        return;
-    }
-    const snippet = `=${name}()`;
-    if (state.editing) {
-        state.editing.value = snippet;
-        render();
-    } else {
-        fbValue.value = snippet;
-        fbValue.focus();
-    }
-    notify.toast("info", `${name}: ${FN_DESCRIPTIONS[name] || ""}`, "Nhập đối số trong ngoặc", { id: "sheet-fx", duration: 3000 });
-}
 // ⭐ Excel: error checking — giải thích + chuyển lỗi thành giá trị/trống
 function errorCheckMenu() {
     const s = getActiveSheet(state.workbook);
@@ -2215,7 +2184,6 @@ export {
   getUsedMax,
   jumpToEdge,
   selectSpecial,
-  openInsertFunctionDialog,
   errorCheckMenu,
   headerColSpan,
   headerRowSpan,

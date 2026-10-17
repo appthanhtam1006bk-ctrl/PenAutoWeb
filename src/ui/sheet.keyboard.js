@@ -69,9 +69,9 @@ import {
   fillSelectionFromLeft,
   fillSelectionFromTop,
   getUsedMax,
-  jumpToEdge,
-  openInsertFunctionDialog
+  jumpToEdge
 } from "./sheet.interaction.js";
+import { openInsertFunctionDialog } from "./sheet.functions.js";
 
 // ============================================================
 // KEYBOARD
@@ -84,6 +84,7 @@ document.addEventListener("keydown", (e) => {
     if ($("borderDialog") && !$("borderDialog").hidden) return;
     if ($("removeDupesDialog") && !$("removeDupesDialog").hidden) return;
     if ($("textToColsDialog") && !$("textToColsDialog").hidden) return;
+    if ($("insertFunctionDialog") && !$("insertFunctionDialog").hidden) return;
     const helpDlg = $("helpDialog");
     if (helpDlg && !helpDlg.hidden) return;
     if (isBackstageOpen()) return;

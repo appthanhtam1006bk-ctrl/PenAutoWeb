@@ -4,8 +4,37 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.61.0) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.62.0) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.63.0] — Excel 2021 P3: Formula bar — Name Box · ✕/✓ · Insert Function dialog
+================================================================================
+
+FEATURE · Name Box
+  · `#fbAddr` nhập được: địa chỉ (`C4`), vùng (`B2:C3`), tên đã đặt
+    (không phân biệt hoa/thường), tên sheet, dạng `Sheet2!A1` / `'Tên sheet'!A1`.
+  · Nút chevron + dropdown: **Tên đã đặt** (kèm sheet!vùng) và **Trang tính**
+    (kèm kích thước); Enter/ArrowDown/Escape; click ra ngoài để đóng.
+  · Địa chỉ sai → toast cảnh báo, khôi phục địa chỉ hiện tại.
+  · `renderFormulaBar` không ghi đè khi người dùng đang gõ (focus guard).
+FEATURE · Nút ✕ / ✓
+  · Hiện khi focus thanh công thức; ✓ dùng chung `commitFormulaBar()`
+    (lưu + xuống dòng, history/cache/dirty đúng như Enter), ✕ `cancelFormulaBar()`.
+  · `mousedown` preventDefault để click không làm mất focus trước khi xử lý.
+FEATURE · Insert Function dialog (thay nhập chuỗi)
+  · `src/ui/sheet.functions.js`: dialog tìm kiếm + 9 nhóm (Math & Trig,
+    Statistical, Logical, Lookup & Reference, Text, Date & Time, Information,
+    Financial, Tất cả) + mô tả + cú pháp; lọc theo hàm engine thực có.
+  · Chèn `=HÀM(đối số)` vào ô đang sửa hoặc thanh công thức; nếu vùng chọn
+    nhiều ô → tự điền `A1:B2`; con trỏ đặt trong ngoặc; double-click để chèn.
+  · `fx` (formula bar) + `btnFxInsert` + Shift+F3 dùng chung dialog; gỡ `prompt`
+    khỏi `sheet.interaction.js`.
+OTHER
+  · `tests/sheet.formulabar.test.mjs` (13 test: cấu trúc + runtime Name Box).
+  · Phím tắt bảng tính bị chặn khi dialog mở.
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
+(0) · **979 → 992 test**. Đã kiểm tra trực quan formula bar + dialog.
 
 ================================================================================
 [3.62.0] — Excel 2021 P7: Command Registry · Data tab · tab PenAutoWeb
@@ -59,24 +88,6 @@ FEATURE · QAT & ribbon
   · +`tests/sheet.backstage.test.mjs` (8 test).
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
 (0) · **956 → 964 test**.
-
-================================================================================
-[3.60.0] — Bảng tính: "Hướng dẫn" → Help dialog (bỏ doc-sheet) · bắt đầu Excel 2021
-================================================================================
-
-FEATURE · Hướng dẫn không còn là worksheet
-  · Bỏ doc-sheet `ℹ️ Hướng dẫn` khỏi `createWorkbook`/`normalizeWorkbook` (ngừng
-    tự tạo; workbook cũ vẫn mở được — giữ `isDoc`, không xoá dữ liệu).
-  · Module mới `src/ui/sheet.help.js`: **dialog Hướng dẫn** kiểu Excel — mục lục
-    trái, nội dung phải, **tìm kiếm**, theme-aware. 10 mục: Bắt đầu · Nhập liệu ·
-    Định dạng · Công thức · Bảng & dữ liệu · Nhập/Xuất · Phím tắt · Tích hợp
-    PenAutoWeb · FAQ · About.
-  · Tab **Help** thêm nút `Hướng dẫn` + `Phím tắt` (icon **SVG** currentColor);
-    mở bằng **F1**; chặn phím tắt bảng tính khi Help mở.
-  · +`tests/sheet.help.test.mjs` (7 test: nội dung/lọc/migration/dialog).
-  · Ghi lộ trình mô phỏng Excel 2021 vào `docs/TECH_DEBT.md §10`.
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
-(0) · **949 → 956 test**.
 
 ================================================================================
 END OF CHANGELOG
