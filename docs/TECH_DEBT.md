@@ -131,7 +131,7 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - Git đã khởi tạo + CI workflow (`ci.yml`) nhưng **chưa đẩy lên remote** →
   CI chưa chạy thật; tag phát hành ở local.
 
-## 9. Độ phủ test (v3.67.0)
+## 9. Độ phủ test (v3.68.0)
 - Tổng: line ~74.3% · branches ~61.5% · functions ~61%. Đã phủ tốt: control/exception/
   Sheet, formula, xlsx, transforms, depgraph, notify, render + **tương tác** panel,
   schema validation, scheduler, bridge, storage, WebRouter/ChromeNet/CDPWeb/CDP,
@@ -152,7 +152,8 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - **P1 — Chrome/Ribbon shell**: QAT chuẩn, **File/Backstage**, Draw/Developer (ẩn),
   contextual tabs, group launcher, thu gọn ribbon, KeyTips, ô Search. `[~]`
   ✅ 3.61: QAT sạch, File/Backstage (10 mục), thu gọn ribbon + Ctrl+F1.
-  Còn: Draw/Developer, contextual tabs, group launcher, KeyTips, ô Search.
+  ✅ 3.68: KeyTips cấp tab (Alt).
+  Còn: Draw/Developer, contextual tabs, group launcher, ô Search.
 - **P2 — Ribbon content** từng tab: Home → Insert → Page Layout → Formulas → Data →
   Review → View → Help (nút/dropdown/gallery đúng Excel). `[~]` Help ✅ 3.60;
   Data ✅ 3.62 (7 lệnh từ registry); PenAutoWeb tab ✅ 3.62.

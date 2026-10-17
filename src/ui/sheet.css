@@ -141,6 +141,29 @@ EXCEL 365 RIBBON — Tab bar
 .ribbon-collapse svg { transition: transform .15s; }
 .ribbon.collapsed .ribbon-body { display: none; }
 .ribbon.collapsed .ribbon-collapse svg { transform: rotate(180deg); }
+/* ⭐ P7c: KeyTips cấp tab */
+.ribbon-tab, .ribbon-file-tab { position: relative; }
+.keytip-badge {
+position: absolute;
+top: 1px;
+right: 2px;
+z-index: 45;
+min-width: 14px;
+height: 14px;
+padding: 0 3px;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+font: 700 10px/1 ui-monospace, monospace;
+color: #201f1e;
+background: #f2c80f;
+border: 1px solid #b58f00;
+border-radius: 3px;
+box-shadow: 0 1px 2px rgba(0,0,0,.25);
+pointer-events: none;
+}
+body.keytips-on .ribbon-tab,
+body.keytips-on .ribbon-file-tab { background: var(--bg-hover); }
 
 /* ============================================================
 EXCEL 365 RIBBON — Groups

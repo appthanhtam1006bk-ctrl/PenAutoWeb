@@ -4,8 +4,27 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.66.0) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.67.0) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.68.0] — Excel 2021 P7c: KeyTips cấp tab (Alt)
+================================================================================
+
+FEATURE · KeyTips
+  · Nhấn **Alt** → hiện badge chữ cái vàng trên từng tab (Excel 2021):
+    File F · Home H · Insert N · Page Layout P · Formulas M · Data A ·
+    Review R · View W · Help Y · PenAutoWeb B.
+  · Gõ chữ cái → mở tab tương ứng (File mở Backstage); Escape / Alt lần nữa /
+    click ra ngoài để đóng. Badge màu vàng Excel (#f2c80f).
+  · Bàn phím xử lý ở **capture phase** để không lọt vào phím tắt bảng tính;
+    Alt keyup `preventDefault` tránh menu trình duyệt.
+  · Module mới `src/ui/sheet.keytips.js` (map tab → keytip, show/hide/activate).
+  · Help thêm dòng phím tắt **Alt**.
+OTHER
+  · `tests/sheet.keytips.test.mjs` (6 test: map duy nhất, CSS, wiring, runtime).
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
+(0) · **1017 → 1023 test**. Đã kiểm tra trực quan badge trên 10 tab.
 
 ================================================================================
 [3.67.0] — Excel 2021 P7b: Mini toolbar render từ Command Registry
@@ -52,29 +71,6 @@ OTHER
     context menu, nav state, persistence).
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
 (0) · **1008 → 1014 test**. Đã kiểm tra trực quan tab bar + 3 tab màu.
-
-================================================================================
-[3.65.0] — Excel 2021 P4: View modes — Normal · Page Layout · Page Break
-================================================================================
-
-FEATURE · 3 chế độ xem (View tab + status bar)
-  · **Normal** · **Page Layout** · **Page Break Preview**; lưu
-    `paw:sheet.viewMode`, khôi phục khi mở lại.
-  · View tab thêm nhóm **Chế độ xem** với 3 nút (icon SVG); 2 nút status bar
-    trước đây để trống đã được kích hoạt.
-FEATURE · Page Layout
-  · Trang trắng có viền + đổ bóng, nền xung quanh chuyển màu panel (theme-aware),
-    phần ngoài vùng trang hiển thị rõ như Excel.
-FEATURE · Page Break Preview
-  · Overlay `#pageBreaks` (pointer-events:none) vẽ **khung vùng in** (nét đứt)
-    + đường **ngắt trang** dọc/ngang theo 30 hàng × 10 cột.
-  · Overlay nằm trên ô, không chặn chuột; cập nhật qua hook `H.renderPageBreaks`
-    sau mỗi lần render; màu `--page-break-color` (light/dark).
-OTHER
-  · `sheet.core` thêm `state.viewMode`; `tests/sheet.view.test.mjs` (7 test).
-  · Các mục P4 đã có từ trước: select-all corner, resize/autofit, gridline/freeze.
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
-(0) · **1001 → 1008 test**. Đã kiểm tra trực quan cả 3 chế độ.
 
 ================================================================================
 END OF CHANGELOG

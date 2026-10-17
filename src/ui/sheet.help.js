@@ -94,6 +94,7 @@ export const HELP_SECTIONS = [
     body: `
       <table class="help-table">
         <tr><td><kbd>F1</kbd></td><td>Mở hướng dẫn này</td></tr>
+        <tr><td><kbd>Alt</kbd></td><td>Hiện KeyTips trên các tab (gõ chữ cái để mở tab)</td></tr>
         <tr><td><kbd>F2</kbd></td><td>Sửa ô</td></tr>
         <tr><td><kbd>Shift</kbd>+<kbd>F3</kbd></td><td>Chèn hàm</td></tr>
         <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Lưu</td></tr>

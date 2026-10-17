@@ -110,6 +110,7 @@
       sheet.namebox.js     ❄ Stable   Sheet IDE — Name Box (địa chỉ/vùng/tên/sheet)
       sheet.functions.js   ❄ Stable   Sheet IDE — Insert Function dialog
       sheet.view.js        ❄ Stable   Sheet IDE — view modes (Normal/Page Layout/Page Break)
+      sheet.keytips.js     ❄ Stable   Sheet IDE — KeyTips cấp tab (Alt)
       sheet.statusbar.js   ❄ Stable   Sheet IDE — status bar (mode · AutoCalc · zoom)
       sheet.undobtn.js     ❄ Stable   Sheet IDE — undo/redo buttons
       sheet.hooks.js       🎯 Contract Sheet IDE — Hooks registry

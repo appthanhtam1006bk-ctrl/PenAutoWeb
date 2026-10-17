@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.67.0
+Phiên bản: 3.68.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,16 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.68.0] — Excel 2021 P7c: KeyTips cấp tab (Alt)
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: **Alt** → badge vàng trên 10 tab; gõ chữ cái để mở tab
+      (F/H/N/P/M/A/R/W/Y/B); Escape/Alt/click để đóng; capture-phase để không
+      lọt phím tắt bảng tính. Module `sheet.keytips.js`. Help thêm dòng Alt.
+    · +test `sheet.keytips` (6). check-all PASS · eslint 0 (warning=0) ·
+      check-types OK (0) · 1023/1023 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.67.0] — Excel 2021 P7b: Mini toolbar render từ Command Registry
   ────────────────────────────────────────────────────────────────────
 
@@ -1226,18 +1236,7 @@ MỤC LỤC
     · +test `sheet.tabs` (6). check-all PASS · eslint 0 (warning=0) ·
       check-types OK (0) · 1014/1014 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.65.0] — Excel 2021 P4: View modes — Normal · Page Layout · Page Break
-  ────────────────────────────────────────────────────────────────────
-
-    · FEATURE: 3 chế độ xem (View tab + status bar), lưu `paw:sheet.viewMode`;
-      Page Layout = trang trắng có viền/đổ bóng, nền panel theme-aware;
-      Page Break Preview = overlay khung vùng in + ngắt trang (30 hàng × 10 cột),
-      cập nhật qua hook `H.renderPageBreaks`.
-    · +test `sheet.view` (7). check-all PASS · eslint 0 (warning=0) ·
-      check-types OK (0) · 1008/1008 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.64.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.65.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)
