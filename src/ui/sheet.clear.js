@@ -9,10 +9,12 @@ import { invalidateFormulaCache, state } from "./sheet.core.js";
 import { getAllRanges, render } from "./sheet.render.js";
 import { markDirty, pushHistory } from "./sheet.history.js";
 import { notify } from "../shared/notify.js";
+import { blockIfProtected } from "./sheet.protect.js";
 
 function eachSelected(cb) {
     const s = getActiveSheet(state.workbook);
     if (!s || s.isDoc) return null;
+    if (blockIfProtected("Không thể xóa")) return null;
     let count = 0;
     for (const rg of getAllRanges()) {
         for (let r = rg.r1; r <= rg.r2; r++) {

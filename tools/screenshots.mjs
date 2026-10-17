@@ -56,7 +56,8 @@ const SCENARIOS = [
     { name: 'data', setup: "document.querySelector('[data-ribbon-tab=\"data\"]').click()", wait: 300 },
     { name: 'penautoweb', setup: "document.querySelector('[data-ribbon-tab=\"penautoweb\"]').click()", wait: 300 },
     { name: 'styles', setup: "document.querySelector('[data-ribbon-tab=\"home\"]').click(); document.getElementById('btnCellStyles').click()", wait: 350 },
-    { name: 'pagelayout', setup: "document.querySelector('[data-ribbon-tab=\"pagelayout\"]').click(); document.getElementById('btnPLMargins').click()", wait: 350 }
+    { name: 'pagelayout', setup: "document.querySelector('[data-ribbon-tab=\"pagelayout\"]').click(); document.getElementById('btnPLMargins').click()", wait: 350 },
+    { name: 'review', setup: "document.querySelector('[data-ribbon-tab=\"review\"]').click(); document.getElementById('btnProtectSheet').click()", wait: 400 }
 ];
 
 function log(s) { console.log(s); }

@@ -55,7 +55,7 @@ const CTX_ICONS = (() => {
 function buildCellContextItems() {
     const s = getActiveSheet(state.workbook);
     if (!s) return [];
-    const readonly = !!s.isDoc;
+    const readonly = !!(s.isDoc || s.protected);
     const { r1, r2, c1, c2 } = getSelectionRange();
     const count = (r2 - r1 + 1) * (c2 - c1 + 1);
     const multi = count > 1;
@@ -213,7 +213,7 @@ function headerRowSpan(s, r) {
 /** Menu chuột phải tiêu đề cột (Excel 2021). */
 function buildColHeaderContextItems(c) {
     const s = getActiveSheet(state.workbook);
-    const readonly = !s || !!s.isDoc;
+    const readonly = !s || !!(s.isDoc || s.protected);
     const letter = numToCol(c);
     const n = s ? headerColSpan(s, c) : 1;
     const multi = n > 1;
@@ -237,7 +237,7 @@ function buildColHeaderContextItems(c) {
 /** Menu chuột phải tiêu đề hàng (Excel 2021). */
 function buildRowHeaderContextItems(r) {
     const s = getActiveSheet(state.workbook);
-    const readonly = !s || !!s.isDoc;
+    const readonly = !s || !!(s.isDoc || s.protected);
     const n = s ? headerRowSpan(s, r) : 1;
     const multi = n > 1;
     const I = CTX_ICONS;

@@ -28,6 +28,7 @@ import {
   markDirty,
   pushHistory
 } from "./sheet.history.js";
+import { blockIfProtected } from "./sheet.protect.js";
 
 // ============================================================
 // EDIT
@@ -35,6 +36,7 @@ import {
 function beginEdit(r, c, seedValue = null) {
     const s = getActiveSheet(state.workbook);
     if (!s || s.isDoc) return;
+    if (blockIfProtected("Không thể sửa ô")) return;
     if (r < 0 || r >= s.rows || c < 0 || c >= s.cols) return;
     const m = findMergeAt(s, r, c);
     if (m) {
@@ -500,6 +502,7 @@ function commitFormulaBar() {
     const { focus } = state.selection;
     const s = getActiveSheet(state.workbook);
     if (!s || s.isDoc) return;
+    if (blockIfProtected("Không thể sửa công thức")) { cancelFormulaBar(); return; }
     const cur = getCellAt(s.cells, focus.r, focus.c);
     const curStr = cur == null ? "" : String(cur);
     if (curStr !== fbValue.value) {

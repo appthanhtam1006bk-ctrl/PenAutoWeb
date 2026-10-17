@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.87.0
+Phiên bản: 3.88.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,19 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.88.0] — Excel 2021 Review: Protect Sheet (khóa chỉnh sửa)
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: `sheet.protected` + nút **Bảo vệ** (nhóm Protect, tab Review,
+      icon khiên SVG). Bảo vệ không mật khẩu; bỏ bảo vệ có xác nhận.
+    · Guard `blockIfProtected`: sửa ô/formula bar, cut/paste/xóa, định dạng,
+      gộp/chèn/xóa ô, fill/series/flash fill/kéo thả, sort, import XLSX.
+      Menu ô/header + ribbon readonly; format nhóm bỏ qua sheet bảo vệ.
+    · +test `sheet.protect` (6) + ảnh `review`; check-all PASS · eslint 0 ·
+      check-types OK (0) · 1120/1120 · shots 8/8 OK.
+    · Scenario screenshot 3.87 tăng lên 8 (thêm review).
+
+  ────────────────────────────────────────────────────────────────────
   [3.87.0] — P9: Screenshot + pixel-diff tự động (zero-dep)
   ────────────────────────────────────────────────────────────────────
 
@@ -1224,18 +1237,7 @@ MỤC LỤC
     · +test `sheet.insert` (3). check-all PASS · eslint 0 (warning=0) ·
       check-types OK (0) · 1110/1110.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.85.0] — Excel 2021 P2h: Page Layout settings
-  ────────────────────────────────────────────────────────────────────
-
-    · FEATURE: Page Setup — Lề (Normal/Wide/Narrow), Hướng (Portrait/
-      Landscape), Khổ giấy (A4/A3/Letter), Vùng in (set/clear) lưu theo sheet;
-      `normalizeWorkbook` mặc định A4/19mm; `doPrint` dùng `@page` + printArea.
-      Module `sheet.pagelayout.js`.
-    · +test `sheet.pagelayout` (4). check-all PASS · eslint 0 (warning=0) ·
-      check-types OK (0) · 1107/1107.
-
-  Các phiên bản cũ hơn (≤ v3.84.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.85.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

@@ -43,6 +43,7 @@ import {
   markDirty,
   pushHistory
 } from "./sheet.history.js";
+import { syncProtectUI } from "./sheet.protect.js";
 import {
   commitEdit
 } from "./sheet.edit.js";
@@ -814,12 +815,14 @@ function renderToolbarState() {
     if (grid) grid.classList.toggle("active", s.showGridlines !== false);
     const filtBtn = $("btnFilter");
     if (filtBtn) filtBtn.classList.toggle("active", hasActiveFilter(s));
-    const readonly = !!s.isDoc;
+    const readonly = !!(s.isDoc || s.protected);
     document.querySelectorAll(".ribbon button, .ribbon input, .ribbon select, .qat button").forEach(el => {
         if (["btnGridlines","btnFreeze","btnSort","btnFilter","btnReload","btnSave",
-             "btnFileTab","btnRibbonCollapse","btnHelpGuide","btnHelpShortcuts","btnHelpAbout"].includes(el.id)) return;
+             "btnFileTab","btnRibbonCollapse","btnHelpGuide","btnHelpShortcuts","btnHelpAbout",
+             "btnProtectSheet"].includes(el.id)) return;
         el.disabled = readonly;
     });
+    syncProtectUI();
 }
 
 

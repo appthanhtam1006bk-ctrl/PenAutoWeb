@@ -17,6 +17,7 @@ import { isFormula } from "../core/table/formula.js";
 import { notify } from "../shared/notify.js";
 import { askChoice, showPrompt } from "./sheet.prompt.js";
 import { getGroupSheets } from "./sheet.groups.js";
+import { blockIfProtected } from "./sheet.protect.js";
 import { SICON } from "./sheet.icons.js";
 import {
   $,
@@ -99,6 +100,7 @@ function showValidationDropdown(r, c, x, y) {
 function insertCellsShift(dir) {
     const s = getActiveSheet(state.workbook);
     if (!s || s.isDoc) return;
+    if (blockIfProtected("Không thể chèn ô")) return;
     const { r1, r2, c1, c2 } = getSelectionRange();
     pushHistory(dir === "right" ? "Chèn ô (dời phải)" : "Chèn ô (dời xuống)");
     if (dir === "right") {
@@ -129,6 +131,7 @@ function insertCellsShift(dir) {
 function deleteCellsShift(dir) {
     const s = getActiveSheet(state.workbook);
     if (!s || s.isDoc) return;
+    if (blockIfProtected("Không thể xóa ô")) return;
     const { r1, r2, c1, c2 } = getSelectionRange();
     pushHistory(dir === "left" ? "Xóa ô (dồn trái)" : "Xóa ô (dồn lên)");
     if (dir === "left") {
@@ -164,6 +167,7 @@ function startPaintFormat(sticky) {
 function applyPaintFormat() {
     const s = getActiveSheet(state.workbook);
     if (!s || !state.paintFormat) return false;
+    if (blockIfProtected("Không thể dán định dạng")) return false;
     const { fmt, sticky } = state.paintFormat;
     if (!fmt || !Object.keys(fmt).length) {
         notify.toast("warn", "Ô nguồn không có định dạng", null, { id: "sheet-paint" });
@@ -324,6 +328,7 @@ $("infoClose").onclick = () => { $("infoDialog").hidden = true; };
 function mergeSelection() {
     const s = getActiveSheet(state.workbook);
     if (!s || s.isDoc) return;
+    if (blockIfProtected("Không thể gộp ô")) return;
     const { r1, r2, c1, c2 } = getSelectionRange();
     if (r1 === r2 && c1 === c2) {
         notify.toast("warn", "Không gộp được", "Chọn ít nhất 2 ô", { id: "sheet-merge" });
@@ -350,6 +355,7 @@ function mergeSelection() {
 function mergeAcrossSelection() {
     const s = getActiveSheet(state.workbook);
     if (!s || s.isDoc) return;
+    if (blockIfProtected("Không thể gộp ô")) return;
     const { r1, r2, c1, c2 } = getSelectionRange();
     if (c1 === c2) {
         notify.toast("warn", "Không gộp ngang được", "Chọn ít nhất 2 cột", { id: "sheet-merge" });
@@ -369,6 +375,7 @@ function mergeAcrossSelection() {
 function unmergeSelection() {
     const s = getActiveSheet(state.workbook);
     if (!s || s.isDoc) return;
+    if (blockIfProtected("Không thể bỏ gộp ô")) return;
     const { r1, r2, c1, c2 } = getSelectionRange();
     const ref = `${makeAddr(r1, c1)}:${makeAddr(r2, c2)}`;
     pushHistory(`Bỏ gộp ${ref}`);
@@ -384,6 +391,7 @@ function unmergeSelection() {
 function unmergeAtCursor() {
     const s = getActiveSheet(state.workbook);
     if (!s || s.isDoc) return;
+    if (blockIfProtected("Không thể bỏ gộp ô")) return;
     const { r, c } = state.selection.focus;
     const m = findMergeAt(s, r, c);
     if (!m) {

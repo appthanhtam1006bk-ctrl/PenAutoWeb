@@ -11,6 +11,7 @@ import { parseClipboard, toTSV, toHTML } from "../core/table/clipboard.js";
 import { isFormula } from "../core/table/formula.js";
 import { notify } from "../shared/notify.js";
 import { askChoice } from "./sheet.prompt.js";
+import { blockIfProtected } from "./sheet.protect.js";
 import {
   adjustFormula,
   clone,
@@ -115,6 +116,7 @@ function captureClipboardMeta() {
 function doPasteSpecial(mode) {
     const s = getActiveSheet(state.workbook);
     if (!s || s.isDoc || !state.clipboard || !state.clipboardMeta) return;
+    if (blockIfProtected("Không thể dán")) return;
     const grid = state.clipboard;
     const meta = state.clipboardMeta;
     const tr = mode.endsWith("+transpose");
@@ -183,6 +185,7 @@ function doCopy() {
     notify.toast("ok", "Đã copy", `${grid.length}×${grid[0].length} ô${n ? ` +${n} vùng` : ""}`, { id: "sheet-copy", duration: 2000 });
 }
 function doCut() {
+    if (blockIfProtected("Không thể cắt")) return;
     const grid = getSelectionGrid();
     state.clipboard = clone(grid);
     state.clipboardMeta = captureClipboardMeta();
@@ -195,6 +198,7 @@ function doCut() {
 }
 function doPaste() {
     if (!state.clipboard) return;
+    if (blockIfProtected("Không thể dán")) return;
     const s = getActiveSheet(state.workbook);
     if (!s || s.isDoc) return;
     const grid = state.clipboard;
@@ -227,6 +231,7 @@ function doPaste() {
 function clearSelectedCells() {
     const s = getActiveSheet(state.workbook);
     if (!s || s.isDoc) return;
+    if (blockIfProtected("Không thể xóa nội dung")) return;
     const ranges = getAllRanges();
     const count = ranges.reduce((n, rg) => n + (rg.r2 - rg.r1 + 1) * (rg.c2 - rg.c1 + 1), 0);
     if (count === 1) {

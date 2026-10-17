@@ -23,6 +23,7 @@ import {
   openUnhideDialog
 } from "./sheet.sheets.js";
 import { clearGroup, selectAllSheets } from "./sheet.groups.js";
+import { blockIfProtected } from "./sheet.protect.js";
 import {
   clearAllSelection,
   clearCommentsSelection,
@@ -955,6 +956,7 @@ function seriesValue(info, k) {
 function applyFill(src, tgt, mode = "auto") {
     const s = getActiveSheet(state.workbook);
     if (!s || s.isDoc) return;
+    if (blockIfProtected("Không thể điền dữ liệu")) return;
     const dirLabel = tgt.dir === "down" ? "xuống" : tgt.dir === "up" ? "lên" : tgt.dir === "right" ? "sang phải" : "sang trái";
     const modeLabel = mode === "copy" ? " · Copy Cells" : mode === "series" ? " · Fill Series"
         : mode === "format" ? " · Chỉ định dạng" : mode === "noformat" ? " · Không định dạng" : "";
@@ -1196,6 +1198,7 @@ if (btnDeleteCellsDropdown) {
 function applyMove(src, dst, isCopy) {
     const s = getActiveSheet(state.workbook);
     if (!s || s.isDoc) return;
+    if (blockIfProtected("Không thể di chuyển dữ liệu")) return;
     if (rangesEqual(normRange(src), normRange(dst))) { refreshSelection(); return; }
     for (const m of (s.mergeCells || [])) {
         try {
@@ -1264,6 +1267,7 @@ function applyMove(src, dst, isCopy) {
 function openSeriesDialog() {
     const s = getActiveSheet(state.workbook);
     if (!s || s.isDoc) return;
+    if (blockIfProtected("Không thể điền chuỗi")) return;
     (async () => {
     const type = await askChoice("Chuỗi số (Series)", "Chọn loại chuỗi:", [
         { value: "1", label: "Tuyến tính (step)" },
@@ -1386,6 +1390,7 @@ function doFlashFill() {
     // ⭐ Flash Fill cơ bản: học pattern từ 1-2 ô mẫu phía trên (tách từ, số, hoa/thường)
     const s = getActiveSheet(state.workbook);
     if (!s || s.isDoc) return;
+    if (blockIfProtected("Không thể Flash Fill")) return;
     const { r1, r2, c1, c2 } = getSelectionRange();
     if (c1 !== c2) {
         notify.toast("warn", "Flash Fill cần 1 cột duy nhất", null, { id: "sheet-flash" });

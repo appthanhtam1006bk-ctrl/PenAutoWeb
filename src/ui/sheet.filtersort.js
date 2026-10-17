@@ -33,6 +33,7 @@ import {
   openPopup
 } from "./sheet.borders.js";
 import { SICON } from "./sheet.icons.js";
+import { blockIfProtected } from "./sheet.protect.js";
 
 // ============================================================
 // FILTER DROPDOWN
@@ -389,6 +390,7 @@ function findUsedRangeCells(s) {
 function sortByLevels(levels, wholeSheet = true) {
     const s = getActiveSheet(state.workbook);
     if (!s || s.isDoc) return;
+    if (blockIfProtected("Không thể sắp xếp")) return;
     const startRow = s.hasHeader ? 1 : 0;
     if (s.rows - startRow < 2) {
         notify.toast("warn", "Không đủ dữ liệu để sort", null, { id: "sheet-sort" });

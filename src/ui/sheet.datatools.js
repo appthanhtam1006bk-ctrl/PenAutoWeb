@@ -12,6 +12,7 @@ import { makeAddr, numToCol, parseRange } from "../core/table/addr.js";
 import { notify } from "../shared/notify.js";
 import { askChoice } from "./sheet.prompt.js";
 import { getGroupSheets } from "./sheet.groups.js";
+import { blockIfProtected } from "./sheet.protect.js";
 import { SICON } from "./sheet.icons.js";
 import {
   $,
@@ -199,7 +200,8 @@ function manageNamedRanges() {
 function applyFormat(patch) {
     const s = getActiveSheet(state.workbook);
     if (!s || s.isDoc) return;
-    const sheets = getGroupSheets();
+    if (blockIfProtected("Không thể định dạng")) return;
+    const sheets = getGroupSheets().filter(sh => !sh.protected);
     if (!sheets.length) return;
     pushHistory(sheets.length > 1 ? `Định dạng ${sheets.length} sheet` : "Định dạng ô");
     for (const sh of sheets) {

@@ -27,11 +27,13 @@ import {
   markDirty,
   pushHistory
 } from "./sheet.history.js";
+import { blockIfProtected } from "./sheet.protect.js";
 
 // ============================================================
 // IMPORT / EXPORT XLSX + CSV
 // ============================================================
 async function doImportXLSX() {
+    if (blockIfProtected("Không thể nhập dữ liệu")) return;
     if (!isXlsxAvailable()) {
         notify.toast("error", "Không hỗ trợ XLSX",
             "Cần Chrome 116+ (CompressionStream)", { id: "sheet-import-xlsx" });

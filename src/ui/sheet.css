@@ -337,6 +337,7 @@ border-color: var(--border-1);
   margin-top: 1px;
 }
 .rg-btn-stack:hover:not(:disabled) .rg-btn-label { color: #fff; }
+.rg-btn-stack.active .rg-btn-label { color: #fff; }
 .rg-icon-text {
   font-size: 13px;
   font-weight: 700;

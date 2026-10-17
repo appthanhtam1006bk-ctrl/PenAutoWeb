@@ -4,8 +4,28 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.86.0) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.87.0) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.88.0] — Excel 2021 Review: Protect Sheet (khóa chỉnh sửa)
+================================================================================
+
+FEATURE · Bảo vệ sheet (Review)
+  · `sheet.protected` (mặc định false, normalize boolean) — bảo vệ **không mật
+    khẩu**; bỏ bảo vệ có xác nhận; pushHistory + markDirty.
+  · Nút **Bảo vệ** trong nhóm mới `Protect` (tab Review, icon SVG khiên);
+    trạng thái active + tooltip đổi theo sheet đang chọn.
+  · Guard tập trung `blockIfProtected` (`sheet.protect.js`): sửa ô/formula bar,
+    cut/paste/paste special/xóa, định dạng (kể cả painter), gộp/bỏ gộp, chèn/
+    xóa ô, fill/series/flash fill/kéo thả, sort, import XLSX, clear.
+  · Context menu ô + header và ribbon chuyển readonly khi protected (vẫn cho
+    chuyển sheet/tab, điều hướng, Help, và nút bật/tắt bảo vệ).
+  · Định dạng theo nhóm sheet bỏ qua sheet đang bảo vệ.
+TEST
+  · `tests/sheet.protect.test.mjs` (6) + scenario screenshot `review` (8 ảnh).
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
+(0) · **1114 → 1120 test** · shots 8/8 OK (0.00%).
 
 ================================================================================
 [3.87.0] — P9: Screenshot + pixel-diff tự động (zero-dep)
@@ -43,26 +63,6 @@ OTHER
   · `tests/sheet.insert.test.mjs` (3 test).
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
 (0) · **1107 → 1110 test**. Đã kiểm tra trực quan Symbol dialog.
-
-================================================================================
-[3.85.0] — Excel 2021 P2h: Page Layout (margins/orientation/paper/print area)
-================================================================================
-
-FEATURE · Page Setup (Page Layout tab)
-  · Nhóm mới: **Lề** (Normal 1.9cm · Wide 2.5cm · Narrow 0.6cm) ·
-    **Hướng** (Portrait/Landscape) · **Khổ giấy** (A4/A3/Letter) ·
-    **Vùng in** (đặt từ vùng chọn / xóa / hiện vùng hiện tại).
-  · Lưu theo sheet: `pageSetup { orientation, paper, margins{top,right,bottom,left} }`
-    + `printArea`; `normalizeWorkbook` điền mặc định A4 portrait/19mm.
-  · Module mới `src/ui/sheet.pagelayout.js`; menu dùng `showContextMenu` với
-    item `run` (hỗ trợ callback, không cần thêm case dispatcher).
-FEATURE · In
-  · `doPrint` tạo `<style id="printPageStyle">@page { size …; margin … }</style>`
-    theo pageSetup và chỉ in trong **printArea** (nếu có).
-OTHER
-  · `tests/sheet.pagelayout.test.mjs` (4 test).
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
-(0) · **1103 → 1107 test**. Đã kiểm tra trực quan tab Page Layout + Margins.
 
 ================================================================================
 END OF CHANGELOG

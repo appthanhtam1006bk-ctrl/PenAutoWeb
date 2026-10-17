@@ -53,6 +53,7 @@ export function createSheet(name, rows = 20, cols = 5, hasHeader = false) {
         filters: {},
         isDoc: false,
         hidden: false,
+        protected: false,
         // ⭐ v3.6
         mergeCells: [],           // ["A1:C1", "A2:B2"]
         validations: {},          // { "A1": { type: "list", values: [...] } }
@@ -142,6 +143,7 @@ export function normalizeWorkbook(wb) {
         if (typeof s.showGridlines !== "boolean") s.showGridlines = true;
         if (typeof s.isDoc !== "boolean") s.isDoc = false;
         if (typeof s.hidden !== "boolean") s.hidden = false;
+        if (typeof s.protected !== "boolean") s.protected = false;
         s.hasHeader = !!s.hasHeader;
     }
 
