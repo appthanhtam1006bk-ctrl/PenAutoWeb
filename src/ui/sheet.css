@@ -1054,7 +1054,7 @@ position: absolute;
 left: 5px;
 top: 1px;
 white-space: nowrap;
-line-height: 18px;
+line-height: inherit;
 pointer-events: none;
 }
 .cell.selected {

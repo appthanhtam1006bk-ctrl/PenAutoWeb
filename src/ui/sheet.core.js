@@ -360,7 +360,7 @@ function formatStyle(fmt) {
     if (fmt.italic) css.push("font-style:italic");
     if (fmt.font) {
         const face = String(fmt.font).replace(/[^A-Za-z0-9 .-]/g, "").slice(0, 60).trim();
-        if (face) css.push(`font-family:"${face}", Calibri, "Segoe UI", sans-serif`);
+        if (face) css.push(`font-family:'${face}', Calibri, 'Segoe UI', sans-serif`);
     }
     if (Number.isFinite(fmt.size)) {
         const sz = clamp(fmt.size, 6, 96);

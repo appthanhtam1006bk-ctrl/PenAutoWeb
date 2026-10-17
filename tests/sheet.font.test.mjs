@@ -62,7 +62,8 @@ const { formatStyle } = await import('../src/ui/sheet.core.js');
 describe('P18 · formatStyle', () => {
   it('xuất font-family/font-size/line-height', () => {
     const css = formatStyle({ font: 'Times New Roman', size: 20 });
-    assert.match(css, /font-family:"Times New Roman"/);
+    assert.match(css, /font-family:'Times New Roman'/);
+    assert.doesNotMatch(css, /"/);
     assert.match(css, /font-size:20pt/);
     assert.match(css, /line-height:24\.40pt/);
   });

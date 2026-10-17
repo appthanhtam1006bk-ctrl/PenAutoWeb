@@ -8,6 +8,23 @@ Ghi chú:
     nếu cần chi tiết.
 
 ================================================================================
+[3.96.1] — Fix: phông/cỡ chữ không áp dụng cho text đã nhập
+================================================================================
+
+BUGFIX · Font group
+  · Nguyên nhân: `formatStyle` chèn `font-family:"Times New Roman"` (nháy kép)
+    vào thuộc tính `style="…"` cũng dùng nháy kép → HTML cắt style tại
+    `font-family:"`, mọi thuộc tính sau (`font-size`, `line-height`…) bị mất.
+    Chỉ kích thước hàng/ô thay đổi, còn text vẫn giữ font/cỡ mặc định.
+  · Sửa: dùng nháy đơn cho tên phông (`font-family:'Times New Roman', …`);
+    `.cell-text` đổi `line-height` cố định 18px → `inherit` để text tràn ô
+    cũng nhận đúng cỡ chữ.
+  · Regression test: `formatStyle` không được chứa ký tự `"`; cập nhật lại
+    baseline screenshot `font`.
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
+(0) · **1158/1158 test** · shots 17/17 OK (0.00%).
+
+================================================================================
 [3.96.0] — Excel 2021 Home: Phông chữ · Cỡ chữ · Tăng/Giảm cỡ
 ================================================================================
 
@@ -44,26 +61,6 @@ TEST
     screenshot `wbstat` (16 ảnh baseline).
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
 (0) · **1150 → 1153 test** · shots 16/16 OK (0.00%).
-
-================================================================================
-[3.94.0] — Excel 2021 Insert ▸ Link (hyperlink theo ô)
-================================================================================
-
-FEATURE · Insert ▸ Liên kết
-  · Nút **Liên kết** (nhóm Links) mở dialog chèn/sửa: **Văn bản** +
-    **Địa chỉ**; **Ctrl+K** mở nhanh; nút **Xóa liên kết** khi ô đã có link.
-  · Chuẩn hoá URL an toàn: chỉ `http/https/mailto`; tự thêm `https://` cho
-    `www.` hoặc tên miền; chặn `javascript:`/`data:`/`file:`.
-  · Ô có link hiển thị xanh gạch chân (`.cell.has-link`), tooltip là URL;
-    **Ctrl+Click** mở tab mới (`noopener,noreferrer`).
-  · Lưu theo ô: `sheet.links { "A1": {url,text} }`; normalize lọc URL sai/
-    không an toàn; guard `blockIfProtected`. Module mới
-    `src/ui/sheet.hyperlink.js`.
-TEST
-  · `tests/sheet.hyperlink.test.mjs` (6, gồm runtime `normalizeUrl`) +
-    scenario screenshot `link` (15 ảnh baseline).
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
-(0) · **1144 → 1150 test** · shots 15/15 OK (0.00%).
 
 ================================================================================
 END OF CHANGELOG

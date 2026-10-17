@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.96.0
+Phiên bản: 3.96.1
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,17 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.96.1] — Fix: phông/cỡ chữ không áp dụng cho text đã nhập
+  ────────────────────────────────────────────────────────────────────
+
+    · BUGFIX: `formatStyle` dùng nháy đơn cho `font-family` (trước đó nháy
+      kép làm vỡ thuộc tính `style="…"`, mất `font-size/line-height`).
+      `.cell-text` chuyển `line-height` sang `inherit`.
+    · Regression test không cho `formatStyle` chứa `"`; cập nhật baseline
+      `font`. check-all PASS · eslint 0 · check-types OK (0) ·
+      1158/1158 · shots 17/17.
+
+  ────────────────────────────────────────────────────────────────────
   [3.96.0] — Excel 2021 Home: Phông chữ · Cỡ chữ · Tăng/Giảm cỡ
   ────────────────────────────────────────────────────────────────────
 
@@ -1225,18 +1236,7 @@ MỤC LỤC
     · +test `sheet.stats` (3) + ảnh `wbstat`; check-all PASS · eslint 0 ·
       check-types OK (0) · 1153/1153 · shots 16/16.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.94.0] — Excel 2021 Insert ▸ Link (hyperlink theo ô)
-  ────────────────────────────────────────────────────────────────────
-
-    · FEATURE: nút **Liên kết** + dialog (Văn bản/Địa chỉ), **Ctrl+K**,
-      Ctrl+Click mở tab mới; xóa link trong dialog; URL chỉ http/https/
-      mailto (chặn javascript/data); ô link xanh gạch chân; lưu `sheet.links`.
-    · Module `sheet.hyperlink.js`; normalize + guard protect.
-    · +test `sheet.hyperlink` (6) + ảnh `link`; check-all PASS · eslint 0 ·
-      check-types OK (0) · 1150/1150 · shots 15/15.
-
-  Các phiên bản cũ hơn (≤ v3.93.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.94.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)
