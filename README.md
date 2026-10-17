@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.97.0
+Phiên bản: 3.98.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,19 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.98.0] — Excel 2021 AutoFilter trên ô/vùng bất kỳ + status bar gọn
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: Lọc theo ô/range/hàng/cột; 1 ô → Current Region; hàng 1 làm
+      header. Chỉ ẩn hàng trong range; bật lại range mới reset filter; tắt
+      bằng nút Lọc. Funnel nằm trong ô header, dropdown Excel 2021 (sort,
+      clear, text/number filter, search, select all, blank, OK/Cancel).
+    · Sort trong vùng lọc; lưu `filterRange`/`autoFilter`; normalize + tương
+      thích filter cũ; status bar chỉ còn **“Sẵn sàng”**.
+    · +test `sheet.filter` (8) + ảnh `filter`; check-all PASS · eslint 0 ·
+      check-types OK (0) · 1165/1165 · shots 17/17.
+
+  ────────────────────────────────────────────────────────────────────
   [3.97.0] — Bỏ tab PenAutoWeb khỏi ribbon
   ────────────────────────────────────────────────────────────────────
 
@@ -1225,18 +1238,7 @@ MỤC LỤC
     · +1 test auto-fit trong `sheet.font` (6); check-all PASS · eslint 0 ·
       check-types OK (0) · 1159/1159 · shots 16/16.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.96.1] — Fix: phông/cỡ chữ không áp dụng cho text đã nhập
-  ────────────────────────────────────────────────────────────────────
-
-    · BUGFIX: `formatStyle` dùng nháy đơn cho `font-family` (trước đó nháy
-      kép làm vỡ thuộc tính `style="…"`, mất `font-size/line-height`).
-      `.cell-text` chuyển `line-height` sang `inherit`.
-    · Regression test không cho `formatStyle` chứa `"`; cập nhật baseline
-      `font`. check-all PASS · eslint 0 · check-types OK (0) ·
-      1158/1158 · shots 16/16.
-
-  Các phiên bản cũ hơn (≤ v3.96.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.96.1) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

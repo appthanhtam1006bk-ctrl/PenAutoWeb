@@ -32,6 +32,7 @@ import {
   findRowByY,
   formatStyle,
   getColWidth,
+  getFilterRange,
   getFormat,
   getRowHeight,
   gridScroll,
@@ -45,6 +46,10 @@ import {
   state
 } from "./sheet.core.js";
 import { H } from "./sheet.hooks.js";
+
+const FILTER_FUNNEL = `<svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+  <path d="M1.5 2.5h13L10 8.2V14l-4-2V8.2L1.5 2.5z" fill="currentColor"/>
+</svg>`;
 
 // ============================================================
 // RENDER
@@ -159,7 +164,6 @@ function renderColHeaders(s, colOffsets, rowOffsets) {
         if (isColHidden(s, c)) cls.push("hidden-col");
         html += `<div class="${cls.join(" ")}" style="left:${x}px;width:${w}px" data-col="${c}">
             <span>${numToCol(c)}</span>
-            <span class="col-filter" data-col="${c}" title="Lọc / Sắp xếp">▼</span>
             <div class="col-resizer" data-col="${c}" title="Kéo để đổi độ rộng — dblclick auto-fit"></div>
         </div>`;
     }
@@ -228,6 +232,7 @@ function renderCells(s, colOffsets, rowOffsets) {
     const scrollLeft = gridScroll.scrollLeft;
     const cells = s.cells || {};
     const headerRow = s.hasHeader ? 0 : -1;
+    const filterRange = s.autoFilter ? getFilterRange(s) : null;
     const freezeRows = s.freezeRows || (s.freezeTopRow ? 1 : 0);
     const freezeCols = s.freezeCols || (s.freezeFirstCol ? 1 : 0);
     const renderR1 = freezeRows > 0 ? 0 : r1;
@@ -265,6 +270,8 @@ function renderCells(s, colOffsets, rowOffsets) {
             const addr = makeAddr(r, c);
             const raw = cells[addr];
             const link = s.links && s.links[addr];
+            const isFilterHeader = !!(filterRange && r === filterRange.r1
+                && c >= filterRange.c1 && c <= filterRange.c2);
             const fmt = getFormat(s, r, c);
             const computed = computeCell(s.name, r, c);
             const isSelected = (r === focus.r && c === focus.c);
@@ -278,6 +285,7 @@ function renderCells(s, colOffsets, rowOffsets) {
             else if (typeof raw === "number") cls.push("num");
             else if (typeof raw === "boolean") cls.push("bool");
             if (link) cls.push("has-link");
+            if (isFilterHeader) cls.push("filter-header");
             // ⭐ Excel: căn phải cho số / giữa cho boolean (kể cả kết quả công thức).
             if (typeof computed === "number" && Number.isFinite(computed) && !cls.includes("num")) cls.push("num");
             else if (typeof computed === "boolean" && !cls.includes("bool")) cls.push("bool");
@@ -342,7 +350,8 @@ function renderCells(s, colOffsets, rowOffsets) {
             // không căn chỉnh thủ công). Dừng ở ô có dữ liệu/merged/ẩn.
             let overflow = false;
             if (typeof computed === "string" && computed !== "" && !isErrorValue(computed)
-                && !fmt?.wrap && !fmt?.align && !anchorInfo && !(state.showFormulas && isFormula(raw))) {
+                && !fmt?.wrap && !fmt?.align && !anchorInfo && !isFilterHeader
+                && !(state.showFormulas && isFormula(raw))) {
                 let cc = c + 1;
                 while (cc < s.cols
                     && !isColHidden(s, cc)
@@ -363,10 +372,19 @@ function renderCells(s, colOffsets, rowOffsets) {
                     dataAttrs += ` data-validation-msg="${esc(vResult.error || "Dữ liệu không hợp lệ")}"`;
                 }
             }
+            const flt = isFilterHeader ? s.filters?.[c] : null;
+            const filterActive = !!(flt && ((Array.isArray(flt.values) && flt.values.length)
+                || (flt.cond && flt.cond.op)));
+            let inner = overflow ? `<span class="cell-text">${esc(display)}</span>` : esc(display);
+            if (isFilterHeader) {
+                const colName = numToCol(c);
+                inner += `<span class="autofilter-btn${filterActive ? " active" : ""}" data-filter-col="${c}"
+                    title="Lọc cột ${colName}">${FILTER_FUNNEL}</span>`;
+            }
             html += `<div class="${cls.join(" ")}"
                 style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${styleExtra};${condStyle};${borderStyle}"
                 ${dataAttrs}
-                title="${esc(link ? link.url : (raw ?? ""))}">${overflow ? `<span class="cell-text">${esc(display)}</span>` : esc(display)}</div>`;
+                title="${esc(link ? link.url : (raw ?? ""))}">${inner}</div>`;
         }
     }
     gridSpacer.querySelectorAll(".cell").forEach(el => el.remove());

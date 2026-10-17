@@ -19,10 +19,12 @@ import { askChoice, showPrompt } from "./sheet.prompt.js";
 import { getGroupSheets } from "./sheet.groups.js";
 import { blockIfProtected } from "./sheet.protect.js";
 import { SICON } from "./sheet.icons.js";
+import { resolveFilterRange } from "./sheet.filtersort.js";
 import {
   $,
   computeCell,
   esc,
+  getFilterRange,
   getFormat,
   invalidateFormulaCache,
   isErrorValue,
@@ -197,6 +199,20 @@ function filterBySelectedCell() {
     const s = getActiveSheet(state.workbook);
     if (!s || s.isDoc) return;
     const { r, c } = state.selection.focus;
+    let fr = getFilterRange(s);
+    if (!s.autoFilter || !fr) {
+        fr = resolveFilterRange(s);
+        if (!fr) return;
+        s.filterRange = fr;
+        s.autoFilter = true;
+        s.filters = {};
+    }
+    if (c < fr.c1 || c > fr.c2) {
+        notify.toast("warn", "Ô nằm ngoài vùng AutoFilter",
+            `${numToCol(c)} không thuộc ${makeAddr(fr.r1, fr.c1)}:${makeAddr(fr.r2, fr.c2)}`,
+            { id: "sheet-filter", duration: 2600 });
+        return;
+    }
     const v = String(getCellAt(s.cells, r, c) ?? "");
     if (!s.filters) s.filters = {};
     pushHistory(`Lọc cột ${numToCol(c)} theo "${v.slice(0, 20)}"`);

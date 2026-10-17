@@ -58,7 +58,7 @@ async function readClipboardText() {
 const DEFAULT_COL_W = 64;
 const DEFAULT_ROW_H = 20;
 // Trạng thái mặc định của status bar (dùng lại khi thoát End mode).
-const SHEET_READY_TEXT = "Sẵn sàng — paste từ Excel (Ctrl+V) để nhập liệu";
+const SHEET_READY_TEXT = "Sẵn sàng";
 const MIN_COL_W = 40;
 const MIN_ROW_H = 18;
 const MAX_COL_W = 800;
@@ -204,9 +204,8 @@ function ensureSizes(sheet) {
     if (!sheet.colWidths || typeof sheet.colWidths !== "object") sheet.colWidths = {};
     if (!sheet.rowHeights || typeof sheet.rowHeights !== "object") sheet.rowHeights = {};
     if (!sheet.filters || typeof sheet.filters !== "object") sheet.filters = {};
-    // ⭐ Excel AutoFilter: mặc định bật khi có header (giữ nguyên hành vi cũ),
-    // tắt thủ công qua nút Lọc. Sheet cũ không có field → suy ra từ hasHeader.
-    if (sheet.autoFilter == null) sheet.autoFilter = !!sheet.hasHeader;
+    if (sheet.autoFilter == null) sheet.autoFilter = false;
+    if (sheet.filterRange === undefined) sheet.filterRange = null;
     if (!sheet.formats || typeof sheet.formats !== "object") sheet.formats = {};
     if (!sheet.comments || typeof sheet.comments !== "object") sheet.comments = {};
     if (!sheet.validations || typeof sheet.validations !== "object") sheet.validations = {};
@@ -493,12 +492,28 @@ function matchFilterCond(rawVal, cond) {
         default: return true;
     }
 }
+function getFilterRange(sheet) {
+    const fr = sheet?.filterRange;
+    if (!fr || typeof fr !== "object") return null;
+    if (![fr.r1, fr.r2, fr.c1, fr.c2].every(Number.isInteger)) return null;
+    if (fr.r2 < fr.r1 || fr.c2 < fr.c1) return null;
+    return {
+        r1: clamp(fr.r1, 0, sheet.rows - 1),
+        r2: clamp(fr.r2, 0, sheet.rows - 1),
+        c1: clamp(fr.c1, 0, sheet.cols - 1),
+        c2: clamp(fr.c2, 0, sheet.cols - 1)
+    };
+}
 function isRowVisible(sheet, r) {
     if (isRowHidden(sheet, r)) return false;
-    if (r === 0 && sheet.hasHeader) return true;
+    const fr = getFilterRange(sheet);
+    if (!sheet.autoFilter || !fr) return true;
+    // Excel: AutoFilter chỉ ẩn hàng dữ liệu bên trong vùng lọc.
+    if (r <= fr.r1 || r > fr.r2) return true;
     for (const [colStr, filter] of Object.entries(sheet.filters || {})) {
         if (!filter) continue;
         const col = parseInt(colStr, 10);
+        if (col < fr.c1 || col > fr.c2) continue;
         const raw = getCellAt(sheet.cells, r, col);
         if (filter.cond && filter.cond.op) {
             if (!matchFilterCond(raw, filter.cond)) return false;
@@ -511,7 +526,11 @@ function isRowVisible(sheet, r) {
     return true;
 }
 function hasActiveFilter(sheet) {
-    for (const filter of Object.values(sheet.filters || {})) {
+    const fr = getFilterRange(sheet);
+    if (!sheet.autoFilter || !fr) return false;
+    for (const [colStr, filter] of Object.entries(sheet.filters || {})) {
+        const col = parseInt(colStr, 10);
+        if (col < fr.c1 || col > fr.c2) continue;
         if (!filter) continue;
         if (filter.cond && filter.cond.op) return true;
         if (Array.isArray(filter.values) && filter.values.length > 0) return true;
@@ -604,6 +623,7 @@ export {
   FILTER_OPS,
   matchFilterCond,
   isRowVisible,
+  getFilterRange,
   hasActiveFilter,
   downloadBlob
 };

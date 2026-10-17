@@ -51,6 +51,8 @@ export function createSheet(name, rows = 20, cols = 5, hasHeader = false) {
         freezeFirstCol: false,
         showGridlines: true,
         filters: {},
+        autoFilter: false,
+        filterRange: null,        // { r1, c1, r2, c2 } — vùng AutoFilter (hàng đầu = header)
         isDoc: false,
         hidden: false,
         protected: false,
@@ -104,6 +106,51 @@ export function normalizeWorkbook(wb) {
         if (!s.colWidths || typeof s.colWidths !== "object") s.colWidths = {};
         if (!s.rowHeights || typeof s.rowHeights !== "object") s.rowHeights = {};
         if (!s.filters || typeof s.filters !== "object") s.filters = {};
+        if (typeof s.autoFilter !== "boolean") s.autoFilter = false;
+        const fr = s.filterRange;
+        if (fr && [fr.r1, fr.r2, fr.c1, fr.c2].every(Number.isInteger)
+            && fr.r2 >= fr.r1 && fr.c2 >= fr.c1) {
+            s.filterRange = {
+                r1: Math.max(0, Math.min(s.rows - 1, fr.r1)),
+                r2: Math.max(0, Math.min(s.rows - 1, fr.r2)),
+                c1: Math.max(0, Math.min(s.cols - 1, fr.c1)),
+                c2: Math.max(0, Math.min(s.cols - 1, fr.c2))
+            };
+            const fcols = Object.keys(s.filters).map(Number).filter(n => n >= s.filterRange.c1 && n <= s.filterRange.c2);
+            if (!fcols.length) s.filters = {};
+        } else {
+            s.filterRange = null;
+            if (!Object.keys(s.filters).length) s.autoFilter = false;
+        }
+        // Tương thích ngược: filters cũ chưa có filterRange → suy ra vùng từ ô dữ liệu.
+        if (!s.filterRange && Object.keys(s.filters).length) {
+            const addrs = Object.keys(s.cells || {});
+            let maxR = 0;
+            let minC = s.cols;
+            let maxC = 0;
+            for (const a of addrs) {
+                const m = /^([A-Z]+)(\d+)$/i.exec(a);
+                if (!m) continue;
+                let c = 0;
+                for (const ch of m[1].toUpperCase()) c = c * 26 + (ch.charCodeAt(0) - 64);
+                maxR = Math.max(maxR, parseInt(m[2], 10) - 1);
+                minC = Math.min(minC, c - 1);
+                maxC = Math.max(maxC, c - 1);
+            }
+            const cols = Object.keys(s.filters).map(Number).filter(Number.isInteger);
+            if (cols.length) {
+                minC = Math.min(minC, ...cols);
+                maxC = Math.max(maxC, ...cols);
+                s.filterRange = {
+                    r1: 0,
+                    r2: Math.min(s.rows - 1, maxR),
+                    c1: Math.max(0, minC),
+                    c2: Math.min(s.cols - 1, maxC)
+                };
+                s.autoFilter = true;
+            }
+        }
+        if (s.filterRange && !s.autoFilter) s.autoFilter = true;
         if (!Array.isArray(s.mergeCells)) s.mergeCells = [];
         if (!s.validations || typeof s.validations !== "object") s.validations = {};
         if (!Array.isArray(s.conditionalFormats)) s.conditionalFormats = [];

@@ -29,7 +29,6 @@ import {
   getFormat,
   getRowHeight,
   gridScroll,
-  hasActiveFilter,
   invalidateFormulaCache,
   isRowVisible,
   rowHeadScroll,
@@ -854,7 +853,7 @@ function renderToolbarState() {
     const grid = $("btnGridlines");
     if (grid) grid.classList.toggle("active", s.showGridlines !== false);
     const filtBtn = $("btnFilter");
-    if (filtBtn) filtBtn.classList.toggle("active", hasActiveFilter(s));
+    if (filtBtn) filtBtn.classList.toggle("active", !!s.autoFilter);
     const readonly = !!(s.isDoc || s.protected);
     document.querySelectorAll(".ribbon button, .ribbon input, .ribbon select, .qat button").forEach(el => {
         if (["btnGridlines","btnFreeze","btnSort","btnFilter","btnReload","btnSave",

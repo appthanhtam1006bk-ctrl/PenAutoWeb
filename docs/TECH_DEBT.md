@@ -115,7 +115,7 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - Còn **thủ công**: quota storage thật · Vault (passphrase) · vài flow E2E
   nhiều bước trên tab thật → xem `docs/RELEASE_CHECKLIST.md`.
 - Giao diện: **screenshot + pixel-diff tự động** (`npm run shots`,
-  `docs/SCREENSHOTS.md`) — 16 màn hình baseline, zero-dep qua CDP.
+  `docs/SCREENSHOTS.md`) — 17 màn hình baseline, zero-dep qua CDP.
 
 ## 6. `web_accessible_resources` — đã TRIM về 0 (rỗng)
 - Xác nhận bằng Chromium thật (`smoke-chrome`): content script khai báo,
@@ -133,7 +133,7 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - Git đã khởi tạo + CI workflow (`ci.yml`) nhưng **chưa đẩy lên remote** →
   CI chưa chạy thật; tag phát hành ở local.
 
-## 9. Độ phủ test (v3.97.0)
+## 9. Độ phủ test (v3.98.0)
 - Tổng: line ~74.3% · branches ~61.5% · functions ~61%. Đã phủ tốt: control/exception/
   Sheet, formula, xlsx, transforms, depgraph, notify, render + **tương tác** panel,
   schema validation, scheduler, bridge, storage, WebRouter/ChromeNet/CDPWeb/CDP,
@@ -174,7 +174,8 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
   Insert Pictures (ảnh nổi, lưu data URL) ✅ 3.93;
   Insert Link (hyperlinks an toàn, Ctrl+K/Ctrl+Click) ✅ 3.94;
   Review Workbook Statistics ✅ 3.95;
-  Home Font (phông/cỡ/tăng-giảm, AutoFit hàng) ✅ 3.96; còn gallery/dropdown
+  Home Font (phông/cỡ/tăng-giảm, AutoFit hàng) ✅ 3.96;
+  AutoFilter ô/vùng/hàng bất kỳ (Excel 2021) ✅ 3.98; còn gallery/dropdown
   cho Review/View.
   Chart/ảnh hiện chưa kéo-thả/resize/đổi vùng dữ liệu sau khi chèn.
 - **P3 — Formula bar**: Name Box dropdown, nút ✕/✓, fx → Insert Function dialog

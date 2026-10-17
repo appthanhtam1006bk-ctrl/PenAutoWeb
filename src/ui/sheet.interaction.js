@@ -180,6 +180,7 @@ function cellFromPoint(x, y) {
 }
 gridScroll.addEventListener("mousedown", (e) => {
     if (e.button === 2) return;
+    if (e.target.closest(".autofilter-btn")) { e.preventDefault(); e.stopPropagation(); return; }
     if (e.target.id === "fillHandle" || e.target.closest(".fill-handle")) return;
     const cell = e.target.closest(".cell");
     if (!cell) return;
@@ -304,6 +305,7 @@ gridScroll.addEventListener("mousedown", (e) => {
     if (isDropdown) applyDropdown();
 });
 gridScroll.addEventListener("dblclick", (e) => {
+    if (e.target.closest(".autofilter-btn")) { e.preventDefault(); e.stopPropagation(); return; }
     const cell = e.target.closest(".cell");
     if (!cell) return;
     if (cell.classList.contains("editing")) return;
@@ -637,6 +639,16 @@ colHeadScroll.addEventListener("click", (e) => {
     e.preventDefault();
     const c = parseInt(f.dataset.col, 10);
     openFilterDropdown(c, e.clientX, e.clientY);
+});
+// AutoFilter button nằm trong ô header (Excel 2021).
+gridScroll.addEventListener("click", (e) => {
+    const btn = e.target.closest(".autofilter-btn");
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const c = parseInt(btn.dataset.filterCol, 10);
+    const r = btn.getBoundingClientRect();
+    openFilterDropdown(c, r.left, r.bottom + 2);
 });
 // ⭐ Excel-upgrade: toolbar buttons (painter) + fx + zoom — inject qua JS để giữ nguyên sheet.html
 (function initExcelToolbar() {
