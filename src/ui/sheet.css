@@ -2180,6 +2180,20 @@ gap: 10px;
 margin-bottom: 10px;
 }
 .dialog-row label { flex: 0 0 110px; font-size: 12px; color: var(--text-2); }
+#unhideList,
+#mcBefore {
+padding: 5px 8px;
+border: 1px solid var(--border-2);
+border-radius: 4px;
+background: var(--bg-input);
+color: var(--text-1);
+font: inherit;
+font-size: 12.5px;
+outline: none;
+}
+#mcBefore { flex: 1; }
+#unhideList:focus,
+#mcBefore:focus { border-color: var(--accent-blue-d); }
 .dialog-row input[type=text],
 .dialog-row input[type=number],
 .dialog-row select {

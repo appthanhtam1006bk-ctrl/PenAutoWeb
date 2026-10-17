@@ -17,6 +17,11 @@ import {
   runCommand
 } from "./sheet.commands.js";
 import {
+  hideSheet,
+  openMoveCopyDialog,
+  openUnhideDialog
+} from "./sheet.sheets.js";
+import {
   $,
   adjustFormula,
   buildColOffsets,
@@ -2009,6 +2014,21 @@ const TAB_COLOR_ICON =
     '<circle cx="11" cy="9.5" r="1" fill="#0070c0"/>' +
     "</svg>";
 
+const HIDE_ICON =
+    '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" ' +
+    'stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M2 8c2-3 4-4.5 6-4.5S12 5 14 8c-2 3-4 4.5-6 4.5S4 11 2 8z"/>' +
+    '<circle cx="8" cy="8" r="2"/><path d="M3 13L13 3"/></svg>';
+const SHOW_ICON =
+    '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" ' +
+    'stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M2 8c2-3 4-4.5 6-4.5S12 5 14 8c-2 3-4 4.5-6 4.5S4 11 2 8z"/>' +
+    '<circle cx="8" cy="8" r="2"/></svg>';
+const MOVE_ICON =
+    '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" ' +
+    'stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M3 5h9M9.5 2.5L12 5 9.5 7.5M13 11H4M6.5 8.5L4 11l2.5 2.5"/></svg>';
+
 function setActiveTabColor(color) {
     const s = getActiveSheet(state.workbook);
     if (!s || s.isDoc) return;
@@ -2027,6 +2047,8 @@ function buildTabContextItems(name) {
     if (!s) return [];
     const readonly = !!s.isDoc;
     const canDelete = !readonly && getDataSheets(state.workbook).length > 1;
+    const visibleData = getDataSheets(state.workbook).filter(x => !x.hidden);
+    const hiddenCount = state.workbook.sheets.filter(x => x.hidden).length;
     /** @type {any[]} */
     const colorItems = TAB_COLORS.map(([hex, label]) => ({
         icon: '<span class="ctx-color-dot" style="background:' + hex + '"></span>',
@@ -2041,6 +2063,9 @@ function buildTabContextItems(name) {
     return [
         { icon: "✏", label: "Đổi tên…", cmd: "rename", disabled: readonly },
         { icon: "📑", label: "Nhân bản sheet", cmd: "duplicate", disabled: readonly },
+        { icon: MOVE_ICON, label: "Di chuyển hoặc sao chép…", cmd: "moveCopy", disabled: readonly },
+        { icon: HIDE_ICON, label: "Ẩn", cmd: "hideSheet", disabled: readonly || visibleData.length <= 1 },
+        { icon: SHOW_ICON, label: "Hiện…", cmd: "unhideSheet", disabled: hiddenCount === 0 },
         { icon: TAB_COLOR_ICON, label: "Màu tab", submenu: colorItems, disabled: readonly },
         { sep: true },
         { icon: "📐", label: "Đổi kích thước…", cmd: "resize", disabled: readonly },
@@ -2129,6 +2154,9 @@ function handleContextCmd(cmd) {
         case "cellInfo": openCellInfo(); return;
         case "rename": doRenameActive(); return;
         case "duplicate": doDuplicateSheet(); return;
+        case "moveCopy": openMoveCopyDialog(state.workbook.activeSheet); return;
+        case "hideSheet": hideSheet(state.workbook.activeSheet); return;
+        case "unhideSheet": openUnhideDialog(); return;
         case "clearSheet": doClearSheet(); return;
         case "delSheet": doDeleteActiveSheet(); return;
         case "exportSheet": doExportSheetTSV(); return;

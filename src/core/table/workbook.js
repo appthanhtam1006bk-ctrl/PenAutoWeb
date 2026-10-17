@@ -52,6 +52,7 @@ export function createSheet(name, rows = 20, cols = 5, hasHeader = false) {
         showGridlines: true,
         filters: {},
         isDoc: false,
+        hidden: false,
         // ⭐ v3.6
         mergeCells: [],           // ["A1:C1", "A2:B2"]
         validations: {},          // { "A1": { type: "list", values: [...] } }
@@ -129,6 +130,7 @@ export function normalizeWorkbook(wb) {
 
         if (typeof s.showGridlines !== "boolean") s.showGridlines = true;
         if (typeof s.isDoc !== "boolean") s.isDoc = false;
+        if (typeof s.hidden !== "boolean") s.hidden = false;
         s.hasHeader = !!s.hasHeader;
     }
 
@@ -140,6 +142,13 @@ export function normalizeWorkbook(wb) {
     if (active && active.isDoc) {
         const firstData = wb.sheets.find(s => !s.isDoc);
         if (firstData) wb.activeSheet = firstData.name;
+    }
+    // ⭐ Không để activeSheet là sheet đang ẩn.
+    const active2 = wb.sheets.find(s => s.name === wb.activeSheet);
+    if (active2 && active2.hidden) {
+        const visible = wb.sheets.find(s => !s.hidden && !s.isDoc) ||
+            wb.sheets.find(s => !s.hidden);
+        if (visible) wb.activeSheet = visible.name;
     }
 
     return wb;
@@ -208,6 +217,65 @@ export function renameSheet(wb, oldName, newName) {
 export function setActiveSheet(wb, name) {
     if (!findSheet(wb, name)) throw new Error("Không tìm thấy sheet: " + name);
     wb.activeSheet = name;
+}
+
+/** Sheet hiển thị trên thanh tab (bỏ sheet đang ẩn). */
+export function getVisibleSheets(wb) {
+    if (!wb || !Array.isArray(wb.sheets)) return [];
+    return wb.sheets.filter(s => !s.hidden);
+}
+
+/** Ẩn/hiện sheet; không cho ẩn sheet cuối cùng. */
+export function setSheetHidden(wb, name, hidden) {
+    const s = findSheet(wb, name);
+    if (!s) throw new Error("Không tìm thấy sheet: " + name);
+    if (s.isDoc) throw new Error("Không thể ẩn sheet hướng dẫn");
+    if (hidden) {
+        const visibleData = getDataSheets(wb).filter(x => !x.hidden);
+        if (visibleData.length <= 1) throw new Error("Không thể ẩn sheet cuối cùng");
+        s.hidden = true;
+        if (wb.activeSheet === name) {
+            const next = getVisibleSheets(wb).find(x => !x.isDoc) ||
+                getVisibleSheets(wb)[0];
+            if (next) wb.activeSheet = next.name;
+        }
+        return;
+    }
+    s.hidden = false;
+}
+
+/** Tên sheet duy nhất cho bản sao: "Sheet1 (2)", "Sheet1 (3)"… */
+export function uniqueSheetName(wb, base) {
+    if (!findSheet(wb, base)) return base;
+    let i = 2;
+    while (findSheet(wb, base + " (" + i + ")")) i++;
+    return base + " (" + i + ")";
+}
+
+/** Di chuyển sheet tới trước `beforeName` (null/rỗng = cuối danh sách). */
+export function moveSheet(wb, name, beforeName) {
+    const s = findSheet(wb, name);
+    if (!s) throw new Error("Không tìm thấy sheet: " + name);
+    if (beforeName === name) return;
+    const from = wb.sheets.indexOf(s);
+    wb.sheets.splice(from, 1);
+    let to = beforeName ? wb.sheets.findIndex(x => x.name === beforeName) : -1;
+    if (to < 0) to = wb.sheets.length;
+    wb.sheets.splice(to, 0, s);
+}
+
+/** Sao chép sheet (deep clone) tới trước `beforeName`; trả sheet mới. */
+export function copySheet(wb, name, beforeName) {
+    const s = findSheet(wb, name);
+    if (!s) throw new Error("Không tìm thấy sheet: " + name);
+    const clone = JSON.parse(JSON.stringify(s));
+    clone.name = uniqueSheetName(wb, s.name);
+    clone.hidden = false;
+    let to = beforeName ? wb.sheets.findIndex(x => x.name === beforeName) : -1;
+    if (to < 0) to = wb.sheets.length;
+    wb.sheets.splice(to, 0, clone);
+    wb.activeSheet = clone.name;
+    return clone;
 }
 
 // ============================================================

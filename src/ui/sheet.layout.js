@@ -206,7 +206,7 @@ document.addEventListener("mouseup", () => {
 // ============================================================
 function renderSheetTabs() {
     let html = "";
-    for (const s of state.workbook.sheets) {
+    for (const s of state.workbook.sheets.filter(x => !x.hidden)) {
         const isActive = s.name === state.workbook.activeSheet;
         const color = /^#[0-9a-f]{6}$/i.test(String(s.tabColor || "")) ? s.tabColor : "";
         html += `<div class="sheet-tab ${isActive ? "active" : ""} ${s.isDoc ? "readonly" : ""}"
@@ -287,6 +287,8 @@ tabListEl.addEventListener("scroll", updateTabNavButtons);
     });
 })();
 function switchSheet(name) {
+    const target = findSheet(state.workbook, name);
+    if (!target || target.hidden) return;
     if (name === state.workbook.activeSheet) return;
     if (state.editing) commitEdit();
     setActiveSheet(state.workbook, name);

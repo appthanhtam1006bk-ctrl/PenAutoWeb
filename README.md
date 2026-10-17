@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.70.0
+Phiên bản: 3.71.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,18 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.71.0] — Excel 2021 P5b: Ẩn/Hiện sheet · Di chuyển/Sao chép sheet
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: `sheet.hidden`; tab ẩn không render, chặn chuyển tới; ẩn sheet
+      đang mở tự chuyển sheet kế; không cho ẩn sheet cuối. Context menu **Ẩn**
+      + **Hiện…** (dialog); status bar đếm sheet hiển thị.
+    · FEATURE: dialog **Di chuyển hoặc sao chép** (Trước sheet + Tạo bản sao);
+      `moveSheet`/`copySheet` deep-clone, tên `Sheet1 (2)`. Module `sheet.sheets.js`.
+    · +test `sheet.sheets` (9). check-all PASS · eslint 0 (warning=0) ·
+      check-types OK (0) · 1042/1042.
+
+  ────────────────────────────────────────────────────────────────────
   [3.70.0] — Excel 2021 P4c: Text overflow + number alignment
   ────────────────────────────────────────────────────────────────────
 
@@ -1225,17 +1237,7 @@ MỤC LỤC
     · Autofit hàng: 18px/dòng + 2px, 7.2px/ký tự. +test `sheet.p0` (5).
     · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 1028/1028.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.68.0] — Excel 2021 P7c: KeyTips cấp tab (Alt)
-  ────────────────────────────────────────────────────────────────────
-
-    · FEATURE: **Alt** → badge vàng trên 10 tab; gõ chữ cái để mở tab
-      (F/H/N/P/M/A/R/W/Y/B); Escape/Alt/click để đóng; capture-phase để không
-      lọt phím tắt bảng tính. Module `sheet.keytips.js`. Help thêm dòng Alt.
-    · +test `sheet.keytips` (6). check-all PASS · eslint 0 (warning=0) ·
-      check-types OK (0) · 1023/1023 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.67.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.68.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

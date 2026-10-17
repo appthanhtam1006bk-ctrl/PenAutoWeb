@@ -4,8 +4,31 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.69.0) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.70.0) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.71.0] — Excel 2021 P5b: Ẩn/Hiện sheet · Di chuyển/Sao chép sheet
+================================================================================
+
+FEATURE · Ẩn / Hiện sheet
+  · `sheet.hidden` (mặc định false, chuẩn hoá khi load); tab ẩn không render;
+    chặn chuyển tới sheet ẩn.
+  · `setSheetHidden()`: không cho ẩn sheet cuối cùng; nếu ẩn sheet đang mở thì
+    tự chuyển sang sheet hiện kế tiếp.
+  · Context menu tab: **Ẩn** (disable khi chỉ còn 1 sheet) · **Hiện…** (dialog
+    chọn sheet đang ẩn, chỉ bật khi có sheet ẩn).
+  · Status bar đếm **sheet hiển thị**.
+FEATURE · Di chuyển / Sao chép sheet
+  · Dialog kiểu Excel: **Trước sheet** + **Tạo bản sao**; ghi chú đổi theo
+    checkbox; Hủy/OK; Escape/click nền để đóng.
+  · `moveSheet()` chèn trước sheet chọn (hoặc cuối); `copySheet()` deep-clone,
+    đặt tên duy nhất `Sheet1 (2)`, chèn đúng vị trí, active = bản sao.
+  · Module mới `src/ui/sheet.sheets.js`; icon context menu dùng **SVG**.
+OTHER
+  · `tests/sheet.sheets.test.mjs` (9 test: APIs + UI).
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
+(0) · **1033 → 1042 test**. Đã kiểm tra trực quan 2 dialog + tab ẩn.
 
 ================================================================================
 [3.70.0] — Excel 2021 P4c: Text overflow + number alignment
@@ -47,25 +70,6 @@ OTHER
     clip trong ô; sẽ xử lý ở P4 cùng overflow/grid.
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
 (0) · **1023 → 1028 test**. Đã kiểm tra trực quan sheet + formula bar.
-
-================================================================================
-[3.68.0] — Excel 2021 P7c: KeyTips cấp tab (Alt)
-================================================================================
-
-FEATURE · KeyTips
-  · Nhấn **Alt** → hiện badge chữ cái vàng trên từng tab (Excel 2021):
-    File F · Home H · Insert N · Page Layout P · Formulas M · Data A ·
-    Review R · View W · Help Y · PenAutoWeb B.
-  · Gõ chữ cái → mở tab tương ứng (File mở Backstage); Escape / Alt lần nữa /
-    click ra ngoài để đóng. Badge màu vàng Excel (#f2c80f).
-  · Bàn phím xử lý ở **capture phase** để không lọt vào phím tắt bảng tính;
-    Alt keyup `preventDefault` tránh menu trình duyệt.
-  · Module mới `src/ui/sheet.keytips.js` (map tab → keytip, show/hide/activate).
-  · Help thêm dòng phím tắt **Alt**.
-OTHER
-  · `tests/sheet.keytips.test.mjs` (6 test: map duy nhất, CSS, wiring, runtime).
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
-(0) · **1017 → 1023 test**. Đã kiểm tra trực quan badge trên 10 tab.
 
 ================================================================================
 END OF CHANGELOG

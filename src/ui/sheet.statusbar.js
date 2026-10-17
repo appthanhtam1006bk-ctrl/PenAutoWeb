@@ -5,6 +5,7 @@
 
 import {
   getActiveSheet,
+  getVisibleSheets,
   checkSoftCaps
 } from "../core/table/workbook.js";
 import { makeAddr } from "../core/table/addr.js";
@@ -50,7 +51,7 @@ function updateStatusMeta() {
     const s = getActiveSheet(state.workbook);
     if (!s) return;
     $("sbSize").textContent = `${s.rows}×${s.cols}`;
-    $("sbSheets").textContent = `${state.workbook.sheets.length} sheet`;
+    $("sbSheets").textContent = `${getVisibleSheets(state.workbook).length} sheet`;
     $("sbCount").textContent = `${Object.keys(s.cells || {}).length} ô`;
     $("sbRange").textContent = selectionLabel();
     // ⭐ Excel: chế độ Nhập khi đang sửa ô (Sẵn sàng khi kết thúc).

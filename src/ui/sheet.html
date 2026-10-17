@@ -935,6 +935,40 @@ DIALOGS (tĩnh)
 </div>
 </div>
 
+<!-- ============================================================
+UNHIDE SHEET DIALOG (v3.71.0)
+============================================================ -->
+<div class="dialog" id="unhideDialog" hidden>
+<div class="dialog-card">
+<div class="dialog-title">Hiện sheet</div>
+<div class="dialog-note">Chọn sheet đang ẩn để hiện lại.</div>
+<select id="unhideList" size="6" style="width:100%;margin:8px 0;"></select>
+<div class="dialog-actions">
+<button class="tb-btn" id="unhideCancel">Hủy</button>
+<button class="tb-btn primary" id="unhideApply" disabled>Hiện</button>
+</div>
+</div>
+</div>
+
+<!-- ============================================================
+MOVE / COPY SHEET DIALOG (v3.71.0)
+============================================================ -->
+<div class="dialog" id="moveCopyDialog" hidden>
+<div class="dialog-card">
+<div class="dialog-title">Di chuyển hoặc sao chép sheet</div>
+<div class="dialog-row"><label>Trước sheet:</label><select id="mcBefore"></select></div>
+<div class="dialog-row">
+<label style="flex:0 0 110px"></label>
+<label class="fr-check"><input type="checkbox" id="mcCopy"> Tạo bản sao</label>
+</div>
+<div class="dialog-note" id="mcNote"></div>
+<div class="dialog-actions">
+<button class="tb-btn" id="mcCancel">Hủy</button>
+<button class="tb-btn primary" id="mcApply">OK</button>
+</div>
+</div>
+</div>
+
 <div class="dialog" id="sortDialog" hidden>
 <div class="dialog-card" style="min-width:480px;max-width:560px;">
 <div class="dialog-title">
