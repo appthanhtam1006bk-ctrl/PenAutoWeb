@@ -4,8 +4,27 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.95.0) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.96.0) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.96.2] — Fix: Auto-fit cột/hàng không theo phông/cỡ chữ mới
+================================================================================
+
+BUGFIX · Auto-fit (double-click vạch cột/hàng)
+  · `calcAutofitWidth`/`calcAutofitHeight` trước đây ước lượng bằng hằng số
+    7.5px/ký tự và 18px/dòng → sau khi tăng phông/cỡ, auto-fit vẫn cho chiều
+    rộng/cao như cỡ 11pt ban đầu.
+  · Nay đo bằng **Canvas `measureText`** theo đúng `font` + `size` + đậm/
+    nghiêng của từng ô, dùng cả chuỗi đã định dạng số; chiều cao hàng tính
+    `line-height` theo cỡ chữ và số dòng wrap.
+  · Kéo vạch thủ công vẫn chính xác (đã kiểm tra 64→144px); ví dụ auto-fit
+    “Hello Font” Times New Roman 20 bold: 91px (cũ) → **135px**, hàng 38px.
+TEST
+  · Thêm 1 test trong `tests/sheet.font.test.mjs` (6 test) cho auto-fit đo
+    theo font hiện tại.
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
+(0) · **1158 → 1159 test** · shots 17/17 OK (0.00%).
 
 ================================================================================
 [3.96.1] — Fix: phông/cỡ chữ không áp dụng cho text đã nhập
@@ -43,24 +62,6 @@ TEST
     screenshot `font` (17 ảnh baseline).
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
 (0) · **1153 → 1158 test** · shots 17/17 OK (0.00%).
-
-================================================================================
-[3.95.0] — Excel 2021 Review ▸ Workbook Statistics
-================================================================================
-
-FEATURE · Review ▸ Thống kê
-  · Nút **Thống kê** (nhóm Workbook) mở dialog tổng hợp: trang tính đang
-    dùng, số trang tính/ẩn, ô có dữ liệu, công thức, giá trị số, chú thích,
-    liên kết, biểu đồ, ảnh, vùng gộp, tên vùng.
-  · Core thuần `src/core/table/stats.js` (`workbookStats`) đếm trên toàn
-    workbook; UI `src/ui/sheet.stats.js` dựng dialog, đóng bằng nút/✕ nền/
-    Escape. Chỉ đọc — không ảnh hưởng dữ liệu hay protect.
-  · CSS `.stats-grid/.stats-row` (sọc xen kẽ, số căn phải).
-TEST
-  · `tests/sheet.stats.test.mjs` (3, gồm runtime `workbookStats`) + scenario
-    screenshot `wbstat` (16 ảnh baseline).
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
-(0) · **1150 → 1153 test** · shots 16/16 OK (0.00%).
 
 ================================================================================
 END OF CHANGELOG

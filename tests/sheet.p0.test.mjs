@@ -38,8 +38,9 @@ describe('P0 · typography & metrics Excel 2021', () => {
     assert.match(css, /\.fb-addr\s*\{[^}]*font:\s*13px Calibri/);
   });
 
-  it('autofit row dùng 18px/dòng + 2px (khớp row 20)', () => {
-    assert.match(layout, /const perLine = 18;/);
-    assert.match(layout, /lines \* perLine \+ 2/);
+  it('autofit row đo theo font size + line-height', () => {
+    assert.match(layout, /function measureTextWidth/);
+    assert.match(layout, /size \* 4 \/ 3/);
+    assert.match(layout, /lines \* lineH \+ 2/);
   });
 });

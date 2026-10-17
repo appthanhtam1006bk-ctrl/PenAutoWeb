@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.96.1
+Phiên bản: 3.96.2
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,16 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.96.2] — Fix: Auto-fit cột/hàng không theo phông/cỡ chữ mới
+  ────────────────────────────────────────────────────────────────────
+
+    · BUGFIX: auto-fit (double-click vạch cột/hàng) đo bằng Canvas
+      `measureText` theo `font/size/bold/italic` + số đã định dạng; chiều cao
+      hàng theo cỡ chữ và wrap. Kéo vạch thủ công vẫn chính xác.
+    · +1 test auto-fit trong `sheet.font` (6); check-all PASS · eslint 0 ·
+      check-types OK (0) · 1159/1159 · shots 17/17.
+
+  ────────────────────────────────────────────────────────────────────
   [3.96.1] — Fix: phông/cỡ chữ không áp dụng cho text đã nhập
   ────────────────────────────────────────────────────────────────────
 
@@ -1226,17 +1236,7 @@ MỤC LỤC
     · +test `sheet.font` (5) + ảnh `font`; check-all PASS · eslint 0 ·
       check-types OK (0) · 1158/1158 · shots 17/17.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.95.0] — Excel 2021 Review ▸ Workbook Statistics
-  ────────────────────────────────────────────────────────────────────
-
-    · FEATURE: nút **Thống kê** mở dialog: sheet đang dùng, số sheet/ẩn, ô
-      dữ liệu, công thức, giá trị số, chú thích, liên kết, biểu đồ, ảnh,
-      vùng gộp, tên vùng. Core `core/table/stats.js`, UI `sheet.stats.js`.
-    · +test `sheet.stats` (3) + ảnh `wbstat`; check-all PASS · eslint 0 ·
-      check-types OK (0) · 1153/1153 · shots 16/16.
-
-  Các phiên bản cũ hơn (≤ v3.94.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.95.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

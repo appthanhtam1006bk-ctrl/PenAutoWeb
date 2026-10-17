@@ -45,6 +45,14 @@ describe('P18 · Font controls (ribbon)', () => {
     assert.match(datatools, /rowHeights/);
   });
 
+  it('auto-fit cột/hàng đo theo phông + cỡ chữ hiện tại', () => {
+    assert.match(layout, /function autofitFont/);
+    assert.match(layout, /measureTextWidth/);
+    assert.match(layout, /applyNumberFormat\(computeCell/);
+    assert.match(layout, /getFormat\(s, r, c\)/);
+    assert.match(layout, /fmt\?\.wrap/);
+  });
+
   it('toolbar đồng bộ giá trị theo ô đang chọn', () => {
     assert.match(layout, /setFontChoice/);
     assert.match(layout, /fmtFont/);

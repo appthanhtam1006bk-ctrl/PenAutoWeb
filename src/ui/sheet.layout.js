@@ -19,6 +19,7 @@ import {
   MAX_ROW_H,
   MIN_COL_W,
   MIN_ROW_H,
+  applyNumberFormat,
   clamp,
   clone,
   colHeadScroll,
@@ -58,13 +59,37 @@ import {
 // RESIZE (col/row)
 // ============================================================
 let _resize = null;
+let _measureCtx = null;
+
+/** Font CSS để đo text theo đúng định dạng ô (phông/cỡ/đậm/nghiêng). */
+function autofitFont(fmt) {
+    const style = fmt?.italic ? "italic " : "";
+    const weight = fmt?.bold ? "700 " : "";
+    const size = Number.isFinite(fmt?.size) ? fmt.size : 11;
+    const raw = fmt?.font ? String(fmt.font) : "Calibri";
+    const face = raw.replace(/[^A-Za-z0-9 .-]/g, "").slice(0, 60).trim() || "Calibri";
+    return `${style}${weight}${size}pt '${face}', Calibri, 'Segoe UI', sans-serif`;
+}
+
+function measureTextWidth(text, fmt) {
+    if (!_measureCtx) {
+        const cv = document.createElement("canvas");
+        _measureCtx = cv.getContext("2d");
+    }
+    if (!_measureCtx) return String(text).length * 7.5;
+    _measureCtx.font = autofitFont(fmt);
+    return _measureCtx.measureText(String(text)).width;
+}
+
 function calcAutofitWidth(s, c) {
     let maxW = 40;
     for (let r = 0; r < s.rows; r++) {
         if (!isRowVisible(s, r)) continue;
-        const v = computeCell(s.name, r, c);
-        const len = String(v ?? "").length;
-        maxW = Math.max(maxW, Math.min(400, len * 7.5 + 16));
+        const fmt = getFormat(s, r, c);
+        const v = applyNumberFormat(computeCell(s.name, r, c), fmt);
+        const str = String(v ?? "");
+        if (!str) continue;
+        maxW = Math.max(maxW, Math.min(400, measureTextWidth(str, fmt) + 14));
     }
     return Math.round(maxW / (state.zoom || 1));
 }
@@ -90,13 +115,16 @@ function calcAutofitHeight(s, r) {
     let maxH = MIN_ROW_H;
     for (let c = 0; c < s.cols; c++) {
         if (isColHidden(s, c)) continue;
-        const v = computeCell(s.name, r, c);
+        const fmt = getFormat(s, r, c);
+        const v = applyNumberFormat(computeCell(s.name, r, c), fmt);
         const str = String(v ?? "");
         if (!str) continue;
-        const colW = Math.max(40, getColWidth(s, c) - 12);
-        const lines = Math.max(1, Math.ceil((str.length * 7.2) / colW));
-        const perLine = 18;
-        maxH = Math.max(maxH, Math.min(MAX_ROW_H, lines * perLine + 2));
+        const colW = Math.max(20, getColWidth(s, c) - 12);
+        const textW = measureTextWidth(str, fmt);
+        const size = Number.isFinite(fmt?.size) ? fmt.size : 11;
+        const lineH = Math.max(18, Math.round((size * 4 / 3) * 1.35));
+        const lines = fmt?.wrap ? Math.max(1, Math.ceil(textW / colW)) : 1;
+        maxH = Math.max(maxH, Math.min(MAX_ROW_H, lines * lineH + 2));
     }
     return Math.round(maxH / (state.zoom || 1));
 }
