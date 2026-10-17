@@ -4,8 +4,27 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.73.0) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.74.0) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.75.0] — Excel 2021 P7g: KeyTips cấp 2 cho tab tĩnh
+================================================================================
+
+FEATURE · KeyTips cấp 2 (Home/Insert/Page Layout/Formulas/Review/View/Help)
+  · Sau khi chọn tab bằng KeyTip, các tab tĩnh hiện badge trên nút ribbon theo
+    map `STATIC_KEYTIPS` (id nút → chữ cái, duy nhất trong từng tab).
+  · Home: V/X/C/F (clipboard) · B/I/U/S (font) · D/H/K/E (viền/màu/xóa ĐD) ·
+    L/M/R/W/J (căn/wrap/gộp) · P/O/N/Q (number) · T (CF) · Z (Format Cells) ·
+    A (chèn hàng) · G (xóa hàng).
+  · Các tab khác: Insert (A) · Page Layout (G/F/P) · Formulas (F/P/D/C) ·
+    Review (C/V/E) · View (N/L/B/G/F/H/R/O/S/A/P) · Help (H/K/A).
+  · Gõ chữ → `.click()` nút tương ứng; Escape/click ngoài để đóng.
+  · Tab render từ registry (Data/PenAutoWeb) vẫn dùng `keytip` metadata.
+OTHER
+  · Xuất `STATIC_KEYTIPS` để test; thêm test id tồn tại + keytip duy nhất.
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
+(0) · **1050 → 1051 test**. Đã kiểm tra trực quan badge trên tab Home.
 
 ================================================================================
 [3.74.0] — Excel 2021 P7f: Menu tiêu đề cột/hàng → registry + SVG
@@ -46,30 +65,6 @@ OTHER
     thứ tự taxonomy); cập nhật `sheet.contextmenu`.
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
 (0) · **1045 → 1049 test**. Đã kiểm tra trực quan menu ô + mini toolbar.
-
-================================================================================
-[3.72.0] — Excel 2021 P7d: Menu Registry + KeyTips cấp 2
-================================================================================
-
-FEATURE · Menu Registry
-  · `registerMenu(name, builder)` + `buildMenu(name, ctx)` trong
-    `sheet.commands.js` — builder nhận context, trả items cho `showContextMenu`.
-  · **Menu chuột phải tab sheet** chuyển khỏi `sheet.interaction.js` sang
-    `sheet.sheets.js`, đăng ký `"sheetTab"`; toàn bộ icon đổi sang **SVG**
-    (rename/duplicate/move/hide/show/palette/… thay emoji ✏📑📐…).
-  · Handler vẫn dùng `handleContextCmd` (cmd string) → hành vi không đổi.
-FEATURE · KeyTips cấp 2
-  · Sau khi chọn tab bằng KeyTip, nếu tab render từ Command Registry
-    (**Data**, **PenAutoWeb**) → hiện badge chữ cái trên từng nút.
-  · Data: I · S · F · T · D · V · E; PenAutoWeb: S · R · K · I · H · P.
-  · Gõ chữ cái → chạy lệnh qua `runCommand`; Escape/click ngoài để đóng.
-  · Badge cấp 2 dùng `.keytip-badge.keytip-cmd` (vàng Excel), `.rg-btn`
-    `position:relative` để neo badge.
-OTHER
-  · Test: +2 trong `sheet.commands` (menu registry, keytip duy nhất),
-    cập nhật `sheet.tabs`/`sheet.sheets`/`sheet.keytips`.
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
-(0) · **1042 → 1045 test**. Đã kiểm tra trực quan KeyTips cấp 2 tab Data.
 
 ================================================================================
 END OF CHANGELOG

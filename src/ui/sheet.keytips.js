@@ -24,6 +24,31 @@ const KEYTIPS = {
 let visible = false;
 let level2 = [];
 
+// KeyTips cấp 2 cho các tab tĩnh (id nút → chữ cái, duy nhất trong tab).
+const STATIC_KEYTIPS = {
+    home: {
+        btnPaste: "V", btnCut: "X", btnCopy: "C", btnFormatPainter: "F",
+        fmtBold: "B", fmtItalic: "I", fmtUnderline: "U", fmtStrike: "S",
+        btnBorders: "D", btnBgColor: "H", btnFontColor: "K", fmtClear: "E",
+        fmtAlignLeft: "L", fmtAlignCenter: "M", fmtAlignRight: "R", fmtWrap: "W",
+        btnMergeCenter: "J", fmtPercent: "P", fmtComma: "O",
+        btnDecDecimal: "N", btnIncDecimal: "Q",
+        btnCondFormat: "T", btnFormatCells: "Z",
+        btnInsertRowAbove: "A", btnDeleteRow: "G"
+    },
+    insert: { btnAddSheet: "A" },
+    pagelayout: { btnPLGridlines: "G", btnPLFreeze: "F", btnPLPrint: "P" },
+    formulas: { btnFxInsert: "F", btnTracePrec: "P", btnTraceDep: "D", btnTraceClear: "C" },
+    review: { btnRevComment: "C", btnRevValidation: "V", btnRevError: "E" },
+    view: {
+        btnViewNormal: "N", btnViewPageLayout: "L", btnViewPageBreak: "B",
+        btnGridlines: "G", btnFreeze: "F", btnToggleHeader: "H",
+        btnHideRows: "R", btnHideCols: "O", btnShowRows: "S", btnShowCols: "A",
+        btnPrint: "P"
+    },
+    help: { btnHelpGuide: "H", btnHelpShortcuts: "K", btnHelpAbout: "A" }
+};
+
 /** KeyTip của tab ("" nếu không có). */
 export function keytipFor(tabId) {
     return KEYTIPS[tabId] || "";
@@ -68,16 +93,26 @@ export function hideKeytips() {
     document.body.classList.remove("keytips-on");
 }
 
-/** KeyTips cấp 2: badge trên các nút của tab render từ Command Registry. */
+/** KeyTips cấp 2: badge trên các nút của tab (registry hoặc map tĩnh). */
 function showCommandKeytips(tabId) {
-    const cmds = getTabCommands(tabId).filter((c) => c.keytip);
-    if (!cmds.length) return false;
-    level2 = cmds;
+    /** @type {Array<{id:string,keytip:string,cmd?:string,registry?:boolean,staticBtn?:boolean}>} */
+    let entries = getTabCommands(tabId)
+        .filter((c) => c.keytip)
+        .map((c) => ({ id: c.id, keytip: c.keytip, cmd: c.id, registry: true }));
+    if (!entries.length) {
+        const map = STATIC_KEYTIPS[tabId];
+        if (!map) return false;
+        entries = Object.entries(map).map(([id, k]) => ({ id, keytip: k, staticBtn: true }));
+    }
+    if (!entries.length) return false;
+    level2 = entries;
     visible = true;
     const panel = document.querySelector('[data-ribbon-panel="' + tabId + '"]');
     const scope = panel || document;
-    for (const c of cmds) {
-        const btn = scope.querySelector('[data-cmd="' + c.id + '"]');
+    for (const c of entries) {
+        const btn = c.staticBtn
+            ? document.getElementById(c.id)
+            : scope.querySelector('[data-cmd="' + c.id + '"]');
         if (!btn) continue;
         const badge = document.createElement("span");
         badge.className = "keytip-badge keytip-cmd";
@@ -120,7 +155,13 @@ document.addEventListener("keydown", (e) => {
         e.stopPropagation();
         if (level2.length) {
             const cmd = level2.find((c) => c.keytip.toUpperCase() === e.key.toUpperCase());
-            if (cmd) runCommand(cmd.id);
+            if (cmd) {
+                if (cmd.registry) runCommand(cmd.id);
+                else if (cmd.staticBtn) {
+                    const el = document.getElementById(cmd.id);
+                    if (el && typeof el.click === "function") el.click();
+                }
+            }
             hideKeytips();
             return;
         }
@@ -135,3 +176,5 @@ document.addEventListener("keyup", (e) => {
 document.addEventListener("mousedown", () => {
     if (visible) hideKeytips();
 }, true);
+
+export { STATIC_KEYTIPS };

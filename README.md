@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.74.0
+Phiên bản: 3.75.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,16 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.75.0] — Excel 2021 P7g: KeyTips cấp 2 cho tab tĩnh
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: badge KeyTip cấp 2 cho Home/Insert/Page Layout/Formulas/Review/
+      View/Help qua `STATIC_KEYTIPS` (id nút → chữ cái duy nhất); gõ chữ để
+      `.click()` nút. Tab registry (Data/PenAutoWeb) vẫn dùng metadata.
+    · +test `sheet.keytips` (8). check-all PASS · eslint 0 (warning=0) ·
+      check-types OK (0) · 1051/1051.
+
+  ────────────────────────────────────────────────────────────────────
   [3.74.0] — Excel 2021 P7f: Menu tiêu đề cột/hàng → registry + SVG
   ────────────────────────────────────────────────────────────────────
 
@@ -1225,18 +1235,7 @@ MỤC LỤC
     · +test `sheet.menus` (4); cập nhật `sheet.contextmenu`. check-all PASS ·
       eslint 0 (warning=0) · check-types OK (0) · 1049/1049.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.72.0] — Excel 2021 P7d: Menu Registry + KeyTips cấp 2
-  ────────────────────────────────────────────────────────────────────
-
-    · FEATURE: `registerMenu`/`buildMenu` trong Command Registry; menu chuột
-      phải **tab sheet** chuyển sang `sheet.sheets.js`, icon **SVG** (bỏ emoji).
-    · FEATURE: **KeyTips cấp 2** cho tab Data/PenAutoWeb — badge trên từng nút
-      (Data I/S/F/T/D/V/E; PenAutoWeb S/R/K/I/H/P), gõ chữ để chạy lệnh.
-    · +2 test `sheet.commands`; cập nhật tabs/sheets/keytips. check-all PASS ·
-      eslint 0 (warning=0) · check-types OK (0) · 1045/1045.
-
-  Các phiên bản cũ hơn (≤ v3.71.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.72.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

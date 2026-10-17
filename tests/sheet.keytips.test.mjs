@@ -52,11 +52,25 @@ describe('P7c · KeyTips — cấu trúc', () => {
     assert.match(css, /\.keytip-badge\.keytip-cmd/);
     assert.match(css, /body\.keytips-on \.rg-btn\s*\{\s*position:\s*relative/);
   });
+
+  it('KeyTips cấp 2 cho tab tĩnh: id tồn tại, chữ cái duy nhất', () => {
+    for (const tab of ['home', 'insert', 'pagelayout', 'formulas', 'review', 'view', 'help']) {
+      const map = STATIC_KEYTIPS[tab];
+      assert.ok(map && Object.keys(map).length > 0, 'thiếu map ' + tab);
+      const keys = Object.values(map);
+      assert.equal(new Set(keys).size, keys.length, 'trùng keytip trong ' + tab);
+      for (const id of Object.keys(map)) {
+        assert.ok(html.includes(`id="${id}"`), `thiếu nút ${id} (${tab})`);
+      }
+    }
+    assert.match(src, /STATIC_KEYTIPS\[tabId\]/);
+    assert.match(src, /cmd\.staticBtn/);
+  });
 });
 
 // ─── Runtime (DOM stub) ──────────────────────────────────────
 installDom();
-const { activateKeytip, hideKeytips, isKeytipsVisible, keytipFor, showKeytips } =
+const { activateKeytip, hideKeytips, isKeytipsVisible, keytipFor, showKeytips, STATIC_KEYTIPS } =
   await import('../src/ui/sheet.keytips.js');
 
 describe('P7c · KeyTips — runtime', () => {
