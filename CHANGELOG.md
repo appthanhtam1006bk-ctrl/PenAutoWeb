@@ -4,8 +4,28 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.71.0) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.72.0) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.73.0] — Excel 2021 P7e: Menu chuột phải ô → registry
+================================================================================
+
+FEATURE · Cell context menu vào Command Registry
+  · Toàn bộ menu chuột phải ô (Clipboard · Insert/Delete · Filter/Sort ·
+    Format · Bảng tính · Gộp ô & viền) chuyển sang module mới
+    `src/ui/sheet.menus.js`, đăng ký `registerMenu("cell", …)`.
+  · `sheet.interaction.js` chỉ còn `buildMenu("cell")`; giảm ~250 dòng khỏi
+    file tương tác.
+  · `CTX_ICONS` (SVG `currentColor`) chuyển theo module menus; toàn bộ icon
+    menu vẫn SVG, không emoji.
+  · Giữ nguyên taxonomy Excel 2021, thứ tự item, submenu, phím tắt và
+    `handleContextCmd` (cmd string) → hành vi không đổi.
+OTHER
+  · `tests/sheet.menus.test.mjs` (4 test: registry/export, icon SVG, wiring,
+    thứ tự taxonomy); cập nhật `sheet.contextmenu`.
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
+(0) · **1045 → 1049 test**. Đã kiểm tra trực quan menu ô + mini toolbar.
 
 ================================================================================
 [3.72.0] — Excel 2021 P7d: Menu Registry + KeyTips cấp 2
@@ -53,25 +73,6 @@ OTHER
   · `tests/sheet.sheets.test.mjs` (9 test: APIs + UI).
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
 (0) · **1033 → 1042 test**. Đã kiểm tra trực quan 2 dialog + tab ẩn.
-
-================================================================================
-[3.70.0] — Excel 2021 P4c: Text overflow + number alignment
-================================================================================
-
-FEATURE · Text tràn sang ô trống (Excel)
-  · Văn bản dài (chuỗi, không phải lỗi), **không Wrap**, **không căn chỉnh
-    thủ công**, không merged → tràn sang các ô trống bên phải.
-  · Dừng ở ô có dữ liệu, cột ẩn, ô merged hoặc hết sheet.
-  · Render bằng `<span class="cell-text">` phủ lên (`pointer-events:none`),
-    ô giữ kích thước gốc để click/copy vẫn đúng; `z-index` để chữ nằm trên lưới.
-FEATURE · Căn chỉnh mặc định
-  · **Số căn phải** (kể cả kết quả công thức), **boolean căn giữa**.
-  · Bỏ màu không giống Excel: số xanh, boolean vàng, công thức xanh-italic,
-    nền đỏ ô lỗi (lỗi vẫn đỏ đậm + tooltip).
-OTHER
-  · `tests/sheet.gridrender.test.mjs` (5 test).
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
-(0) · **1028 → 1033 test**. Đã kiểm tra trực quan overflow + căn số.
 
 ================================================================================
 END OF CHANGELOG

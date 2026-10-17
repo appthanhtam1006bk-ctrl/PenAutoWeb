@@ -30,7 +30,7 @@ describe('Sheet IDE — Excel mini toolbar', () => {
   });
 
   it('hiện cùng menu chuột phải và ẩn cùng menu', () => {
-    assert.match(js, /gridScroll\.addEventListener\("contextmenu"[\s\S]*?showMiniToolbar\(e\.clientX, e\.clientY\);\s*showContextMenu\(e\.clientX, e\.clientY, buildCellContextItems\(\)\)/,
+    assert.match(js, /gridScroll\.addEventListener\("contextmenu"[\s\S]*?showMiniToolbar\(e\.clientX, e\.clientY\);\s*showContextMenu\(e\.clientX, e\.clientY, buildMenu\("cell"\)\)/,
       'mini toolbar phải hiện ngay trước menu ô');
     assert.match(js, /function hideContextMenu\(\) \{[\s\S]*?hideMiniToolbar\(\);/,
       'ẩn menu phải ẩn luôn mini toolbar');

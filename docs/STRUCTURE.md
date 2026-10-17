@@ -111,6 +111,7 @@
       sheet.functions.js   ❄ Stable   Sheet IDE — Insert Function dialog
       sheet.view.js        ❄ Stable   Sheet IDE — view modes (Normal/Page Layout/Page Break)
       sheet.keytips.js     ❄ Stable   Sheet IDE — KeyTips cấp tab (Alt)
+      sheet.menus.js       ❄ Stable   Sheet IDE — menu chuột phải ô (registry)
       sheet.sheets.js      ❄ Stable   Sheet IDE — ẩn/hiện · move/copy · menu tab
       sheet.statusbar.js   ❄ Stable   Sheet IDE — status bar (mode · AutoCalc · zoom)
       sheet.undobtn.js     ❄ Stable   Sheet IDE — undo/redo buttons

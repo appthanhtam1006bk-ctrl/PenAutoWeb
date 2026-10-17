@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.72.0
+Phiên bản: 3.73.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,16 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.73.0] — Excel 2021 P7e: Menu chuột phải ô → registry
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: toàn bộ menu chuột phải ô chuyển sang `sheet.menus.js`,
+      đăng ký `registerMenu("cell", …)`; `interaction` chỉ còn `buildMenu("cell")`
+      (giảm ~250 dòng). Giữ taxonomy Excel + `handleContextCmd`, icon SVG.
+    · +test `sheet.menus` (4); cập nhật `sheet.contextmenu`. check-all PASS ·
+      eslint 0 (warning=0) · check-types OK (0) · 1049/1049.
+
+  ────────────────────────────────────────────────────────────────────
   [3.72.0] — Excel 2021 P7d: Menu Registry + KeyTips cấp 2
   ────────────────────────────────────────────────────────────────────
 
@@ -1227,18 +1237,7 @@ MỤC LỤC
     · +test `sheet.sheets` (9). check-all PASS · eslint 0 (warning=0) ·
       check-types OK (0) · 1042/1042.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.70.0] — Excel 2021 P4c: Text overflow + number alignment
-  ────────────────────────────────────────────────────────────────────
-
-    · FEATURE: text dài tràn sang ô trống (dừng ở ô có dữ liệu/merged/ẩn);
-      span `.cell-text` pointer-events none, ô giữ hitbox. Số **căn phải**
-      (kể cả công thức), boolean **căn giữa**; bỏ màu xanh/vàng/italic/nền đỏ
-      không giống Excel.
-    · +test `sheet.gridrender` (5). check-all PASS · eslint 0 (warning=0) ·
-      check-types OK (0) · 1033/1033.
-
-  Các phiên bản cũ hơn (≤ v3.69.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.70.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)
