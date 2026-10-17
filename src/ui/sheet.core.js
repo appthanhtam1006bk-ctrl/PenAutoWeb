@@ -358,6 +358,15 @@ function formatStyle(fmt) {
     const css = [];
     if (fmt.bold) css.push("font-weight:700");
     if (fmt.italic) css.push("font-style:italic");
+    if (fmt.font) {
+        const face = String(fmt.font).replace(/[^A-Za-z0-9 .-]/g, "").slice(0, 60).trim();
+        if (face) css.push(`font-family:"${face}", Calibri, "Segoe UI", sans-serif`);
+    }
+    if (Number.isFinite(fmt.size)) {
+        const sz = clamp(fmt.size, 6, 96);
+        css.push("font-size:" + sz + "pt");
+        css.push("line-height:" + (sz * 1.22).toFixed(2) + "pt");
+    }
     if (fmt.underline && fmt.strike) css.push("text-decoration:underline line-through");
     else if (fmt.underline) css.push("text-decoration:underline");
     else if (fmt.strike) css.push("text-decoration:line-through");

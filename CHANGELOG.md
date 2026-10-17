@@ -4,8 +4,28 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.94.0) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.95.0) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.96.0] — Excel 2021 Home: Phông chữ · Cỡ chữ · Tăng/Giảm cỡ
+================================================================================
+
+FEATURE · Font group (Home)
+  · Hai select đã hoạt động: **Phông chữ** (Calibri, Arial, Times New Roman,
+    Segoe UI, Tahoma, Verdana, Georgia, Cambria, Courier New, Comic Sans MS)
+    và **Cỡ chữ** (8…72) — áp dụng cho vùng chọn/nhóm sheet qua `applyFormat`.
+  · Nút **Tăng cỡ** / **Giảm cỡ** đi theo dãy chuẩn Excel (11 → 12 → 14…;
+    11 → 10 → 9…), kẹp 6–96; phím **Ctrl+Shift+>** / **Ctrl+Shift+<**.
+  · Format model thêm `font` + `size`; `formatStyle` xuất `font-family`
+    (lọc ký tự nguy hiểm), `font-size` (pt) và `line-height` tương ứng.
+  · Tự nới **chiều cao hàng** theo cỡ chữ (AutoFit kiểu Excel); đồng bộ
+    select trên ribbon theo ô đang chọn; tôn trọng protect/readonly + undo.
+TEST
+  · `tests/sheet.font.test.mjs` (5, gồm runtime `formatStyle`) + scenario
+    screenshot `font` (17 ảnh baseline).
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
+(0) · **1153 → 1158 test** · shots 17/17 OK (0.00%).
 
 ================================================================================
 [3.95.0] — Excel 2021 Review ▸ Workbook Statistics
@@ -44,26 +64,6 @@ TEST
     scenario screenshot `link` (15 ảnh baseline).
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
 (0) · **1144 → 1150 test** · shots 15/15 OK (0.00%).
-
-================================================================================
-[3.93.0] — Excel 2021 Insert ▸ Pictures
-================================================================================
-
-FEATURE · Insert ▸ Ảnh
-  · Nút **Ảnh** (nhóm Illustrations) mở file picker PNG/JPEG/GIF/WebP,
-    tối đa **4 MB**; đọc bằng `FileReader` → data URL, đo kích thước tự nhiên
-    và thu vừa **320×240** (giữ tỉ lệ), neo tại ô đang chọn.
-  · Ảnh nổi trên lưới (`#pictureLayer`), cuộn cùng nội dung, scale theo zoom;
-    click chọn (viền xanh), xóa bằng nút × hoặc **Delete/Backspace**;
-    click ra ngoài bỏ chọn; guard `blockIfProtected`.
-  · Lưu theo sheet: `sheet.pictures [{id,src,name,anchor,w,h}]`; normalize chỉ
-    nhận `data:image/*` ≤ 5 MB. Module `src/ui/sheet.pictures.js`, hook
-    `H.renderPictures`, CSS `.picture-layer/.picture-box`.
-TEST
-  · `tests/sheet.pictures.test.mjs` (4) + scenario screenshot `picture`
-    (14 ảnh baseline).
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
-(0) · **1140 → 1144 test** · shots 14/14 OK (0.00%).
 
 ================================================================================
 END OF CHANGELOG

@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.95.0
+Phiên bản: 3.96.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,17 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.96.0] — Excel 2021 Home: Phông chữ · Cỡ chữ · Tăng/Giảm cỡ
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: 2 select **Phông chữ** (10 font) + **Cỡ chữ** (8–72), nút
+      **Tăng/Giảm cỡ** theo dãy chuẩn Excel (Ctrl+Shift+> / <); format model
+      thêm `font`/`size`, render `font-family/font-size/line-height`.
+    · Tự nới chiều cao hàng (AutoFit); đồng bộ ribbon theo ô; protect/undo.
+    · +test `sheet.font` (5) + ảnh `font`; check-all PASS · eslint 0 ·
+      check-types OK (0) · 1158/1158 · shots 17/17.
+
+  ────────────────────────────────────────────────────────────────────
   [3.95.0] — Excel 2021 Review ▸ Workbook Statistics
   ────────────────────────────────────────────────────────────────────
 
@@ -1225,20 +1236,7 @@ MỤC LỤC
     · +test `sheet.hyperlink` (6) + ảnh `link`; check-all PASS · eslint 0 ·
       check-types OK (0) · 1150/1150 · shots 15/15.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.93.0] — Excel 2021 Insert ▸ Pictures
-  ────────────────────────────────────────────────────────────────────
-
-    · FEATURE: nút **Ảnh** mở file picker (PNG/JPEG/GIF/WebP ≤ 4 MB), đọc
-      data URL, thu vừa 320×240 giữ tỉ lệ, neo tại ô chọn; ảnh nổi trên lưới,
-      scale theo zoom, chọn/xóa (× hoặc Delete), guard protect; lưu
-      `sheet.pictures`.
-    · Module `sheet.pictures.js` + hook `H.renderPictures`; CSS
-      `.picture-layer/.picture-box`.
-    · +test `sheet.pictures` (4) + ảnh `picture`; check-all PASS · eslint 0 ·
-      check-types OK (0) · 1144/1144 · shots 14/14.
-
-  Các phiên bản cũ hơn (≤ v3.92.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.93.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

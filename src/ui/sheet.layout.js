@@ -756,6 +756,18 @@ function renderToolbarState() {
         const el = $(id);
         if (el) el.classList.toggle("active", !!on);
     };
+    const setFontChoice = (sel, value) => {
+        if (!sel) return;
+        if (!Array.from(sel.options).some(o => o.value === value)) {
+            const opt = document.createElement("option");
+            opt.value = value;
+            opt.textContent = value;
+            sel.appendChild(opt);
+        }
+        sel.value = value;
+    };
+    setFontChoice($("fmtFont"), fmt?.font ? String(fmt.font) : "Calibri");
+    setFontChoice($("fmtSize"), String(Number.isFinite(fmt?.size) ? fmt.size : 11));
     setActive("fmtBold", fmt?.bold);
     setActive("fmtItalic", fmt?.italic);
     setActive("fmtUnderline", fmt?.underline);

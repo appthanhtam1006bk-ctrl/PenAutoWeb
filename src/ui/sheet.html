@@ -151,15 +151,31 @@ RIBBON (Excel 365 style — 2 rows: tabs + groups)
       <!-- Font group -->
       <div class="ribbon-group">
         <div class="rg-row">
-          <select class="rg-select rg-fontname" disabled title="Phông chữ — chưa hỗ trợ"><option>Calibri</option></select>
-          <select class="rg-select rg-fontsize" disabled title="Cỡ chữ — chưa hỗ trợ"><option>11</option></select>
-          <button class="rg-btn" disabled title="Tăng cỡ chữ — chưa hỗ trợ">
+          <select class="rg-select rg-fontname" id="fmtFont" title="Phông chữ">
+            <option value="Calibri">Calibri</option>
+            <option value="Arial">Arial</option>
+            <option value="Times New Roman">Times New Roman</option>
+            <option value="Segoe UI">Segoe UI</option>
+            <option value="Tahoma">Tahoma</option>
+            <option value="Verdana">Verdana</option>
+            <option value="Georgia">Georgia</option>
+            <option value="Cambria">Cambria</option>
+            <option value="Courier New">Courier New</option>
+            <option value="Comic Sans MS">Comic Sans MS</option>
+          </select>
+          <select class="rg-select rg-fontsize" id="fmtSize" title="Cỡ chữ">
+            <option>8</option><option>9</option><option>10</option><option selected>11</option>
+            <option>12</option><option>14</option><option>16</option><option>18</option>
+            <option>20</option><option>22</option><option>24</option><option>26</option>
+            <option>28</option><option>36</option><option>48</option><option>72</option>
+          </select>
+          <button class="rg-btn" id="fmtGrowFont" title="Tăng cỡ chữ (Ctrl+Shift+>)">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
               <text x="1" y="12" font-size="11" font-weight="bold" fill="currentColor">A</text>
               <path d="M12 6l2-2 2 2" stroke="currentColor" stroke-width="1.3" fill="none"/>
             </svg>
           </button>
-          <button class="rg-btn" disabled title="Giảm cỡ chữ — chưa hỗ trợ">
+          <button class="rg-btn" id="fmtShrinkFont" title="Giảm cỡ chữ (Ctrl+Shift+<)">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
               <text x="1" y="12" font-size="8" font-weight="bold" fill="currentColor">A</text>
               <path d="M12 4l2 2 2-2" stroke="currentColor" stroke-width="1.3" fill="none"/>

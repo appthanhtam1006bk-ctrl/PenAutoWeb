@@ -46,6 +46,7 @@ npm run shots:update
 | `picture` | Insert → ảnh nổi trên lưới |
 | `link` | Insert → dialog sửa liên kết + ô link |
 | `wbstat` | Review → dialog Workbook Statistics |
+| `font` | Home → Times New Roman 20 / Arial 14 / Calibri 11 |
 
 ## Cơ chế
 
@@ -62,7 +63,7 @@ npm run shots:update
 
 - Cần Chrome/Chromium. Đặt `CHROME_PATH` nếu không nằm ở đường dẫn mặc định
   (ưu tiên Playwright Chromium trong `%LOCALAPPDATA%\ms-playwright`).
-- Baseline được commit trong `screenshots/baseline/` (16 PNG ~ vài chục KB).
+- Baseline được commit trong `screenshots/baseline/` (17 PNG ~ vài chục KB).
   `actual/` và `diff/` bị gitignore.
 - Ảnh có thể khác nhau giữa OS/GPU/font — nên cập nhật baseline theo môi trường
   phát hành nếu cần; diff vẫn hữu ích để bắt thay đổi lớn.

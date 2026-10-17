@@ -207,6 +207,18 @@ function applyFormat(patch) {
     for (const sh of sheets) {
         forEachSelectedCell((r, c) => setFormat(sh, r, c, patch));
     }
+    // ⭐ Font size: tự nới hàng theo cỡ chữ (kiểu AutoFit của Excel).
+    if (Number.isFinite(patch.size)) {
+        const { r1, r2 } = getSelectionRange();
+        const h = Math.max(20, Math.round((20 * patch.size) / 11));
+        for (const sh of sheets) {
+            if (!sh.rowHeights) sh.rowHeights = {};
+            for (let r = Math.max(0, r1); r <= Math.min(r2, sh.rows - 1); r++) {
+                if (h <= 20) delete sh.rowHeights[r];
+                else sh.rowHeights[r] = h;
+            }
+        }
+    }
     markDirty();
     render();
 }
@@ -241,6 +253,54 @@ if (btnCurrency) {
         applyNumberFormatPreset("currency");
     });
 }
+// ⭐ v3.96: Phông chữ / cỡ chữ / tăng-giảm cỡ chữ
+const FONT_SIZES = [8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 36, 48, 72];
+
+/** Cỡ kế tiếp trong dãy chuẩn Excel (dir=1 tăng, dir=-1 giảm). */
+function nextFontSize(cur, dir) {
+    const v = Number.isFinite(cur) ? cur : 11;
+    if (dir > 0) {
+        const up = FONT_SIZES.find((x) => x > v + 0.01);
+        return up ?? 96;
+    }
+    const down = [...FONT_SIZES].reverse().find((x) => x < v - 0.01);
+    return down ?? 6;
+}
+
+function applyFontSize(dir) {
+    const s = getActiveSheet(state.workbook);
+    if (!s || s.isDoc) return;
+    const fmt = getFormat(s, state.selection.focus.r, state.selection.focus.c);
+    applyFormat({ size: nextFontSize(Number(fmt?.size), dir) });
+}
+
+$("fmtFont")?.addEventListener("change", (e) => {
+    const face = e.target.value;
+    if (!face) return;
+    applyFormat({ font: face });
+});
+$("fmtSize")?.addEventListener("change", (e) => {
+    const size = parseFloat(e.target.value);
+    if (Number.isFinite(size)) applyFormat({ size });
+});
+$("fmtGrowFont")?.addEventListener("click", () => applyFontSize(1));
+$("fmtShrinkFont")?.addEventListener("click", () => applyFontSize(-1));
+
+// Excel: Ctrl+Shift+> tăng cỡ, Ctrl+Shift+< giảm cỡ.
+document.addEventListener("keydown", (e) => {
+    if (!(e.ctrlKey || e.metaKey) || !e.shiftKey) return;
+    const t = e.target instanceof HTMLElement ? e.target : null;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA"
+        || t.tagName === "SELECT" || t.isContentEditable)) return;
+    if (e.key === ">" || e.key === ".") {
+        e.preventDefault();
+        applyFontSize(1);
+    } else if (e.key === "<" || e.key === ",") {
+        e.preventDefault();
+        applyFontSize(-1);
+    }
+}, true);
+
 $("fmtBold").onclick = () => toggleFormatBool("bold");
 $("fmtItalic").onclick = () => toggleFormatBool("italic");
 $("fmtUnderline").onclick = () => toggleFormatBool("underline");
