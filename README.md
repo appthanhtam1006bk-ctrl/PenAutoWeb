@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.59.0
+Phiên bản: 3.60.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,16 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.60.0] — "Hướng dẫn" → Help dialog (bỏ doc-sheet) · bắt đầu Excel 2021
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: bỏ doc-sheet `ℹ️ Hướng dẫn` khỏi `createWorkbook`/`normalizeWorkbook`
+      (ngừng tự tạo; workbook cũ giữ nguyên). Thêm `src/ui/sheet.help.js`: dialog
+      Hướng dẫn (mục lục + nội dung + tìm kiếm, theme-aware, 10 mục); tab Help có
+      nút `Hướng dẫn`/`Phím tắt` (SVG) + **F1**. +test (7). Ghi lộ trình §10.
+    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 956/956 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.59.0] — Fix Bảng tính: icon "viền ô" + statusbar theo theme
   ────────────────────────────────────────────────────────────────────
 
@@ -1225,18 +1235,7 @@ MỤC LỤC
       `EMOJI_SVG` 89 → **109**; audit icon **0 thiếu**. +test (5).
     · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 947/947 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.57.0] — Dọn `compileScenario` trùng + rà trùng lặp toàn `src`
-  ────────────────────────────────────────────────────────────────────
-
-    · REFACTOR: xoá `blockDefs.compile.compileScenario` (pure, **prod-unused** —
-      prod dùng `designer.core.compileScenario()` state); test deep-clone chuyển
-      sang `designer.core`. `blockDefs.compile.js` ~152 → 143 dòng.
-    · REVIEW: rà trùng lặp toàn `src` — phần lớn là helper cục bộ theo panel (cố ý);
-      `countSheets` trùng nhưng giống hệt. Ghi `TECH_DEBT §4c`.
-    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 942/942 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.57.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.59.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

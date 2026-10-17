@@ -11,8 +11,6 @@ export const SOFT_CAPS = {
     cellChars: 32767
 };
 
-export const DOC_SHEET_NAME = "ℹ️ Hướng dẫn";
-
 // ⭐ Kiểu viền hợp lệ (khớp OOXML ST_BorderStyle)
 export const BORDER_STYLES = [
     "thin", "medium", "thick", "dashed", "dotted", "double", "hair",
@@ -20,171 +18,7 @@ export const BORDER_STYLES = [
     "mediumDashDotDot", "slantDashDot", "none"
 ];
 export const BORDER_EDGES = ["top", "right", "bottom", "left"];
-
-// ============================================================
-// Nội dung doc sheet
-// ============================================================
-const DOC_LINES = [
-    "📖 HƯỚNG DẪN SỬ DỤNG BẢNG TÍNH",
-    "════════════════════════════════════════════════════════════════════════════",
-    "",
-    "1. TỔNG QUAN BLOCK `table`",
-    "   Panel Chi tiết có 4 tab con:",
-    "   📖 Workbook  — Xem & sửa bảng tính (mở Sheet IDE)",
-    "   📥 Đọc       — Khai báo phép đọc dữ liệu → biến",
-    "   📤 Ghi       — Khai báo phép ghi dữ liệu vào bảng",
-    "   ⚙️ Nâng cao  — Cấu hình runtime, giới hạn, logging",
-    "",
-    "   Sau khi block chạy:",
-    "   • Biến `as` (VD: `tbl`) chứa toàn bộ workbook",
-    "   • Biến từ Read binding chứa dữ liệu đã đọc",
-    "   • Write binding ghi dữ liệu vào workbook",
-    "",
-    "────────────────────────────────────────────────────────────────────────────",
-    "",
-    "2. ĐỌC DỮ LIỆU — Tab Đọc",
-    "   Mỗi binding = 1 phép đọc, gán vào 1 biến.",
-    "",
-    "   2.1. Đọc 1 ô                     Kiểu: Ô | Địa chỉ: A1",
-    "   2.2. Đọc nhiều ô rời              Kiểu: Ô | Địa chỉ: A1, C1, G5, F10",
-    "   2.3. Đọc hàng                    Kiểu: Hàng | Số hàng: 3",
-    "   2.4. Đọc cột                    Kiểu: Cột | Tên cột: B",
-    "   2.5. Đọc vùng chữ nhật            Kiểu: Vùng | Vùng: A1:C10",
-    "   2.6. Đọc data rows có header      Kiểu: Data rows | Sheet: Kho",
-    "   2.7. Đọc kèm Filter / Sort / Limit:",
-    "        Filter:    {{ row.SL > 0 && row['Giá'] < 500000 }}",
-    "        Sort theo: SL | Hướng: Giảm dần",
-    "        Giới hạn:  100",
-    "",
-    "────────────────────────────────────────────────────────────────────────────",
-    "",
-    "3. GHI DỮ LIỆU — Tab Ghi",
-    "   Mỗi binding = 1 phép ghi, thời điểm chạy tuỳ cấu hình.",
-    "",
-    "   3.1. Ghi 1 ô                    Kiểu: Ô | Địa chỉ: A1 | Dữ liệu: 100",
-    "   3.2. Ghi nhiều ô rời:",
-    "        Kiểu: Ô | Địa chỉ: (để trống)",
-    "        Dữ liệu: {\"A1\": {{tên}}, \"C1\": {{sl}}, \"G5\": {{giá}}}",
-    "   3.3. Thêm dòng mới              Kiểu: Thêm dòng",
-    "        Dữ liệu: [{{ now() }}, \"Login OK\", {{ username }}]",
-    "   3.4. Ghi vùng liền kề            Kiểu: Vùng chữ nhật",
-    "        Vùng: A1:C2",
-    "        Dữ liệu: [[\"SKU\",\"SL\"], [\"A-001\", 10]]",
-    "",
-    "────────────────────────────────────────────────────────────────────────────",
-    "",
-    "4. CÔNG THỨC (sau dấu =)",
-    "   ═══════════════════════════════════════════════════════════════════",
-    "   • Math:     =SUM(A1:A10)  =AVERAGE(...)  =COUNTIF(range,op,val)",
-    "               =SUMIF   =SUMPRODUCT   =ROUND(n,2)   =ABS   =SQRT   =POWER",
-    "               =MIN   =MAX   =MEDIAN   =MODE   =GCD   =LCM",
-    "   • Text:     =CONCAT(A1,B1)  =TEXTJOIN(\", \",TRUE,A1:A3)  =LEFT  =RIGHT",
-    "               =MID   =TRIM   =UPPER   =LOWER   =REPLACE   =REGEXMATCH",
-    "   • Logic:    =IF(A1>10,\"Lớn\",\"Nhỏ\")   =IFS   =AND   =OR   =IFERROR",
-    "   • Lookup:   =VLOOKUP(x, A1:C10, 2, FALSE)   =INDEX   =MATCH",
-    "   • Date:     =TODAY()   =NOW()   =YEAR(A1)   =MONTH   =DAY",
-    "   • ⭐ Array:  =SEQUENCE(5)              → [1,2,3,4,5]",
-    "               =FILTER(A1:C10, B, \">\", 0)  → lọc dòng cột B > 0",
-    "               =SORT(A1:C10, 2, \"desc\")    → sắp xếp theo cột 2 giảm dần",
-    "               =UNIQUE(A1:A100)          → các giá trị duy nhất",
-    "               =TRANSPOSE(A1:C3)         → hoán vị hàng ↔ cột",
-    "               =FLATTEN(A1:C3)           → trải phẳng 2D → 1D",
-    "               =ARRAY_CONSTRAIN(r, 5, 3) → giới hạn 5 hàng × 3 cột",
-    "   • Cross-sheet: =Sheet2!A1",
-    "   • Absolute:    =$A$1 + B1",
-    "",
-    "────────────────────────────────────────────────────────────────────────────",
-    "",
-    "5. NAMED RANGE (đặt tên vùng)",
-    "   Thay vì gõ =SUM(A1:A100), có thể đặt tên vùng là `TồnKho`:",
-    "      =SUM(TồnKho)     =VLOOKUP(x, DanhMục, 2, FALSE)",
-    "   Quản lý tại tab Cấu hình hoặc context menu Sheet IDE → Đặt tên vùng.",
-    "",
-    "────────────────────────────────────────────────────────────────────────────",
-    "",
-    "6. ĐỌC BẰNG HELPER TRONG EXPRESSION",
-    "   {{ cell(tbl, 'Sheet1!A1') }}       — giá trị 1 ô",
-    "   {{ row(tbl, 'Sheet1!2') }}         — mảng giá trị hàng 2",
-    "   {{ col(tbl, 'Sheet1!B') }}         — mảng giá trị cột B",
-    "   {{ range(tbl, 'Sheet1!A1:C10') }}  — mảng 2D",
-    "   {{ dataRows(tbl, 'Sheet1') }}      — mảng object (cần header)",
-    "   {{ sheet(tbl, 'Sheet1').name }}    — tên sheet",
-    "   {{ tbl.sheetNames }}                — mảng tên sheet",
-    "   {{ tbl.activeSheet }}               — tên sheet active",
-    "",
-    "────────────────────────────────────────────────────────────────────────────",
-    "",
-    "7. VÍ DỤ THỰC TẾ — KHO HÀNG",
-    "   Sheet 'Kho' với header: SKU | Tên | SL | Giá",
-    "     A-001 | Bút bi | 10 |   5000",
-    "     A-002 | Vở     | 25 |  12000",
-    "     A-003 | Thước  |  0 |   8000",
-    "",
-    "   a) Đọc mặt hàng còn hàng:",
-    "        Read binding: Sheet=Kho | Kiểu=Data rows",
-    "        Filter: {{ row.SL > 0 }}",
-    "        Sort: SL | Giảm dần",
-    "        Biến: {{ cònHàng }} = [{A-002, 25, ...}, {A-001, 10, ...}]",
-    "",
-    "   b) Đếm số mặt hàng còn hàng:",
-    "        Log: 'Còn {{ cònHàng.length }} mặt hàng'   → Còn 2 mặt hàng",
-    "",
-    "   c) Ghi tổng tồn kho vào B10:",
-    "        Write binding: Sheet=Kho | Kiểu=Ô | Địa chỉ=B10",
-    "        Dữ liệu: {{ cònHàng.length }}",
-    "        Thời điểm: Sau khi block chạy   → B10 = 2",
-    "",
-    "────────────────────────────────────────────────────────────────────────────",
-    "",
-    "8. GỘP Ô · VIỀN · CHÚ THÍCH · VALIDATION · CONDITIONAL FORMAT",
-    "   · Gộp ô:        Chọn vùng → context menu → Gộp ô",
-    "   · Viền:         Chọn vùng → context menu → Viền… (chọn kiểu + màu)",
-    "   · Chú thích:    Chuột phải ô → Thêm chú thích",
-    "   · Validation:   Chuột phải ô → Kiểm tra dữ liệu",
-    "                   (dropdown list, min/max, regex)",
-    "   · Conditional:  Chuột phải ô → Định dạng có điều kiện",
-    "                   (tô màu theo giá trị, so sánh, vùng)",
-    "",
-    "────────────────────────────────────────────────────────────────────────────",
-    "",
-    "9. ĐỒNG BỘ DESIGNER ↔ SHEET IDE ↔ RUNTIME",
-    "   • Mở Sheet IDE: tab Workbook → nút '📊 Mở bảng tính'",
-    "   • Sửa → Ctrl+S → Designer tự nhận update + auto-save",
-    "   • Runtime ghi workbook → Designer tự sync về storage",
-    "   • Multi-tab: cả IDE, Designer, Popup đều nhận thay đổi",
-    "",
-    "────────────────────────────────────────────────────────────────────────────",
-    "",
-    "10. IMPORT / EXPORT XLSX (không cần SheetJS)",
-    "    • Import:  Tab Workbook → nút '📥 Import' → chọn file .xlsx",
-    "    • Export:  Tab Workbook → nút '📤 Export' → chọn .xlsx hoặc .tsv",
-    "    • Hỗ trợ: values, formulas, shared strings, multiple sheet,",
-    "              mergeCells, dataValidations, conditionalFormats",
-    "    • Không hỗ trợ: cell styles (bold/italic/color), comments (VML),",
-    "                    borders (round-trip), charts, pivot, images",
-    "",
-    "────────────────────────────────────────────────────────────────────────────",
-    "",
-    "11. PHÍM TẮT SHEET IDE",
-    "    Ctrl+C / Ctrl+V       Copy / paste ô (giữ định dạng)",
-    "    Ctrl+X                Cắt (viền vàng, paste để di chuyển)",
-    "    Ctrl+Z / Ctrl+Y       Hoàn tác / Làm lại",
-    "    Ctrl+F                Tìm & thay thế (regex)",
-    "    Ctrl+A                Chọn tất cả",
-    "    Ctrl+S                Lưu về Designer",
-    "    Ctrl+PageUp/Down      Chuyển sheet trước / sau",
-    "    F2                    Sửa ô",
-    "    Delete / Backspace    Xóa nội dung vùng chọn",
-    "    Enter                 Xuống ô dưới",
-    "    Tab / Shift+Tab       Sang ô phải / trái",
-    "    Arrow / Shift+Arrow   Di chuyển / Mở rộng vùng chọn",
-    "    Home / End            Đầu / cuối hàng",
-    "    PageUp / PageDown     Nhảy 20 hàng",
-    "",
-    "════════════════════════════════════════════════════════════════════════════",
-    "📖 HẾT HƯỚNG DẪN"
-];
-
+
 // ============================================================
 // Soft caps
 // ============================================================
@@ -232,24 +66,12 @@ export function createSheet(name, rows = 20, cols = 5, hasHeader = false) {
     };
 }
 
-export function createDocSheet() {
-    const s = createSheet(DOC_SHEET_NAME, DOC_LINES.length + 5, 1, false);
-    s.isDoc = true;
-    s.readOnly = true;
-    s.colWidths = { 0: 1000 };
-    for (let i = 0; i < DOC_LINES.length; i++) {
-        const line = DOC_LINES[i];
-        if (line !== "") s.cells["A" + (i + 1)] = line;
-    }
-    return s;
-}
 
 export function createWorkbook() {
     return {
         activeSheet: "Sheet1",
         sheets: [
-            createSheet("Sheet1"),
-            createDocSheet()
+            createSheet("Sheet1")
         ],
         // ⭐ v3.6
         namedRanges: {}           // { "TồnKho": { sheet: "Kho", range: "A1:D100" } }
@@ -308,11 +130,6 @@ export function normalizeWorkbook(wb) {
         if (typeof s.showGridlines !== "boolean") s.showGridlines = true;
         if (typeof s.isDoc !== "boolean") s.isDoc = false;
         s.hasHeader = !!s.hasHeader;
-    }
-
-    // Đảm bảo có doc sheet
-    if (!wb.sheets.some(s => s.isDoc)) {
-        wb.sheets.push(createDocSheet());
     }
 
     if (!wb.activeSheet || !wb.sheets.some(s => s.name === wb.activeSheet)) {

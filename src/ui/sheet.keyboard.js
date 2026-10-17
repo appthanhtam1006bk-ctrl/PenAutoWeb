@@ -46,6 +46,7 @@ import {
 import {
   switchSheet
 } from "./sheet.layout.js";
+import { openHelp } from "./sheet.help.js";
 import {
   openFindReplace,
   openNamedRangeDialog,
@@ -79,6 +80,9 @@ document.addEventListener("keydown", (e) => {
     if ($("borderDialog") && !$("borderDialog").hidden) return;
     if ($("removeDupesDialog") && !$("removeDupesDialog").hidden) return;
     if ($("textToColsDialog") && !$("textToColsDialog").hidden) return;
+    const helpDlg = $("helpDialog");
+    if (helpDlg && !helpDlg.hidden) return;
+    if (e.key === "F1") { e.preventDefault(); openHelp(); return; }
     const s = getActiveSheet(state.workbook);
     if (!s) return;
     const { focus } = state.selection;

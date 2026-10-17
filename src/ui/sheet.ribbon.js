@@ -31,6 +31,7 @@ import {
 import {
   openRemoveDuplicatesDialog
 } from "./sheet.datatools.js";
+import { openHelp } from "./sheet.help.js";
 import {
   openFormatCellsDialog,
   showPrecedents,
@@ -264,6 +265,11 @@ const btnRevValidation = $("btnRevValidation");
 if (btnRevValidation) btnRevValidation.addEventListener("click", () => openValidationDialog());
 const btnRevError = $("btnRevError");
 if (btnRevError) btnRevError.addEventListener("click", () => errorCheckMenu());
+
+const btnHelpGuide = $("btnHelpGuide");
+if (btnHelpGuide) btnHelpGuide.addEventListener("click", () => openHelp());
+const btnHelpShortcuts = $("btnHelpShortcuts");
+if (btnHelpShortcuts) btnHelpShortcuts.addEventListener("click", () => openHelp("phim-tat"));
 
 const btnHelpAbout = $("btnHelpAbout");
 if (btnHelpAbout) btnHelpAbout.addEventListener("click", () => notify.toast("info", "PenAutoWeb — Sheet IDE", "Mô phỏng giao diện Microsoft Excel", { id: "sheet-about", duration: 4000 }));

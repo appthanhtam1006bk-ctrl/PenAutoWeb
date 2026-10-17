@@ -3,7 +3,7 @@
 > Danh sách **có chủ đích** các mục chưa xử lý (không chặn phát hành). Cập nhật
 > khi giải quyết/ thêm mới. Không phải checklist bắt buộc.
 
-Cập nhật: v3.59.0.
+Cập nhật: v3.60.0.
 
 ## 1. File lớn (god-file) — ứng viên tách module
 | File | Dòng | Ghi chú |
@@ -131,7 +131,7 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - Git đã khởi tạo + CI workflow (`ci.yml`) nhưng **chưa đẩy lên remote** →
   CI chưa chạy thật; tag phát hành ở local.
 
-## 9. Độ phủ test (v3.59.0)
+## 9. Độ phủ test (v3.60.0)
 - Tổng: line ~74.3% · branches ~61.5% · functions ~61%. Đã phủ tốt: control/exception/
   Sheet, formula, xlsx, transforms, depgraph, notify, render + **tương tác** panel,
   schema validation, scheduler, bridge, storage, WebRouter/ChromeNet/CDPWeb/CDP,
@@ -143,5 +143,28 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - Còn lại: các nhánh CDPWeb rất sâu (settle/inject, error path hiếm), phần
   `_waitForLoadTarget` timeout của ChromeWeb, vài sub-validator schema, và
   tương tác nhiều panel hơn (hiện đại diện forEach + quét bind toàn bộ).
+
+## 10. Lộ trình mô phỏng Excel 2021 (Sheet IDE) — v3.60.0
+> Mục tiêu: giao diện & phân loại lệnh **100% Excel 2021**. Icon: luôn dùng
+> **SVG đơn sắc `currentColor`**; giữ theme Sáng/Tối (dark là *extension*).
+- **P0 — Nền tảng**: token Excel (Calibri/Aptos 11pt, row 20px, col 64px, header
+  26px, gridline) + doc fidelity. `[ ]`
+- **P1 — Chrome/Ribbon shell**: QAT chuẩn, **File/Backstage**, Draw/Developer (ẩn),
+  contextual tabs, group launcher, thu gọn ribbon, KeyTips, ô Search. `[ ]`
+- **P2 — Ribbon content** từng tab: Home → Insert → Page Layout → Formulas → Data →
+  Review → View → Help (nút/dropdown/gallery đúng Excel). `[~]` Help đã xong (3.60).
+- **P3 — Formula bar**: Name Box dropdown, nút ✕/✓, fx → Insert Function dialog
+  thật, chevron, autocomplete/tooltip. `[ ]`
+- **P4 — Grid**: Select-All corner, gridline/freeze line, resize/autofit,
+  Page Layout/Page Break, split, view modes. `[ ]`
+- **P5 — Sheet tabs**: scroll arrows/list, tab color, rename, group, context menu. `[ ]`
+- **P6 — Status bar**: mode trái; view buttons + zoom + AutoCalculate phải. `[ ]`
+- **P7 — Dialogs/menus + Command Registry**: 1 registry `{id,label,icon,excelTab,
+  excelGroup,order,keytip,shortcut,handler}` render ribbon/context menu/mini
+  toolbar; thay các `prompt`; Backstage. `[ ]`
+- **P8 — Typography/icons/theme + đo**: icon SVG đồng bộ, light theme khớp Excel,
+  screenshot-diff, smoke, a11y/keyboard. `[~]` (icon SVG đã đồng bộ 3.58).
+- **Bổ sung Help**: ✅ 3.60 — bỏ doc-sheet, Help dialog + F1 (thay vì worksheet).
+- Trạng thái: `[ ]` chưa · `[~]` một phần · `[x]` xong. Mỗi bước verify xanh.
 
 
