@@ -1,7 +1,12 @@
 // ============================================================
-// PenAutoWeb — Sheet IDE: KeyTips cấp tab (v3.68.0 · P7c)
-// Alt → hiện badge chữ cái trên tab (Excel 2021), gõ chữ để mở tab.
+// PenAutoWeb — Sheet IDE: KeyTips cấp tab (v3.72.0 · P7d)
+// Alt → badge trên tab; chọn tab registry (Data/PenAutoWeb) → badge cấp 2.
 // ============================================================
+
+import {
+  getTabCommands,
+  runCommand
+} from "./sheet.commands.js";
 
 const KEYTIPS = {
     file: "F",
@@ -17,6 +22,7 @@ const KEYTIPS = {
 };
 
 let visible = false;
+let level2 = [];
 
 /** KeyTip của tab ("" nếu không có). */
 export function keytipFor(tabId) {
@@ -41,6 +47,7 @@ export function isKeytipsVisible() {
 export function showKeytips() {
     if (visible) return;
     visible = true;
+    level2 = [];
     for (const { el, id } of tabButtons()) {
         const k = keytipFor(id);
         if (!k) continue;
@@ -56,8 +63,30 @@ export function showKeytips() {
 /** Ẩn toàn bộ badge KeyTip. */
 export function hideKeytips() {
     visible = false;
+    level2 = [];
     document.querySelectorAll(".keytip-badge").forEach((b) => b.remove());
     document.body.classList.remove("keytips-on");
+}
+
+/** KeyTips cấp 2: badge trên các nút của tab render từ Command Registry. */
+function showCommandKeytips(tabId) {
+    const cmds = getTabCommands(tabId).filter((c) => c.keytip);
+    if (!cmds.length) return false;
+    level2 = cmds;
+    visible = true;
+    const panel = document.querySelector('[data-ribbon-panel="' + tabId + '"]');
+    const scope = panel || document;
+    for (const c of cmds) {
+        const btn = scope.querySelector('[data-cmd="' + c.id + '"]');
+        if (!btn) continue;
+        const badge = document.createElement("span");
+        badge.className = "keytip-badge keytip-cmd";
+        badge.dataset.keytip = c.keytip;
+        badge.textContent = c.keytip;
+        btn.appendChild(badge);
+    }
+    document.body.classList.add("keytips-on");
+    return true;
 }
 
 /** Kích hoạt tab theo chữ cái KeyTip. */
@@ -67,6 +96,7 @@ export function activateKeytip(letter) {
     if (!hit) return false;
     hideKeytips();
     hit.el.click();
+    showCommandKeytips(hit.id);
     return true;
 }
 
@@ -88,6 +118,12 @@ document.addEventListener("keydown", (e) => {
     if (/^[a-z]$/i.test(e.key)) {
         e.preventDefault();
         e.stopPropagation();
+        if (level2.length) {
+            const cmd = level2.find((c) => c.keytip.toUpperCase() === e.key.toUpperCase());
+            if (cmd) runCommand(cmd.id);
+            hideKeytips();
+            return;
+        }
         if (!activateKeytip(e.key)) hideKeytips();
         return;
     }

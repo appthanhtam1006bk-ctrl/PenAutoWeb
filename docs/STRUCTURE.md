@@ -106,12 +106,12 @@
       sheet.ribbon.js      ❄ Stable   Sheet IDE — ribbon
       sheet.help.js        ❄ Stable   Sheet IDE — Help dialog (thay doc-sheet)
       sheet.backstage.js   ❄ Stable   Sheet IDE — File/Backstage + ribbon collapse
-      sheet.commands.js    ❄ Stable   Sheet IDE — Command Registry (ribbon + mini toolbar)
+      sheet.commands.js    ❄ Stable   Sheet IDE — Command Registry (ribbon/mini/menu)
       sheet.namebox.js     ❄ Stable   Sheet IDE — Name Box (địa chỉ/vùng/tên/sheet)
       sheet.functions.js   ❄ Stable   Sheet IDE — Insert Function dialog
       sheet.view.js        ❄ Stable   Sheet IDE — view modes (Normal/Page Layout/Page Break)
       sheet.keytips.js     ❄ Stable   Sheet IDE — KeyTips cấp tab (Alt)
-      sheet.sheets.js      ❄ Stable   Sheet IDE — ẩn/hiện · di chuyển/sao chép sheet
+      sheet.sheets.js      ❄ Stable   Sheet IDE — ẩn/hiện · move/copy · menu tab
       sheet.statusbar.js   ❄ Stable   Sheet IDE — status bar (mode · AutoCalc · zoom)
       sheet.undobtn.js     ❄ Stable   Sheet IDE — undo/redo buttons
       sheet.hooks.js       🎯 Contract Sheet IDE — Hooks registry

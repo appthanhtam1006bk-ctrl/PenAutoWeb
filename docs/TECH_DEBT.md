@@ -131,7 +131,7 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - Git đã khởi tạo + CI workflow (`ci.yml`) nhưng **chưa đẩy lên remote** →
   CI chưa chạy thật; tag phát hành ở local.
 
-## 9. Độ phủ test (v3.71.0)
+## 9. Độ phủ test (v3.72.0)
 - Tổng: line ~74.3% · branches ~61.5% · functions ~61%. Đã phủ tốt: control/exception/
   Sheet, formula, xlsx, transforms, depgraph, notify, render + **tương tác** panel,
   schema validation, scheduler, bridge, storage, WebRouter/ChromeNet/CDPWeb/CDP,
@@ -176,8 +176,9 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - **P7 — Dialogs/menus + Command Registry**: 1 registry `{id,label,icon,excelTab,
   excelGroup,order,keytip,shortcut,handler}` render ribbon/context menu/mini
   toolbar; thay các `prompt`; Backstage. `[~]` Backstage ✅ 3.61; registry +
-  render Data/PenAutoWeb ✅ 3.62; **mini toolbar từ registry ✅ 3.67**; còn
-  migrate Home/Insert/Review/View + context menu, KeyTips, thay `prompt` còn lại.
+  render Data/PenAutoWeb ✅ 3.62; mini toolbar ✅ 3.67; **menu registry + menu
+  tab sheet ✅ 3.72; KeyTips cấp 2 (tab registry) ✅ 3.72**; còn migrate
+  cell/header menus, KeyTips cấp 2 cho tab tĩnh, thay `prompt` còn lại.
 - **P8 — Typography/icons/theme + đo**: icon SVG đồng bộ, light theme khớp Excel,
   screenshot-diff, smoke, a11y/keyboard. `[~]` (icon SVG đã đồng bộ 3.58).
 - **Bổ sung Help**: ✅ 3.60 — bỏ doc-sheet, Help dialog + F1 (thay vì worksheet).

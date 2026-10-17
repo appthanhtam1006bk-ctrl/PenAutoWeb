@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.71.0
+Phiên bản: 3.72.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,17 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.72.0] — Excel 2021 P7d: Menu Registry + KeyTips cấp 2
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: `registerMenu`/`buildMenu` trong Command Registry; menu chuột
+      phải **tab sheet** chuyển sang `sheet.sheets.js`, icon **SVG** (bỏ emoji).
+    · FEATURE: **KeyTips cấp 2** cho tab Data/PenAutoWeb — badge trên từng nút
+      (Data I/S/F/T/D/V/E; PenAutoWeb S/R/K/I/H/P), gõ chữ để chạy lệnh.
+    · +2 test `sheet.commands`; cập nhật tabs/sheets/keytips. check-all PASS ·
+      eslint 0 (warning=0) · check-types OK (0) · 1045/1045.
+
+  ────────────────────────────────────────────────────────────────────
   [3.71.0] — Excel 2021 P5b: Ẩn/Hiện sheet · Di chuyển/Sao chép sheet
   ────────────────────────────────────────────────────────────────────
 
@@ -1227,17 +1238,7 @@ MỤC LỤC
     · +test `sheet.gridrender` (5). check-all PASS · eslint 0 (warning=0) ·
       check-types OK (0) · 1033/1033.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.69.0] — Excel 2021 P0: Typography & grid metrics
-  ────────────────────────────────────────────────────────────────────
-
-    · FEATURE: cột mặc định **64px**, hàng **20px**, header hàng **36px**/cột
-      **22px**; ô **Calibri 11pt (14.67px)** line-height 18; UI **Segoe UI 12px**;
-      formula bar Calibri (Name Box 13 / value 14) thay monospace; ribbon label 10px.
-    · Autofit hàng: 18px/dòng + 2px, 7.2px/ký tự. +test `sheet.p0` (5).
-    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 1028/1028.
-
-  Các phiên bản cũ hơn (≤ v3.68.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.69.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

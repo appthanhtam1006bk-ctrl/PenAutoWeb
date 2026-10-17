@@ -40,6 +40,22 @@ export function setCommandContext(next) {
 
 // ─── Registry ────────────────────────────────────────────────
 const registry = new Map();
+const menus = new Map();
+
+/** Đăng ký builder cho một context menu (name → fn(ctx) → items). */
+export function registerMenu(name, builder) {
+  if (!name || typeof builder !== "function") {
+    throw new Error("Menu cần tên + builder");
+  }
+  menus.set(name, builder);
+}
+
+/** Dựng items cho context menu từ registry. */
+export function buildMenu(name, ctx) {
+  const builder = menus.get(name);
+  if (!builder) return [];
+  return builder(ctx || {});
+}
 
 /** Đăng ký 1 lệnh; id phải duy nhất. */
 export function registerCommand(cmd) {
@@ -163,7 +179,7 @@ registerCommands([
     excelTab: "data",
     excelGroup: "Nhập dữ liệu",
     order: 10,
-    keytip: "D",
+    keytip: "I",
     handler: () => ctx.$ && ctx.$("btnImportXLSX") && ctx.$("btnImportXLSX").click()
   },
   {
@@ -185,7 +201,7 @@ registerCommands([
     excelTab: "data",
     excelGroup: "Sắp xếp & lọc",
     order: 30,
-    keytip: "T",
+    keytip: "F",
     shortcut: "Ctrl+Shift+L",
     handler: () => ctx.$ && ctx.$("btnFilter") && ctx.$("btnFilter").click()
   },
@@ -197,6 +213,7 @@ registerCommands([
     excelTab: "data",
     excelGroup: "Công cụ dữ liệu",
     order: 40,
+    keytip: "T",
     handler: () => ctx.$ && ctx.$("btnTextToCols") && ctx.$("btnTextToCols").click()
   },
   {
@@ -207,6 +224,7 @@ registerCommands([
     excelTab: "data",
     excelGroup: "Công cụ dữ liệu",
     order: 50,
+    keytip: "D",
     handler: () => ctx.$ && ctx.$("btnRemoveDupes") && ctx.$("btnRemoveDupes").click()
   },
   {
@@ -217,6 +235,7 @@ registerCommands([
     excelTab: "data",
     excelGroup: "Công cụ dữ liệu",
     order: 60,
+    keytip: "V",
     handler: () => ctx.$ && ctx.$("btnRevValidation") && ctx.$("btnRevValidation").click()
   },
   {
@@ -227,6 +246,7 @@ registerCommands([
     excelTab: "data",
     excelGroup: "Công cụ dữ liệu",
     order: 70,
+    keytip: "E",
     shortcut: "Ctrl+E",
     handler: () => ctx.doFlashFill && ctx.doFlashFill()
   }
@@ -242,6 +262,7 @@ registerCommands([
     excelTab: "penautoweb",
     excelGroup: "Kịch bản",
     order: 10,
+    keytip: "S",
     shortcut: "Ctrl+S",
     handler: () => ctx.$ && ctx.$("btnSave") && ctx.$("btnSave").click()
   },
@@ -253,6 +274,7 @@ registerCommands([
     excelTab: "penautoweb",
     excelGroup: "Kịch bản",
     order: 20,
+    keytip: "R",
     shortcut: "Ctrl+Shift+R",
     handler: () => ctx.$ && ctx.$("btnReload") && ctx.$("btnReload").click()
   },
@@ -264,6 +286,7 @@ registerCommands([
     excelTab: "penautoweb",
     excelGroup: "Kịch bản",
     order: 30,
+    keytip: "K",
     handler: () => ctx.$ && ctx.$("btnRevert") && ctx.$("btnRevert").click()
   },
   {
@@ -274,6 +297,7 @@ registerCommands([
     excelTab: "penautoweb",
     excelGroup: "Trợ giúp",
     order: 40,
+    keytip: "I",
     handler: () => ctx.openBackstage && ctx.openBackstage("info")
   },
   {
@@ -284,6 +308,7 @@ registerCommands([
     excelTab: "penautoweb",
     excelGroup: "Trợ giúp",
     order: 50,
+    keytip: "H",
     shortcut: "F1",
     handler: () => ctx.openHelp && ctx.openHelp()
   },
@@ -295,6 +320,7 @@ registerCommands([
     excelTab: "penautoweb",
     excelGroup: "Trợ giúp",
     order: 60,
+    keytip: "P",
     handler: () => ctx.openHelp && ctx.openHelp("phim-tat")
   }
 ]);

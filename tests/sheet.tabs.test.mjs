@@ -16,6 +16,7 @@ const html = read('sheet.html');
 const css = read('sheet.css');
 const layout = read('sheet.layout.js');
 const interaction = read('sheet.interaction.js');
+const sheets = read('sheet.sheets.js');
 const bar = html.slice(html.indexOf('<div class="sheet-tabs">'), html.indexOf('<div class="tab-list"'));
 
 describe('P5 · Sheet tabs — cấu trúc', () => {
@@ -42,10 +43,11 @@ describe('P5 · Sheet tabs — cấu trúc', () => {
     assert.match(css, /--tab-nav-w:\s*24px/);
   });
 
-  it('context menu có Màu tab + palette + handler', () => {
-    assert.match(interaction, /const TAB_COLORS = \[/);
-    assert.match(interaction, /label: "Màu tab"/);
-    assert.match(interaction, /cmd: "tabColor:" \+ hex/);
+  it('context menu (registry) có Màu tab + palette + handler', () => {
+    assert.match(sheets, /const MENU_TAB_COLORS = \[/);
+    assert.match(sheets, /label: "Màu tab"/);
+    assert.match(sheets, /cmd: "tabColor:" \+ hex/);
+    assert.match(sheets, /registerMenu\("sheetTab"/);
     assert.match(interaction, /if \(cmd\.startsWith\("tabColor:"\)\)/);
     assert.match(interaction, /function setActiveTabColor/);
     assert.match(interaction, /delete s\.tabColor/);

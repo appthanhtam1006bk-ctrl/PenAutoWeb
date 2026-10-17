@@ -9,12 +9,14 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import {
   COMMAND_ICONS,
+  buildMenu,
   commandButtonHtml,
   getCommand,
   getTabCommands,
   groupTabCommands,
   registerCommand,
   registerCommands,
+  registerMenu,
   renderMiniToolbar,
   renderTab,
   runCommand,
@@ -205,6 +207,27 @@ describe('P7b · Mini toolbar từ registry', () => {
     const fakeBtn = { id: 'b1' };
     assert.equal(runCommand('test.mini.arg', fakeBtn), true);
     assert.equal(got, fakeBtn);
+  });
+});
+
+describe('P7d · menu registry + keytips cấp 2', () => {
+  it('registerMenu/buildMenu theo ctx; menu lạ → []', () => {
+    registerMenu('test.menu', ({ x }) => [
+      { label: 'M' + x, cmd: 'x' },
+      { sep: true }
+    ]);
+    const items = buildMenu('test.menu', { x: 7 });
+    assert.equal(items.length, 2);
+    assert.equal(items[0].label, 'M7');
+    assert.deepEqual(buildMenu('khong.co', {}), []);
+  });
+
+  it('Data/PenAutoWeb: mọi lệnh có keytip duy nhất trong tab', () => {
+    for (const tab of ['data', 'penautoweb']) {
+      const keys = getTabCommands(tab).map((c) => c.keytip);
+      assert.ok(keys.every(Boolean), tab + ' thiếu keytip');
+      assert.equal(new Set(keys).size, keys.length, tab + ' keytip trùng');
+    }
   });
 });
 

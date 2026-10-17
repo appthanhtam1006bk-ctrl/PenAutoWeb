@@ -100,13 +100,14 @@ describe('P5b · UI', () => {
     assert.match(css, /#unhideList[\s\S]{0,200}#mcBefore/);
   });
 
-  it('context menu có Ẩn · Hiện · Di chuyển/Sao chép + handler', () => {
-    assert.match(interaction, /label: "Ẩn", cmd: "hideSheet"/);
-    assert.match(interaction, /label: "Hiện…", cmd: "unhideSheet"/);
-    assert.match(interaction, /label: "Di chuyển hoặc sao chép…", cmd: "moveCopy"/);
+  it('context menu (registry) có Ẩn · Hiện · Di chuyển/Sao chép + handler', () => {
+    assert.match(sheets, /label: "Ẩn", cmd: "hideSheet"/);
+    assert.match(sheets, /label: "Hiện…", cmd: "unhideSheet"/);
+    assert.match(sheets, /label: "Di chuyển hoặc sao chép…", cmd: "moveCopy"/);
     assert.match(interaction, /case "hideSheet": hideSheet/);
     assert.match(interaction, /case "unhideSheet": openUnhideDialog\(\)/);
     assert.match(interaction, /case "moveCopy": openMoveCopyDialog/);
+    assert.match(interaction, /buildMenu\("sheetTab", \{ name \}\)/);
   });
 
   it('sheets.js có API + sheet.js nạp', () => {

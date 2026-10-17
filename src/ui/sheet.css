@@ -164,6 +164,13 @@ pointer-events: none;
 }
 body.keytips-on .ribbon-tab,
 body.keytips-on .ribbon-file-tab { background: var(--bg-hover); }
+/* KeyTips cấp 2: badge trên nút ribbon */
+body.keytips-on .rg-btn { position: relative; }
+.keytip-badge.keytip-cmd {
+top: -6px;
+right: -3px;
+z-index: 46;
+}
 
 /* ============================================================
 EXCEL 365 RIBBON — Groups

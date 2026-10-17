@@ -11,10 +11,12 @@ import {
 import {
   copySheet,
   findSheet,
+  getDataSheets,
   getVisibleSheets,
   moveSheet,
   setSheetHidden
 } from "../core/table/workbook.js";
+import { registerMenu } from "./sheet.commands.js";
 import { markDirty, pushHistory } from "./sheet.history.js";
 import { render } from "./sheet.render.js";
 import { notify } from "../shared/notify.js";
@@ -162,4 +164,85 @@ document.addEventListener("keydown", (e) => {
     if (u && !u.hidden) closeUnhide();
     const m = $("moveCopyDialog");
     if (m && !m.hidden) closeMoveCopy();
+});
+
+// ============================================================
+// CONTEXT MENU REGISTRY — menu chuột phải tab sheet
+// ============================================================
+const svg = (inner) =>
+    '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" ' +
+    'stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    inner + "</svg>";
+
+const MI = {
+    rename: svg('<path d="M3 12.5l1-3L11 2.5l2.5 2.5L6.5 12z"/><path d="M9.5 4.5l2 2"/>'),
+    duplicate: svg('<rect x="6" y="6" width="7" height="7" rx="1"/><path d="M10 6V4a1 1 0 00-1-1H4a1 1 0 00-1 1v5a1 1 0 001 1h2"/>'),
+    move: svg('<path d="M3 5h9M9.5 2.5L12 5 9.5 7.5M13 11H4M6.5 8.5L4 11l2.5 2.5"/>'),
+    hide: svg('<path d="M2 8c2-3 4-4.5 6-4.5S12 5 14 8c-2 3-4 4.5-6 4.5S4 11 2 8z"/><circle cx="8" cy="8" r="2"/><path d="M3 13L13 3"/>'),
+    show: svg('<path d="M2 8c2-3 4-4.5 6-4.5S12 5 14 8c-2 3-4 4.5-6 4.5S4 11 2 8z"/><circle cx="8" cy="8" r="2"/>'),
+    palette: svg('<rect x="2" y="2" width="12" height="12" rx="2"/><path d="M2 6h12"/><circle cx="5" cy="9.5" r="1" fill="#c00000"/><circle cx="8" cy="9.5" r="1" fill="#00b050"/><circle cx="11" cy="9.5" r="1" fill="#0070c0"/>'),
+    resize: svg('<rect x="2.5" y="2.5" width="11" height="11" rx="1.3"/><path d="M5.5 10.5l5-5M8.5 5.5h2.5v2.5M7.5 10.5H5v-2.5"/>'),
+    header: svg('<rect x="2.5" y="2.5" width="11" height="11" rx="1.3"/><path d="M2.5 6.5h11"/><path d="M5 9v3M8 9v3M11 9v3"/>'),
+    freeze: svg('<path d="M8 2v12M3 5l10 6M13 5L3 11"/>'),
+    clear: svg('<path d="M3 11l5-7 4 3-3.5 4.5H4.5z"/><path d="M2.5 13.5h11"/>'),
+    del: svg('<path d="M4 5h8M6.5 5V3.5h3V5M5 5l.6 8h4.8L11 5"/><path d="M7 7.5v3.5M9 7.5v3.5"/>'),
+    import: svg('<path d="M8 2v7M5.5 6.5L8 9l2.5-2.5"/><path d="M2 11v2h12v-2"/>'),
+    export: svg('<path d="M8 9V2M5.5 4.5L8 2l2.5 2.5"/><path d="M2 11v2h12v-2"/>'),
+    print: svg('<rect x="4" y="1.5" width="8" height="4"/><rect x="2" y="5.5" width="12" height="6"/><rect x="4" y="11.5" width="8" height="3"/>'),
+    sheet: svg('<rect x="2.5" y="2.5" width="11" height="11" rx="1.3"/><path d="M2.5 6.5h11M2.5 10h11M6 6.5v7M10 6.5v7"/>')
+};
+
+const MENU_TAB_COLORS = [
+    ["#c00000", "Đỏ"], ["#ff8c00", "Cam"], ["#ffc000", "Vàng"],
+    ["#ffff00", "Vàng sáng"], ["#92d050", "Xanh lá nhạt"], ["#00b050", "Xanh lá"],
+    ["#00b0f0", "Xanh ngọc"], ["#0070c0", "Xanh dương"],
+    ["#7030a0", "Tím"], ["#808080", "Xám"]
+];
+
+registerMenu("sheetTab", ({ name }) => {
+    const wb = state.workbook;
+    const s = findSheet(wb, name);
+    if (!s) return [];
+    const readonly = !!s.isDoc;
+    const canDelete = !readonly && getDataSheets(wb).length > 1;
+    const visibleData = getDataSheets(wb).filter((x) => !x.hidden);
+    const hiddenCount = wb.sheets.filter((x) => x.hidden).length;
+    /** @type {any[]} */
+    const colorItems = MENU_TAB_COLORS.map(([hex, label]) => ({
+        icon: '<span class="ctx-color-dot" style="background:' + hex + '"></span>',
+        label,
+        cmd: "tabColor:" + hex
+    }));
+    colorItems.push({ sep: true }, {
+        icon: '<span class="ctx-color-dot none"></span>',
+        label: "Không màu",
+        cmd: "tabColor:"
+    });
+    return [
+        { icon: MI.rename, label: "Đổi tên…", cmd: "rename", disabled: readonly },
+        { icon: MI.duplicate, label: "Nhân bản sheet", cmd: "duplicate", disabled: readonly },
+        { icon: MI.move, label: "Di chuyển hoặc sao chép…", cmd: "moveCopy", disabled: readonly },
+        { icon: MI.hide, label: "Ẩn", cmd: "hideSheet", disabled: readonly || visibleData.length <= 1 },
+        { icon: MI.show, label: "Hiện…", cmd: "unhideSheet", disabled: hiddenCount === 0 },
+        { icon: MI.palette, label: "Màu tab", submenu: colorItems, disabled: readonly },
+        { sep: true },
+        { icon: MI.resize, label: "Đổi kích thước…", cmd: "resize", disabled: readonly },
+        { icon: MI.header, label: "Header: " + (s.hasHeader ? "Tắt" : "Bật"), cmd: "toggleHeader", disabled: readonly },
+        { icon: MI.freeze, label: "Freeze…", cmd: "freeze" },
+        { sep: true },
+        { icon: MI.clear, label: "Xóa toàn bộ dữ liệu sheet", cmd: "clearSheet", disabled: readonly },
+        { sep: true },
+        { icon: MI.del, label: "Xóa sheet", cmd: "delSheet", disabled: !canDelete },
+        { sep: true },
+        { icon: MI.import, label: "Import XLSX vào sheet…", cmd: "importXlsx" },
+        { icon: MI.export, label: "Export", submenu: [
+            { icon: MI.export, label: "Sheet này (TSV)", cmd: "exportSheet" },
+            { icon: MI.export, label: "Sheet này (CSV)", cmd: "exportCSV" },
+            { sep: true },
+            { icon: MI.sheet, label: "Workbook (XLSX)", cmd: "exportXlsx" },
+            { icon: MI.sheet, label: "Workbook (JSON)", cmd: "exportWorkbook" }
+        ] },
+        { sep: true },
+        { icon: MI.print, label: "In sheet này", cmd: "printSheet" }
+    ];
 });

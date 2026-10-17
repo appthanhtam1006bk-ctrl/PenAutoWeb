@@ -43,6 +43,15 @@ describe('P7c · KeyTips — cấu trúc', () => {
     assert.match(sheetJs, /import "\.\/sheet\.keytips\.js"/);
     assert.match(help, /<kbd>Alt<\/kbd>/);
   });
+
+  it('KeyTips cấp 2 lấy từ Command Registry', () => {
+    assert.match(src, /function showCommandKeytips/);
+    assert.match(src, /getTabCommands\(tabId\)/);
+    assert.match(src, /runCommand\(cmd\.id\)/);
+    assert.match(src, /keytip-badge keytip-cmd/);
+    assert.match(css, /\.keytip-badge\.keytip-cmd/);
+    assert.match(css, /body\.keytips-on \.rg-btn\s*\{\s*position:\s*relative/);
+  });
 });
 
 // ─── Runtime (DOM stub) ──────────────────────────────────────

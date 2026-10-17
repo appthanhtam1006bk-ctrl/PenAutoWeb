@@ -2,8 +2,8 @@
 // PenAutoWeb Sheet IDE — Interaction (mouse events · fill · Excel C · context menu · mini toolbar) (v3.20.6 · P5)
 // ============================================================
 
-import { findSheet, getActiveSheet,
-    getDataSheets, findMergeAt, getValidation, getBorder
+import { getActiveSheet,
+    findMergeAt, getValidation, getBorder
 } from "../core/table/workbook.js";
 import {
     getCellAt, setCellAt
@@ -12,6 +12,7 @@ import { makeAddr, parseAddr, numToCol, parseRange } from "../core/table/addr.js
 import { isFormula, FERR } from "../core/table/formula.js";
 import { notify } from "../shared/notify.js";
 import {
+  buildMenu,
   registerCommands,
   renderMiniToolbar,
   runCommand
@@ -1990,44 +1991,8 @@ tabListEl.addEventListener("contextmenu", (e) => {
     if (!tab) return;
     const name = tab.dataset.sheet;
     if (name !== state.workbook.activeSheet) switchSheet(name);
-    showContextMenu(e.clientX, e.clientY, buildTabContextItems(name));
+    showContextMenu(e.clientX, e.clientY, buildMenu("sheetTab", { name }));
 });
-
-const TAB_COLORS = [
-    ["#c00000", "Đỏ"],
-    ["#ff8c00", "Cam"],
-    ["#ffc000", "Vàng"],
-    ["#ffff00", "Vàng sáng"],
-    ["#92d050", "Xanh lá nhạt"],
-    ["#00b050", "Xanh lá"],
-    ["#00b0f0", "Xanh ngọc"],
-    ["#0070c0", "Xanh dương"],
-    ["#7030a0", "Tím"],
-    ["#808080", "Xám"]
-];
-const TAB_COLOR_ICON =
-    '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
-    '<rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.2"/>' +
-    '<path d="M2 6h12" stroke="currentColor" stroke-width="1"/>' +
-    '<circle cx="5" cy="9.5" r="1" fill="#c00000"/>' +
-    '<circle cx="8" cy="9.5" r="1" fill="#00b050"/>' +
-    '<circle cx="11" cy="9.5" r="1" fill="#0070c0"/>' +
-    "</svg>";
-
-const HIDE_ICON =
-    '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" ' +
-    'stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-    '<path d="M2 8c2-3 4-4.5 6-4.5S12 5 14 8c-2 3-4 4.5-6 4.5S4 11 2 8z"/>' +
-    '<circle cx="8" cy="8" r="2"/><path d="M3 13L13 3"/></svg>';
-const SHOW_ICON =
-    '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" ' +
-    'stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-    '<path d="M2 8c2-3 4-4.5 6-4.5S12 5 14 8c-2 3-4 4.5-6 4.5S4 11 2 8z"/>' +
-    '<circle cx="8" cy="8" r="2"/></svg>';
-const MOVE_ICON =
-    '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" ' +
-    'stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-    '<path d="M3 5h9M9.5 2.5L12 5 9.5 7.5M13 11H4M6.5 8.5L4 11l2.5 2.5"/></svg>';
 
 function setActiveTabColor(color) {
     const s = getActiveSheet(state.workbook);
@@ -2040,53 +2005,6 @@ function setActiveTabColor(color) {
     render();
     notify.toast("ok", hex ? "Đã đổi màu tab" : "Đã bỏ màu tab", s.name,
         { id: "sheet-tab-color", duration: 2200 });
-}
-
-function buildTabContextItems(name) {
-    const s = findSheet(state.workbook, name);
-    if (!s) return [];
-    const readonly = !!s.isDoc;
-    const canDelete = !readonly && getDataSheets(state.workbook).length > 1;
-    const visibleData = getDataSheets(state.workbook).filter(x => !x.hidden);
-    const hiddenCount = state.workbook.sheets.filter(x => x.hidden).length;
-    /** @type {any[]} */
-    const colorItems = TAB_COLORS.map(([hex, label]) => ({
-        icon: '<span class="ctx-color-dot" style="background:' + hex + '"></span>',
-        label,
-        cmd: "tabColor:" + hex
-    }));
-    colorItems.push({ sep: true }, {
-        icon: '<span class="ctx-color-dot none"></span>',
-        label: "Không màu",
-        cmd: "tabColor:"
-    });
-    return [
-        { icon: "✏", label: "Đổi tên…", cmd: "rename", disabled: readonly },
-        { icon: "📑", label: "Nhân bản sheet", cmd: "duplicate", disabled: readonly },
-        { icon: MOVE_ICON, label: "Di chuyển hoặc sao chép…", cmd: "moveCopy", disabled: readonly },
-        { icon: HIDE_ICON, label: "Ẩn", cmd: "hideSheet", disabled: readonly || visibleData.length <= 1 },
-        { icon: SHOW_ICON, label: "Hiện…", cmd: "unhideSheet", disabled: hiddenCount === 0 },
-        { icon: TAB_COLOR_ICON, label: "Màu tab", submenu: colorItems, disabled: readonly },
-        { sep: true },
-        { icon: "📐", label: "Đổi kích thước…", cmd: "resize", disabled: readonly },
-        { icon: "🔠", label: `Header: ${s.hasHeader ? "Tắt" : "Bật"}`, cmd: "toggleHeader", disabled: readonly },
-        { icon: "❄", label: "Freeze…", cmd: "freeze" },
-        { sep: true },
-        { icon: "🧹", label: "Xóa toàn bộ dữ liệu sheet", cmd: "clearSheet", disabled: readonly },
-        { sep: true },
-        { icon: "🗑", label: "Xóa sheet", cmd: "delSheet", disabled: !canDelete },
-        { sep: true },
-        { icon: "📥", label: "Import XLSX vào sheet…", cmd: "importXlsx" },
-        { icon: "📤", label: "Export", submenu: [
-            { icon: "📤", label: "Sheet này (TSV)", cmd: "exportSheet" },
-            { icon: "📤", label: "Sheet này (CSV)", cmd: "exportCSV" },
-            { sep: true },
-            { icon: "📤", label: "Workbook (XLSX)", cmd: "exportXlsx" },
-            { icon: "📤", label: "Workbook (JSON)", cmd: "exportWorkbook" },
-        ]},
-        { sep: true },
-        { icon: "🖨", label: "In sheet này", cmd: "printSheet" }
-    ];
 }
 
 function handleContextCmd(cmd) {
@@ -2265,7 +2183,6 @@ export {
   bumpDecimals,
   isInSelection,
   buildCellContextItems,
-  buildTabContextItems,
   handleContextCmd,
   takeFillCtx
 };
