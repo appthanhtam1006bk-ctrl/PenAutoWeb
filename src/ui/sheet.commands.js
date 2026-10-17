@@ -84,6 +84,11 @@ export function registerCommands(list) {
   (list || []).forEach(registerCommand);
 }
 
+/** Tất cả lệnh đã đăng ký. */
+export function getAllCommands() {
+  return [...registry.values()];
+}
+
 /** Lấy lệnh theo id (null nếu không có). */
 export function getCommand(id) {
   return registry.get(id) || null;

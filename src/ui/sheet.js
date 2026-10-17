@@ -76,6 +76,7 @@ import "./sheet.keytips.js"; // side-effect (KeyTips cấp tab)
 import "./sheet.sheets.js"; // side-effect (ẩn/hiện · di chuyển/sao chép sheet)
 import "./sheet.launchers.js"; // side-effect (group launcher + ARIA ribbon)
 import "./sheet.styles.js"; // side-effect (Cell Styles + Format as Table)
+import "./sheet.tellme.js"; // side-effect (Tell-me search)
 import {
   renderPageBreaks
 } from "./sheet.view.js";

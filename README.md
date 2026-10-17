@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.83.0
+Phiên bản: 3.84.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,16 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.84.0] — Excel 2021 P1b: Tell-me search
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: ô tìm lệnh/trợ giúp góc phải ribbon — index Command Registry +
+      nút ribbon + mục Hướng dẫn, tìm không dấu; Arrow/Enter/Escape.
+      Module `sheet.tellme.js`.
+    · +test `sheet.tellme` (6). check-all PASS · eslint 0 (warning=0) ·
+      check-types OK (0) · 1103/1103.
+
+  ────────────────────────────────────────────────────────────────────
   [3.83.0] — Excel 2021 P2f: Styles gallery
   ────────────────────────────────────────────────────────────────────
 
@@ -1225,18 +1235,7 @@ MỤC LỤC
     · +test `sheet.ribbonmenus` (7, gồm runtime format). check-all PASS ·
       eslint 0 (warning=0) · check-types OK (0) · 1093/1093.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.81.0] — Excel 2021 P2d: Clear + Merge dropdown
-  ────────────────────────────────────────────────────────────────────
-
-    · FEATURE: split **Xóa** (Clear All/Formats/Contents/Comments) — module
-      `sheet.clear.js`, đa vùng chọn, 1 undo.
-    · FEATURE: split **Gộp ô**: main = merge + center; dropdown Gộp & căn giữa/
-      Gộp ô/Gộp ngang/Bỏ gộp; thêm `mergeAcrossSelection()`.
-    · +test `sheet.clear` (6). check-all PASS · eslint 0 (warning=0) ·
-      check-types OK (0) · 1086/1086.
-
-  Các phiên bản cũ hơn (≤ v3.80.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.81.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

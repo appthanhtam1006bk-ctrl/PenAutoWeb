@@ -94,6 +94,14 @@ RIBBON (Excel 365 style — 2 rows: tabs + groups)
     <button class="ribbon-tab" data-ribbon-tab="help">Help</button>
     <button class="ribbon-tab" data-ribbon-tab="penautoweb">PenAutoWeb</button>
     <span class="ribbon-tabs-spacer"></span>
+    <div class="tellme">
+      <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <circle cx="7" cy="7" r="4" stroke="currentColor" stroke-width="1.4"/>
+        <path d="M10 10l3.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+      <input id="tellmeInput" type="text" placeholder="Tìm lệnh, trợ giúp…" autocomplete="off" spellcheck="false" aria-label="Tìm lệnh hoặc trợ giúp">
+      <div class="tellme-results" id="tellmeResults" hidden></div>
+    </div>
     <button class="ribbon-collapse" id="btnRibbonCollapse" title="Thu gọn ribbon (Ctrl+F1)">
       <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
         <path d="M4 10l4-4 4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>

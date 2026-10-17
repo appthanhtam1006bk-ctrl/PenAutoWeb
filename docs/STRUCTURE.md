@@ -113,6 +113,7 @@
       sheet.clear.js       ❄ Stable   Sheet IDE — Clear (All/Formats/Contents/Comments)
       sheet.prompt.js      ❄ Stable   Sheet IDE — prompt dialog dùng chung
       sheet.icons.js       ❄ Stable   Sheet IDE — icon SVG dùng chung
+      sheet.tellme.js      ❄ Stable   Sheet IDE — Tell-me search (lệnh/trợ giúp)
       sheet.styles.js      ❄ Stable   Sheet IDE — Cell Styles + Format as Table
       sheet.launchers.js   ❄ Stable   Sheet IDE — group launcher + ARIA ribbon
       sheet.keytips.js     ❄ Stable   Sheet IDE — KeyTips 2 cấp (Alt)

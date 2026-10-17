@@ -4,8 +4,24 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.82.0) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.83.0) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.84.0] — Excel 2021 P1b: Tell-me search
+================================================================================
+
+FEATURE · Ô tìm lệnh/trợ giúp (góc phải ribbon)
+  · `tellmeInput` + dropdown `tellmeResults`: gõ từ khoá → gợi ý lệnh.
+  · Nguồn index: **Command Registry** (Data/PenAutoWeb) + **nút ribbon** (title)
+    + **các mục Hướng dẫn**; chuẩn hoá tiếng Việt (bỏ dấu) khi tìm.
+  · Điều hướng ArrowUp/Down, Enter chạy, Escape đóng; click ra ngoài/blur đóng;
+    giới hạn 12 kết quả, hiển thị nhóm (Ribbon · nhóm / PenAutoWeb / Hướng dẫn).
+  · Module mới `src/ui/sheet.tellme.js`; CSS `.tellme*` theme-aware.
+OTHER
+  · `tests/sheet.tellme.test.mjs` (6 test, gồm runtime `searchTellme`).
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
+(0) · **1097 → 1103 test**. Đã kiểm tra trực quan tìm “lọc”.
 
 ================================================================================
 [3.83.0] — Excel 2021 P2f: Styles gallery (Cell Styles + Format as Table)
@@ -48,28 +64,6 @@ OTHER
   · `tests/sheet.ribbonmenus.test.mjs` (7 test, gồm runtime applyNumberFormat).
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
 (0) · **1086 → 1093 test**. Đã kiểm tra trực quan Number + Insert dropdown.
-
-================================================================================
-[3.81.0] — Excel 2021 P2d: Clear + Merge dropdown
-================================================================================
-
-FEATURE · Clear split button (Home · Editing)
-  · Nút **Xóa** (eraser) + mũi tên: **Xóa tất cả** (nội dung + định dạng + viền
-    + chú thích) · **Xóa định dạng** (+viền) · **Xóa nội dung** ·
-    **Xóa chú thích**.
-  · Module mới `src/ui/sheet.clear.js`: quét đa vùng chọn, 1 entry undo, toast
-    số ô, `invalidateFormulaCache` + render.
-FEATURE · Merge split button (Home · Alignment)
-  · Nút chính **Gộp ô & căn giữa** (merge + center); mũi tên mở: **Gộp ô &
-    căn giữa** · **Gộp ô** · **Gộp ngang** · **Bỏ gộp ô**.
-  · Bổ sung `mergeAcrossSelection()` (gộp từng hàng trong vùng chọn).
-  · `openMergeMenu`/`openClearMenu` dùng context menu hiện có; thêm handler
-    `mergeCenter/mergeCells/mergeAcross/unmergeSel` và `clearAll/clearFormats/
-    clearContents/clearComments`.
-OTHER
-  · `tests/sheet.clear.test.mjs` (6 test).
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
-(0) · **1080 → 1086 test**. Đã kiểm tra trực quan Clear dropdown.
 
 ================================================================================
 END OF CHANGELOG
