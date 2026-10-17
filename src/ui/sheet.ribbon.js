@@ -281,7 +281,10 @@ const btnHelpAbout = $("btnHelpAbout");
 if (btnHelpAbout) btnHelpAbout.addEventListener("click", () => notify.toast("info", "PenAutoWeb — Sheet IDE", "Mô phỏng giao diện Microsoft Excel", { id: "sheet-about", duration: 4000 }));
 
 const btnMergeCenterRibbon = $("btnMergeCenter");
-if (btnMergeCenterRibbon) btnMergeCenterRibbon.addEventListener("click", () => mergeSelection());
+if (btnMergeCenterRibbon) btnMergeCenterRibbon.addEventListener("click", () => {
+    mergeSelection();
+    $("fmtAlignCenter")?.click();
+});
 const btnCondFormatRibbon = $("btnCondFormat");
 if (btnCondFormatRibbon) btnCondFormatRibbon.addEventListener("click", () => openConditionalFormatDialog());
 const btnIncDecimalRibbon = $("btnIncDecimal");

@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.80.0
+Phiên bản: 3.81.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,17 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.81.0] — Excel 2021 P2d: Clear + Merge dropdown
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: split **Xóa** (Clear All/Formats/Contents/Comments) — module
+      `sheet.clear.js`, đa vùng chọn, 1 undo.
+    · FEATURE: split **Gộp ô**: main = merge + center; dropdown Gộp & căn giữa/
+      Gộp ô/Gộp ngang/Bỏ gộp; thêm `mergeAcrossSelection()`.
+    · +test `sheet.clear` (6). check-all PASS · eslint 0 (warning=0) ·
+      check-types OK (0) · 1086/1086.
+
+  ────────────────────────────────────────────────────────────────────
   [3.80.0] — Excel 2021 P2c: Fill dropdown thật
   ────────────────────────────────────────────────────────────────────
 
@@ -1224,19 +1235,7 @@ MỤC LỤC
     · +test `sheet.icons` (4). check-all PASS · eslint 0 (warning=0) ·
       check-types OK (0) · 1076/1076.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.78.0] — Excel 2021 P2b: Group launcher + ARIA ribbon
-  ────────────────────────────────────────────────────────────────────
-
-    · FEATURE: **group launcher** (mũi tên góc nhóm) cho 7 nhóm Home + Function
-      Library → Format Cells / Paste Special / CF / Find / Insert Function; SVG,
-      aria-label.
-    · FEATURE: **ARIA ribbon** — role tablist/tab/tabpanel, aria-selected,
-      roving tabindex, Arrow/Home/End; status role=status + aria-live.
-    · +test `sheet.launchers` (7). check-all PASS · eslint 0 (warning=0) ·
-      check-types OK (0) · 1072/1072.
-
-  Các phiên bản cũ hơn (≤ v3.77.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.78.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

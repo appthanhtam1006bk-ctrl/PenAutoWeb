@@ -23,6 +23,12 @@ import {
   openUnhideDialog
 } from "./sheet.sheets.js";
 import { clearGroup, selectAllSheets } from "./sheet.groups.js";
+import {
+  clearAllSelection,
+  clearCommentsSelection,
+  clearContentsSelection,
+  clearFormatsSelection
+} from "./sheet.clear.js";
 import "./sheet.menus.js"; // side-effect (đăng ký menu chuột phải ô)
 import { SICON } from "./sheet.icons.js";
 import {
@@ -135,6 +141,8 @@ import {
   insertCellsShift,
   listConditionalFormats,
   mergeSelection,
+  mergeAcrossSelection,
+  unmergeSelection,
   openCellInfo,
   openCommentDialog,
   openFormatCellsDialog,
@@ -1126,6 +1134,33 @@ const btnFillDown = $("btnFillDown");
 if (btnFillDown) btnFillDown.addEventListener("click", () => fillSelectionFromTop());
 const btnFillDropdown = $("btnFillDropdown");
 if (btnFillDropdown) btnFillDropdown.addEventListener("click", () => openFillMenu(btnFillDropdown));
+// ⭐ Excel: dropdown Gộp ô
+function openMergeMenu(anchor) {
+    const r = anchor.getBoundingClientRect();
+    showContextMenu(r.left, r.bottom + 4, [
+        { icon: SICON.grid, label: "Gộp ô & căn giữa", cmd: "mergeCenter" },
+        { icon: SICON.grid, label: "Gộp ô", cmd: "mergeCells" },
+        { icon: SICON.grid, label: "Gộp ngang", cmd: "mergeAcross" },
+        { sep: true },
+        { icon: SICON.close, label: "Bỏ gộp ô", cmd: "unmergeSel" }
+    ]);
+}
+const btnMergeDropdown = $("btnMergeDropdown");
+if (btnMergeDropdown) btnMergeDropdown.addEventListener("click", () => openMergeMenu(btnMergeDropdown));
+// ⭐ Excel: dropdown Xóa (Clear)
+function openClearMenu(anchor) {
+    const r = anchor.getBoundingClientRect();
+    showContextMenu(r.left, r.bottom + 4, [
+        { icon: SICON.eraser, label: "Xóa tất cả", cmd: "clearAll" },
+        { icon: SICON.palette, label: "Xóa định dạng", cmd: "clearFormats" },
+        { icon: SICON.hash, label: "Xóa nội dung", cmd: "clearContents" },
+        { icon: SICON.bookmark, label: "Xóa chú thích", cmd: "clearComments" }
+    ]);
+}
+const btnClearAll = $("btnClearAll");
+if (btnClearAll) btnClearAll.addEventListener("click", () => clearAllSelection());
+const btnClearDropdown = $("btnClearDropdown");
+if (btnClearDropdown) btnClearDropdown.addEventListener("click", () => openClearMenu(btnClearDropdown));
 // ⭐ Drag-move / Alt-drag-copy vùng (Excel: kéo viền di chuyển, Alt+kéo = copy)
 function applyMove(src, dst, isCopy) {
     const s = getActiveSheet(state.workbook);
@@ -1960,6 +1995,14 @@ function handleContextCmd(cmd) {
         case "exportCSV": $("btnExportCSV")?.click(); return;
         case "exportWorkbook": doExportWorkbookJSON(); return;
         case "merge": mergeSelection(); return;
+        case "mergeCenter": mergeSelection(); applyFormat({ align: "center" }); return;
+        case "mergeCells": mergeSelection(); return;
+        case "mergeAcross": mergeAcrossSelection(); return;
+        case "unmergeSel": unmergeSelection(); return;
+        case "clearAll": clearAllSelection(); return;
+        case "clearFormats": clearFormatsSelection(); return;
+        case "clearContents": clearContentsSelection(); return;
+        case "clearComments": clearCommentsSelection(); return;
         case "unmerge": unmergeAtCursor(); return;
         case "border": openBorderDialog(); return;
         case "clearBorder": {

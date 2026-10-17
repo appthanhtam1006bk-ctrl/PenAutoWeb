@@ -131,7 +131,7 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - Git đã khởi tạo + CI workflow (`ci.yml`) nhưng **chưa đẩy lên remote** →
   CI chưa chạy thật; tag phát hành ở local.
 
-## 9. Độ phủ test (v3.80.0)
+## 9. Độ phủ test (v3.81.0)
 - Tổng: line ~74.3% · branches ~61.5% · functions ~61%. Đã phủ tốt: control/exception/
   Sheet, formula, xlsx, transforms, depgraph, notify, render + **tương tác** panel,
   schema validation, scheduler, bridge, storage, WebRouter/ChromeNet/CDPWeb/CDP,
@@ -159,8 +159,8 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - **P2 — Ribbon content** từng tab: Home → Insert → Page Layout → Formulas → Data →
   Review → View → Help (nút/dropdown/gallery đúng Excel). `[~]` Help ✅ 3.60;
   Data ✅ 3.62 (7 lệnh từ registry); PenAutoWeb tab ✅ 3.62; **group launcher
-  Home + Function Library ✅ 3.78; Fill dropdown 4 hướng ✅ 3.80**; còn
-  dropdown/gallery thật cho các tab.
+  Home + Function Library ✅ 3.78; Fill dropdown 4 hướng ✅ 3.80; Clear + Merge
+  dropdown ✅ 3.81**; còn dropdown/gallery thật cho các tab.
 - **P3 — Formula bar**: Name Box dropdown, nút ✕/✓, fx → Insert Function dialog
   thật, chevron, autocomplete/tooltip. `[x]` 3.63 — Name Box (địa chỉ/vùng/tên/
   sheet + dropdown), ✕/✓, dialog chèn hàm (9 nhóm, tìm kiếm, tự điền vùng),

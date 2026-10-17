@@ -4,8 +4,30 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.79.0) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.80.0) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.81.0] — Excel 2021 P2d: Clear + Merge dropdown
+================================================================================
+
+FEATURE · Clear split button (Home · Editing)
+  · Nút **Xóa** (eraser) + mũi tên: **Xóa tất cả** (nội dung + định dạng + viền
+    + chú thích) · **Xóa định dạng** (+viền) · **Xóa nội dung** ·
+    **Xóa chú thích**.
+  · Module mới `src/ui/sheet.clear.js`: quét đa vùng chọn, 1 entry undo, toast
+    số ô, `invalidateFormulaCache` + render.
+FEATURE · Merge split button (Home · Alignment)
+  · Nút chính **Gộp ô & căn giữa** (merge + center); mũi tên mở: **Gộp ô &
+    căn giữa** · **Gộp ô** · **Gộp ngang** · **Bỏ gộp ô**.
+  · Bổ sung `mergeAcrossSelection()` (gộp từng hàng trong vùng chọn).
+  · `openMergeMenu`/`openClearMenu` dùng context menu hiện có; thêm handler
+    `mergeCenter/mergeCells/mergeAcross/unmergeSel` và `clearAll/clearFormats/
+    clearContents/clearComments`.
+OTHER
+  · `tests/sheet.clear.test.mjs` (6 test).
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
+(0) · **1080 → 1086 test**. Đã kiểm tra trực quan Clear dropdown.
 
 ================================================================================
 [3.80.0] — Excel 2021 P2c: Fill dropdown thật
@@ -50,28 +72,6 @@ OTHER
     modules dùng SICON).
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
 (0) · **1072 → 1076 test**. Đã kiểm tra trực quan dialog có icon SVG.
-
-================================================================================
-[3.78.0] — Excel 2021 P2b: Group launcher + ARIA ribbon
-================================================================================
-
-FEATURE · Group launcher (mũi tên góc nhóm kiểu Excel)
-  · Home: Clipboard → Dán đặc biệt; Font/Alignment/Number/Cells → Format Cells;
-    Styles → Conditional Formatting; Editing → Find & Replace.
-  · Formulas · Function Library → Insert Function.
-  · Launcher SVG `currentColor`, đặt góc dưới-phải (`.rg-launcher`), có
-    `aria-label`, focus-visible outline.
-FEATURE · Accessibility
-  · Ribbon: `role=tablist`, mỗi tab `role=tab`, panel `role=tabpanel`,
-    `aria-selected`, `tabindex` (roving tabindex).
-  · Điều hướng tab bằng **ArrowLeft/Right/Home/End** (focus + click).
-  · Status bar `role=status` + `aria-live=polite`; `aria-selected` đồng bộ
-    trong `sheet.ribbon.js` khi đổi tab.
-OTHER
-  · `tests/sheet.launchers.test.mjs` (7 test).
-  · Ghi chú: Split pane cần refactor render 2 vùng cuộn → chưa làm trong bước này.
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
-(0) · **1065 → 1072 test**. Đã kiểm tra trực quan 7 launcher trên tab Home.
 
 ================================================================================
 END OF CHANGELOG

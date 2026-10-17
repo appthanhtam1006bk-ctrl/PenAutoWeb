@@ -346,6 +346,26 @@ function mergeSelection() {
         notify.toast("error", "Gộp thất bại", e.message, { id: "sheet-merge" });
     }
 }
+/** Excel: Merge Across — gộp từng hàng trong vùng chọn. */
+function mergeAcrossSelection() {
+    const s = getActiveSheet(state.workbook);
+    if (!s || s.isDoc) return;
+    const { r1, r2, c1, c2 } = getSelectionRange();
+    if (c1 === c2) {
+        notify.toast("warn", "Không gộp ngang được", "Chọn ít nhất 2 cột", { id: "sheet-merge" });
+        return;
+    }
+    pushHistory(`Gộp ngang ${makeAddr(r1, c1)}:${makeAddr(r2, c2)}`);
+    for (let r = r1; r <= r2; r++) {
+        try {
+            addMerge(s, `${makeAddr(r, c1)}:${makeAddr(r, c2)}`);
+            for (let c = c1 + 1; c <= c2; c++) setCellAt(s.cells, r, c, "");
+        } catch { /* bỏ qua hàng lỗi */ }
+    }
+    markDirty();
+    render();
+    notify.toast("ok", "Đã gộp ngang", `${r2 - r1 + 1} hàng`, { id: "sheet-merge", duration: 2000 });
+}
 function unmergeSelection() {
     const s = getActiveSheet(state.workbook);
     if (!s || s.isDoc) return;
@@ -690,6 +710,7 @@ export {
   clearTrace,
   openCellInfo,
   mergeSelection,
+  mergeAcrossSelection,
   unmergeSelection,
   unmergeAtCursor,
   openCommentDialog,
