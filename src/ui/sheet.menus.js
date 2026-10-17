@@ -8,7 +8,7 @@ import {
   getActiveSheet,
   getBorder
 } from "../core/table/workbook.js";
-import { makeAddr } from "../core/table/addr.js";
+import { makeAddr, numToCol } from "../core/table/addr.js";
 import { state } from "./sheet.core.js";
 import { getSelectionRange } from "./sheet.render.js";
 import { registerMenu } from "./sheet.commands.js";
@@ -199,4 +199,65 @@ function buildCellContextItems() {
 // ─── Đăng ký menu ────────────────────────────────────────────
 registerMenu("cell", () => buildCellContextItems());
 
-export { buildCellContextItems, CTX_ICONS };
+function headerColSpan(s, c) {
+    const sel = getSelectionRange();
+    if (c >= sel.c1 && c <= sel.c2 && sel.r1 === 0 && sel.r2 === s.rows - 1) return sel.c2 - sel.c1 + 1;
+    return 1;
+}
+function headerRowSpan(s, r) {
+    const sel = getSelectionRange();
+    if (r >= sel.r1 && r <= sel.r2 && sel.c1 === 0 && sel.c2 === s.cols - 1) return sel.r2 - sel.r1 + 1;
+    return 1;
+}
+
+/** Menu chuột phải tiêu đề cột (Excel 2021). */
+function buildColHeaderContextItems(c) {
+    const s = getActiveSheet(state.workbook);
+    const readonly = !s || !!s.isDoc;
+    const letter = numToCol(c);
+    const n = s ? headerColSpan(s, c) : 1;
+    const multi = n > 1;
+    const I = CTX_ICONS;
+    return [
+        { icon: I.sort, label: `Sắp xếp A→Z (cột ${letter})`, cmd: "hdrSortAsc", disabled: readonly },
+        { icon: I.sort, label: `Sắp xếp Z→A (cột ${letter})`, cmd: "hdrSortDesc", disabled: readonly },
+        { icon: I.filter, label: "Lọc theo giá trị ô đang chọn", cmd: "filterByCell", disabled: readonly },
+        { icon: I.clear, label: "Xóa lọc cột này", cmd: "clearColFilter", disabled: readonly },
+        { sep: true },
+        { icon: I.insert, label: "Chèn cột trái", cmd: "insColLeft", disabled: readonly },
+        { icon: I.insert, label: "Chèn cột phải", cmd: "insColRight", disabled: readonly },
+        { icon: I.delete, label: multi ? `Xóa ${n} cột đã chọn` : "Xóa cột này", cmd: "delCols", disabled: readonly },
+        { icon: I.hide, label: multi ? `Ẩn ${n} cột đã chọn` : "Ẩn cột này", cmd: "hideCols", disabled: readonly },
+        { sep: true },
+        { icon: I.resize, label: multi ? `Auto-fit ${n} cột` : "Auto-fit độ rộng", cmd: "autofitCol", disabled: readonly },
+        { icon: I.clear, label: multi ? `Xóa nội dung ${n} cột` : "Xóa nội dung cột", cmd: "clearCells", disabled: readonly }
+    ];
+}
+
+/** Menu chuột phải tiêu đề hàng (Excel 2021). */
+function buildRowHeaderContextItems(r) {
+    const s = getActiveSheet(state.workbook);
+    const readonly = !s || !!s.isDoc;
+    const n = s ? headerRowSpan(s, r) : 1;
+    const multi = n > 1;
+    const I = CTX_ICONS;
+    return [
+        { icon: I.insert, label: "Chèn hàng trên", cmd: "insRowAbove", disabled: readonly },
+        { icon: I.insert, label: "Chèn hàng dưới", cmd: "insRowBelow", disabled: readonly },
+        { icon: I.delete, label: multi ? `Xóa ${n} hàng đã chọn` : "Xóa hàng này", cmd: "delRows", disabled: readonly },
+        { icon: I.hide, label: multi ? `Ẩn ${n} hàng đã chọn` : "Ẩn hàng này", cmd: "hideRows", disabled: readonly },
+        { sep: true },
+        { icon: I.resize, label: multi ? `Auto-fit ${n} hàng` : "Auto-fit chiều cao", cmd: "autofitRow", disabled: readonly },
+        { icon: I.clear, label: multi ? `Xóa nội dung ${n} hàng` : "Xóa nội dung hàng", cmd: "clearCells", disabled: readonly }
+    ];
+}
+
+registerMenu("colHeader", ({ index }) => buildColHeaderContextItems(index));
+registerMenu("rowHeader", ({ index }) => buildRowHeaderContextItems(index));
+
+export {
+    buildCellContextItems,
+    buildColHeaderContextItems,
+    buildRowHeaderContextItems,
+    CTX_ICONS
+};

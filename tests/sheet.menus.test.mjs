@@ -18,7 +18,18 @@ describe('P7e · cell context menu registry', () => {
   it('menus.js đăng ký "cell" + export builder', () => {
     assert.match(menus, /registerMenu\("cell"/);
     assert.match(menus, /function buildCellContextItems\(\)/);
-    assert.match(menus, /export \{ buildCellContextItems, CTX_ICONS \}/);
+    assert.match(menus, /export \{[\s\S]*buildCellContextItems/);
+  });
+
+  it('header menus đăng ký + builder SVG (P7f)', () => {
+    assert.match(menus, /registerMenu\("colHeader", \(\{ index \}\)/);
+    assert.match(menus, /registerMenu\("rowHeader", \(\{ index \}\)/);
+    assert.match(menus, /function buildColHeaderContextItems\(c\)/);
+    assert.match(menus, /function buildRowHeaderContextItems\(r\)/);
+    assert.match(interaction, /buildMenu\("colHeader", \{ index: c \}\)/);
+    assert.match(interaction, /buildMenu\("rowHeader", \{ index: r \}\)/);
+    assert.doesNotMatch(interaction, /function buildColHeaderContextItems/);
+    assert.doesNotMatch(interaction, /function buildRowHeaderContextItems/);
   });
 
   it('icon menu đều SVG (không emoji)', () => {
@@ -36,7 +47,10 @@ describe('P7e · cell context menu registry', () => {
   });
 
   it('giữ taxonomy Excel: Clipboard → Insert/Delete → Filter/Sort → Format', () => {
-    const arr = menus.slice(menus.lastIndexOf('return ['));
+    const cellStart = menus.indexOf('function buildCellContextItems');
+    const arrStart = menus.indexOf('\n    return [', cellStart);
+    const arrEnd = menus.indexOf('function headerColSpan', arrStart);
+    const arr = menus.slice(arrStart, arrEnd);
     const order = ['Cắt', 'Sao chép', 'Dán đặc biệt', 'Chèn', 'Xóa', 'Lọc', 'Sắp xếp', 'Định dạng ô'];
     let last = -1;
     for (const label of order) {

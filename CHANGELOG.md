@@ -4,8 +4,28 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.72.0) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.73.0) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.74.0] — Excel 2021 P7f: Menu tiêu đề cột/hàng → registry + SVG
+================================================================================
+
+FEATURE · Header context menus
+  · Menu chuột phải **tiêu đề cột** và **tiêu đề hàng** chuyển sang
+    `src/ui/sheet.menus.js`, đăng ký `registerMenu("colHeader"/"rowHeader", …)`
+    với ctx `{ index }`.
+  · `sheet.interaction.js` chỉ còn `buildMenu("colHeader", { index: c })` /
+    `buildMenu("rowHeader", { index: r })`; gỡ 4 hàm + export cũ.
+  · Toàn bộ icon emoji (↑ ↓ 🔽 ∅ ⬅ ➡ 🗑 👁 📐 🧹 ⬆ ⬇) đổi sang **SVG
+    `currentColor`** dùng chung `CTX_ICONS` (sort/filter/clear/insert/delete/
+    hide/resize). Giữ nguyên nhãn, thứ tự, `cmd` và phím tắt.
+  · `headerColSpan`/`headerRowSpan` chuyển theo module menus.
+OTHER
+  · Cập nhật `tests/sheet.menus.test.mjs` (5 test: cell + header registry,
+    icon SVG, wiring, taxonomy).
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
+(0) · **1049 → 1050 test**. Đã kiểm tra trực quan menu tiêu đề cột.
 
 ================================================================================
 [3.73.0] — Excel 2021 P7e: Menu chuột phải ô → registry
@@ -50,29 +70,6 @@ OTHER
     cập nhật `sheet.tabs`/`sheet.sheets`/`sheet.keytips`.
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
 (0) · **1042 → 1045 test**. Đã kiểm tra trực quan KeyTips cấp 2 tab Data.
-
-================================================================================
-[3.71.0] — Excel 2021 P5b: Ẩn/Hiện sheet · Di chuyển/Sao chép sheet
-================================================================================
-
-FEATURE · Ẩn / Hiện sheet
-  · `sheet.hidden` (mặc định false, chuẩn hoá khi load); tab ẩn không render;
-    chặn chuyển tới sheet ẩn.
-  · `setSheetHidden()`: không cho ẩn sheet cuối cùng; nếu ẩn sheet đang mở thì
-    tự chuyển sang sheet hiện kế tiếp.
-  · Context menu tab: **Ẩn** (disable khi chỉ còn 1 sheet) · **Hiện…** (dialog
-    chọn sheet đang ẩn, chỉ bật khi có sheet ẩn).
-  · Status bar đếm **sheet hiển thị**.
-FEATURE · Di chuyển / Sao chép sheet
-  · Dialog kiểu Excel: **Trước sheet** + **Tạo bản sao**; ghi chú đổi theo
-    checkbox; Hủy/OK; Escape/click nền để đóng.
-  · `moveSheet()` chèn trước sheet chọn (hoặc cuối); `copySheet()` deep-clone,
-    đặt tên duy nhất `Sheet1 (2)`, chèn đúng vị trí, active = bản sao.
-  · Module mới `src/ui/sheet.sheets.js`; icon context menu dùng **SVG**.
-OTHER
-  · `tests/sheet.sheets.test.mjs` (9 test: APIs + UI).
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
-(0) · **1033 → 1042 test**. Đã kiểm tra trực quan 2 dialog + tab ẩn.
 
 ================================================================================
 END OF CHANGELOG

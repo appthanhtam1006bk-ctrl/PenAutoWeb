@@ -685,7 +685,7 @@ colHeadScroll.addEventListener("contextmenu", (e) => {
         state.selection.focus = { r: s.rows - 1, c };
         refreshSelection();
     }
-    showContextMenu(e.clientX, e.clientY, buildColHeaderContextItems(c));
+    showContextMenu(e.clientX, e.clientY, buildMenu("colHeader", { index: c }));
 });
 rowHeadScroll.addEventListener("contextmenu", (e) => {
     e.preventDefault();
@@ -703,39 +703,8 @@ rowHeadScroll.addEventListener("contextmenu", (e) => {
         state.selection.focus = { r, c: s.cols - 1 };
         refreshSelection();
     }
-    showContextMenu(e.clientX, e.clientY, buildRowHeaderContextItems(r));
+    showContextMenu(e.clientX, e.clientY, buildMenu("rowHeader", { index: r }));
 });
-function headerColSpan(s, c) {
-    const sel = getSelectionRange();
-    if (c >= sel.c1 && c <= sel.c2 && sel.r1 === 0 && sel.r2 === s.rows - 1) return sel.c2 - sel.c1 + 1;
-    return 1;
-}
-function headerRowSpan(s, r) {
-    const sel = getSelectionRange();
-    if (r >= sel.r1 && r <= sel.r2 && sel.c1 === 0 && sel.c2 === s.cols - 1) return sel.r2 - sel.r1 + 1;
-    return 1;
-}
-function buildColHeaderContextItems(c) {
-    const s = getActiveSheet(state.workbook);
-    const readonly = !s || !!s.isDoc;
-    const letter = numToCol(c);
-    const n = s ? headerColSpan(s, c) : 1;
-    const multi = n > 1;
-    return [
-        { icon: "↑", label: `Sắp xếp A→Z (cột ${letter})`, cmd: "hdrSortAsc", disabled: readonly },
-        { icon: "↓", label: `Sắp xếp Z→A (cột ${letter})`, cmd: "hdrSortDesc", disabled: readonly },
-        { icon: "🔽", label: `Lọc theo giá trị ô đang chọn`, cmd: "filterByCell", disabled: readonly },
-        { icon: "∅", label: "Xóa lọc cột này", cmd: "clearColFilter", disabled: readonly },
-        { sep: true },
-        { icon: "⬅", label: "Chèn cột trái", cmd: "insColLeft", disabled: readonly },
-        { icon: "➡", label: "Chèn cột phải", cmd: "insColRight", disabled: readonly },
-        { icon: "🗑", label: multi ? `Xóa ${n} cột đã chọn` : "Xóa cột này", cmd: "delCols", disabled: readonly },
-        { icon: "👁", label: multi ? `Ẩn ${n} cột đã chọn` : "Ẩn cột này", cmd: "hideCols", disabled: readonly },
-        { sep: true },
-        { icon: "📐", label: multi ? `Auto-fit ${n} cột` : "Auto-fit độ rộng", cmd: "autofitCol", disabled: readonly },
-        { icon: "🧹", label: multi ? `Xóa nội dung ${n} cột` : "Xóa nội dung cột", cmd: "clearCells", disabled: readonly },
-    ];
-}
 // ⭐ Excel: tương tác với marker khe ẩn (click hiện / right-click menu / dblclick hiện)
 rowHeadScroll.addEventListener("click", (e) => {
     const m = e.target.closest(".unhide-marker.rows");
@@ -785,20 +754,9 @@ colHeadScroll.addEventListener("contextmenu", (e) => {
         { icon: "👁", label: "Hiện tất cả cột ẩn", cmd: "showAllCols" },
     ]);
 });
-function buildRowHeaderContextItems(r) {    const s = getActiveSheet(state.workbook);
-    const readonly = !s || !!s.isDoc;
-    const n = s ? headerRowSpan(s, r) : 1;
-    const multi = n > 1;
-    return [
-        { icon: "⬆", label: "Chèn hàng trên", cmd: "insRowAbove", disabled: readonly },
-        { icon: "⬇", label: "Chèn hàng dưới", cmd: "insRowBelow", disabled: readonly },
-        { icon: "🗑", label: multi ? `Xóa ${n} hàng đã chọn` : "Xóa hàng này", cmd: "delRows", disabled: readonly },
-        { icon: "👁", label: multi ? `Ẩn ${n} hàng đã chọn` : "Ẩn hàng này", cmd: "hideRows", disabled: readonly },
-        { sep: true },
-        { icon: "📐", label: multi ? `Auto-fit ${n} hàng` : "Auto-fit chiều cao", cmd: "autofitRow", disabled: readonly },
-        { icon: "🧹", label: multi ? `Xóa nội dung ${n} hàng` : "Xóa nội dung hàng", cmd: "clearCells", disabled: readonly },
-    ];
-}
+
+
+
 
 
 
@@ -1961,10 +1919,6 @@ export {
   jumpToEdge,
   selectSpecial,
   errorCheckMenu,
-  headerColSpan,
-  headerRowSpan,
-  buildColHeaderContextItems,
-  buildRowHeaderContextItems,
   fillPreviewFromPoint,
   paintFillPreview,
   showFillOptionsAt,

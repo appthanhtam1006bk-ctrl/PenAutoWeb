@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.73.0
+Phiên bản: 3.74.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,17 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.74.0] — Excel 2021 P7f: Menu tiêu đề cột/hàng → registry + SVG
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: menu chuột phải **tiêu đề cột/hàng** chuyển sang
+      `sheet.menus.js` (`registerMenu("colHeader"/"rowHeader", {index})`);
+      interaction chỉ còn `buildMenu(...)`.
+    · FEATURE: emoji ↑↓🔽∅⬅➡🗑👁📐🧹⬆⬇ → **SVG currentColor** dùng chung
+      CTX_ICONS; giữ nhãn/thứ tự/cmd. +test `sheet.menus` (5).
+    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 1050/1050.
+
+  ────────────────────────────────────────────────────────────────────
   [3.73.0] — Excel 2021 P7e: Menu chuột phải ô → registry
   ────────────────────────────────────────────────────────────────────
 
@@ -1225,19 +1236,7 @@ MỤC LỤC
     · +2 test `sheet.commands`; cập nhật tabs/sheets/keytips. check-all PASS ·
       eslint 0 (warning=0) · check-types OK (0) · 1045/1045.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.71.0] — Excel 2021 P5b: Ẩn/Hiện sheet · Di chuyển/Sao chép sheet
-  ────────────────────────────────────────────────────────────────────
-
-    · FEATURE: `sheet.hidden`; tab ẩn không render, chặn chuyển tới; ẩn sheet
-      đang mở tự chuyển sheet kế; không cho ẩn sheet cuối. Context menu **Ẩn**
-      + **Hiện…** (dialog); status bar đếm sheet hiển thị.
-    · FEATURE: dialog **Di chuyển hoặc sao chép** (Trước sheet + Tạo bản sao);
-      `moveSheet`/`copySheet` deep-clone, tên `Sheet1 (2)`. Module `sheet.sheets.js`.
-    · +test `sheet.sheets` (9). check-all PASS · eslint 0 (warning=0) ·
-      check-types OK (0) · 1042/1042.
-
-  Các phiên bản cũ hơn (≤ v3.70.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.71.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)
