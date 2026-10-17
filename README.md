@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.68.0
+Phiên bản: 3.69.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,16 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.69.0] — Excel 2021 P0: Typography & grid metrics
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: cột mặc định **64px**, hàng **20px**, header hàng **36px**/cột
+      **22px**; ô **Calibri 11pt (14.67px)** line-height 18; UI **Segoe UI 12px**;
+      formula bar Calibri (Name Box 13 / value 14) thay monospace; ribbon label 10px.
+    · Autofit hàng: 18px/dòng + 2px, 7.2px/ký tự. +test `sheet.p0` (5).
+    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 1028/1028.
+
+  ────────────────────────────────────────────────────────────────────
   [3.68.0] — Excel 2021 P7c: KeyTips cấp tab (Alt)
   ────────────────────────────────────────────────────────────────────
 
@@ -1225,18 +1235,7 @@ MỤC LỤC
     · +3 test trong `sheet.commands`; cập nhật `sheet.contextmenu`.
       check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 1017/1017.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.66.0] — Excel 2021 P5: Sheet tabs — 4 nút cuộn SVG · Tab Color · bỏ close
-  ────────────────────────────────────────────────────────────────────
-
-    · FEATURE: 4 nút cuộn tab kiểu Excel (đầu/trái/phải/cuối) icon SVG, disable
-      theo vị trí; nút thêm sheet icon SVG; bỏ nút ✕ trên tab (xoá qua chuột phải).
-    · FEATURE: **Màu tab** (chuột phải → palette 10 màu + Không màu), lưu
-      `sheet.tabColor`, thanh màu dưới tab, giữ qua `normalizeWorkbook`.
-    · +test `sheet.tabs` (6). check-all PASS · eslint 0 (warning=0) ·
-      check-types OK (0) · 1014/1014 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.65.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.66.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

@@ -131,7 +131,7 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - Git đã khởi tạo + CI workflow (`ci.yml`) nhưng **chưa đẩy lên remote** →
   CI chưa chạy thật; tag phát hành ở local.
 
-## 9. Độ phủ test (v3.68.0)
+## 9. Độ phủ test (v3.69.0)
 - Tổng: line ~74.3% · branches ~61.5% · functions ~61%. Đã phủ tốt: control/exception/
   Sheet, formula, xlsx, transforms, depgraph, notify, render + **tương tác** panel,
   schema validation, scheduler, bridge, storage, WebRouter/ChromeNet/CDPWeb/CDP,
@@ -148,7 +148,9 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 > Mục tiêu: giao diện & phân loại lệnh **100% Excel 2021**. Icon: luôn dùng
 > **SVG đơn sắc `currentColor`**; giữ theme Sáng/Tối (dark là *extension*).
 - **P0 — Nền tảng**: token Excel (Calibri/Aptos 11pt, row 20px, col 64px, header
-  26px, gridline) + doc fidelity. `[ ]`
+  26px, gridline) + doc fidelity. `[x]` 3.69 — Calibri 11pt (14.67px), hàng 20,
+  cột 64, header 36/22, UI Segoe UI 12, formula bar Calibri, autofit cập nhật.
+  Còn (chuyển P4): text dài tràn sang ô trống như Excel.
 - **P1 — Chrome/Ribbon shell**: QAT chuẩn, **File/Backstage**, Draw/Developer (ẩn),
   contextual tabs, group launcher, thu gọn ribbon, KeyTips, ô Search. `[~]`
   ✅ 3.61: QAT sạch, File/Backstage (10 mục), thu gọn ribbon + Ctrl+F1.

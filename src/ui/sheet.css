@@ -194,7 +194,7 @@ EXCEL 365 RIBBON — Groups
   margin-bottom: 2px;
 }
 .rg-label {
-  font-size: 9.5px;
+  font-size: 10px;
   color: var(--text-4);
   text-align: center;
   margin-top: 1px;
@@ -238,7 +238,7 @@ EXCEL 365 RIBBON — Groups
   padding: 2px 4px;
 }
 .rg-btn-label {
-  font-size: 9px;
+  font-size: 10px;
   line-height: 1;
   color: var(--text-3);
   margin-top: 1px;
@@ -315,8 +315,8 @@ PenAutoWeb Sheet IDE (Google Sheets style)
 --accent-green:  #107c41;
 --accent-red:    #c42b1c;
 --accent-amber:  #bf8f00;
---row-hdr-w: 52px;
---col-hdr-h: 26px;
+--row-hdr-w: 36px;
+--col-hdr-h: 22px;
 --tab-nav-w: 24px;
 --frozen-border: 2px solid #217346;
 --frozen-bg: #f3f8f4;
@@ -331,7 +331,7 @@ PenAutoWeb Sheet IDE (Google Sheets style)
 * { box-sizing: border-box; }
 html, body {
 margin: 0; height: 100%;
-font: 12.5px/1.4 system-ui, "Segoe UI", sans-serif;
+font: 12px/1.4 "Segoe UI", system-ui, sans-serif;
 color: var(--text-1);
 background: var(--bg-app);
 overflow: hidden;
@@ -520,7 +520,7 @@ position: relative;
 .fb-addr {
 width: 108px;
 flex-shrink: 0;
-font: 12px ui-monospace, monospace;
+font: 13px Calibri, "Segoe UI", sans-serif;
 padding: 5px 8px;
 border: 1px solid var(--border-2);
 border-right: none;
@@ -578,7 +578,7 @@ justify-content: center;
 .fb-enter:hover { color: var(--accent-green); }
 .fb-value {
 flex: 1;
-font: 12px ui-monospace, monospace;
+font: 14px Calibri, "Segoe UI", sans-serif;
 padding: 5px 9px;
 border: 1px solid var(--border-2);
 border-radius: 4px;
@@ -933,15 +933,16 @@ CELLS
 ============================================================ */
 .cell {
 position: absolute;
-padding: 3px 7px;
+padding: 1px 5px;
 overflow: hidden;
 text-overflow: ellipsis;
 white-space: nowrap;
-font-size: 12px;
+font-family: Calibri, "Segoe UI", sans-serif;
+font-size: 14.67px;
 color: var(--text-1);
 cursor: cell;
 user-select: none;
-line-height: 20px;
+line-height: 18px;
 border-right: 1px solid var(--border-1);
 border-bottom: 1px solid var(--border-1);
 }

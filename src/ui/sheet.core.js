@@ -55,8 +55,8 @@ async function readClipboardText() {
 // ============================================================
 // CONSTANTS
 // ============================================================
-const DEFAULT_COL_W = 110;
-const DEFAULT_ROW_H = 26;
+const DEFAULT_COL_W = 64;
+const DEFAULT_ROW_H = 20;
 // Trạng thái mặc định của status bar (dùng lại khi thoát End mode).
 const SHEET_READY_TEXT = "Sẵn sàng — paste từ Excel (Ctrl+V) để nhập liệu";
 const MIN_COL_W = 40;

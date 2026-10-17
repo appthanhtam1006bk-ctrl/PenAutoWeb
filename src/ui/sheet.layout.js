@@ -86,11 +86,10 @@ function calcAutofitHeight(s, r) {
         const v = computeCell(s.name, r, c);
         const str = String(v ?? "");
         if (!str) continue;
-        const colW = Math.max(40, getColWidth(s, c) - 14);
-        const lines = Math.max(1, Math.ceil((str.length * 7) / colW));
-        const fmt = getFormat(s, r, c);
-        const perLine = fmt?.wrap ? 18 : 20;
-        maxH = Math.max(maxH, Math.min(MAX_ROW_H, lines * perLine + 6));
+        const colW = Math.max(40, getColWidth(s, c) - 12);
+        const lines = Math.max(1, Math.ceil((str.length * 7.2) / colW));
+        const perLine = 18;
+        maxH = Math.max(maxH, Math.min(MAX_ROW_H, lines * perLine + 2));
     }
     return Math.round(maxH / (state.zoom || 1));
 }
