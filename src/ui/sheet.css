@@ -186,6 +186,7 @@ EXCEL 365 RIBBON — Groups
 }
 .ribbon-groups[hidden] { display: none !important; }
 .ribbon-group {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -194,6 +195,31 @@ EXCEL 365 RIBBON — Groups
   flex-shrink: 0;
 }
 .ribbon-group:last-child { border-right: none; }
+/* ⭐ P2b: group launcher (mũi tên góc dưới-phải, kiểu Excel) */
+.rg-launcher {
+position: absolute;
+right: 2px;
+bottom: 15px;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+width: 15px;
+height: 15px;
+padding: 0;
+border: 1px solid transparent;
+border-radius: 3px;
+background: transparent;
+color: var(--text-4);
+cursor: pointer;
+opacity: .75;
+}
+.rg-launcher:hover {
+opacity: 1;
+color: var(--text-1);
+background: var(--bg-hover);
+border-color: var(--border-1);
+}
+.rg-launcher:focus-visible { outline: 2px solid var(--accent-blue-d); outline-offset: 1px; }
 .rg-row {
   display: flex;
   align-items: center;

@@ -4,8 +4,30 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.76.0) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.77.0) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.78.0] — Excel 2021 P2b: Group launcher + ARIA ribbon
+================================================================================
+
+FEATURE · Group launcher (mũi tên góc nhóm kiểu Excel)
+  · Home: Clipboard → Dán đặc biệt; Font/Alignment/Number/Cells → Format Cells;
+    Styles → Conditional Formatting; Editing → Find & Replace.
+  · Formulas · Function Library → Insert Function.
+  · Launcher SVG `currentColor`, đặt góc dưới-phải (`.rg-launcher`), có
+    `aria-label`, focus-visible outline.
+FEATURE · Accessibility
+  · Ribbon: `role=tablist`, mỗi tab `role=tab`, panel `role=tabpanel`,
+    `aria-selected`, `tabindex` (roving tabindex).
+  · Điều hướng tab bằng **ArrowLeft/Right/Home/End** (focus + click).
+  · Status bar `role=status` + `aria-live=polite`; `aria-selected` đồng bộ
+    trong `sheet.ribbon.js` khi đổi tab.
+OTHER
+  · `tests/sheet.launchers.test.mjs` (7 test).
+  · Ghi chú: Split pane cần refactor render 2 vùng cuộn → chưa làm trong bước này.
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
+(0) · **1065 → 1072 test**. Đã kiểm tra trực quan 7 launcher trên tab Home.
 
 ================================================================================
 [3.77.0] — Excel 2021 P5c: Nhóm sheet + Select All Sheets
@@ -53,25 +75,6 @@ OTHER
   · `tests/sheet.prompt.test.mjs` (5 test), gồm quét toàn bộ module sheet.
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
 (0) · **1051 → 1056 test**. Đã kiểm tra trực quan dialog Đi tới ô.
-
-================================================================================
-[3.75.0] — Excel 2021 P7g: KeyTips cấp 2 cho tab tĩnh
-================================================================================
-
-FEATURE · KeyTips cấp 2 (Home/Insert/Page Layout/Formulas/Review/View/Help)
-  · Sau khi chọn tab bằng KeyTip, các tab tĩnh hiện badge trên nút ribbon theo
-    map `STATIC_KEYTIPS` (id nút → chữ cái, duy nhất trong từng tab).
-  · Home: V/X/C/F (clipboard) · B/I/U/S (font) · D/H/K/E (viền/màu/xóa ĐD) ·
-    L/M/R/W/J (căn/wrap/gộp) · P/O/N/Q (number) · T (CF) · Z (Format Cells) ·
-    A (chèn hàng) · G (xóa hàng).
-  · Các tab khác: Insert (A) · Page Layout (G/F/P) · Formulas (F/P/D/C) ·
-    Review (C/V/E) · View (N/L/B/G/F/H/R/O/S/A/P) · Help (H/K/A).
-  · Gõ chữ → `.click()` nút tương ứng; Escape/click ngoài để đóng.
-  · Tab render từ registry (Data/PenAutoWeb) vẫn dùng `keytip` metadata.
-OTHER
-  · Xuất `STATIC_KEYTIPS` để test; thêm test id tồn tại + keytip duy nhất.
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
-(0) · **1050 → 1051 test**. Đã kiểm tra trực quan badge trên tab Home.
 
 ================================================================================
 END OF CHANGELOG

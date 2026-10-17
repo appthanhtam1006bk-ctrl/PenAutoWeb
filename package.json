@@ -1,6 +1,6 @@
 {
   "name": "penautoweb",
-  "version": "3.77.0",
+  "version": "3.78.0",
   "private": true,
   "description": "PenAutoWeb — Chrome Extension · RPA / Web Automation (Manifest V3, zero-dependency runtime)",
   "type": "module",

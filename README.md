@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.77.0
+Phiên bản: 3.78.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,18 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.78.0] — Excel 2021 P2b: Group launcher + ARIA ribbon
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: **group launcher** (mũi tên góc nhóm) cho 7 nhóm Home + Function
+      Library → Format Cells / Paste Special / CF / Find / Insert Function; SVG,
+      aria-label.
+    · FEATURE: **ARIA ribbon** — role tablist/tab/tabpanel, aria-selected,
+      roving tabindex, Arrow/Home/End; status role=status + aria-live.
+    · +test `sheet.launchers` (7). check-all PASS · eslint 0 (warning=0) ·
+      check-types OK (0) · 1072/1072.
+
+  ────────────────────────────────────────────────────────────────────
   [3.77.0] — Excel 2021 P5c: Nhóm sheet + Select All Sheets
   ────────────────────────────────────────────────────────────────────
 
@@ -1226,17 +1238,7 @@ MỤC LỤC
     · +test `sheet.prompt` (5). check-all PASS · eslint 0 (warning=0) ·
       check-types OK (0) · 1056/1056.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.75.0] — Excel 2021 P7g: KeyTips cấp 2 cho tab tĩnh
-  ────────────────────────────────────────────────────────────────────
-
-    · FEATURE: badge KeyTip cấp 2 cho Home/Insert/Page Layout/Formulas/Review/
-      View/Help qua `STATIC_KEYTIPS` (id nút → chữ cái duy nhất); gõ chữ để
-      `.click()` nút. Tab registry (Data/PenAutoWeb) vẫn dùng metadata.
-    · +test `sheet.keytips` (8). check-all PASS · eslint 0 (warning=0) ·
-      check-types OK (0) · 1051/1051.
-
-  Các phiên bản cũ hơn (≤ v3.74.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.75.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

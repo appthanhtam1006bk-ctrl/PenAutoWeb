@@ -53,8 +53,14 @@ import { openInsertFunctionDialog } from "./sheet.functions.js";
 // ============================================================
 document.querySelectorAll(".ribbon-tab").forEach(tab => {
     tab.addEventListener("click", () => {
-        document.querySelectorAll(".ribbon-tab").forEach(t => t.classList.remove("active"));
+        document.querySelectorAll(".ribbon-tab").forEach(t => {
+            t.classList.remove("active");
+            t.setAttribute("aria-selected", "false");
+            t.setAttribute("tabindex", "-1");
+        });
         tab.classList.add("active");
+        tab.setAttribute("aria-selected", "true");
+        tab.setAttribute("tabindex", "0");
         const target = tab.dataset.ribbonTab;
         document.querySelectorAll("[data-ribbon-panel]").forEach(panel => {
             panel.hidden = panel.dataset.ribbonPanel !== target;
