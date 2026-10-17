@@ -2002,14 +2002,60 @@ tabListEl.addEventListener("contextmenu", (e) => {
     showContextMenu(e.clientX, e.clientY, buildTabContextItems(name));
 });
 
+const TAB_COLORS = [
+    ["#c00000", "Đỏ"],
+    ["#ff8c00", "Cam"],
+    ["#ffc000", "Vàng"],
+    ["#ffff00", "Vàng sáng"],
+    ["#92d050", "Xanh lá nhạt"],
+    ["#00b050", "Xanh lá"],
+    ["#00b0f0", "Xanh ngọc"],
+    ["#0070c0", "Xanh dương"],
+    ["#7030a0", "Tím"],
+    ["#808080", "Xám"]
+];
+const TAB_COLOR_ICON =
+    '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
+    '<rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.2"/>' +
+    '<path d="M2 6h12" stroke="currentColor" stroke-width="1"/>' +
+    '<circle cx="5" cy="9.5" r="1" fill="#c00000"/>' +
+    '<circle cx="8" cy="9.5" r="1" fill="#00b050"/>' +
+    '<circle cx="11" cy="9.5" r="1" fill="#0070c0"/>' +
+    "</svg>";
+
+function setActiveTabColor(color) {
+    const s = getActiveSheet(state.workbook);
+    if (!s || s.isDoc) return;
+    const hex = /^#[0-9a-f]{6}$/i.test(String(color || "")) ? color : "";
+    pushHistory(`Màu tab ${s.name}`);
+    if (hex) s.tabColor = hex;
+    else delete s.tabColor;
+    markDirty();
+    render();
+    notify.toast("ok", hex ? "Đã đổi màu tab" : "Đã bỏ màu tab", s.name,
+        { id: "sheet-tab-color", duration: 2200 });
+}
+
 function buildTabContextItems(name) {
     const s = findSheet(state.workbook, name);
     if (!s) return [];
     const readonly = !!s.isDoc;
     const canDelete = !readonly && getDataSheets(state.workbook).length > 1;
+    /** @type {any[]} */
+    const colorItems = TAB_COLORS.map(([hex, label]) => ({
+        icon: '<span class="ctx-color-dot" style="background:' + hex + '"></span>',
+        label,
+        cmd: "tabColor:" + hex
+    }));
+    colorItems.push({ sep: true }, {
+        icon: '<span class="ctx-color-dot none"></span>',
+        label: "Không màu",
+        cmd: "tabColor:"
+    });
     return [
         { icon: "✏", label: "Đổi tên…", cmd: "rename", disabled: readonly },
         { icon: "📑", label: "Nhân bản sheet", cmd: "duplicate", disabled: readonly },
+        { icon: TAB_COLOR_ICON, label: "Màu tab", submenu: colorItems, disabled: readonly },
         { sep: true },
         { icon: "📐", label: "Đổi kích thước…", cmd: "resize", disabled: readonly },
         { icon: "🔠", label: `Header: ${s.hasHeader ? "Tắt" : "Bật"}`, cmd: "toggleHeader", disabled: readonly },
@@ -2033,6 +2079,7 @@ function buildTabContextItems(name) {
 }
 
 function handleContextCmd(cmd) {
+    if (cmd.startsWith("tabColor:")) { setActiveTabColor(cmd.slice(9)); return; }
     switch (cmd) {
         case "cut": doCut(); return;
         case "copy": doCopy(); return;

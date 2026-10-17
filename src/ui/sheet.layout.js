@@ -209,21 +209,18 @@ function renderSheetTabs() {
     let html = "";
     for (const s of state.workbook.sheets) {
         const isActive = s.name === state.workbook.activeSheet;
-        const canClose = !s.isDoc && getDataSheets(state.workbook).length > 1;
+        const color = /^#[0-9a-f]{6}$/i.test(String(s.tabColor || "")) ? s.tabColor : "";
         html += `<div class="sheet-tab ${isActive ? "active" : ""} ${s.isDoc ? "readonly" : ""}"
-            data-sheet="${esc(s.name)}" title="${esc(s.name)}">
+            data-sheet="${esc(s.name)}" data-tab-color="${color}" title="${esc(s.name)}"${color ? ` style="--tab-color:${color}"` : ""}>
             <span>${esc(s.name)}</span>
-            ${canClose ? `<span class="close" data-close="${esc(s.name)}">✕</span>` : ""}
         </div>`;
     }
     tabListEl.innerHTML = html;
     tabListEl.querySelectorAll(".sheet-tab").forEach(el => {
-        el.addEventListener("click", (e) => {
-            if (e.target.closest(".close")) return;
+        el.addEventListener("click", () => {
             switchSheet(el.dataset.sheet);
         });
-        el.addEventListener("dblclick", (e) => {
-            if (e.target.closest(".close")) return;
+        el.addEventListener("dblclick", () => {
             const name = el.dataset.sheet;
             const sheet = findSheet(state.workbook, name);
             if (sheet && sheet.isDoc) {
@@ -231,23 +228,6 @@ function renderSheetTabs() {
                 return;
             }
             openRenameDialog(name);
-        });
-    });
-    tabListEl.querySelectorAll(".close").forEach(el => {
-        el.addEventListener("click", (e) => {
-            e.stopPropagation();
-            const name = el.dataset.close;
-            if (!confirm(`Xóa sheet "${name}"?`)) return;
-            pushHistory(`Xóa sheet ${name}`);
-            try {
-                removeSheet(state.workbook, name);
-                invalidateFormulaCache();
-                markDirty();
-                render();
-                notify.toast("ok", "Đã xóa sheet", name, { id: "sheet-tab-del", duration: 2000 });
-            } catch (err) {
-                notify.toast("error", "Xóa thất bại", err.message, { id: "sheet-tab-del" });
-            }
         });
     });
     const active = tabListEl.querySelector(".sheet-tab.active");
@@ -258,9 +238,14 @@ function renderSheetTabs() {
 }
 function updateTabNavButtons() {
     const left = $("tabNavLeft"), right = $("tabNavRight");
+    const first = $("tabNavFirst"), last = $("tabNavLast");
     if (!left || !right) return;
-    left.disabled = tabListEl.scrollLeft <= 0;
-    right.disabled = tabListEl.scrollLeft + tabListEl.clientWidth >= tabListEl.scrollWidth - 1;
+    const atStart = tabListEl.scrollLeft <= 0;
+    const atEnd = tabListEl.scrollLeft + tabListEl.clientWidth >= tabListEl.scrollWidth - 1;
+    left.disabled = atStart;
+    right.disabled = atEnd;
+    if (first) first.disabled = atStart;
+    if (last) last.disabled = atEnd;
 }
 tabListEl.addEventListener("scroll", updateTabNavButtons);
 // ⭐ Excel: kéo tab để đổi thứ tự sheet
@@ -315,6 +300,8 @@ function switchSheet(name) {
 }
 $("tabNavLeft").onclick = () => { tabListEl.scrollLeft -= 120; setTimeout(updateTabNavButtons, 100); };
 $("tabNavRight").onclick = () => { tabListEl.scrollLeft += 120; setTimeout(updateTabNavButtons, 100); };
+$("tabNavFirst").onclick = () => { tabListEl.scrollLeft = 0; setTimeout(updateTabNavButtons, 100); };
+$("tabNavLast").onclick = () => { tabListEl.scrollLeft = tabListEl.scrollWidth; setTimeout(updateTabNavButtons, 100); };
 $("btnAddSheet").onclick = () => {
     let n = getDataSheets(state.workbook).length + 1;
     let name = "Sheet" + n;

@@ -294,7 +294,7 @@ PenAutoWeb Sheet IDE (Google Sheets style)
 --accent-amber:  #bf8f00;
 --row-hdr-w: 52px;
 --col-hdr-h: 26px;
---tab-nav-w: 34px;
+--tab-nav-w: 24px;
 --frozen-border: 2px solid #217346;
 --frozen-bg: #f3f8f4;
 --fill-handle-size: 8px;
@@ -1305,8 +1305,6 @@ justify-content: center;
 .tab-nav:disabled { opacity: .3; cursor: not-allowed; }
 .tab-nav.add {
 color: var(--accent-blue);
-font-size: 16px;
-font-weight: 700;
 margin-right: 6px;
 }
 .tab-nav.add:hover { background: var(--accent-blue-d); color: #fff; }
@@ -1322,6 +1320,7 @@ align-items: stretch;
 .tab-list::-webkit-scrollbar { height: 3px; }
 .tab-list::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 2px; }
 .sheet-tab {
+position: relative;
 display: inline-flex;
 align-items: center;
 gap: 6px;
@@ -1346,15 +1345,28 @@ font-weight: 600;
 border-color: var(--border-2);
 }
 .sheet-tab.readonly { font-style: italic; color: var(--text-4); }
-.sheet-tab.readonly .close { display: none; }
-.sheet-tab .close {
-opacity: .4;
-padding: 0 2px;
-font-size: 14px;
-line-height: 1;
-border-radius: 3px;
+/* ⭐ Excel 2021: thanh màu tab (Tab Color) */
+.sheet-tab[data-tab-color]:not([data-tab-color=""])::after {
+content: "";
+position: absolute;
+left: 5px;
+right: 5px;
+bottom: 0;
+height: 3px;
+border-radius: 2px 2px 0 0;
+background: var(--tab-color);
 }
-.sheet-tab .close:hover { opacity: 1; background: #fde7e9; color: #fff; }
+.ctx-color-dot {
+display: inline-block;
+width: 12px;
+height: 12px;
+border-radius: 2px;
+border: 1px solid rgba(0,0,0,.22);
+}
+.ctx-color-dot.none {
+background: linear-gradient(135deg, transparent 45%, var(--accent-red) 45%, var(--accent-red) 55%, transparent 55%);
+background-color: var(--bg-input);
+}
 
 /* ============================================================
 STATUS BAR
@@ -2900,7 +2912,6 @@ font-weight: 600;
 
 /* Danger hover: chữ đỏ trên nền hồng nhạt */
 .tb-icon.danger:hover:not(:disabled) { background: #fde7e9; color: #c42b1c; }
-.sheet-tab .close:hover { background: #fde7e9; color: #c42b1c; }
 .tb-btn.danger, .tb-btn.danger:hover, .dialog .danger:hover { color: #c42b1c; }
 .tb-btn.danger:hover, .dialog .danger:hover { background: #fde7e9; }
 
@@ -3017,7 +3028,6 @@ font-weight: 600;
 :root[data-theme="dark"] .fa-item:hover .fa-desc,
 :root[data-theme="dark"] .fa-item.active .fa-desc { color: rgba(255,255,255,.7); }
 :root[data-theme="dark"] .tb-icon.danger:hover:not(:disabled) { background: #7f1d1d; color: #fff; }
-:root[data-theme="dark"] .sheet-tab .close:hover { background: #7f1d1d; color: #fff; }
 :root[data-theme="dark"] .cell.validation-error:hover::before { background: #7f1d1d; color: #fecaca; }
 :root[data-theme="dark"] .pal-swatch:hover { border-color: #fff; }
 :root[data-theme="dark"] .tb-icon.active,

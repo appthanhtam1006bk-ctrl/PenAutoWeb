@@ -4,8 +4,30 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.64.0) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.65.0) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.66.0] — Excel 2021 P5: Sheet tabs — 4 nút cuộn SVG · Tab Color · bỏ close
+================================================================================
+
+FEATURE · Thanh tab
+  · **4 nút cuộn** kiểu Excel (về đầu · trái · phải · đến cuối), icon **SVG**;
+    disable đúng theo vị trí cuộn (first/left ở đầu, right/last ở cuối).
+  · Nút **thêm sheet** chuyển sang icon **SVG** (trang + dấu cộng).
+  · Bỏ nút **✕ close** trên từng tab (Excel không có); xoá sheet vẫn qua
+    chuột phải → “Xóa sheet”.
+FEATURE · Tab Color
+  · Chuột phải tab → **Màu tab** → palette 10 màu Excel + “Không màu”
+    (swatch tròn/vuông, icon palette SVG).
+  · Màu lưu ở `sheet.tabColor`, render thành thanh màu dưới tab
+    (`data-tab-color` + `--tab-color`); giữ qua `normalizeWorkbook`.
+  · `setActiveTabColor()` push history + markDirty + render.
+OTHER
+  · `tests/sheet.tabs.test.mjs` (6 test: cấu trúc, bỏ close, màu tab,
+    context menu, nav state, persistence).
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
+(0) · **1008 → 1014 test**. Đã kiểm tra trực quan tab bar + 3 tab màu.
 
 ================================================================================
 [3.65.0] — Excel 2021 P4: View modes — Normal · Page Layout · Page Break
@@ -55,35 +77,6 @@ OTHER
   · `tests/sheet.statusbar.test.mjs` (9 test).
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
 (0) · **992 → 1001 test**. Đã kiểm tra trực quan (view + zoom + menu).
-
-================================================================================
-[3.63.0] — Excel 2021 P3: Formula bar — Name Box · ✕/✓ · Insert Function dialog
-================================================================================
-
-FEATURE · Name Box
-  · `#fbAddr` nhập được: địa chỉ (`C4`), vùng (`B2:C3`), tên đã đặt
-    (không phân biệt hoa/thường), tên sheet, dạng `Sheet2!A1` / `'Tên sheet'!A1`.
-  · Nút chevron + dropdown: **Tên đã đặt** (kèm sheet!vùng) và **Trang tính**
-    (kèm kích thước); Enter/ArrowDown/Escape; click ra ngoài để đóng.
-  · Địa chỉ sai → toast cảnh báo, khôi phục địa chỉ hiện tại.
-  · `renderFormulaBar` không ghi đè khi người dùng đang gõ (focus guard).
-FEATURE · Nút ✕ / ✓
-  · Hiện khi focus thanh công thức; ✓ dùng chung `commitFormulaBar()`
-    (lưu + xuống dòng, history/cache/dirty đúng như Enter), ✕ `cancelFormulaBar()`.
-  · `mousedown` preventDefault để click không làm mất focus trước khi xử lý.
-FEATURE · Insert Function dialog (thay nhập chuỗi)
-  · `src/ui/sheet.functions.js`: dialog tìm kiếm + 9 nhóm (Math & Trig,
-    Statistical, Logical, Lookup & Reference, Text, Date & Time, Information,
-    Financial, Tất cả) + mô tả + cú pháp; lọc theo hàm engine thực có.
-  · Chèn `=HÀM(đối số)` vào ô đang sửa hoặc thanh công thức; nếu vùng chọn
-    nhiều ô → tự điền `A1:B2`; con trỏ đặt trong ngoặc; double-click để chèn.
-  · `fx` (formula bar) + `btnFxInsert` + Shift+F3 dùng chung dialog; gỡ `prompt`
-    khỏi `sheet.interaction.js`.
-OTHER
-  · `tests/sheet.formulabar.test.mjs` (13 test: cấu trúc + runtime Name Box).
-  · Phím tắt bảng tính bị chặn khi dialog mở.
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
-(0) · **979 → 992 test**. Đã kiểm tra trực quan formula bar + dialog.
 
 ================================================================================
 END OF CHANGELOG

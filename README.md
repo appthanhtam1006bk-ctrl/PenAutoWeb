@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.65.0
+Phiên bản: 3.66.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,17 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.66.0] — Excel 2021 P5: Sheet tabs — 4 nút cuộn SVG · Tab Color · bỏ close
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: 4 nút cuộn tab kiểu Excel (đầu/trái/phải/cuối) icon SVG, disable
+      theo vị trí; nút thêm sheet icon SVG; bỏ nút ✕ trên tab (xoá qua chuột phải).
+    · FEATURE: **Màu tab** (chuột phải → palette 10 màu + Không màu), lưu
+      `sheet.tabColor`, thanh màu dưới tab, giữ qua `normalizeWorkbook`.
+    · +test `sheet.tabs` (6). check-all PASS · eslint 0 (warning=0) ·
+      check-types OK (0) · 1014/1014 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.65.0] — Excel 2021 P4: View modes — Normal · Page Layout · Page Break
   ────────────────────────────────────────────────────────────────────
 
@@ -1228,22 +1239,7 @@ MỤC LỤC
     · +test `sheet.statusbar` (9). check-all PASS · eslint 0 (warning=0) ·
       check-types OK (0) · 1001/1001 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.63.0] — Excel 2021 P3: Formula bar — Name Box · ✕/✓ · Insert Function
-  ────────────────────────────────────────────────────────────────────
-
-    · FEATURE: **Name Box** nhập được địa chỉ/vùng/tên đã đặt/tên sheet +
-      dropdown (Tên đã đặt · Trang tính); Enter/ArrowDown/Escape; địa chỉ sai →
-      cảnh báo, khôi phục. `renderFormulaBar` không ghi đè khi đang gõ.
-    · FEATURE: nút **✕/✓** khi focus thanh công thức (dùng chung
-      `cancelFormulaBar`/`commitFormulaBar`); `mousedown` preventDefault.
-    · FEATURE: **Insert Function dialog** thật (`sheet.functions.js`) — tìm kiếm,
-      9 nhóm, mô tả + cú pháp, chèn `=HÀM(...)` (tự điền vùng chọn), double-click.
-      `fx` + `btnFxInsert` + Shift+F3 dùng chung; bỏ `prompt` khỏi interaction.
-    · +test `sheet.formulabar` (13). check-all PASS · eslint 0 (warning=0) ·
-      check-types OK (0) · 992/992 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.62.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.63.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)
