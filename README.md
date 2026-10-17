@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.76.0
+Phiên bản: 3.77.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,17 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.77.0] — Excel 2021 P5c: Nhóm sheet + Select All Sheets
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: Ctrl/Shift-click nhóm sheet (`sheet.groups.js`), tab `grouped`,
+      status **“[Nhóm n]”**; menu tab **Chọn tất cả/Bỏ nhóm**; nhóm luôn chứa
+      sheet đang mở.
+    · FEATURE: **định dạng + Format Cells áp dụng cả nhóm** (cùng vùng chọn,
+      1 undo). +test `sheet.groups` (9). check-all PASS · eslint 0 ·
+      check-types OK (0) · 1065/1065.
+
+  ────────────────────────────────────────────────────────────────────
   [3.76.0] — Excel 2021 P7h: Dialog thay window.prompt (hết prompt)
   ────────────────────────────────────────────────────────────────────
 
@@ -1225,18 +1236,7 @@ MỤC LỤC
     · +test `sheet.keytips` (8). check-all PASS · eslint 0 (warning=0) ·
       check-types OK (0) · 1051/1051.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.74.0] — Excel 2021 P7f: Menu tiêu đề cột/hàng → registry + SVG
-  ────────────────────────────────────────────────────────────────────
-
-    · FEATURE: menu chuột phải **tiêu đề cột/hàng** chuyển sang
-      `sheet.menus.js` (`registerMenu("colHeader"/"rowHeader", {index})`);
-      interaction chỉ còn `buildMenu(...)`.
-    · FEATURE: emoji ↑↓🔽∅⬅➡🗑👁📐🧹⬆⬇ → **SVG currentColor** dùng chung
-      CTX_ICONS; giữ nhãn/thứ tự/cmd. +test `sheet.menus` (5).
-    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 1050/1050.
-
-  Các phiên bản cũ hơn (≤ v3.73.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.74.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

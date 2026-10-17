@@ -16,6 +16,7 @@ import { makeAddr, parseAddr, numToCol } from "../core/table/addr.js";
 import { isFormula } from "../core/table/formula.js";
 import { notify } from "../shared/notify.js";
 import { askChoice, showPrompt } from "./sheet.prompt.js";
+import { getGroupSheets } from "./sheet.groups.js";
 import {
   $,
   computeCell,
@@ -657,11 +658,15 @@ function applyFormatCellsDialog() {
         bg: _fcBgCleared ? false : ((E.bg.value && E.bg.value !== "#ffffff") ? E.bg.value : false)
     };
     document.querySelectorAll(".fc-toggle").forEach(b => { patch[b.dataset.fcAttr] = b.classList.contains("active"); });
-    pushHistory("Định dạng ô");
-    forEachSelectedCell((r, c) => setFormat(s, r, c, { ...patch }));
+    const sheets = getGroupSheets();
+    pushHistory(sheets.length > 1 ? `Định dạng ${sheets.length} sheet` : "Định dạng ô");
+    for (const sh of sheets) {
+        forEachSelectedCell((r, c) => setFormat(sh, r, c, { ...patch }));
+    }
     markDirty();
     render();
-    notify.toast("ok", "Đã định dạng ô", null, { id: "sheet-fc-done", duration: 1800 });
+    notify.toast("ok", "Đã định dạng ô", sheets.length > 1 ? `${sheets.length} sheet` : null,
+        { id: "sheet-fc-done", duration: 1800 });
 }
 
 

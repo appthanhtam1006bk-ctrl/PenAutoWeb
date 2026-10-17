@@ -21,6 +21,7 @@ import {
   getSelectionRange,
   render
 } from "./sheet.render.js";
+import { groupSize } from "./sheet.groups.js";
 
 const AUTOCALC_KEY = "paw:sheet.autocalc";
 const ZOOM_KEY = "paw:sheet.zoom";
@@ -51,7 +52,9 @@ function updateStatusMeta() {
     const s = getActiveSheet(state.workbook);
     if (!s) return;
     $("sbSize").textContent = `${s.rows}×${s.cols}`;
-    $("sbSheets").textContent = `${getVisibleSheets(state.workbook).length} sheet`;
+    const groupN = groupSize();
+    $("sbSheets").textContent = `${getVisibleSheets(state.workbook).length} sheet` +
+        (groupN > 1 ? ` [Nhóm ${groupN}]` : "");
     $("sbCount").textContent = `${Object.keys(s.cells || {}).length} ô`;
     $("sbRange").textContent = selectionLabel();
     // ⭐ Excel: chế độ Nhập khi đang sửa ô (Sẵn sàng khi kết thúc).

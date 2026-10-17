@@ -4,8 +4,30 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.75.0) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.76.0) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.77.0] — Excel 2021 P5c: Nhóm sheet + Select All Sheets
+================================================================================
+
+FEATURE · Nhóm sheet
+  · `state.sheetGroup` + module `src/ui/sheet.groups.js`: `toggleGroup` (Ctrl+click),
+    `extendGroupTo` (Shift+click), `selectAllSheets`, `clearGroup`, `getGroupSheets`.
+  · Tab thuộc nhóm có class `grouped` (nền xám + gạch chân xanh); status bar hiện
+    **“[Nhóm n]”**.
+  · Click thường: chuyển sheet + bỏ nhóm; nhóm luôn chứa sheet đang mở; sheet ẩn
+    hoặc đã xoá tự bị loại khỏi nhóm.
+FEATURE · Thao tác theo nhóm
+  · **Định dạng** (font/màu/căn/number/border qua `applyFormat`) áp dụng cho mọi
+    sheet trong nhóm tại cùng vùng chọn; 1 entry undo.
+  · **Format Cells** (Ctrl+1) cũng áp dụng cho cả nhóm.
+  · Context menu tab: **Chọn tất cả sheet** · **Bỏ nhóm sheet** (disable khi
+    nhóm ≤ 1).
+OTHER
+  · `tests/sheet.groups.test.mjs` (9 test: cấu trúc + runtime toggle/extend/all).
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
+(0) · **1056 → 1065 test**. Đã kiểm tra trực quan 3 tab nhóm + status.
 
 ================================================================================
 [3.76.0] — Excel 2021 P7h: Dialog thay window.prompt (hết prompt)
@@ -50,26 +72,6 @@ OTHER
   · Xuất `STATIC_KEYTIPS` để test; thêm test id tồn tại + keytip duy nhất.
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
 (0) · **1050 → 1051 test**. Đã kiểm tra trực quan badge trên tab Home.
-
-================================================================================
-[3.74.0] — Excel 2021 P7f: Menu tiêu đề cột/hàng → registry + SVG
-================================================================================
-
-FEATURE · Header context menus
-  · Menu chuột phải **tiêu đề cột** và **tiêu đề hàng** chuyển sang
-    `src/ui/sheet.menus.js`, đăng ký `registerMenu("colHeader"/"rowHeader", …)`
-    với ctx `{ index }`.
-  · `sheet.interaction.js` chỉ còn `buildMenu("colHeader", { index: c })` /
-    `buildMenu("rowHeader", { index: r })`; gỡ 4 hàm + export cũ.
-  · Toàn bộ icon emoji (↑ ↓ 🔽 ∅ ⬅ ➡ 🗑 👁 📐 🧹 ⬆ ⬇) đổi sang **SVG
-    `currentColor`** dùng chung `CTX_ICONS` (sort/filter/clear/insert/delete/
-    hide/resize). Giữ nguyên nhãn, thứ tự, `cmd` và phím tắt.
-  · `headerColSpan`/`headerRowSpan` chuyển theo module menus.
-OTHER
-  · Cập nhật `tests/sheet.menus.test.mjs` (5 test: cell + header registry,
-    icon SVG, wiring, taxonomy).
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
-(0) · **1049 → 1050 test**. Đã kiểm tra trực quan menu tiêu đề cột.
 
 ================================================================================
 END OF CHANGELOG

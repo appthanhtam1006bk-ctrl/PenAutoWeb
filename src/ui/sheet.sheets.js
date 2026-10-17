@@ -17,6 +17,7 @@ import {
   setSheetHidden
 } from "../core/table/workbook.js";
 import { registerMenu } from "./sheet.commands.js";
+import { groupSize } from "./sheet.groups.js";
 import { markDirty, pushHistory } from "./sheet.history.js";
 import { render } from "./sheet.render.js";
 import { notify } from "../shared/notify.js";
@@ -225,6 +226,9 @@ registerMenu("sheetTab", ({ name }) => {
         { icon: MI.hide, label: "Ẩn", cmd: "hideSheet", disabled: readonly || visibleData.length <= 1 },
         { icon: MI.show, label: "Hiện…", cmd: "unhideSheet", disabled: hiddenCount === 0 },
         { icon: MI.palette, label: "Màu tab", submenu: colorItems, disabled: readonly },
+        { sep: true },
+        { icon: MI.sheet, label: "Chọn tất cả sheet", cmd: "groupAll" },
+        { icon: MI.sheet, label: "Bỏ nhóm sheet", cmd: "ungroup", disabled: groupSize() <= 1 },
         { sep: true },
         { icon: MI.resize, label: "Đổi kích thước…", cmd: "resize", disabled: readonly },
         { icon: MI.header, label: "Header: " + (s.hasHeader ? "Tắt" : "Bật"), cmd: "toggleHeader", disabled: readonly },

@@ -114,6 +114,7 @@
       sheet.keytips.js     ❄ Stable   Sheet IDE — KeyTips 2 cấp (Alt)
       sheet.menus.js       ❄ Stable   Sheet IDE — context menus (ô/cột/hàng) registry
       sheet.sheets.js      ❄ Stable   Sheet IDE — ẩn/hiện · move/copy · menu tab
+      sheet.groups.js      ❄ Stable   Sheet IDE — nhóm sheet (Ctrl/Shift · Select All)
       sheet.statusbar.js   ❄ Stable   Sheet IDE — status bar (mode · AutoCalc · zoom)
       sheet.undobtn.js     ❄ Stable   Sheet IDE — undo/redo buttons
       sheet.hooks.js       🎯 Contract Sheet IDE — Hooks registry

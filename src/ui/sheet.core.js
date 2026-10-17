@@ -140,6 +140,7 @@ const state = {
     borderLine: { style: "thin", color: "#000000" },
     zoom: 1,
     viewMode: "normal",
+    sheetGroup: [],
     formulaCache: new Map(),
     formulaStack: new Set(),
     filling: null,

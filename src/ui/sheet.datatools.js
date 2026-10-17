@@ -11,6 +11,7 @@ import {
 import { makeAddr, numToCol } from "../core/table/addr.js";
 import { notify } from "../shared/notify.js";
 import { askChoice } from "./sheet.prompt.js";
+import { getGroupSheets } from "./sheet.groups.js";
 import {
   $,
   clamp,
@@ -197,8 +198,12 @@ function manageNamedRanges() {
 function applyFormat(patch) {
     const s = getActiveSheet(state.workbook);
     if (!s || s.isDoc) return;
-    pushHistory("Định dạng ô");
-    forEachSelectedCell((r, c) => setFormat(s, r, c, patch));
+    const sheets = getGroupSheets();
+    if (!sheets.length) return;
+    pushHistory(sheets.length > 1 ? `Định dạng ${sheets.length} sheet` : "Định dạng ô");
+    for (const sh of sheets) {
+        forEachSelectedCell((r, c) => setFormat(sh, r, c, patch));
+    }
     markDirty();
     render();
 }

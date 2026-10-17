@@ -22,6 +22,7 @@ import {
   openMoveCopyDialog,
   openUnhideDialog
 } from "./sheet.sheets.js";
+import { clearGroup, selectAllSheets } from "./sheet.groups.js";
 import "./sheet.menus.js"; // side-effect (đăng ký menu chuột phải ô)
 import {
   askChoice,
@@ -1899,6 +1900,8 @@ function handleContextCmd(cmd) {
         case "moveCopy": openMoveCopyDialog(state.workbook.activeSheet); return;
         case "hideSheet": hideSheet(state.workbook.activeSheet); return;
         case "unhideSheet": openUnhideDialog(); return;
+        case "groupAll": selectAllSheets(); render(); return;
+        case "ungroup": clearGroup(); render(); return;
         case "clearSheet": doClearSheet(); return;
         case "delSheet": doDeleteActiveSheet(); return;
         case "exportSheet": doExportSheetTSV(); return;

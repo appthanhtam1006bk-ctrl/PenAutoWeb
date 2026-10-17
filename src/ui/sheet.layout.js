@@ -46,6 +46,12 @@ import {
 import {
   commitEdit
 } from "./sheet.edit.js";
+import {
+  clearGroup,
+  extendGroupTo,
+  isGrouped,
+  toggleGroup
+} from "./sheet.groups.js";
 
 // ============================================================
 // RESIZE (col/row)
@@ -209,15 +215,32 @@ function renderSheetTabs() {
     for (const s of state.workbook.sheets.filter(x => !x.hidden)) {
         const isActive = s.name === state.workbook.activeSheet;
         const color = /^#[0-9a-f]{6}$/i.test(String(s.tabColor || "")) ? s.tabColor : "";
-        html += `<div class="sheet-tab ${isActive ? "active" : ""} ${s.isDoc ? "readonly" : ""}"
+        const grouped = isGrouped(s.name);
+        html += `<div class="sheet-tab ${isActive ? "active" : ""} ${grouped ? "grouped" : ""} ${s.isDoc ? "readonly" : ""}"
             data-sheet="${esc(s.name)}" data-tab-color="${color}" title="${esc(s.name)}"${color ? ` style="--tab-color:${color}"` : ""}>
             <span>${esc(s.name)}</span>
         </div>`;
     }
     tabListEl.innerHTML = html;
     tabListEl.querySelectorAll(".sheet-tab").forEach(el => {
-        el.addEventListener("click", () => {
-            switchSheet(el.dataset.sheet);
+        el.addEventListener("click", (e) => {
+            const name = el.dataset.sheet;
+            if (e.ctrlKey || e.metaKey) {
+                toggleGroup(name);
+                switchSheet(name);
+                renderSheetTabs();
+                return;
+            }
+            if (e.shiftKey) {
+                extendGroupTo(name);
+                switchSheet(name);
+                renderSheetTabs();
+                return;
+            }
+            switchSheet(name);
+            clearGroup();
+            render();
+            return;
         });
         el.addEventListener("dblclick", () => {
             const name = el.dataset.sheet;

@@ -131,7 +131,7 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - Git đã khởi tạo + CI workflow (`ci.yml`) nhưng **chưa đẩy lên remote** →
   CI chưa chạy thật; tag phát hành ở local.
 
-## 9. Độ phủ test (v3.76.0)
+## 9. Độ phủ test (v3.77.0)
 - Tổng: line ~74.3% · branches ~61.5% · functions ~61%. Đã phủ tốt: control/exception/
   Sheet, formula, xlsx, transforms, depgraph, notify, render + **tương tác** panel,
   schema validation, scheduler, bridge, storage, WebRouter/ChromeNet/CDPWeb/CDP,
@@ -167,10 +167,10 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
   Page Layout/Page Break, split, view modes. `[~]` 3.65: view modes (Normal/
   Page Layout/Page Break + overlay). 3.70: overflow text + căn số. Đã có từ
   trước: corner select-all, resize/autofit, gridline/freeze. Còn: split.
-- **P5 — Sheet tabs**: scroll arrows/list, tab color, rename, group, context menu. `[~]`
+- **P5 — Sheet tabs**: scroll arrows/list, tab color, rename, group, context menu. `[x]`
   3.66: 4 nút cuộn SVG, Tab Color, bỏ nút close, kéo đổi thứ tự + dblclick đổi
-  tên (đã có). 3.71: ẩn/hiện sheet, di chuyển/sao chép (dialog).
-  Còn: nhóm sheet (Ctrl/Shift), Select All Sheets, list sheet.
+  tên. 3.71: ẩn/hiện sheet, di chuyển/sao chép (dialog). 3.77: nhóm sheet
+  (Ctrl/Shift), Select All, định dạng theo nhóm.
 - **P6 — Status bar**: mode trái; view buttons + zoom + AutoCalculate phải. `[x]`
   3.64: chế độ Nhập, AutoCalculate, zoom SVG; 3.65: view modes hoạt động.
 - **P7 — Dialogs/menus + Command Registry**: 1 registry `{id,label,icon,excelTab,

@@ -1386,6 +1386,9 @@ font-weight: 600;
 border-color: var(--border-2);
 }
 .sheet-tab.readonly { font-style: italic; color: var(--text-4); }
+/* ⭐ P5c: tab thuộc nhóm (Ctrl/Shift-click) */
+.sheet-tab.grouped { background: var(--bg-hover); font-weight: 600; }
+.sheet-tab.grouped:not(.active) { box-shadow: inset 0 -2px 0 var(--accent-blue); }
 /* ⭐ Excel 2021: thanh màu tab (Tab Color) */
 .sheet-tab[data-tab-color]:not([data-tab-color=""])::after {
 content: "";
