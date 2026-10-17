@@ -54,7 +54,6 @@ const SCENARIOS = [
     { name: 'backstage', setup: "document.getElementById('btnFileTab').click()", wait: 350 },
     { name: 'help', setup: "document.dispatchEvent(new KeyboardEvent('keydown',{key:'F1',bubbles:true,cancelable:true}))", wait: 350 },
     { name: 'data', setup: "document.querySelector('[data-ribbon-tab=\"data\"]').click()", wait: 300 },
-    { name: 'penautoweb', setup: "document.querySelector('[data-ribbon-tab=\"penautoweb\"]').click()", wait: 300 },
     { name: 'styles', setup: "document.querySelector('[data-ribbon-tab=\"home\"]').click(); document.getElementById('btnCellStyles').click()", wait: 350 },
     { name: 'pagelayout', setup: "document.querySelector('[data-ribbon-tab=\"pagelayout\"]').click(); document.getElementById('btnPLMargins').click()", wait: 350 },
     { name: 'review', setup: "document.querySelector('[data-ribbon-tab=\"review\"]').click(); document.getElementById('btnProtectSheet').click()", wait: 400 },

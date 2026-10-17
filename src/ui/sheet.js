@@ -106,11 +106,10 @@ Object.assign(H, {
 });
 
 // ============================================================
-// COMMAND REGISTRY — render Data + PenAutoWeb từ dữ liệu
+// COMMAND REGISTRY — render Data từ dữ liệu
 // ============================================================
 setCommandContext({ $, doFlashFill, openHelp, openBackstage });
 renderTab($("dataRibbon"), "data");
-renderTab($("pwRibbon"), "penautoweb");
 
 
 

@@ -1,6 +1,5 @@
 // ============================================================
-// Sheet IDE — Excel 2021 (v3.23): theme Sáng/Tối · ribbon 8 tab ·
-// Format Cells dialog (Ctrl+1). Guard text trên src/ui.
+// Sheet IDE — Excel 2021 (v3.23): theme Sáng/Tối · ribbon 8 tab ·// Format Cells dialog (Ctrl+1). Guard text trên src/ui.
 // ============================================================
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,11 +14,11 @@ const css = readFileSync(join(ui, 'sheet.css'), 'utf8');
 const ribbon = readFileSync(join(ui, 'sheet.ribbon.js'), 'utf8');
 const cells = readFileSync(join(ui, 'sheet.cells.js'), 'utf8');
 
-describe('Sheet IDE — Excel 2021 ribbon (9 tab)', () => {
-  it('có đủ 9 tab', () => {
+describe('Sheet IDE — Excel 2021 ribbon (8 tab)', () => {
+  it('có đủ 8 tab', () => {
     const n = (html.match(/class="ribbon-tab(?: active)?"/g) || []).length;
-    assert.equal(n, 9, `phải có 9 ribbon-tab, hiện ${n}`);
-    for (const tab of ['home', 'insert', 'pagelayout', 'formulas', 'data', 'review', 'view', 'help', 'penautoweb']) {
+    assert.equal(n, 8, `phải có 8 ribbon-tab, hiện ${n}`);
+    for (const tab of ['home', 'insert', 'pagelayout', 'formulas', 'data', 'review', 'view', 'help']) {
       assert.match(html, new RegExp(`data-ribbon-tab="${tab}"`), `thiếu tab ${tab}`);
       assert.match(html, new RegExp(`data-ribbon-panel="${tab}"`), `thiếu panel ${tab}`);
     }

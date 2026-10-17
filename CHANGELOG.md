@@ -4,8 +4,25 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.96.0) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.96.1) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.97.0] — Bỏ tab PenAutoWeb khỏi ribbon
+================================================================================
+
+CHANGE · Ribbon
+  · Xóa tab **PenAutoWeb** và panel `#pwRibbon`; bỏ 6 lệnh registry
+    `pw.save`, `pw.reload`, `pw.revert`, `pw.info`, `pw.help`, `pw.shortcuts`
+    cùng `renderTab($("pwRibbon"), …)`.
+  · Bỏ KeyTip `B` của tab và nhánh hint “PenAutoWeb” trong Tell-me.
+  · Bỏ mục **File ▸ PenAutoWeb** (trang thông tin scenario) cùng action
+    `reload` của Backstage; các nút **QAT** Lưu/Khôi phục/Tải lại vẫn giữ.
+TEST
+  · Cập nhật test: ribbon còn **8 tab**, 9 KeyTip, Data là tab registry duy
+    nhất; xóa scenario screenshot `penautoweb` (còn 16 baseline).
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
+(0) · **1159/1159 test** · shots 16/16 OK (0.00%).
 
 ================================================================================
 [3.96.2] — Fix: Auto-fit cột/hàng không theo phông/cỡ chữ mới
@@ -42,26 +59,6 @@ BUGFIX · Font group
     baseline screenshot `font`.
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
 (0) · **1158/1158 test** · shots 17/17 OK (0.00%).
-
-================================================================================
-[3.96.0] — Excel 2021 Home: Phông chữ · Cỡ chữ · Tăng/Giảm cỡ
-================================================================================
-
-FEATURE · Font group (Home)
-  · Hai select đã hoạt động: **Phông chữ** (Calibri, Arial, Times New Roman,
-    Segoe UI, Tahoma, Verdana, Georgia, Cambria, Courier New, Comic Sans MS)
-    và **Cỡ chữ** (8…72) — áp dụng cho vùng chọn/nhóm sheet qua `applyFormat`.
-  · Nút **Tăng cỡ** / **Giảm cỡ** đi theo dãy chuẩn Excel (11 → 12 → 14…;
-    11 → 10 → 9…), kẹp 6–96; phím **Ctrl+Shift+>** / **Ctrl+Shift+<**.
-  · Format model thêm `font` + `size`; `formatStyle` xuất `font-family`
-    (lọc ký tự nguy hiểm), `font-size` (pt) và `line-height` tương ứng.
-  · Tự nới **chiều cao hàng** theo cỡ chữ (AutoFit kiểu Excel); đồng bộ
-    select trên ribbon theo ô đang chọn; tôn trọng protect/readonly + undo.
-TEST
-  · `tests/sheet.font.test.mjs` (5, gồm runtime `formatStyle`) + scenario
-    screenshot `font` (17 ảnh baseline).
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
-(0) · **1153 → 1158 test** · shots 17/17 OK (0.00%).
 
 ================================================================================
 END OF CHANGELOG

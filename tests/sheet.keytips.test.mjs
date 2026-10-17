@@ -22,9 +22,9 @@ describe('P7c · KeyTips — cấu trúc', () => {
   it('mọi tab có KeyTip duy nhất', () => {
     const mapBlock = src.slice(src.indexOf('const KEYTIPS'), src.indexOf('};', src.indexOf('const KEYTIPS')));
     const letters = [...mapBlock.matchAll(/(\w+): "(\w)"/g)].map((m) => m[2]);
-    assert.equal(letters.length, 10);
-    assert.equal(new Set(letters).size, 10, 'KeyTip bị trùng');
-    for (const tab of ['home', 'insert', 'pagelayout', 'formulas', 'data', 'review', 'view', 'help', 'penautoweb']) {
+    assert.equal(letters.length, 9);
+    assert.equal(new Set(letters).size, 9, 'KeyTip bị trùng');
+    for (const tab of ['home', 'insert', 'pagelayout', 'formulas', 'data', 'review', 'view', 'help']) {
       assert.ok(mapBlock.includes(`${tab}: `), 'thiếu KeyTip tab ' + tab);
       assert.match(html, new RegExp(`data-ribbon-tab="${tab}"`));
     }

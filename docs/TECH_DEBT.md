@@ -115,7 +115,7 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - Còn **thủ công**: quota storage thật · Vault (passphrase) · vài flow E2E
   nhiều bước trên tab thật → xem `docs/RELEASE_CHECKLIST.md`.
 - Giao diện: **screenshot + pixel-diff tự động** (`npm run shots`,
-  `docs/SCREENSHOTS.md`) — 17 màn hình baseline, zero-dep qua CDP.
+  `docs/SCREENSHOTS.md`) — 16 màn hình baseline, zero-dep qua CDP.
 
 ## 6. `web_accessible_resources` — đã TRIM về 0 (rỗng)
 - Xác nhận bằng Chromium thật (`smoke-chrome`): content script khai báo,
@@ -133,7 +133,7 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - Git đã khởi tạo + CI workflow (`ci.yml`) nhưng **chưa đẩy lên remote** →
   CI chưa chạy thật; tag phát hành ở local.
 
-## 9. Độ phủ test (v3.96.2)
+## 9. Độ phủ test (v3.97.0)
 - Tổng: line ~74.3% · branches ~61.5% · functions ~61%. Đã phủ tốt: control/exception/
   Sheet, formula, xlsx, transforms, depgraph, notify, render + **tương tác** panel,
   schema validation, scheduler, bridge, storage, WebRouter/ChromeNet/CDPWeb/CDP,
@@ -161,7 +161,7 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
   Còn: Draw/Developer (ẩn), contextual tabs (cần model Table).
 - **P2 — Ribbon content** từng tab: Home → Insert → Page Layout → Formulas → Data →
   Review → View → Help (nút/dropdown/gallery đúng Excel). `[~]` Help ✅ 3.60;
-  Data ✅ 3.62 (7 lệnh từ registry); PenAutoWeb tab ✅ 3.62; **group launcher
+  Data ✅ 3.62 (7 lệnh từ registry); **group launcher
   Home + Function Library ✅ 3.78; Fill dropdown 4 hướng ✅ 3.80; Clear + Merge
   dropdown ✅ 3.81; Number format + Insert/Delete Cells ✅ 3.82; Styles gallery
   (Cell Styles + Format as Table) ✅ 3.83; **Page Layout (margins/orientation/

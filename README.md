@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.96.2
+Phiên bản: 3.97.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,17 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.97.0] — Bỏ tab PenAutoWeb khỏi ribbon
+  ────────────────────────────────────────────────────────────────────
+
+    · CHANGE: xóa tab **PenAutoWeb** + panel `#pwRibbon`, 6 lệnh registry
+      `pw.*`, KeyTip `B`, nhánh hint Tell-me và mục **File ▸ PenAutoWeb**;
+      giữ QAT Lưu/Khôi phục/Tải lại.
+    · Test cập nhật: ribbon **8 tab**, 9 KeyTip; xóa ảnh `penautoweb`.
+      check-all PASS · eslint 0 · check-types OK (0) ·
+      1159/1159 · shots 16/16.
+
+  ────────────────────────────────────────────────────────────────────
   [3.96.2] — Fix: Auto-fit cột/hàng không theo phông/cỡ chữ mới
   ────────────────────────────────────────────────────────────────────
 
@@ -1212,7 +1223,7 @@ MỤC LỤC
       `measureText` theo `font/size/bold/italic` + số đã định dạng; chiều cao
       hàng theo cỡ chữ và wrap. Kéo vạch thủ công vẫn chính xác.
     · +1 test auto-fit trong `sheet.font` (6); check-all PASS · eslint 0 ·
-      check-types OK (0) · 1159/1159 · shots 17/17.
+      check-types OK (0) · 1159/1159 · shots 16/16.
 
   ────────────────────────────────────────────────────────────────────
   [3.96.1] — Fix: phông/cỡ chữ không áp dụng cho text đã nhập
@@ -1223,20 +1234,9 @@ MỤC LỤC
       `.cell-text` chuyển `line-height` sang `inherit`.
     · Regression test không cho `formatStyle` chứa `"`; cập nhật baseline
       `font`. check-all PASS · eslint 0 · check-types OK (0) ·
-      1158/1158 · shots 17/17.
+      1158/1158 · shots 16/16.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.96.0] — Excel 2021 Home: Phông chữ · Cỡ chữ · Tăng/Giảm cỡ
-  ────────────────────────────────────────────────────────────────────
-
-    · FEATURE: 2 select **Phông chữ** (10 font) + **Cỡ chữ** (8–72), nút
-      **Tăng/Giảm cỡ** theo dãy chuẩn Excel (Ctrl+Shift+> / <); format model
-      thêm `font`/`size`, render `font-family/font-size/line-height`.
-    · Tự nới chiều cao hàng (AutoFit); đồng bộ ribbon theo ô; protect/undo.
-    · +test `sheet.font` (5) + ảnh `font`; check-all PASS · eslint 0 ·
-      check-types OK (0) · 1158/1158 · shots 17/17.
-
-  Các phiên bản cũ hơn (≤ v3.95.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.96.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

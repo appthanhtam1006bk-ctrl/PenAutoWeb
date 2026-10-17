@@ -1,6 +1,6 @@
 // ============================================================
 // PenAutoWeb — Sheet IDE: KeyTips cấp tab (v3.72.0 · P7d)
-// Alt → badge trên tab; chọn tab registry (Data/PenAutoWeb) → badge cấp 2.
+// Alt → badge trên tab; chọn tab registry (Data) → badge cấp 2.
 // ============================================================
 
 import {
@@ -17,8 +17,7 @@ const KEYTIPS = {
     data: "A",
     review: "R",
     view: "W",
-    help: "Y",
-    penautoweb: "B"
+    help: "Y"
 };
 
 let visible = false;

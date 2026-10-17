@@ -167,23 +167,6 @@ function closeHtml() {
   );
 }
 
-function penAutoWebHtml() {
-  return (
-    '<h2 class="bs-title">PenAutoWeb</h2>' +
-    '<p class="bs-sub">Tích hợp RPA và kịch bản</p>' +
-    '<dl class="bs-info">' +
-      "<dt>Kịch bản</dt><dd>" + esc(state.scenarioId || "—") + "</dd>" +
-      "<dt>Block</dt><dd>" + esc(state.blockId || "—") + "</dd>" +
-    "</dl>" +
-    '<p class="bs-note">Bảng tính được nhúng trong block <b>table</b>. ' +
-      "Dùng “Tải lại từ scenario” để lấy bản mới nhất từ Designer.</p>" +
-    '<div class="bs-actions">' +
-      '<button class="bs-btn" data-bs-action="reload">Tải lại từ scenario</button>' +
-      '<button class="bs-btn" data-bs-action="help">Mở hướng dẫn (F1)</button>' +
-    "</div>"
-  );
-}
-
 const CONTENT = {
   home: homeHtml,
   new: newHtml,
@@ -193,8 +176,7 @@ const CONTENT = {
   saveas: saveAsHtml,
   export: exportHtml,
   print: printHtml,
-  close: closeHtml,
-  penautoweb: penAutoWebHtml
+  close: closeHtml
 };
 
 function renderBs(item) {
@@ -272,7 +254,6 @@ function runAction(action) {
     case "export-csv": click("btnExportCSV"); return;
     case "export-tsv": click("btnExportTSV"); return;
     case "print": closeBackstage(); click("btnPrint"); return;
-    case "reload": closeBackstage(); click("btnReload"); return;
     case "help": closeBackstage(); openHelp(); return;
     case "close": closeBackstage(); return;
     default: return;

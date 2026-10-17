@@ -23,7 +23,7 @@ function buildIndex() {
         if (c.excelTab === "mini") continue;
         out.push({
             label: c.label,
-            hint: (c.excelTab === "penautoweb" ? "PenAutoWeb" : "Ribbon") + " · " + c.excelGroup,
+            hint: "Ribbon · " + c.excelGroup,
             run: () => runCommand(c.id)
         });
     }

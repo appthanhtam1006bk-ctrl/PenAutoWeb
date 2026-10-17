@@ -1,5 +1,5 @@
 // ============================================================
-// Sheet IDE — P7 Command Registry + Data/PenAutoWeb tab (v3.62.0).
+// Sheet IDE — P7 Command Registry + Data tab (v3.62.0).
 // Module thuần (không DOM) → test trực tiếp bằng Node.
 // ============================================================
 import { describe, it } from 'node:test';
@@ -52,18 +52,8 @@ describe('Command Registry · dữ liệu', () => {
     }
   });
 
-  it('PenAutoWeb có nhóm Kịch bản + Trợ giúp', () => {
-    const groups = groupTabCommands('penautoweb');
-    assert.deepEqual(groups.map((g) => g.group), ['Kịch bản', 'Trợ giúp']);
-    const ids = getTabCommands('penautoweb').map((c) => c.id);
-    assert.deepEqual(ids, [
-      'pw.save', 'pw.reload', 'pw.revert',
-      'pw.info', 'pw.help', 'pw.shortcuts'
-    ]);
-  });
-
   it('mọi lệnh đủ metadata; icon SVG currentColor, không emoji', () => {
-    for (const tab of ['data', 'penautoweb']) {
+    for (const tab of ['data']) {
       for (const c of getTabCommands(tab)) {
         assert.ok(c.id && c.label, 'thiếu id/label');
         assert.ok(c.excelTab === tab);
@@ -140,13 +130,6 @@ describe('P7 · taxonomy trong HTML', () => {
     assert.doesNotMatch(html, /id="btnExportXLSX"[^>]*title="Export workbook/);
   });
 
-  it('tab PenAutoWeb đứng sau Help', () => {
-    const help = html.indexOf('data-ribbon-tab="help"');
-    const pw = html.indexOf('data-ribbon-tab="penautoweb"');
-    assert.ok(help > 0 && pw > help, 'PenAutoWeb phải sau Help');
-    assert.match(html, /data-ribbon-panel="penautoweb" id="pwRibbon"/);
-  });
-
   it('Import/Export chuyển vào command targets ẩn (Backstage vẫn dùng)', () => {
     const hidden = html.slice(html.indexOf('id="hiddenCmdTargets"'));
     for (const id of ['btnImportXLSX', 'btnExportXLSX', 'btnExportCSV', 'btnExportTSV']) {
@@ -154,10 +137,10 @@ describe('P7 · taxonomy trong HTML', () => {
     }
   });
 
-  it('sheet.js tiêm context + render 2 tab', () => {
+  it('sheet.js tiêm context + render Data', () => {
     assert.match(sheetJs, /setCommandContext\(\{ \$, doFlashFill, openHelp, openBackstage \}\)/);
     assert.match(sheetJs, /renderTab\(\$\("dataRibbon"\), "data"\)/);
-    assert.match(sheetJs, /renderTab\(\$\("pwRibbon"\), "penautoweb"\)/);
+    assert.doesNotMatch(sheetJs, /pwRibbon/);
   });
 });
 
@@ -222,8 +205,8 @@ describe('P7d · menu registry + keytips cấp 2', () => {
     assert.deepEqual(buildMenu('khong.co', {}), []);
   });
 
-  it('Data/PenAutoWeb: mọi lệnh có keytip duy nhất trong tab', () => {
-    for (const tab of ['data', 'penautoweb']) {
+  it('Data: mọi lệnh có keytip duy nhất trong tab', () => {
+    for (const tab of ['data']) {
       const keys = getTabCommands(tab).map((c) => c.keytip);
       assert.ok(keys.every(Boolean), tab + ' thiếu keytip');
       assert.equal(new Set(keys).size, keys.length, tab + ' keytip trùng');

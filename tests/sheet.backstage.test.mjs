@@ -26,13 +26,14 @@ describe('P1 · File tab + Backstage', () => {
     assert.match(html, /id="bsMain"/);
   });
 
-  it('Backstage có đủ mục Excel + PenAutoWeb', () => {
+  it('Backstage có đủ mục Excel', () => {
     for (const item of [
       'home', 'new', 'open', 'info', 'save', 'saveas',
-      'export', 'print', 'close', 'penautoweb'
+      'export', 'print', 'close'
     ]) {
       assert.match(html, new RegExp('data-bs-item="' + item + '"'), 'thiếu mục ' + item);
     }
+    assert.doesNotMatch(html, /data-bs-item="penautoweb"/);
   });
 
   it('QAT sạch logo/tiêu đề; scenario + hint chuyển đúng chỗ', () => {
@@ -57,7 +58,7 @@ describe('P1 · File tab + Backstage', () => {
     assert.match(js, /export function toggleRibbon/);
     for (const a of [
       'new', 'import', 'save', 'export-xlsx', 'export-csv',
-      'export-tsv', 'print', 'reload', 'help', 'close'
+      'export-tsv', 'print', 'help', 'close'
     ]) {
       assert.ok(js.includes('"' + a + '"'), 'thiếu action ' + a);
     }
