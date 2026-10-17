@@ -84,6 +84,8 @@ import "./sheet.formulas.js"; // side-effect (Formulas ▸ names/show formulas/c
 import "./sheet.comments.js"; // side-effect (Review ▸ Show Comments pane)
 import "./sheet.charts.js"; // side-effect (Insert ▸ Charts + H.renderCharts)
 import "./sheet.pictures.js"; // side-effect (Insert ▸ Pictures + H.renderPictures)
+import "./sheet.hyperlink.js"; // side-effect (Insert ▸ Link)
+import "./sheet.stats.js"; // side-effect (Review ▸ Workbook Statistics)
 import "./sheet.protect.js"; // side-effect (Protect Sheet)
 import {
   renderPageBreaks

@@ -68,7 +68,9 @@ export function createSheet(name, rows = 20, cols = 5, hasHeader = false) {
         // ⭐ v3.92: biểu đồ (floating trên lưới)
         charts: [],               // [{ id, type, range, title, anchor, w, h }]
         // ⭐ v3.93: ảnh (floating trên lưới)
-        pictures: []              // [{ id, src, name, anchor, w, h }]
+        pictures: [],             // [{ id, src, name, anchor, w, h }]
+        // ⭐ v3.94: hyperlink theo ô
+        links: {}                 // { "A1": { url, text } }
     };
 }
 
@@ -129,6 +131,18 @@ export function normalizeWorkbook(wb) {
                 w: Number.isFinite(p.w) ? Math.max(24, Math.min(2000, p.w)) : 320,
                 h: Number.isFinite(p.h) ? Math.max(24, Math.min(2000, p.h)) : 200
             }));
+        // ⭐ v3.94: hyperlink
+        if (!s.links || typeof s.links !== "object" || Array.isArray(s.links)) s.links = {};
+        const linksOut = {};
+        for (const [addr, link] of Object.entries(s.links)) {
+            if (!link || typeof link !== "object") continue;
+            if (typeof link.url !== "string" || !/^(https?|mailto):/i.test(link.url)) continue;
+            linksOut[String(addr).toUpperCase()] = {
+                url: link.url,
+                text: typeof link.text === "string" ? link.text : ""
+            };
+        }
+        s.links = linksOut;
         // ⭐ v3.6.1
         if (!s.borders || typeof s.borders !== "object") s.borders = {};
 

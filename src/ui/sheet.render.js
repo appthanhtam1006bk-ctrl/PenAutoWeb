@@ -264,16 +264,20 @@ function renderCells(s, colOffsets, rowOffsets) {
             if (isFrozenCol) x = scrollLeft;
             const addr = makeAddr(r, c);
             const raw = cells[addr];
+            const link = s.links && s.links[addr];
             const fmt = getFormat(s, r, c);
             const computed = computeCell(s.name, r, c);
             const isSelected = (r === focus.r && c === focus.c);
             const inSel = (r >= selR1 && r <= selR2 && c >= selC1 && c <= selC2) && !isSelected;
             const cls = ["cell"];
-            if (raw === "" || raw == null) cls.push("empty");
+            if (raw === "" || raw == null) {
+                if (!link) cls.push("empty");
+            }
             else if (isErrorValue(computed)) cls.push("error");
             else if (isFormula(raw)) cls.push("formula");
             else if (typeof raw === "number") cls.push("num");
             else if (typeof raw === "boolean") cls.push("bool");
+            if (link) cls.push("has-link");
             // ⭐ Excel: căn phải cho số / giữa cho boolean (kể cả kết quả công thức).
             if (typeof computed === "number" && Number.isFinite(computed) && !cls.includes("num")) cls.push("num");
             else if (typeof computed === "boolean" && !cls.includes("bool")) cls.push("bool");
@@ -311,9 +315,10 @@ function renderCells(s, colOffsets, rowOffsets) {
                 if (!vResult.ok) cls.push("validation-error");
                 if (s.validations[addr].type === "list") cls.push("has-dropdown");
             }
-            const display = state.showFormulas && isFormula(raw)
+            let display = state.showFormulas && isFormula(raw)
                 ? String(raw)
                 : applyNumberFormat(computed, fmt);
+            if (link && (raw == null || raw === "")) display = link.text || link.url;
             if (state.showFormulas && isFormula(raw)) cls.push("show-formula");
             const anchorInfo = mergedCellsAnchor.get(r + "_" + c);
             let w, h;
@@ -361,7 +366,7 @@ function renderCells(s, colOffsets, rowOffsets) {
             html += `<div class="${cls.join(" ")}"
                 style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${styleExtra};${condStyle};${borderStyle}"
                 ${dataAttrs}
-                title="${esc(raw ?? "")}">${overflow ? `<span class="cell-text">${esc(display)}</span>` : esc(display)}</div>`;
+                title="${esc(link ? link.url : (raw ?? ""))}">${overflow ? `<span class="cell-text">${esc(display)}</span>` : esc(display)}</div>`;
         }
     }
     gridSpacer.querySelectorAll(".cell").forEach(el => el.remove());

@@ -4,8 +4,46 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.92.0) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.94.0) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.95.0] — Excel 2021 Review ▸ Workbook Statistics
+================================================================================
+
+FEATURE · Review ▸ Thống kê
+  · Nút **Thống kê** (nhóm Workbook) mở dialog tổng hợp: trang tính đang
+    dùng, số trang tính/ẩn, ô có dữ liệu, công thức, giá trị số, chú thích,
+    liên kết, biểu đồ, ảnh, vùng gộp, tên vùng.
+  · Core thuần `src/core/table/stats.js` (`workbookStats`) đếm trên toàn
+    workbook; UI `src/ui/sheet.stats.js` dựng dialog, đóng bằng nút/✕ nền/
+    Escape. Chỉ đọc — không ảnh hưởng dữ liệu hay protect.
+  · CSS `.stats-grid/.stats-row` (sọc xen kẽ, số căn phải).
+TEST
+  · `tests/sheet.stats.test.mjs` (3, gồm runtime `workbookStats`) + scenario
+    screenshot `wbstat` (16 ảnh baseline).
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
+(0) · **1150 → 1153 test** · shots 16/16 OK (0.00%).
+
+================================================================================
+[3.94.0] — Excel 2021 Insert ▸ Link (hyperlink theo ô)
+================================================================================
+
+FEATURE · Insert ▸ Liên kết
+  · Nút **Liên kết** (nhóm Links) mở dialog chèn/sửa: **Văn bản** +
+    **Địa chỉ**; **Ctrl+K** mở nhanh; nút **Xóa liên kết** khi ô đã có link.
+  · Chuẩn hoá URL an toàn: chỉ `http/https/mailto`; tự thêm `https://` cho
+    `www.` hoặc tên miền; chặn `javascript:`/`data:`/`file:`.
+  · Ô có link hiển thị xanh gạch chân (`.cell.has-link`), tooltip là URL;
+    **Ctrl+Click** mở tab mới (`noopener,noreferrer`).
+  · Lưu theo ô: `sheet.links { "A1": {url,text} }`; normalize lọc URL sai/
+    không an toàn; guard `blockIfProtected`. Module mới
+    `src/ui/sheet.hyperlink.js`.
+TEST
+  · `tests/sheet.hyperlink.test.mjs` (6, gồm runtime `normalizeUrl`) +
+    scenario screenshot `link` (15 ảnh baseline).
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
+(0) · **1144 → 1150 test** · shots 15/15 OK (0.00%).
 
 ================================================================================
 [3.93.0] — Excel 2021 Insert ▸ Pictures
@@ -26,47 +64,6 @@ TEST
     (14 ảnh baseline).
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
 (0) · **1140 → 1144 test** · shots 14/14 OK (0.00%).
-
-================================================================================
-[3.92.0] — Excel 2021 Insert ▸ Charts (cột/thanh/đường/tròn)
-================================================================================
-
-FEATURE · Insert ▸ Biểu đồ
-  · Nút **Biểu đồ** mở gallery 4 loại: **Cột · Thanh · Đường · Tròn**;
-    chèn ngay từ vùng chọn, neo dưới vùng dữ liệu, kích thước 360×220 (scale
-    theo zoom), nổi trên lưới và cuộn cùng nội dung.
-  · Core thuần `src/core/table/chart.js`: tự nhận header hàng/cột, nhãn
-    category, series số (tối đa 4; pie 1 series), title mặc định theo series;
-    render SVG zero-dep (trục, lưới, tooltip `<title>`, legend, màu Excel).
-  · Click biểu đồ để chọn (viền xanh); xóa bằng nút × hoặc **Delete/
-    Backspace**; click ra ngoài bỏ chọn; có guard `blockIfProtected`.
-  · Lưu theo sheet: `sheet.charts [{id,type,range,title,anchor,w,h}]` +
-    normalize; module UI `src/ui/sheet.charts.js`, CSS `.chart-layer/.chart-box/
-    .chart-gallery`; hook `H.renderCharts`.
-TEST
-  · `tests/sheet.charts.test.mjs` (7) + 2 scenario screenshot `charts`,
-    `chartgallery` (13 ảnh baseline).
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
-(0) · **1133 → 1140 test** · shots 13/13 OK (0.00%).
-
-================================================================================
-[3.91.0] — Excel 2021 Review: Show Comments pane
-================================================================================
-
-FEATURE · Review ▸ Hiện chú thích
-  · Nút **Hiện chú thích** (cạnh Chú thích) mở **pane bên phải**: tiêu đề
-    `Chú thích — <sheet> (n)`, danh sách chú thích sắp theo địa chỉ.
-  · Click mục → chọn ô tương ứng + cuộn tới; mục đang chọn có viền xanh.
-  · Nút xóa từng chú thích (guard `blockIfProtected`), cập nhật list + render.
-  · Tự cập nhật khi thêm/sửa chú thích hoặc Clear ▸ Comments
-    (`paw:comments-changed`), khi đổi sheet tab; Escape/× đóng pane.
-  · Pane neo dưới thanh công thức (`top` tính động), trên thanh trạng thái;
-    CSS `.comments-pane/.cp-*`; module mới `src/ui/sheet.comments.js`.
-TEST
-  · `tests/sheet.comments.test.mjs` (4) + scenario screenshot `comments`
-    (11 ảnh baseline).
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
-(0) · **1129 → 1133 test** · shots 11/11 OK (0.00%).
 
 ================================================================================
 END OF CHANGELOG

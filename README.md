@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.93.0
+Phiên bản: 3.95.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,27 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.95.0] — Excel 2021 Review ▸ Workbook Statistics
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: nút **Thống kê** mở dialog: sheet đang dùng, số sheet/ẩn, ô
+      dữ liệu, công thức, giá trị số, chú thích, liên kết, biểu đồ, ảnh,
+      vùng gộp, tên vùng. Core `core/table/stats.js`, UI `sheet.stats.js`.
+    · +test `sheet.stats` (3) + ảnh `wbstat`; check-all PASS · eslint 0 ·
+      check-types OK (0) · 1153/1153 · shots 16/16.
+
+  ────────────────────────────────────────────────────────────────────
+  [3.94.0] — Excel 2021 Insert ▸ Link (hyperlink theo ô)
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: nút **Liên kết** + dialog (Văn bản/Địa chỉ), **Ctrl+K**,
+      Ctrl+Click mở tab mới; xóa link trong dialog; URL chỉ http/https/
+      mailto (chặn javascript/data); ô link xanh gạch chân; lưu `sheet.links`.
+    · Module `sheet.hyperlink.js`; normalize + guard protect.
+    · +test `sheet.hyperlink` (6) + ảnh `link`; check-all PASS · eslint 0 ·
+      check-types OK (0) · 1150/1150 · shots 15/15.
+
+  ────────────────────────────────────────────────────────────────────
   [3.93.0] — Excel 2021 Insert ▸ Pictures
   ────────────────────────────────────────────────────────────────────
 
@@ -1217,30 +1238,7 @@ MỤC LỤC
     · +test `sheet.pictures` (4) + ảnh `picture`; check-all PASS · eslint 0 ·
       check-types OK (0) · 1144/1144 · shots 14/14.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.92.0] — Excel 2021 Insert ▸ Charts (cột/thanh/đường/tròn)
-  ────────────────────────────────────────────────────────────────────
-
-    · FEATURE: nút **Biểu đồ** + gallery 4 loại, chèn từ vùng chọn; biểu đồ
-      nổi trên lưới, cuộn theo nội dung, scale theo zoom; chọn/viền xanh,
-      xóa bằng × hoặc Delete/Backspace; lưu `sheet.charts`.
-    · Core thuần `core/table/chart.js` (nhận header/nhãn/series, SVG
-      zero-dep) + UI `sheet.charts.js`; guard protect.
-    · +test `sheet.charts` (7) + ảnh `charts`,`chartgallery`; check-all PASS ·
-      eslint 0 (warning=0) · check-types OK (0) · 1140/1140 · shots 13/13.
-
-  ────────────────────────────────────────────────────────────────────
-  [3.91.0] — Excel 2021 Review: Show Comments pane
-  ────────────────────────────────────────────────────────────────────
-
-    · FEATURE: nút **Hiện chú thích** mở pane phải — danh sách chú thích
-      (sheet + số lượng), click nhảy tới ô, xóa từng chú thích (có guard
-      protect), empty state; tự cập nhật khi thêm/sửa/xóa hoặc đổi sheet.
-      Module `sheet.comments.js`, CSS `.comments-pane`.
-    · +test `sheet.comments` (4) + ảnh `comments`; check-all PASS · eslint 0 ·
-      check-types OK (0) · 1133/1133 · shots 11/11 OK.
-
-  Các phiên bản cũ hơn (≤ v3.90.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.92.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)
