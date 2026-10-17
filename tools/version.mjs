@@ -8,7 +8,7 @@
 //   node tools/version.mjs bump major|minor|patch
 //
 // Nguồn sự thật: manifest.json (Chrome bắt buộc literal).
-// Đồng bộ: manifest · package · constants.VERSION · namespace.version ·
+// Đồng bộ: manifest · package (+lock) · constants.VERSION · namespace.version ·
 //          README "Phiên bản:" · CHANGELOG "[x.y.z]".
 // ============================================================
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -21,6 +21,7 @@ const P = (...p) => join(ROOT, ...p);
 const FILES = {
   manifest: 'manifest.json',
   pkg: 'package.json',
+  lock: 'package-lock.json',
   constants: 'src/shared/constants.js',
   namespace: 'src/content/namespace.js',
   readme: 'README.md',
@@ -38,6 +39,7 @@ function readVersion(key) {
   const patterns = {
     manifest: /"version"\s*:\s*"([^"]+)"/,
     pkg: /"version"\s*:\s*"([^"]+)"/,
+    lock: /^\s*"version"\s*:\s*"([^"]+)"/m,
     constants: /export const VERSION\s*=\s*"([^"]+)"/,
     namespace: /version:\s*"([^"]+)"/,
     readme: /Phiên bản:\s*([0-9]+\.[0-9]+\.[0-9]+)/,
@@ -54,6 +56,7 @@ function collect() {
   return {
     manifest: readVersion('manifest'),
     pkg: readVersion('pkg'),
+    lock: readVersion('lock'),
     constants: readVersion('constants'),
     namespace: readVersion('namespace'),
     readme: readVersion('readme'),
@@ -67,7 +70,7 @@ function check(verbose = true) {
   const v = collect();
   const target = v.manifest;
   const bad = [];
-  for (const key of ['manifest', 'pkg', 'constants', 'namespace', 'readme']) {
+  for (const key of ['manifest', 'pkg', 'lock', 'constants', 'namespace', 'readme']) {
     if (v[key] !== target) bad.push(`${FILES[key]}: ${v[key]} (≠ ${target})`);
   }
   if (!readChangelogHas(target)) bad.push(`${FILES.changelog}: thiếu [${target}]`);
@@ -110,6 +113,10 @@ function setVersion(next) {
   // manifest + package (top-level "version" — lần khớp đầu tiên)
   write('manifest', read('manifest').replace(/"version"\s*:\s*"[^"]+"/, `"version": "${next}"`));
   write('pkg', read('pkg').replace(/"version"\s*:\s*"[^"]+"/, `"version": "${next}"`));
+  write('lock', read('lock')
+    .replace(/^(\s*"version"\s*:\s*")[^"]+(")/m, `$1${next}$2`)
+    .replace(/(\n\s*"":\s*\{\r?\n\s*"name":\s*"[^"]*",\r?\n\s*"version":\s*")[^"]+(")/,
+      `$1${next}$2`));
   // constants + namespace (literal cũ, tránh đụng các version khác)
   write('constants', read('constants').replace(/(export const VERSION\s*=\s*")[^"]+(")/, `$1${next}$2`));
   write('namespace', read('namespace').replace(`version: "${old}"`, `version: "${next}"`));

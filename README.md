@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.98.0
+Phiên bản: 3.98.1
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,16 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.98.1] — Fix: đồng bộ version cả package-lock
+  ────────────────────────────────────────────────────────────────────
+
+    · BUGFIX: `package-lock.json` kẹt ở 3.30.1 → đồng bộ 3.98.1 (top-level +
+      `packages[""].version`). `tools/version.mjs` giờ check/ghi cả lockfile
+      nên bump sau không tái lệch.
+    · Không đổi tính năng IDE/screenshot. check-all PASS · eslint 0 ·
+      check-types OK (0) · 1165/1165 · shots 17/17.
+
+  ────────────────────────────────────────────────────────────────────
   [3.98.0] — Excel 2021 AutoFilter trên ô/vùng bất kỳ + status bar gọn
   ────────────────────────────────────────────────────────────────────
 
@@ -1228,17 +1238,7 @@ MỤC LỤC
       check-all PASS · eslint 0 · check-types OK (0) ·
       1159/1159 · shots 16/16.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.96.2] — Fix: Auto-fit cột/hàng không theo phông/cỡ chữ mới
-  ────────────────────────────────────────────────────────────────────
-
-    · BUGFIX: auto-fit (double-click vạch cột/hàng) đo bằng Canvas
-      `measureText` theo `font/size/bold/italic` + số đã định dạng; chiều cao
-      hàng theo cỡ chữ và wrap. Kéo vạch thủ công vẫn chính xác.
-    · +1 test auto-fit trong `sheet.font` (6); check-all PASS · eslint 0 ·
-      check-types OK (0) · 1159/1159 · shots 16/16.
-
-  Các phiên bản cũ hơn (≤ v3.96.1) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.96.2) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)
