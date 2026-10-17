@@ -139,6 +139,7 @@ const state = {
     recentColors: [],
     borderLine: { style: "thin", color: "#000000" },
     zoom: 1,
+    showFormulas: false,
     viewMode: "normal",
     sheetGroup: [],
     formulaCache: new Map(),

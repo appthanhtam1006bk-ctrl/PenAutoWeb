@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.89.0
+Phiên bản: 3.91.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,29 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.91.0] — Excel 2021 Review: Show Comments pane
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: nút **Hiện chú thích** mở pane phải — danh sách chú thích
+      (sheet + số lượng), click nhảy tới ô, xóa từng chú thích (có guard
+      protect), empty state; tự cập nhật khi thêm/sửa/xóa hoặc đổi sheet.
+      Module `sheet.comments.js`, CSS `.comments-pane`.
+    · +test `sheet.comments` (4) + ảnh `comments`; check-all PASS · eslint 0 ·
+      check-types OK (0) · 1133/1133 · shots 11/11 OK.
+
+  ────────────────────────────────────────────────────────────────────
+  [3.90.0] — Excel 2021 Formulas: Defined Names · Show Formulas · Calculation
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: tab Formulas có **Defined Names** (Đặt tên/Quản lý tên),
+      **Hiện công thức** (Ctrl+`, ô hiển thị `=…` căn trái),
+      **Calculation** (Tính ngay F9 / Tính sheet Shift+F9).
+    · Sắp xếp nhóm đúng Excel; module `sheet.formulas.js`; CSS
+      `.cell.show-formula`.
+    · +test `sheet.formulas-view` (4) + ảnh `formulas`; check-all PASS ·
+      eslint 0 (warning=0) · check-types OK (0) · 1129/1129 · shots 10/10.
+
+  ────────────────────────────────────────────────────────────────────
   [3.89.0] — Excel 2021 View: nhóm Zoom + hộp thoại Zoom (10–400%)
   ────────────────────────────────────────────────────────────────────
 
@@ -1215,31 +1238,7 @@ MỤC LỤC
     · +test `sheet.zoom` (5) + ảnh `zoom`; check-all PASS · eslint 0 ·
       check-types OK (0) · 1125/1125 · shots 9/9 OK.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.88.0] — Excel 2021 Review: Protect Sheet (khóa chỉnh sửa)
-  ────────────────────────────────────────────────────────────────────
-
-    · FEATURE: `sheet.protected` + nút **Bảo vệ** (nhóm Protect, tab Review,
-      icon khiên SVG). Bảo vệ không mật khẩu; bỏ bảo vệ có xác nhận.
-    · Guard `blockIfProtected`: sửa ô/formula bar, cut/paste/xóa, định dạng,
-      gộp/chèn/xóa ô, fill/series/flash fill/kéo thả, sort, import XLSX.
-      Menu ô/header + ribbon readonly; format nhóm bỏ qua sheet bảo vệ.
-    · +test `sheet.protect` (6) + ảnh `review`; check-all PASS · eslint 0 ·
-      check-types OK (0) · 1120/1120 · shots 8/8 OK.
-    · Scenario screenshot 3.87 tăng lên 8 (thêm review).
-
-  ────────────────────────────────────────────────────────────────────
-  [3.87.0] — P9: Screenshot + pixel-diff tự động (zero-dep)
-  ────────────────────────────────────────────────────────────────────
-
-    · TOOL: `tools/screenshots.mjs` — Chromium headless qua CDP, 7 scenario
-      (home/backstage/help/data/penautoweb/styles/pagelayout), baseline PNG,
-      pixel-diff (decode/encode PNG bằng zlib), ảnh diff đỏ; `npm run shots`,
-      `shots:update`, `--check`. Docs `docs/SCREENSHOTS.md`.
-    · +test `screenshots` (4). check-all PASS · eslint 0 (warning=0) ·
-      check-types OK (0) · 1114/1114 · shots 7/7 OK.
-
-  Các phiên bản cũ hơn (≤ v3.86.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.88.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

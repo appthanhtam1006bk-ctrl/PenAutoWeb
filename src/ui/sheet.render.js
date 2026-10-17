@@ -311,7 +311,10 @@ function renderCells(s, colOffsets, rowOffsets) {
                 if (!vResult.ok) cls.push("validation-error");
                 if (s.validations[addr].type === "list") cls.push("has-dropdown");
             }
-            const display = applyNumberFormat(computed, fmt);
+            const display = state.showFormulas && isFormula(raw)
+                ? String(raw)
+                : applyNumberFormat(computed, fmt);
+            if (state.showFormulas && isFormula(raw)) cls.push("show-formula");
             const anchorInfo = mergedCellsAnchor.get(r + "_" + c);
             let w, h;
             if (anchorInfo) {
@@ -334,7 +337,7 @@ function renderCells(s, colOffsets, rowOffsets) {
             // không căn chỉnh thủ công). Dừng ở ô có dữ liệu/merged/ẩn.
             let overflow = false;
             if (typeof computed === "string" && computed !== "" && !isErrorValue(computed)
-                && !fmt?.wrap && !fmt?.align && !anchorInfo) {
+                && !fmt?.wrap && !fmt?.align && !anchorInfo && !(state.showFormulas && isFormula(raw))) {
                 let cc = c + 1;
                 while (cc < s.cols
                     && !isColHidden(s, cc)

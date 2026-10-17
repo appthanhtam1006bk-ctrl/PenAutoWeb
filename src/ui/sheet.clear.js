@@ -75,4 +75,5 @@ export function clearCommentsSelection() {
     if (!res) return;
     pushHistory(`Xóa chú thích ${res.count} ô`);
     afterChange(res.s, res.count, "Đã xóa chú thích");
+    document.dispatchEvent(new CustomEvent("paw:comments-changed"));
 }

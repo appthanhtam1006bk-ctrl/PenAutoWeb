@@ -115,7 +115,7 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - Còn **thủ công**: quota storage thật · Vault (passphrase) · vài flow E2E
   nhiều bước trên tab thật → xem `docs/RELEASE_CHECKLIST.md`.
 - Giao diện: **screenshot + pixel-diff tự động** (`npm run shots`,
-  `docs/SCREENSHOTS.md`) — 9 màn hình baseline, zero-dep qua CDP.
+  `docs/SCREENSHOTS.md`) — 11 màn hình baseline, zero-dep qua CDP.
 
 ## 6. `web_accessible_resources` — đã TRIM về 0 (rỗng)
 - Xác nhận bằng Chromium thật (`smoke-chrome`): content script khai báo,
@@ -133,7 +133,7 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - Git đã khởi tạo + CI workflow (`ci.yml`) nhưng **chưa đẩy lên remote** →
   CI chưa chạy thật; tag phát hành ở local.
 
-## 9. Độ phủ test (v3.89.0)
+## 9. Độ phủ test (v3.91.0)
 - Tổng: line ~74.3% · branches ~61.5% · functions ~61%. Đã phủ tốt: control/exception/
   Sheet, formula, xlsx, transforms, depgraph, notify, render + **tương tác** panel,
   schema validation, scheduler, bridge, storage, WebRouter/ChromeNet/CDPWeb/CDP,
@@ -167,8 +167,10 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
   (Cell Styles + Format as Table) ✅ 3.83; **Page Layout (margins/orientation/
   paper/print area) ✅ 3.85; Insert (Table gallery + Symbol) ✅ 3.86**;
   Review Protect Sheet (khóa chỉnh sửa, không mật khẩu) ✅ 3.88;
-  View Zoom (dialog/100%/vừa vùng chọn, 10–400%) ✅ 3.89; còn
-  gallery/dropdown cho Insert (Chart/Picture) và Review/View.
+  View Zoom (dialog/100%/vừa vùng chọn, 10–400%) ✅ 3.89;
+  Formulas Defined Names + Show Formulas + Calculation ✅ 3.90;
+  Review Show Comments pane ✅ 3.91; còn gallery/dropdown cho
+  Insert (Chart/Picture) và Review/View.
 - **P3 — Formula bar**: Name Box dropdown, nút ✕/✓, fx → Insert Function dialog
   thật, chevron, autocomplete/tooltip. `[x]` 3.63 — Name Box (địa chỉ/vùng/tên/
   sheet + dropdown), ✕/✓, dialog chèn hàm (9 nhóm, tìm kiếm, tự điền vùng),

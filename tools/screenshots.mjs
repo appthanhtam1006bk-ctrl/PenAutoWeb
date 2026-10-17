@@ -58,7 +58,9 @@ const SCENARIOS = [
     { name: 'styles', setup: "document.querySelector('[data-ribbon-tab=\"home\"]').click(); document.getElementById('btnCellStyles').click()", wait: 350 },
     { name: 'pagelayout', setup: "document.querySelector('[data-ribbon-tab=\"pagelayout\"]').click(); document.getElementById('btnPLMargins').click()", wait: 350 },
     { name: 'review', setup: "document.querySelector('[data-ribbon-tab=\"review\"]').click(); document.getElementById('btnProtectSheet').click()", wait: 400 },
-    { name: 'zoom', setup: "document.querySelector('[data-ribbon-tab=\"view\"]').click(); document.getElementById('btnZoomDialog').click()", wait: 350 }
+    { name: 'zoom', setup: "document.querySelector('[data-ribbon-tab=\"view\"]').click(); document.getElementById('btnZoomDialog').click()", wait: 350 },
+    { name: 'formulas', setup: "(async () => { const c = await import('./sheet.core.js'); const sp = await import('../core/table/sparse.js'); const w = await import('../core/table/workbook.js'); const s = w.getActiveSheet(c.state.workbook); sp.setCellAt(s.cells, 0, 0, 10); sp.setCellAt(s.cells, 1, 0, '=A1*2'); c.invalidateFormulaCache(); document.querySelector('[data-ribbon-tab=\"formulas\"]').click(); const m = await import('./sheet.formulas.js'); m.toggleShowFormulas(true); })()", wait: 400 },
+    { name: 'comments', setup: "(async () => { const c = await import('./sheet.core.js'); const r = await import('./sheet.render.js'); const w = await import('../core/table/workbook.js'); const s = w.getActiveSheet(c.state.workbook); w.setComment(s, 'A1', 'Kiem tra so lieu thang 10', 'An'); w.setComment(s, 'B3', 'Can bo sung them cot', 'Binh'); r.render(); document.querySelector('[data-ribbon-tab=\"review\"]').click(); const m = await import('./sheet.comments.js'); m.toggleCommentsPane(true); })()", wait: 400 }
 ];
 
 function log(s) { console.log(s); }
@@ -340,7 +342,15 @@ async function main() {
             });
             await new Promise((r) => setTimeout(r, 200));
             if (sc.setup) {
-                await cdp.send('Runtime.evaluate', { expression: sc.setup, awaitPromise: true });
+                const r = await cdp.send('Runtime.evaluate', {
+                    expression: sc.setup,
+                    awaitPromise: true,
+                    returnByValue: true
+                });
+                if (r.exceptionDetails) {
+                    log(`[shots] ${sc.name}: setup lỗi — `
+                        + (r.exceptionDetails.exception?.description || r.exceptionDetails.text));
+                }
             }
             await new Promise((r) => setTimeout(r, sc.wait || 300));
             // Dọn toast lỗi khởi tạo (môi trường screenshot không có extension).

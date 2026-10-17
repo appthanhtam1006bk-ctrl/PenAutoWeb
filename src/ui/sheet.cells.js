@@ -422,6 +422,7 @@ function openCommentDialog() {
         else setComment(s, addr, text, "user");
         markDirty();
         render();
+        document.dispatchEvent(new CustomEvent("paw:comments-changed"));
         notify.toast("ok",
             text.trim() === "" ? `Đã xóa chú thích ${addr}` : `Đã thêm chú thích ${addr}`,
             null, { id: "sheet-comment", duration: 2000 });

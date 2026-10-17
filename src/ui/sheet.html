@@ -627,6 +627,26 @@ RIBBON (Excel 365 style — 2 rows: tabs + groups)
       </div>
       <div class="ribbon-group">
         <div class="rg-row">
+          <button class="rg-btn rg-btn-stack" id="btnDefineName" title="Đặt tên vùng đang chọn…">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+              <path d="M2 2.5h8l3.5 3.5v7.5H2z" stroke="currentColor" stroke-width="1.2"/>
+              <path d="M4.5 8h6M4.5 10.5h4" stroke="currentColor" stroke-width="1.1"/>
+              <path d="M10 2.5V6h3.5" stroke="currentColor" stroke-width="1.1"/>
+            </svg>
+            <span class="rg-btn-label">Đặt tên</span>
+          </button>
+          <button class="rg-btn rg-btn-stack" id="btnNameManager" title="Quản lý tên vùng (Name Manager)">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+              <rect x="2" y="2" width="12" height="12" rx="1" stroke="currentColor" stroke-width="1.2"/>
+              <path d="M4.5 5.5h7M4.5 8h7M4.5 10.5h4" stroke="currentColor" stroke-width="1.1"/>
+            </svg>
+            <span class="rg-btn-label">Quản lý tên</span>
+          </button>
+        </div>
+        <div class="rg-label">Defined Names</div>
+      </div>
+      <div class="ribbon-group">
+        <div class="rg-row">
           <button class="rg-btn" id="btnTracePrec" title="Truy vết tiền lệ (Precedents)">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
               <path d="M3 8h6M11 5l3 3-3 3" stroke="currentColor" stroke-width="1.4" fill="none"/>
@@ -642,8 +662,34 @@ RIBBON (Excel 365 style — 2 rows: tabs + groups)
               <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.5"/>
             </svg>
           </button>
+          <button class="rg-btn rg-btn-stack" id="btnShowFormulas" title="Hiện công thức trong ô (Ctrl+`)">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+              <text x="2" y="12" font-size="11" font-weight="bold" fill="currentColor">=</text>
+              <path d="M9 4h4M9 8h4M9 12h4" stroke="currentColor" stroke-width="1.1"/>
+            </svg>
+            <span class="rg-btn-label">Hiện công thức</span>
+          </button>
         </div>
         <div class="rg-label">Formula Auditing</div>
+      </div>
+      <div class="ribbon-group">
+        <div class="rg-row">
+          <button class="rg-btn rg-btn-stack" id="btnCalcNow" title="Tính lại toàn bộ (F9)">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+              <path d="M13 8a5 5 0 1 1-1.6-3.7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+              <path d="M13 2.5V6h-3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="rg-btn-label">Tính ngay</span>
+          </button>
+          <button class="rg-btn rg-btn-stack" id="btnCalcSheet" title="Tính lại sheet hiện tại (Shift+F9)">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+              <rect x="2" y="2" width="12" height="12" rx="1" stroke="currentColor" stroke-width="1.2"/>
+              <path d="M5 8l2 2 4-4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="rg-btn-label">Tính sheet</span>
+          </button>
+        </div>
+        <div class="rg-label">Calculation</div>
       </div>
     </div>
 
@@ -656,6 +702,13 @@ RIBBON (Excel 365 style — 2 rows: tabs + groups)
               <path d="M2.5 3.5h11v7h-6L4.5 13.5V10.5h-2z" stroke="currentColor" stroke-width="1.2" fill="none"/>
             </svg>
             <span class="rg-btn-label">Chú thích</span>
+          </button>
+          <button class="rg-btn rg-btn-stack" id="btnShowComments" title="Hiện/ẩn khung chú thích">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+              <path d="M2.5 3.5h11v7h-6L4.5 13.5V10.5h-2z" stroke="currentColor" stroke-width="1.2"/>
+              <path d="M5 6h6M5 8h4" stroke="currentColor" stroke-width="1.1"/>
+            </svg>
+            <span class="rg-btn-label">Hiện chú thích</span>
           </button>
           <button class="rg-btn rg-btn-stack" id="btnRevValidation" title="Kiểm tra dữ liệu (Data Validation)">
             <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
@@ -1365,6 +1418,18 @@ SYMBOL DIALOG (v3.86.0)
 </div>
 </div>
 </div>
+
+<aside class="comments-pane" id="commentsPane" hidden>
+  <div class="cp-head">
+    <span id="cpTitle">Chú thích</span>
+    <button type="button" class="cp-close" id="cpClose" title="Đóng">
+      <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+        <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </div>
+  <div class="cp-list" id="cpList"></div>
+</aside>
 
 <script type="module" src="sheet.js"></script>
 </body>
