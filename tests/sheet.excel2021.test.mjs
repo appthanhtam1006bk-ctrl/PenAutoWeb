@@ -61,12 +61,13 @@ describe('Sheet IDE — Home ribbon nhóm Excel 2021 + đồng bộ icon', () =>
     assert.doesNotMatch(css, /#2b579a/, 'ctx icon không được dùng màu xanh riêng');
     assert.match(css, /\.ctx-icon[\s\S]{0,120}color:\s*var\(--text-2\)/, 'ctx icon phải theo var(--text-2) như ribbon');
   });
-  it('có nút disabled đủ layout Excel (font combo, căn dọc, thụt lề, styles, fill)', () => {
+  it('có nút disabled đủ layout Excel (font combo, căn dọc, thụt lề, styles) + Fill thật', () => {
     assert.match(html, /rg-select rg-fontname/, 'thiếu combo phông chữ');
     assert.match(html, /disabled title="Căn trên/, 'thiếu căn dọc');
     assert.match(html, /disabled title="Tăng thụt lề/, 'thiếu thụt lề');
     assert.match(html, /disabled title="Định dạng dạng bảng/, 'thiếu Format as Table');
-    assert.match(html, /disabled title="Điền \(Fill\)/, 'thiếu Fill');
+    assert.match(html, /id="fillSplitBtn"/, 'thiếu Fill dropdown');
+    assert.match(html, /id="btnFillDropdown"/, 'thiếu nút mở Fill dropdown');
     assert.match(css, /\.rg-select\b/, 'thiếu CSS .rg-select');
   });
 });

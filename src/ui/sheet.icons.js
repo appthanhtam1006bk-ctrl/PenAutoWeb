@@ -24,6 +24,10 @@ const SICON = {
     bolt: svg('<path d="M9 1L3 9h4l-1 6 6-8H8l1-6z"/>'),
     hash: svg('<path d="M6 2L5 14M11 2L10 14M2.5 6h11M2 10h11"/>'),
     close: svg('<path d="M4 4l8 8M12 4l-8 8"/>'),
+    arrowDown: svg('<path d="M8 3v10M4.5 9.5L8 13l3.5-3.5"/>'),
+    arrowUp: svg('<path d="M8 13V3M4.5 6.5L8 3l3.5 3.5"/>'),
+    arrowLeft: svg('<path d="M13 8H3M6.5 4.5L3 8l3.5 3.5"/>'),
+    arrowRight: svg('<path d="M3 8h10M9.5 4.5L13 8l-3.5 3.5"/>'),
     paintbrush: svg('<path d="M13.5 2.5l-7 7"/><path d="M6.5 9.5c-1.5 0-2.5 1-2.5 2.5 0 .8-.7 1.5-1.5 1.5 1 1 2.2 1 3 .2.6-.6 1-1.4 1-2.2z"/>')
 };
 

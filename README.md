@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.79.0
+Phiên bản: 3.80.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,16 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.80.0] — Excel 2021 P2c: Fill dropdown thật
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: split button **Điền** (Home·Editing): main Fill Down, mũi tên mở
+      dropdown Xuống/Sang phải/Lên/Sang trái/Series/Flash Fill (icon SVG).
+      Thêm `fillSelectionFromBottom/Right` + `handleContextCmd` 4 hướng.
+    · +test `sheet.fill` (4). check-all PASS · eslint 0 (warning=0) ·
+      check-types OK (0) · 1080/1080.
+
+  ────────────────────────────────────────────────────────────────────
   [3.79.0] — Excel 2021 P8: Icon SVG dùng chung — hết emoji trong Sheet IDE
   ────────────────────────────────────────────────────────────────────
 
@@ -1226,18 +1236,7 @@ MỤC LỤC
     · +test `sheet.launchers` (7). check-all PASS · eslint 0 (warning=0) ·
       check-types OK (0) · 1072/1072.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.77.0] — Excel 2021 P5c: Nhóm sheet + Select All Sheets
-  ────────────────────────────────────────────────────────────────────
-
-    · FEATURE: Ctrl/Shift-click nhóm sheet (`sheet.groups.js`), tab `grouped`,
-      status **“[Nhóm n]”**; menu tab **Chọn tất cả/Bỏ nhóm**; nhóm luôn chứa
-      sheet đang mở.
-    · FEATURE: **định dạng + Format Cells áp dụng cả nhóm** (cùng vùng chọn,
-      1 undo). +test `sheet.groups` (9). check-all PASS · eslint 0 ·
-      check-types OK (0) · 1065/1065.
-
-  Các phiên bản cũ hơn (≤ v3.76.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.77.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

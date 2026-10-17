@@ -4,8 +4,26 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.78.0) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.79.0) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.80.0] — Excel 2021 P2c: Fill dropdown thật
+================================================================================
+
+FEATURE · Fill split button (Home · Editing)
+  · Thay nút “Điền” disabled bằng **split button**: main = Fill Down (Ctrl+D),
+    mũi tên mở dropdown.
+  · Dropdown: **Xuống** (Ctrl+D) · **Sang phải** (Ctrl+R) · **Lên** ·
+    **Sang trái** · **Series…** · **Flash Fill** (Ctrl+E), icon SVG mũi tên.
+  · Bổ sung `fillSelectionFromBottom()` (up) và `fillSelectionFromRight()`
+    (left) dùng `applyFill` với `dir: "up"/"left"` (đã hỗ trợ sẵn).
+  · `openFillMenu(anchor)` dùng context menu hiện có; `handleContextCmd`
+    thêm `fillDown/fillRight/fillUp/fillLeft`.
+OTHER
+  · `tests/sheet.fill.test.mjs` (4 test); cập nhật `sheet.excel2021`.
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
+(0) · **1076 → 1080 test**. Đã kiểm tra trực quan dropdown Fill.
 
 ================================================================================
 [3.79.0] — Excel 2021 P8: Icon SVG dùng chung — hết emoji trong Sheet IDE
@@ -54,28 +72,6 @@ OTHER
   · Ghi chú: Split pane cần refactor render 2 vùng cuộn → chưa làm trong bước này.
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
 (0) · **1065 → 1072 test**. Đã kiểm tra trực quan 7 launcher trên tab Home.
-
-================================================================================
-[3.77.0] — Excel 2021 P5c: Nhóm sheet + Select All Sheets
-================================================================================
-
-FEATURE · Nhóm sheet
-  · `state.sheetGroup` + module `src/ui/sheet.groups.js`: `toggleGroup` (Ctrl+click),
-    `extendGroupTo` (Shift+click), `selectAllSheets`, `clearGroup`, `getGroupSheets`.
-  · Tab thuộc nhóm có class `grouped` (nền xám + gạch chân xanh); status bar hiện
-    **“[Nhóm n]”**.
-  · Click thường: chuyển sheet + bỏ nhóm; nhóm luôn chứa sheet đang mở; sheet ẩn
-    hoặc đã xoá tự bị loại khỏi nhóm.
-FEATURE · Thao tác theo nhóm
-  · **Định dạng** (font/màu/căn/number/border qua `applyFormat`) áp dụng cho mọi
-    sheet trong nhóm tại cùng vùng chọn; 1 entry undo.
-  · **Format Cells** (Ctrl+1) cũng áp dụng cho cả nhóm.
-  · Context menu tab: **Chọn tất cả sheet** · **Bỏ nhóm sheet** (disable khi
-    nhóm ≤ 1).
-OTHER
-  · `tests/sheet.groups.test.mjs` (9 test: cấu trúc + runtime toggle/extend/all).
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
-(0) · **1056 → 1065 test**. Đã kiểm tra trực quan 3 tab nhóm + status.
 
 ================================================================================
 END OF CHANGELOG

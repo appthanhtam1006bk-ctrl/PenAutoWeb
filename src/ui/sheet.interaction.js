@@ -1079,6 +1079,53 @@ function fillSelectionFromLeft() {
         "copy"
     );
 }
+// ⭐ Excel Fill Up: sao chép HÀNG DƯỚI của vùng chọn lên trên.
+function fillSelectionFromBottom() {
+    const s = getActiveSheet(state.workbook);
+    if (!s || s.isDoc) return;
+    const sel = normRange(getSelectionRange());
+    if (sel.r2 === sel.r1) {
+        notify.toast("info", "Fill Up cần vùng chọn nhiều hơn 1 hàng", null, { id: "sheet-fill", duration: 2200 });
+        return;
+    }
+    applyFill(
+        { r1: sel.r2, r2: sel.r2, c1: sel.c1, c2: sel.c2 },
+        { r1: sel.r1, r2: sel.r2, c1: sel.c1, c2: sel.c2, dir: "up" },
+        "copy"
+    );
+}
+// ⭐ Excel Fill Left: sao chép CỘT PHẢI của vùng chọn sang trái.
+function fillSelectionFromRight() {
+    const s = getActiveSheet(state.workbook);
+    if (!s || s.isDoc) return;
+    const sel = normRange(getSelectionRange());
+    if (sel.c2 === sel.c1) {
+        notify.toast("info", "Fill Left cần vùng chọn nhiều hơn 1 cột", null, { id: "sheet-fill", duration: 2200 });
+        return;
+    }
+    applyFill(
+        { r1: sel.r1, r2: sel.r2, c1: sel.c2, c2: sel.c2 },
+        { r1: sel.r1, r2: sel.r2, c1: sel.c1, c2: sel.c2, dir: "left" },
+        "copy"
+    );
+}
+// ⭐ Excel: dropdown Fill (Editing group) — nối các lệnh fill sẵn có.
+function openFillMenu(anchor) {
+    const r = anchor.getBoundingClientRect();
+    showContextMenu(r.left, r.bottom + 4, [
+        { icon: SICON.arrowDown, label: "Xuống", cmd: "fillDown", key: "Ctrl+D" },
+        { icon: SICON.arrowRight, label: "Sang phải", cmd: "fillRight", key: "Ctrl+R" },
+        { icon: SICON.arrowUp, label: "Lên", cmd: "fillUp" },
+        { icon: SICON.arrowLeft, label: "Sang trái", cmd: "fillLeft" },
+        { sep: true },
+        { icon: SICON.refresh, label: "Series…", cmd: "series" },
+        { icon: SICON.bolt, label: "Flash Fill", cmd: "flashFill", key: "Ctrl+E" }
+    ]);
+}
+const btnFillDown = $("btnFillDown");
+if (btnFillDown) btnFillDown.addEventListener("click", () => fillSelectionFromTop());
+const btnFillDropdown = $("btnFillDropdown");
+if (btnFillDropdown) btnFillDropdown.addEventListener("click", () => openFillMenu(btnFillDropdown));
 // ⭐ Drag-move / Alt-drag-copy vùng (Excel: kéo viền di chuyển, Alt+kéo = copy)
 function applyMove(src, dst, isCopy) {
     const s = getActiveSheet(state.workbook);
@@ -1879,6 +1926,10 @@ function handleContextCmd(cmd) {
         case "clearCells": clearSelectedCells(); return;
         case "sortDialog": openSortDialog(); return;
         case "multiSort": openSortDialog(); return;
+        case "fillDown": fillSelectionFromTop(); return;
+        case "fillRight": fillSelectionFromLeft(); return;
+        case "fillUp": fillSelectionFromBottom(); return;
+        case "fillLeft": fillSelectionFromRight(); return;
         case "series": openSeriesDialog(); return;
         case "flashFill": doFlashFill(); return;
         case "specialBlanks": selectSpecial("blanks"); return;
