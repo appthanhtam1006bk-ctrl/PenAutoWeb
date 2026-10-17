@@ -4,8 +4,30 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.90.0) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.91.0) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.92.0] — Excel 2021 Insert ▸ Charts (cột/thanh/đường/tròn)
+================================================================================
+
+FEATURE · Insert ▸ Biểu đồ
+  · Nút **Biểu đồ** mở gallery 4 loại: **Cột · Thanh · Đường · Tròn**;
+    chèn ngay từ vùng chọn, neo dưới vùng dữ liệu, kích thước 360×220 (scale
+    theo zoom), nổi trên lưới và cuộn cùng nội dung.
+  · Core thuần `src/core/table/chart.js`: tự nhận header hàng/cột, nhãn
+    category, series số (tối đa 4; pie 1 series), title mặc định theo series;
+    render SVG zero-dep (trục, lưới, tooltip `<title>`, legend, màu Excel).
+  · Click biểu đồ để chọn (viền xanh); xóa bằng nút × hoặc **Delete/
+    Backspace**; click ra ngoài bỏ chọn; có guard `blockIfProtected`.
+  · Lưu theo sheet: `sheet.charts [{id,type,range,title,anchor,w,h}]` +
+    normalize; module UI `src/ui/sheet.charts.js`, CSS `.chart-layer/.chart-box/
+    .chart-gallery`; hook `H.renderCharts`.
+TEST
+  · `tests/sheet.charts.test.mjs` (7) + 2 scenario screenshot `charts`,
+    `chartgallery` (13 ảnh baseline).
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
+(0) · **1133 → 1140 test** · shots 13/13 OK (0.00%).
 
 ================================================================================
 [3.91.0] — Excel 2021 Review: Show Comments pane
@@ -45,25 +67,6 @@ TEST
     (10 ảnh baseline, có ô công thức hiển thị dạng `=A1*2`).
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
 (0) · **1125 → 1129 test** · shots 10/10 OK (0.00%).
-
-================================================================================
-[3.89.0] — Excel 2021 View: nhóm Zoom + hộp thoại Zoom (10–400%)
-================================================================================
-
-FEATURE · View ▸ Zoom
-  · Nhóm **Zoom** mới: **Zoom…** (hộp thoại), **100%**, **Vừa vùng chọn**
-    (icon SVG, nhãn tiếng Việt).
-  · Hộp thoại Zoom: preset 200/100/75/50/25%, **Tùy chỉnh** 10–400%,
-    **Vừa vùng chọn**; Enter = OK, Escape/click nền = đóng.
-  · `Zoom to Selection` tính theo kích thước cột/hàng thực tế (kể cả ẩn/zoom
-    hiện tại) và khung `gridScroll`; kẹp 10–400%.
-  · Mở rộng dải zoom chuẩn Excel: thanh trạng thái + lưu `paw:sheet.zoom`
-    từ 50–200% → **10–400%**; module mới `src/ui/sheet.zoom.js`.
-TEST
-  · `tests/sheet.zoom.test.mjs` (5, có runtime `currentPct`) + scenario
-    screenshot `zoom` (9 ảnh baseline).
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
-(0) · **1120 → 1125 test** · shots 9/9 OK (0.00%).
 
 ================================================================================
 END OF CHANGELOG

@@ -405,6 +405,7 @@ function renderCells(s, colOffsets, rowOffsets) {
             input.addEventListener("blur", () => H.commitEdit?.());
         }
     }
+    H.renderCharts?.();
 }
 function isInFillPreview(r, c) {
     const f = state.filling;

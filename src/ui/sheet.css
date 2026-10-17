@@ -2349,6 +2349,70 @@ box-shadow: 0 10px 25px rgba(0,0,0,.5);
 }
 .cp-del:hover { color: var(--accent-red); }
 .cp-empty { color: var(--text-3); font-size: 11px; padding: 10px; text-align: center; }
+
+/* ============================================================
+   CHARTS (Insert ▸ Charts)
+   ============================================================ */
+.chart-layer { position: absolute; inset: 0; pointer-events: none; z-index: 6; }
+.chart-box {
+  position: absolute;
+  pointer-events: auto;
+  background: #ffffff;
+  border: 1px solid #d0cec9;
+  border-radius: 2px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
+  overflow: hidden;
+  cursor: default;
+}
+.chart-box.selected { outline: 2px solid #107c41; outline-offset: 1px; }
+.chart-box svg { display: block; width: 100%; height: 100%; }
+.chart-del {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--border-1);
+  border-radius: 3px;
+  background: #ffffff;
+  color: #605e5c;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  font-size: 12px;
+  line-height: 1;
+}
+.chart-box:hover .chart-del, .chart-box.selected .chart-del { opacity: 1; }
+.chart-del:hover { background: #fde7e9; color: #a4262c; }
+.chart-gallery {
+  position: fixed;
+  z-index: 60;
+  width: 330px;
+  padding: 8px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-1);
+  border-radius: 4px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
+}
+.chart-gallery[hidden] { display: none; }
+.cg-title { font-size: 11px; font-weight: 700; color: var(--text-2); margin-bottom: 6px; }
+.cg-items { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.cg-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 2px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+}
+.cg-item:hover { background: var(--bg-hover); border-color: var(--border-1); }
+.cg-item span { font-size: 10px; color: var(--text-2); }
+.cg-note { font-size: 10px; color: var(--text-3); margin-top: 6px; }
 .dialog-row {
 display: flex;
 align-items: center;

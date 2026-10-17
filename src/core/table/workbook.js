@@ -64,7 +64,9 @@ export function createSheet(name, rows = 20, cols = 5, hasHeader = false) {
         hiddenRows: [],           // [2, 5, 8] — 0-based indices
         hiddenCols: [],           // [1, 3] — 0-based indices
         // ⭐ v3.7: print area
-        printArea: null           // "A1:D20" hoặc null
+        printArea: null,          // "A1:D20" hoặc null
+        // ⭐ v3.92: biểu đồ (floating trên lưới)
+        charts: []                // [{ id, type, range, title, anchor, w, h }]
     };
 }
 
@@ -101,6 +103,18 @@ export function normalizeWorkbook(wb) {
         if (!Array.isArray(s.mergeCells)) s.mergeCells = [];
         if (!s.validations || typeof s.validations !== "object") s.validations = {};
         if (!Array.isArray(s.conditionalFormats)) s.conditionalFormats = [];
+        // ⭐ v3.92: biểu đồ
+        if (!Array.isArray(s.charts)) s.charts = [];
+        const types = ["column", "bar", "line", "pie"];
+        s.charts = s.charts.filter(ch => ch && typeof ch === "object").map((ch, i) => ({
+            id: String(ch.id || `chart-${i + 1}`),
+            type: types.includes(ch.type) ? ch.type : "column",
+            range: typeof ch.range === "string" ? ch.range : "",
+            title: typeof ch.title === "string" ? ch.title : "Biểu đồ",
+            anchor: typeof ch.anchor === "string" ? ch.anchor : "A1",
+            w: Number.isFinite(ch.w) ? Math.max(120, Math.min(2000, ch.w)) : 360,
+            h: Number.isFinite(ch.h) ? Math.max(80, Math.min(1600, ch.h)) : 220
+        })).filter(ch => ch.range);
         // ⭐ v3.6.1
         if (!s.borders || typeof s.borders !== "object") s.borders = {};
 
