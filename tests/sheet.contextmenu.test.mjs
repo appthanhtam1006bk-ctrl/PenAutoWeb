@@ -26,7 +26,7 @@ describe('Sheet IDE — Excel mini toolbar', () => {
     assert.match(js, /function showMiniToolbar\(x, y\)/, 'thiếu showMiniToolbar');
     assert.match(js, /function hideMiniToolbar\(\)/, 'thiếu hideMiniToolbar');
     assert.match(js, /function refreshMiniToolbar\(\)/, 'thiếu refreshMiniToolbar');
-    assert.match(js, /function runMiniCmd\(cmd, btn\)/, 'thiếu runMiniCmd');
+    assert.match(js, /renderMiniToolbar\(_miniEl\)/, 'thiếu render từ Command Registry');
   });
 
   it('hiện cùng menu chuột phải và ẩn cùng menu', () => {
@@ -42,7 +42,8 @@ describe('Sheet IDE — Excel mini toolbar', () => {
   });
 
   it('tái dùng hàm định dạng hiện có (không nhân bản)', () => {
-    const block = js.slice(js.indexOf('function runMiniCmd'), js.indexOf('function runMiniCmd') + 1200);
+    const start = js.indexOf('// ⭐ P7b: mini toolbar');
+    const block = js.slice(start, start + 6000);
     assert.match(block, /toggleFormatBool\("bold"\)/, 'bold phải gọi toggleFormatBool');
     assert.match(block, /openColorPopup\("text", btn, applyFontColor\)/, 'màu chữ phải gọi openColorPopup');
     assert.match(block, /openExcelBorderGallery\(btn\)/, 'viền phải gọi openExcelBorderGallery');

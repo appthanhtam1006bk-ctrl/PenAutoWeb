@@ -14,6 +14,8 @@ import {
   getTabCommands,
   groupTabCommands,
   registerCommand,
+  registerCommands,
+  renderMiniToolbar,
   renderTab,
   runCommand,
   setCommandContext
@@ -22,6 +24,7 @@ import {
 const here = dirname(fileURLToPath(import.meta.url));
 const html = readFileSync(join(here, '..', 'src', 'ui', 'sheet.html'), 'utf8');
 const sheetJs = readFileSync(join(here, '..', 'src', 'ui', 'sheet.js'), 'utf8');
+const interaction = readFileSync(join(here, '..', 'src', 'ui', 'sheet.interaction.js'), 'utf8');
 
 const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
 
@@ -155,3 +158,53 @@ describe('P7 · taxonomy trong HTML', () => {
     assert.match(sheetJs, /renderTab\(\$\("pwRibbon"\), "penautoweb"\)/);
   });
 });
+
+describe('P7b · Mini toolbar từ registry', () => {
+  const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
+
+  it('interaction đăng ký 19 lệnh mini, không còn runMiniCmd', () => {
+    assert.doesNotMatch(interaction, /function runMiniCmd/);
+    assert.match(interaction, /renderMiniToolbar\(_miniEl\)/);
+    assert.match(interaction, /runCommand\(b\.dataset\.mini, b\)/);
+    const start = interaction.indexOf('registerCommands([');
+    const end = interaction.indexOf(']);', start);
+    const block = interaction.slice(start, end);
+    for (const id of [
+      'paste', 'cut', 'copy', 'painter', 'bold', 'italic', 'underline', 'strike',
+      'fontcolor', 'fillcolor', 'borders', 'alignleft', 'aligncenter', 'alignright',
+      'merge', 'percent', 'comma', 'decdec', 'decinc', 'clearfmt'
+    ]) {
+      assert.ok(block.includes(`id: "${id}"`), 'thiếu lệnh mini ' + id);
+    }
+    assert.equal((block.match(/excelTab: "mini"/g) || []).length, 20);
+    assert.doesNotMatch(block, EMOJI, 'mini command còn emoji');
+  });
+
+  it('renderMiniToolbar: group → mini-sep, miniText/mini-stack, bar', () => {
+    registerCommands([
+      { id: 'test.mini.a', label: 'A', icon: '<svg/>', excelTab: 'mini', excelGroup: 'G1', order: 1, miniText: true },
+      { id: 'test.mini.b', label: 'B', icon: '<svg/>', excelTab: 'mini', excelGroup: 'G2', order: 2, bar: 'color' }
+    ]);
+    const box = { innerHTML: '', querySelectorAll: () => [] };
+    const cmds = renderMiniToolbar(box);
+    const mine = cmds.filter((c) => c.id.startsWith('test.mini.'));
+    assert.equal(mine.length, 2);
+    assert.match(box.innerHTML, /data-mini="test\.mini\.a"/);
+    assert.match(box.innerHTML, /mini-text/);
+    assert.match(box.innerHTML, /mini-stack/);
+    assert.match(box.innerHTML, /data-mini-bar="color"/);
+    assert.ok(box.innerHTML.includes('mini-sep'));
+  });
+
+  it('runCommand truyền button (arg) cho handler', () => {
+    let got = null;
+    registerCommand({
+      id: 'test.mini.arg', label: 'Arg', excelTab: 'mini',
+      excelGroup: 'G', order: 9, handler: (btn) => { got = btn; }
+    });
+    const fakeBtn = { id: 'b1' };
+    assert.equal(runCommand('test.mini.arg', fakeBtn), true);
+    assert.equal(got, fakeBtn);
+  });
+});
+

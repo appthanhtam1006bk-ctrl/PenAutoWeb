@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.66.0
+Phiên bản: 3.67.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,17 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.67.0] — Excel 2021 P7b: Mini toolbar render từ Command Registry
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: `renderMiniToolbar()` render 20 lệnh `excelTab:"mini"` theo nhóm
+      (Clipboard/Font/Colors/Alignment/Merge/Number/Clear) + `.mini-sep`;
+      `runCommand(id, arg)` truyền button cho popup màu/viền.
+    · Bỏ `runMiniCmd` + markup hardcode; thay emoji 📥✂📋▨ bằng **SVG**.
+    · +3 test trong `sheet.commands`; cập nhật `sheet.contextmenu`.
+      check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 1017/1017.
+
+  ────────────────────────────────────────────────────────────────────
   [3.66.0] — Excel 2021 P5: Sheet tabs — 4 nút cuộn SVG · Tab Color · bỏ close
   ────────────────────────────────────────────────────────────────────
 
@@ -1226,20 +1237,7 @@ MỤC LỤC
     · +test `sheet.view` (7). check-all PASS · eslint 0 (warning=0) ·
       check-types OK (0) · 1008/1008 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.64.0] — Excel 2021 P6: Status bar — chế độ · AutoCalculate · zoom SVG
-  ────────────────────────────────────────────────────────────────────
-
-    · FEATURE: chế độ **“Nhập”** khi sửa ô; AutoCalculate kiểu Excel
-      (**Trung bình · Đếm · Tổng**, bật thêm Nhỏ nhất/Lớn nhất), chuột phải để
-      chọn (icon check SVG), lưu `paw:sheet.autocalc`; `formatStats()` pure.
-    · FEATURE: nhóm **zoom** tĩnh (− · slider 50–200% · + · 100% click reset),
-      bỏ chèn động + emoji 🔍; lưu `paw:sheet.zoom`. 3 nút view đúng vị trí
-      (Normal active; Page Layout/Page Break để P4).
-    · +test `sheet.statusbar` (9). check-all PASS · eslint 0 (warning=0) ·
-      check-types OK (0) · 1001/1001 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.63.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.64.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

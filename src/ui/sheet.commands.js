@@ -93,11 +93,35 @@ export function groupTabCommands(tab) {
 }
 
 /** Chạy lệnh; trả false nếu không có/không có handler. */
-export function runCommand(id) {
+export function runCommand(id, arg) {
   const cmd = getCommand(id);
   if (!cmd || typeof cmd.handler !== "function") return false;
-  cmd.handler();
+  cmd.handler(arg);
   return true;
+}
+
+/** Render mini toolbar (excelTab="mini") — nhóm ngăn bằng `.mini-sep`. */
+export function renderMiniToolbar(container) {
+  if (!container || typeof container.querySelectorAll !== "function") return [];
+  const cmds = getTabCommands("mini");
+  const html = [];
+  let lastGroup = "";
+  for (const c of cmds) {
+    if (lastGroup && c.excelGroup !== lastGroup) html.push('<span class="mini-sep"></span>');
+    lastGroup = c.excelGroup;
+    const cls = ["mini-btn"];
+    if (c.miniText) cls.push("mini-text");
+    if (c.bar) cls.push("mini-stack");
+    html.push(
+      '<button type="button" class="' + cls.join(" ") + '" data-mini="' + esc(c.id) +
+      '" title="' + esc(c.title || c.label) + '">' +
+      c.icon +
+      (c.bar ? '<span class="mini-bar" data-mini-bar="' + esc(c.bar) + '"></span>' : "") +
+      "</button>"
+    );
+  }
+  container.innerHTML = html.join("");
+  return cmds;
 }
 
 /** HTML 1 nút ribbon (icon SVG + nhãn). */

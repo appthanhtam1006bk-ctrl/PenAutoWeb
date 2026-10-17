@@ -12,6 +12,11 @@ import { makeAddr, parseAddr, numToCol, parseRange } from "../core/table/addr.js
 import { isFormula, FERR } from "../core/table/formula.js";
 import { notify } from "../shared/notify.js";
 import {
+  registerCommands,
+  renderMiniToolbar,
+  runCommand
+} from "./sheet.commands.js";
+import {
   $,
   adjustFormula,
   buildColOffsets,
@@ -1637,7 +1642,11 @@ const MINI_SVG = {
     borders: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="14" height="14" rx="1" stroke="currentColor" stroke-width="1.2"/><line x1="8" y1="1" x2="8" y2="15" stroke="currentColor" stroke-width="1"/><line x1="1" y1="8" x2="15" y2="8" stroke="currentColor" stroke-width="1"/></svg>',
     merge: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="14" height="14" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M4 8h8M8 4v8" stroke="currentColor" stroke-width="1.4"/></svg>',
     painter: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="9" height="5" rx="1" stroke="currentColor" stroke-width="1.3"/><path d="M6.5 7v2.5H4.5V14h4V9.5H7V7" stroke="currentColor" stroke-width="1.3" fill="none"/></svg>',
-    clearFmt: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.5"/></svg>'
+    clearFmt: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.5"/></svg>',
+    paste: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="2.5" width="9" height="11" rx="1.3"/><path d="M6 1.6h4v2H6z"/><path d="M6 7h4M6 9.6h4"/></svg>',
+    cut: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="4.5" cy="12" r="1.9"/><circle cx="11.5" cy="12" r="1.9"/><path d="M6 10.5L12.5 4M10 10.5L3.5 4"/></svg>',
+    copy: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="7.5" height="7.5" rx="1.2"/><path d="M10.5 6V4a1.4 1.4 0 0 0-1.4-1.4H4.4A1.4 1.4 0 0 0 3 4v4.7A1.4 1.4 0 0 0 4.4 10H6"/></svg>',
+    fill: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l5-5 4.5 4.5-5 5z"/><path d="M5.5 6L4 4.5"/><path d="M13 10.2c.8 1.1 1.2 1.7 1.2 2.3a1.2 1.2 0 0 1-2.4 0c0-.6.4-1.2 1.2-2.3z" fill="currentColor" stroke="none"/></svg>'
 };
 let _miniEl = null;
 function ensureMiniToolbar() {
@@ -1645,41 +1654,18 @@ function ensureMiniToolbar() {
     _miniEl = document.createElement("div");
     _miniEl.className = "mini-toolbar";
     _miniEl.hidden = true;
-    _miniEl.innerHTML =
-        `<button type="button" class="mini-btn" data-mini="paste" title="Dán (Ctrl+V)">📥</button>` +
-        `<button type="button" class="mini-btn" data-mini="cut" title="Cắt (Ctrl+X)">✂</button>` +
-        `<button type="button" class="mini-btn" data-mini="copy" title="Sao chép (Ctrl+C)">📋</button>` +
-        `<button type="button" class="mini-btn" data-mini="painter" title="Sao chép định dạng">${MINI_SVG.painter}</button>` +
-        `<span class="mini-sep"></span>` +
-        `<button type="button" class="mini-btn mini-text" data-mini="bold" title="Đậm (Ctrl+B)"><b>B</b></button>` +
-        `<button type="button" class="mini-btn mini-text" data-mini="italic" title="Nghiêng (Ctrl+I)"><i>I</i></button>` +
-        `<button type="button" class="mini-btn mini-text" data-mini="underline" title="Gạch chân (Ctrl+U)"><u>U</u></button>` +
-        `<button type="button" class="mini-btn mini-text" data-mini="strike" title="Gạch ngang"><s>S</s></button>` +
-        `<span class="mini-sep"></span>` +
-        `<button type="button" class="mini-btn mini-stack" data-mini="fontcolor" title="Màu chữ">A<span class="mini-bar" data-mini-bar="color"></span></button>` +
-        `<button type="button" class="mini-btn mini-stack" data-mini="fillcolor" title="Màu nền">▨<span class="mini-bar" data-mini-bar="bg"></span></button>` +
-        `<button type="button" class="mini-btn" data-mini="borders" title="Viền">${MINI_SVG.borders}</button>` +
-        `<span class="mini-sep"></span>` +
-        `<button type="button" class="mini-btn" data-mini="alignleft" title="Căn trái">${MINI_SVG.alignLeft}</button>` +
-        `<button type="button" class="mini-btn" data-mini="aligncenter" title="Căn giữa">${MINI_SVG.alignCenter}</button>` +
-        `<button type="button" class="mini-btn" data-mini="alignright" title="Căn phải">${MINI_SVG.alignRight}</button>` +
-        `<span class="mini-sep"></span>` +
-        `<button type="button" class="mini-btn" data-mini="merge" title="Gộp ô & căn giữa">${MINI_SVG.merge}</button>` +
-        `<span class="mini-sep"></span>` +
-        `<button type="button" class="mini-btn mini-text" data-mini="percent" title="Định dạng phần trăm">%</button>` +
-        `<button type="button" class="mini-btn mini-text" data-mini="comma" title="Dấu phân cách hàng nghìn">,</button>` +
-        `<button type="button" class="mini-btn mini-text" data-mini="decdec" title="Giảm số thập phân">.0←</button>` +
-        `<button type="button" class="mini-btn mini-text" data-mini="decinc" title="Tăng số thập phân">.0→</button>` +
-        `<span class="mini-sep"></span>` +
-        `<button type="button" class="mini-btn" data-mini="clearfmt" title="Xóa định dạng">${MINI_SVG.clearFmt}</button>`;
+    renderMiniToolbar(_miniEl);
     // Giữ nguyên vùng chọn khi bấm nút (không để mousedown vào grid).
     _miniEl.addEventListener("mousedown", (e) => { e.preventDefault(); e.stopPropagation(); });
     _miniEl.addEventListener("click", (e) => {
         const b = e.target.closest(".mini-btn");
         if (!b || b.classList.contains("disabled")) return;
+        const s = getActiveSheet(state.workbook);
+        if (!s || s.isDoc) return;
         e.preventDefault();
         e.stopPropagation();
-        runMiniCmd(b.dataset.mini, b);
+        runCommand(b.dataset.mini, b);
+        refreshMiniToolbar();
     });
     document.body.appendChild(_miniEl);
     return _miniEl;
@@ -1730,36 +1716,36 @@ function bumpDecimals(delta) {
     const cur = Number.isInteger(fmt.decimals) ? fmt.decimals : 0;
     applyFormat({ decimals: clamp(cur + delta, 0, 6) });
 }
-function runMiniCmd(cmd, btn) {
-    const s = getActiveSheet(state.workbook);
-    if (!s || s.isDoc) return;
-    switch (cmd) {
-        case "paste": doPaste(); break;
-        case "cut": doCut(); break;
-        case "copy": doCopy(); break;
-        case "painter": startPaintFormat(false); break;
-        case "bold": toggleFormatBool("bold"); break;
-        case "italic": toggleFormatBool("italic"); break;
-        case "underline": toggleFormatBool("underline"); break;
-        case "strike": toggleFormatBool("strike"); break;
-        case "fontcolor": openColorPopup("text", btn, applyFontColor); break;
-        case "fillcolor": openColorPopup("fill", btn, applyFillColor); break;
-        case "borders": openExcelBorderGallery(btn); break;
-        case "alignleft": applyFormat({ align: "left" }); break;
-        case "aligncenter": applyFormat({ align: "center" }); break;
-        case "alignright": applyFormat({ align: "right" }); break;
-        case "merge":
-            mergeSelection();
-            applyFormat({ align: "center" });
-            break;
-        case "percent": $("fmtPercent")?.click(); break;
-        case "comma": $("fmtComma")?.click(); break;
-        case "decinc": bumpDecimals(1); break;
-        case "decdec": bumpDecimals(-1); break;
-        case "clearfmt": $("fmtClear")?.click(); break;
-    }
-    refreshMiniToolbar();
-}
+// ⭐ P7b: mini toolbar lấy nội dung + handler từ Command Registry.
+const MINI_TEXT = (t) => `<span class="mini-glyph">${t}</span>`;
+registerCommands([
+    { id: "paste", label: "Dán", title: "Dán (Ctrl+V)", icon: MINI_SVG.paste, excelTab: "mini", excelGroup: "Clipboard", order: 10, handler: () => doPaste() },
+    { id: "cut", label: "Cắt", title: "Cắt (Ctrl+X)", icon: MINI_SVG.cut, excelTab: "mini", excelGroup: "Clipboard", order: 20, handler: () => doCut() },
+    { id: "copy", label: "Sao chép", title: "Sao chép (Ctrl+C)", icon: MINI_SVG.copy, excelTab: "mini", excelGroup: "Clipboard", order: 30, handler: () => doCopy() },
+    { id: "painter", label: "Sao chép định dạng", icon: MINI_SVG.painter, excelTab: "mini", excelGroup: "Clipboard", order: 40, handler: () => startPaintFormat(false) },
+
+    { id: "bold", label: "Đậm", title: "Đậm (Ctrl+B)", icon: MINI_TEXT("<b>B</b>"), excelTab: "mini", excelGroup: "Font", order: 50, miniText: true, handler: () => toggleFormatBool("bold") },
+    { id: "italic", label: "Nghiêng", title: "Nghiêng (Ctrl+I)", icon: MINI_TEXT("<i>I</i>"), excelTab: "mini", excelGroup: "Font", order: 60, miniText: true, handler: () => toggleFormatBool("italic") },
+    { id: "underline", label: "Gạch chân", title: "Gạch chân (Ctrl+U)", icon: MINI_TEXT("<u>U</u>"), excelTab: "mini", excelGroup: "Font", order: 70, miniText: true, handler: () => toggleFormatBool("underline") },
+    { id: "strike", label: "Gạch ngang", icon: MINI_TEXT("<s>S</s>"), excelTab: "mini", excelGroup: "Font", order: 80, miniText: true, handler: () => toggleFormatBool("strike") },
+
+    { id: "fontcolor", label: "Màu chữ", icon: "A", bar: "color", excelTab: "mini", excelGroup: "Colors", order: 90, handler: (btn) => openColorPopup("text", btn, applyFontColor) },
+    { id: "fillcolor", label: "Màu nền", icon: MINI_SVG.fill, bar: "bg", excelTab: "mini", excelGroup: "Colors", order: 100, handler: (btn) => openColorPopup("fill", btn, applyFillColor) },
+    { id: "borders", label: "Viền", icon: MINI_SVG.borders, excelTab: "mini", excelGroup: "Colors", order: 110, handler: (btn) => openExcelBorderGallery(btn) },
+
+    { id: "alignleft", label: "Căn trái", icon: MINI_SVG.alignLeft, excelTab: "mini", excelGroup: "Alignment", order: 120, handler: () => applyFormat({ align: "left" }) },
+    { id: "aligncenter", label: "Căn giữa", icon: MINI_SVG.alignCenter, excelTab: "mini", excelGroup: "Alignment", order: 130, handler: () => applyFormat({ align: "center" }) },
+    { id: "alignright", label: "Căn phải", icon: MINI_SVG.alignRight, excelTab: "mini", excelGroup: "Alignment", order: 140, handler: () => applyFormat({ align: "right" }) },
+
+    { id: "merge", label: "Gộp ô & căn giữa", icon: MINI_SVG.merge, excelTab: "mini", excelGroup: "Merge", order: 150, handler: () => { mergeSelection(); applyFormat({ align: "center" }); } },
+
+    { id: "percent", label: "Định dạng phần trăm", icon: MINI_TEXT("%"), excelTab: "mini", excelGroup: "Number", order: 160, miniText: true, handler: () => $("fmtPercent")?.click() },
+    { id: "comma", label: "Dấu phân cách hàng nghìn", icon: MINI_TEXT(","), excelTab: "mini", excelGroup: "Number", order: 170, miniText: true, handler: () => $("fmtComma")?.click() },
+    { id: "decdec", label: "Giảm số thập phân", icon: MINI_TEXT(".0←"), excelTab: "mini", excelGroup: "Number", order: 180, miniText: true, handler: () => bumpDecimals(-1) },
+    { id: "decinc", label: "Tăng số thập phân", icon: MINI_TEXT(".0→"), excelTab: "mini", excelGroup: "Number", order: 190, miniText: true, handler: () => bumpDecimals(1) },
+
+    { id: "clearfmt", label: "Xóa định dạng", icon: MINI_SVG.clearFmt, excelTab: "mini", excelGroup: "Clear", order: 200, handler: () => $("fmtClear")?.click() }
+]);
 
 document.addEventListener("mousedown", (e) => {
     if (!_ctxOpen) return;
@@ -2249,7 +2235,6 @@ export {
   hideMiniToolbar,
   refreshMiniToolbar,
   bumpDecimals,
-  runMiniCmd,
   isInSelection,
   buildCellContextItems,
   buildTabContextItems,

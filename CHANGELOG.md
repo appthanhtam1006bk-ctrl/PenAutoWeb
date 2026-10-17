@@ -4,8 +4,32 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.65.0) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.66.0) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.67.0] — Excel 2021 P7b: Mini toolbar render từ Command Registry
+================================================================================
+
+FEATURE · Command Registry mở rộng
+  · `renderMiniToolbar(container)` render các lệnh `excelTab: "mini"` theo
+    nhóm + `order`, tự chèn `.mini-sep` giữa nhóm; hỗ trợ `miniText`, `bar`
+    (thanh màu chữ/nền).
+  · `runCommand(id, arg)` truyền **button** cho handler (màu chữ/nền/viền cần
+    anchor popup) — backward-compatible với lệnh không tham số.
+FEATURE · Mini toolbar (chuột phải ô)
+  · 20 lệnh đăng ký trong `sheet.interaction.js` với group Excel: Clipboard ·
+    Font · Colors · Alignment · Merge · Number · Clear.
+  · Bỏ `runMiniCmd` switch + markup hardcode; click → `runCommand(data-mini, btn)`
+    rồi refresh trạng thái active/thanh màu.
+  · Thay emoji cũ (📥 ✂ 📋 ▨) bằng **SVG currentColor** (paste/cut/copy/fill).
+  · Giữ nguyên hành vi: giữ vùng chọn khi bấm (mousedown guard), màu/viền mở
+    popup đúng anchor, mini toolbar hiện/ẩn cùng context menu.
+OTHER
+  · Cập nhật `tests/sheet.contextmenu.test.mjs` + thêm 3 test trong
+    `sheet.commands` (20 lệnh mini, render group/sep, truyền arg).
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
+(0) · **1014 → 1017 test**. Đã kiểm tra trực quan mini toolbar.
 
 ================================================================================
 [3.66.0] — Excel 2021 P5: Sheet tabs — 4 nút cuộn SVG · Tab Color · bỏ close
@@ -51,32 +75,6 @@ OTHER
   · Các mục P4 đã có từ trước: select-all corner, resize/autofit, gridline/freeze.
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
 (0) · **1001 → 1008 test**. Đã kiểm tra trực quan cả 3 chế độ.
-
-================================================================================
-[3.64.0] — Excel 2021 P6: Status bar — chế độ · AutoCalculate · zoom SVG
-================================================================================
-
-FEATURE · Chế độ (trái)
-  · `updateStatusMeta` hiển thị **“Nhập”** khi đang sửa ô và trả về
-    `SHEET_READY_TEXT` khi kết thúc; không ghi đè thông báo trạng thái khác.
-FEATURE · AutoCalculate (phải)
-  · Thống kê vùng chọn theo Excel: **Trung bình · Đếm · Tổng** (mặc định),
-    bật thêm **Nhỏ nhất / Lớn nhất**.
-  · **Chuột phải** vào vùng thống kê mở menu tick chọn (icon check SVG) +
-    “Tắt thống kê”; lưu `paw:sheet.autocalc`; Escape/click ngoài để đóng.
-  · `formatStats()` tách riêng (pure) để test; chỉ hiện thống kê có dữ liệu
-    (vùng text chỉ hiện “Đếm”).
-FEATURE · Zoom (phải)
-  · Nhóm zoom tĩnh kiểu Excel: **−** · slider 50–200% · **+** · `100%`
-    (click % để đặt lại 100%); icon **SVG** (bỏ chèn động + emoji 🔍 cũ).
-  · Lưu `paw:sheet.zoom`, khôi phục khi mở lại; bước 10%.
-FEATURE · View shortcuts
-  · 3 nút view (Normal active; Page Layout/Page Break disabled — thuộc P4)
-    đúng vị trí Excel 2021; giữ meta bảng tính ở cuối (app-specific, tooltip).
-OTHER
-  · `tests/sheet.statusbar.test.mjs` (9 test).
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
-(0) · **992 → 1001 test**. Đã kiểm tra trực quan (view + zoom + menu).
 
 ================================================================================
 END OF CHANGELOG

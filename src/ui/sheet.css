@@ -1702,6 +1702,7 @@ cursor: pointer;
 .mini-btn.mini-text i,
 .mini-btn.mini-text u,
 .mini-btn.mini-text s { font-size: 13px; }
+.mini-glyph { font-size: 12px; line-height: 1; }
 .mini-btn.mini-stack { flex-direction: column; gap: 1px; height: 30px; }
 .mini-bar {
 display: block;
