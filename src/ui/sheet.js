@@ -75,6 +75,7 @@ import "./sheet.functions.js"; // side-effect (Insert Function dialog + fbFx)
 import "./sheet.keytips.js"; // side-effect (KeyTips cấp tab)
 import "./sheet.sheets.js"; // side-effect (ẩn/hiện · di chuyển/sao chép sheet)
 import "./sheet.launchers.js"; // side-effect (group launcher + ARIA ribbon)
+import "./sheet.styles.js"; // side-effect (Cell Styles + Format as Table)
 import {
   renderPageBreaks
 } from "./sheet.view.js";

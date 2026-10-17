@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.82.0
+Phiên bản: 3.83.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,16 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.83.0] — Excel 2021 P2f: Styles gallery
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: gallery **Cell Styles** (Good/Bad/Neutral, Title/Heading,
+      Comma/Currency/Percent, Normal) + **Format as Table** 4 kiểu (header,
+      banded rows, viền) cho vùng chọn, 1 undo. Module `sheet.styles.js`.
+    · +test `sheet.styles` (4). check-all PASS · eslint 0 (warning=0) ·
+      check-types OK (0) · 1097/1097.
+
+  ────────────────────────────────────────────────────────────────────
   [3.82.0] — Excel 2021 P2e: Number format + Insert/Delete Cells dropdown
   ────────────────────────────────────────────────────────────────────
 
@@ -1226,17 +1236,7 @@ MỤC LỤC
     · +test `sheet.clear` (6). check-all PASS · eslint 0 (warning=0) ·
       check-types OK (0) · 1086/1086.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.80.0] — Excel 2021 P2c: Fill dropdown thật
-  ────────────────────────────────────────────────────────────────────
-
-    · FEATURE: split button **Điền** (Home·Editing): main Fill Down, mũi tên mở
-      dropdown Xuống/Sang phải/Lên/Sang trái/Series/Flash Fill (icon SVG).
-      Thêm `fillSelectionFromBottom/Right` + `handleContextCmd` 4 hướng.
-    · +test `sheet.fill` (4). check-all PASS · eslint 0 (warning=0) ·
-      check-types OK (0) · 1080/1080.
-
-  Các phiên bản cũ hơn (≤ v3.79.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.80.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

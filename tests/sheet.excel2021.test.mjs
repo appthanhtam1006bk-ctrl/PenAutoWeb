@@ -65,7 +65,8 @@ describe('Sheet IDE — Home ribbon nhóm Excel 2021 + đồng bộ icon', () =>
     assert.match(html, /rg-select rg-fontname/, 'thiếu combo phông chữ');
     assert.match(html, /disabled title="Căn trên/, 'thiếu căn dọc');
     assert.match(html, /disabled title="Tăng thụt lề/, 'thiếu thụt lề');
-    assert.match(html, /disabled title="Định dạng dạng bảng/, 'thiếu Format as Table');
+    assert.match(html, /id="btnFormatTable"/, 'thiếu Format as Table');
+    assert.match(html, /id="btnCellStyles"/, 'thiếu Cell Styles');
     assert.match(html, /id="fillSplitBtn"/, 'thiếu Fill dropdown');
     assert.match(html, /id="btnFillDropdown"/, 'thiếu nút mở Fill dropdown');
     assert.match(css, /\.rg-select\b/, 'thiếu CSS .rg-select');

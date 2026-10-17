@@ -2415,6 +2415,72 @@ cursor: pointer;
 .bs-note { max-width: 720px; color: var(--text-3); font-size: 12.5px; line-height: 1.6; }
 
 /* ============================================================
+STYLES GALLERY (v3.83.0 · P2f)
+============================================================ */
+.style-pop {
+position: fixed;
+z-index: 620;
+min-width: 230px;
+max-width: 320px;
+max-height: 70vh;
+overflow-y: auto;
+padding: 8px;
+background: var(--bg-panel);
+border: 1px solid var(--border-2);
+border-radius: 8px;
+box-shadow: 0 12px 32px rgba(0,0,0,.35);
+}
+.style-pop-title { font-weight: 700; font-size: 12.5px; margin: 2px 4px 8px; }
+.style-group-title {
+font-size: 10.5px;
+text-transform: uppercase;
+letter-spacing: .04em;
+color: var(--text-4);
+margin: 8px 4px 4px;
+}
+.style-grid { display: flex; flex-wrap: wrap; gap: 4px; }
+.style-item {
+display: flex;
+align-items: center;
+gap: 6px;
+width: 96px;
+padding: 4px 6px;
+border: 1px solid var(--border-1);
+border-radius: 4px;
+background: var(--bg-elevated);
+color: var(--text-1);
+font: inherit;
+font-size: 11px;
+cursor: pointer;
+text-align: left;
+}
+.style-item:hover { border-color: var(--accent-blue); background: var(--bg-hover); }
+.style-prev {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+width: 26px;
+height: 20px;
+border: 1px solid var(--border-2);
+border-radius: 3px;
+font-size: 11px;
+flex-shrink: 0;
+}
+.style-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.style-grid-table .style-item { width: 86px; }
+.style-prev-table {
+display: flex;
+flex-direction: column;
+width: 26px;
+height: 20px;
+border: 1px solid var(--border-2);
+border-radius: 3px;
+overflow: hidden;
+flex-shrink: 0;
+}
+.style-prev-table i { display: block; flex: 1; }
+
+/* ============================================================
 HELP DIALOG (v3.60.0)
 ============================================================ */
 .help-dialog {
