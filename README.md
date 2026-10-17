@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.84.0
+Phiên bản: 3.85.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,17 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.85.0] — Excel 2021 P2h: Page Layout settings
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: Page Setup — Lề (Normal/Wide/Narrow), Hướng (Portrait/
+      Landscape), Khổ giấy (A4/A3/Letter), Vùng in (set/clear) lưu theo sheet;
+      `normalizeWorkbook` mặc định A4/19mm; `doPrint` dùng `@page` + printArea.
+      Module `sheet.pagelayout.js`.
+    · +test `sheet.pagelayout` (4). check-all PASS · eslint 0 (warning=0) ·
+      check-types OK (0) · 1107/1107.
+
+  ────────────────────────────────────────────────────────────────────
   [3.84.0] — Excel 2021 P1b: Tell-me search
   ────────────────────────────────────────────────────────────────────
 
@@ -1224,18 +1235,7 @@ MỤC LỤC
     · +test `sheet.styles` (4). check-all PASS · eslint 0 (warning=0) ·
       check-types OK (0) · 1097/1097.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.82.0] — Excel 2021 P2e: Number format + Insert/Delete Cells dropdown
-  ────────────────────────────────────────────────────────────────────
-
-    · FEATURE: select **Number format** (General/Number/Currency/Percentage/
-      Thousands) + nút **$**; hiển thị percent ×100+%, comma vi-VN, currency ₫.
-      Đồng bộ select theo ô đang chọn.
-    · FEATURE: split **Chèn/Xóa** trong Cells group với dropdown ô/hàng/cột.
-    · +test `sheet.ribbonmenus` (7, gồm runtime format). check-all PASS ·
-      eslint 0 (warning=0) · check-types OK (0) · 1093/1093.
-
-  Các phiên bản cũ hơn (≤ v3.81.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.82.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

@@ -4,8 +4,28 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.83.0) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.84.0) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.85.0] — Excel 2021 P2h: Page Layout (margins/orientation/paper/print area)
+================================================================================
+
+FEATURE · Page Setup (Page Layout tab)
+  · Nhóm mới: **Lề** (Normal 1.9cm · Wide 2.5cm · Narrow 0.6cm) ·
+    **Hướng** (Portrait/Landscape) · **Khổ giấy** (A4/A3/Letter) ·
+    **Vùng in** (đặt từ vùng chọn / xóa / hiện vùng hiện tại).
+  · Lưu theo sheet: `pageSetup { orientation, paper, margins{top,right,bottom,left} }`
+    + `printArea`; `normalizeWorkbook` điền mặc định A4 portrait/19mm.
+  · Module mới `src/ui/sheet.pagelayout.js`; menu dùng `showContextMenu` với
+    item `run` (hỗ trợ callback, không cần thêm case dispatcher).
+FEATURE · In
+  · `doPrint` tạo `<style id="printPageStyle">@page { size …; margin … }</style>`
+    theo pageSetup và chỉ in trong **printArea** (nếu có).
+OTHER
+  · `tests/sheet.pagelayout.test.mjs` (4 test).
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
+(0) · **1103 → 1107 test**. Đã kiểm tra trực quan tab Page Layout + Margins.
 
 ================================================================================
 [3.84.0] — Excel 2021 P1b: Tell-me search
@@ -42,28 +62,6 @@ OTHER
   · `tests/sheet.styles.test.mjs` (4 test); cập nhật guard `sheet.excel2021`.
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
 (0) · **1093 → 1097 test**. Đã kiểm tra trực quan gallery Cell Styles.
-
-================================================================================
-[3.82.0] — Excel 2021 P2e: Number format + Insert/Delete Cells dropdown
-================================================================================
-
-FEATURE · Number format (Home · Number)
-  · Select **numFormat** thật: General · Number · Currency · Percentage ·
-    Thousands; nút **$** áp dụng Currency (₫).
-  · `applyNumberFormat` hiển thị đúng: **percent** (×100 + %), **comma**
-    (phân cách vi-VN), **currency** (số + “₫”), decimals; preset áp dụng theo
-    nhóm sheet (qua `applyFormat`).
-  · `renderToolbarState` đồng bộ select theo định dạng ô đang chọn.
-FEATURE · Insert/Delete Cells dropdown (Home · Cells)
-  · Split **Chèn**: main = chèn hàng trên; mũi tên: Chèn ô (dời phải/xuống),
-    Chèn hàng trên/dưới, Chèn cột trái/phải.
-  · Split **Xóa**: main = xóa hàng; mũi tên: Xóa ô (dồn trái/lên), Xóa hàng,
-    Xóa cột.
-  · Dùng lại các handler `insCells*/delCells*/insRow*/delRows…` sẵn có.
-OTHER
-  · `tests/sheet.ribbonmenus.test.mjs` (7 test, gồm runtime applyNumberFormat).
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
-(0) · **1086 → 1093 test**. Đã kiểm tra trực quan Number + Insert dropdown.
 
 ================================================================================
 END OF CHANGELOG

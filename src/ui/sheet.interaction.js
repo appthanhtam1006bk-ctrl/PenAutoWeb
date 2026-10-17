@@ -1715,6 +1715,7 @@ function showContextMenu(x, y, items) {
             e.stopPropagation();
             const cmd = el.dataset.cmd;
             hideContextMenu();
+            if (typeof it.run === "function") { it.run(); return; }
             handleContextCmd(cmd);
         });
     });

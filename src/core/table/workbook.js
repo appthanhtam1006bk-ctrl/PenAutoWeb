@@ -127,6 +127,17 @@ export function normalizeWorkbook(wb) {
 
         // ⭐ v3.7: printArea
         if (s.printArea != null && typeof s.printArea !== "string") s.printArea = null;
+        // ⭐ Page setup (Page Layout): orientation/paper/margins (mm)
+        if (!s.pageSetup || typeof s.pageSetup !== "object") s.pageSetup = {};
+        const ps = s.pageSetup;
+        if (ps.orientation !== "landscape") ps.orientation = "portrait";
+        if (!["A4", "A3", "Letter"].includes(ps.paper)) ps.paper = "A4";
+        if (!ps.margins || typeof ps.margins !== "object") {
+            ps.margins = { top: 19, right: 19, bottom: 19, left: 19 };
+        }
+        for (const k of ["top", "right", "bottom", "left"]) {
+            if (!Number.isFinite(ps.margins[k]) || ps.margins[k] < 0) ps.margins[k] = 19;
+        }
 
         if (typeof s.showGridlines !== "boolean") s.showGridlines = true;
         if (typeof s.isDoc !== "boolean") s.isDoc = false;

@@ -8,7 +8,7 @@ import { getActiveSheet,
 import {
     getCellAt, setCellAt, deleteRow
 } from "../core/table/sparse.js";
-import { makeAddr, numToCol } from "../core/table/addr.js";
+import { makeAddr, numToCol, parseRange } from "../core/table/addr.js";
 import { notify } from "../shared/notify.js";
 import { askChoice } from "./sheet.prompt.js";
 import { getGroupSheets } from "./sheet.groups.js";
@@ -410,17 +410,40 @@ function doPrint() {
     if (!s) return;
     const printArea = $("printArea");
     if (!printArea) return;
+    // ⭐ Page Layout: @page size/orientation/margins (mm)
+    const ps = s.pageSetup || {};
+    const m = ps.margins || { top: 19, right: 19, bottom: 19, left: 19 };
+    let pageStyle = document.getElementById("printPageStyle");
+    if (!pageStyle) {
+        pageStyle = document.createElement("style");
+        pageStyle.id = "printPageStyle";
+        document.head.appendChild(pageStyle);
+    }
+    pageStyle.textContent = "@page { size: " + (ps.paper || "A4") + " " +
+        (ps.orientation === "landscape" ? "landscape" : "portrait") + "; margin: " +
+        m.top + "mm " + m.right + "mm " + m.bottom + "mm " + m.left + "mm; }";
+    // ⭐ Print Area (nếu đặt) — giới hạn hàng/cột in.
+    let r1 = 0, r2 = s.rows - 1, c1 = 0, c2 = s.cols - 1;
+    if (s.printArea) {
+        try {
+            const p = parseRange(s.printArea);
+            r1 = Math.max(0, p.r1);
+            r2 = Math.min(s.rows - 1, p.r2);
+            c1 = Math.max(0, p.c1);
+            c2 = Math.min(s.cols - 1, p.c2);
+        } catch { /* vùng in lỗi → in cả sheet */ }
+    }
     let html = `<table><thead><tr>`;
     html += `<th></th>`;
-    for (let c = 0; c < s.cols; c++) {
+    for (let c = c1; c <= c2; c++) {
         if (isColHidden(s, c)) continue;
         html += `<th>${numToCol(c)}</th>`;
     }
     html += `</tr></thead><tbody>`;
-    for (let r = 0; r < s.rows; r++) {
+    for (let r = r1; r <= r2; r++) {
         if (!isRowVisible(s, r)) continue;
         html += `<tr><td><b>${r + 1}</b></td>`;
-        for (let c = 0; c < s.cols; c++) {
+        for (let c = c1; c <= c2; c++) {
             if (isColHidden(s, c)) continue;
             const v = computeCell(s.name, r, c);
             html += `<td>${esc(v == null ? "" : String(v))}</td>`;

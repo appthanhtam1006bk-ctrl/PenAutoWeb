@@ -114,6 +114,7 @@
       sheet.prompt.js      ❄ Stable   Sheet IDE — prompt dialog dùng chung
       sheet.icons.js       ❄ Stable   Sheet IDE — icon SVG dùng chung
       sheet.tellme.js      ❄ Stable   Sheet IDE — Tell-me search (lệnh/trợ giúp)
+      sheet.pagelayout.js  ❄ Stable   Sheet IDE — Page Layout (margins/orientation/print)
       sheet.styles.js      ❄ Stable   Sheet IDE — Cell Styles + Format as Table
       sheet.launchers.js   ❄ Stable   Sheet IDE — group launcher + ARIA ribbon
       sheet.keytips.js     ❄ Stable   Sheet IDE — KeyTips 2 cấp (Alt)
