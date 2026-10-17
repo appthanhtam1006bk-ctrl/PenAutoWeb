@@ -83,6 +83,7 @@ import "./sheet.zoom.js"; // side-effect (View ▸ Zoom dialog)
 import "./sheet.formulas.js"; // side-effect (Formulas ▸ names/show formulas/calc)
 import "./sheet.comments.js"; // side-effect (Review ▸ Show Comments pane)
 import "./sheet.charts.js"; // side-effect (Insert ▸ Charts + H.renderCharts)
+import "./sheet.pictures.js"; // side-effect (Insert ▸ Pictures + H.renderPictures)
 import "./sheet.protect.js"; // side-effect (Protect Sheet)
 import {
   renderPageBreaks

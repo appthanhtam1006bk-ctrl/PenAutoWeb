@@ -4,8 +4,28 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.91.0) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.92.0) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.93.0] — Excel 2021 Insert ▸ Pictures
+================================================================================
+
+FEATURE · Insert ▸ Ảnh
+  · Nút **Ảnh** (nhóm Illustrations) mở file picker PNG/JPEG/GIF/WebP,
+    tối đa **4 MB**; đọc bằng `FileReader` → data URL, đo kích thước tự nhiên
+    và thu vừa **320×240** (giữ tỉ lệ), neo tại ô đang chọn.
+  · Ảnh nổi trên lưới (`#pictureLayer`), cuộn cùng nội dung, scale theo zoom;
+    click chọn (viền xanh), xóa bằng nút × hoặc **Delete/Backspace**;
+    click ra ngoài bỏ chọn; guard `blockIfProtected`.
+  · Lưu theo sheet: `sheet.pictures [{id,src,name,anchor,w,h}]`; normalize chỉ
+    nhận `data:image/*` ≤ 5 MB. Module `src/ui/sheet.pictures.js`, hook
+    `H.renderPictures`, CSS `.picture-layer/.picture-box`.
+TEST
+  · `tests/sheet.pictures.test.mjs` (4) + scenario screenshot `picture`
+    (14 ảnh baseline).
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
+(0) · **1140 → 1144 test** · shots 14/14 OK (0.00%).
 
 ================================================================================
 [3.92.0] — Excel 2021 Insert ▸ Charts (cột/thanh/đường/tròn)
@@ -47,26 +67,6 @@ TEST
     (11 ảnh baseline).
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
 (0) · **1129 → 1133 test** · shots 11/11 OK (0.00%).
-
-================================================================================
-[3.90.0] — Excel 2021 Formulas: Defined Names · Show Formulas · Calculation
-================================================================================
-
-FEATURE · Formulas tab
-  · **Defined Names**: **Đặt tên** (dialog đặt tên vùng chọn, dùng model
-    `wb.namedRanges` sẵn có) + **Quản lý tên** (chọn tên để xóa).
-  · **Formula Auditing**: thêm **Hiện công thức** (`state.showFormulas`):
-    ô công thức hiển thị chuỗi `=…` căn trái thay vì kết quả; bật/tắt bằng
-    nút hoặc **Ctrl+`** (Backquote); CSS `.cell.show-formula`.
-  · **Calculation**: **Tính ngay** (F9) + **Tính sheet** (Shift+F9) —
-    `invalidateFormulaCache()` + render + toast.
-  · Sắp xếp lại nhóm đúng Excel: Function Library → Defined Names →
-    Formula Auditing → Calculation. Module mới `src/ui/sheet.formulas.js`.
-TEST
-  · `tests/sheet.formulas-view.test.mjs` (4) + scenario screenshot `formulas`
-    (10 ảnh baseline, có ô công thức hiển thị dạng `=A1*2`).
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
-(0) · **1125 → 1129 test** · shots 10/10 OK (0.00%).
 
 ================================================================================
 END OF CHANGELOG

@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.92.0
+Phiên bản: 3.93.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,19 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.93.0] — Excel 2021 Insert ▸ Pictures
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: nút **Ảnh** mở file picker (PNG/JPEG/GIF/WebP ≤ 4 MB), đọc
+      data URL, thu vừa 320×240 giữ tỉ lệ, neo tại ô chọn; ảnh nổi trên lưới,
+      scale theo zoom, chọn/xóa (× hoặc Delete), guard protect; lưu
+      `sheet.pictures`.
+    · Module `sheet.pictures.js` + hook `H.renderPictures`; CSS
+      `.picture-layer/.picture-box`.
+    · +test `sheet.pictures` (4) + ảnh `picture`; check-all PASS · eslint 0 ·
+      check-types OK (0) · 1144/1144 · shots 14/14.
+
+  ────────────────────────────────────────────────────────────────────
   [3.92.0] — Excel 2021 Insert ▸ Charts (cột/thanh/đường/tròn)
   ────────────────────────────────────────────────────────────────────
 
@@ -1227,19 +1240,7 @@ MỤC LỤC
     · +test `sheet.comments` (4) + ảnh `comments`; check-all PASS · eslint 0 ·
       check-types OK (0) · 1133/1133 · shots 11/11 OK.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.90.0] — Excel 2021 Formulas: Defined Names · Show Formulas · Calculation
-  ────────────────────────────────────────────────────────────────────
-
-    · FEATURE: tab Formulas có **Defined Names** (Đặt tên/Quản lý tên),
-      **Hiện công thức** (Ctrl+`, ô hiển thị `=…` căn trái),
-      **Calculation** (Tính ngay F9 / Tính sheet Shift+F9).
-    · Sắp xếp nhóm đúng Excel; module `sheet.formulas.js`; CSS
-      `.cell.show-formula`.
-    · +test `sheet.formulas-view` (4) + ảnh `formulas`; check-all PASS ·
-      eslint 0 (warning=0) · check-types OK (0) · 1129/1129 · shots 10/10.
-
-  Các phiên bản cũ hơn (≤ v3.89.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.90.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

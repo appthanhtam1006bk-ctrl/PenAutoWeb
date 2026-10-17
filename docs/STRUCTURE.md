@@ -145,7 +145,7 @@
     check-logging.mjs      ratchet console.* (+ allowlist JSON)
     check-war.mjs          web_accessible_resources = danh sách TỐI THIỂU (--write)
     smoke-chrome.mjs       smoke Chrome/Chromium THẬT (CDP): extension · content · designer · executeScript · debugger · offscreen · webRequest · SW restart
-screenshots.mjs        screenshot + pixel-diff 13 màn hình Sheet IDE (CDP, zero-dep) · `npm run shots`
+screenshots.mjs        screenshot + pixel-diff 14 màn hình Sheet IDE (CDP, zero-dep) · `npm run shots`
     check-types.mjs        ratchet typecheck (tsc) ↔ typecheck-baseline.json
     version.mjs            quản lý phiên bản một nguồn (check/set/bump)
     check-headers.mjs      header comment mỗi module (--strict = gate)

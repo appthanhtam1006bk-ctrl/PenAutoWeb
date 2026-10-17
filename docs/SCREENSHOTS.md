@@ -43,6 +43,7 @@ npm run shots:update
 | `comments` | Review → Show Comments pane |
 | `charts` | Insert → biểu đồ cột từ vùng dữ liệu |
 | `chartgallery` | Insert → gallery chọn loại biểu đồ |
+| `picture` | Insert → ảnh nổi trên lưới |
 
 ## Cơ chế
 
@@ -59,7 +60,7 @@ npm run shots:update
 
 - Cần Chrome/Chromium. Đặt `CHROME_PATH` nếu không nằm ở đường dẫn mặc định
   (ưu tiên Playwright Chromium trong `%LOCALAPPDATA%\ms-playwright`).
-- Baseline được commit trong `screenshots/baseline/` (13 PNG ~ vài chục KB).
+- Baseline được commit trong `screenshots/baseline/` (14 PNG ~ vài chục KB).
   `actual/` và `diff/` bị gitignore.
 - Ảnh có thể khác nhau giữa OS/GPU/font — nên cập nhật baseline theo môi trường
   phát hành nếu cần; diff vẫn hữu ích để bắt thay đổi lớn.

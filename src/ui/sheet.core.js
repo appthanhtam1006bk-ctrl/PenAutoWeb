@@ -140,6 +140,8 @@ const state = {
     borderLine: { style: "thin", color: "#000000" },
     zoom: 1,
     showFormulas: false,
+    selectedChartId: null,
+    selectedPictureId: null,
     viewMode: "normal",
     sheetGroup: [],
     formulaCache: new Map(),

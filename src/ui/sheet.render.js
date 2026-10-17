@@ -406,6 +406,7 @@ function renderCells(s, colOffsets, rowOffsets) {
         }
     }
     H.renderCharts?.();
+    H.renderPictures?.();
 }
 function isInFillPreview(r, c) {
     const f = state.filling;

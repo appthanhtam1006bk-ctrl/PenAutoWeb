@@ -66,7 +66,9 @@ export function createSheet(name, rows = 20, cols = 5, hasHeader = false) {
         // ⭐ v3.7: print area
         printArea: null,          // "A1:D20" hoặc null
         // ⭐ v3.92: biểu đồ (floating trên lưới)
-        charts: []                // [{ id, type, range, title, anchor, w, h }]
+        charts: [],               // [{ id, type, range, title, anchor, w, h }]
+        // ⭐ v3.93: ảnh (floating trên lưới)
+        pictures: []              // [{ id, src, name, anchor, w, h }]
     };
 }
 
@@ -115,6 +117,18 @@ export function normalizeWorkbook(wb) {
             w: Number.isFinite(ch.w) ? Math.max(120, Math.min(2000, ch.w)) : 360,
             h: Number.isFinite(ch.h) ? Math.max(80, Math.min(1600, ch.h)) : 220
         })).filter(ch => ch.range);
+        // ⭐ v3.93: ảnh
+        if (!Array.isArray(s.pictures)) s.pictures = [];
+        s.pictures = s.pictures.filter(p => p && typeof p === "object"
+            && typeof p.src === "string" && p.src.startsWith("data:image/")
+            && p.src.length <= 5 * 1024 * 1024).map((p, i) => ({
+                id: String(p.id || `picture-${i + 1}`),
+                src: p.src,
+                name: typeof p.name === "string" ? p.name : `Ảnh ${i + 1}`,
+                anchor: typeof p.anchor === "string" ? p.anchor : "A1",
+                w: Number.isFinite(p.w) ? Math.max(24, Math.min(2000, p.w)) : 320,
+                h: Number.isFinite(p.h) ? Math.max(24, Math.min(2000, p.h)) : 200
+            }));
         // ⭐ v3.6.1
         if (!s.borders || typeof s.borders !== "object") s.borders = {};
 
