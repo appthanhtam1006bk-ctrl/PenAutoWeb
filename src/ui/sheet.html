@@ -616,6 +616,32 @@ RIBBON (Excel 365 style — 2 rows: tabs + groups)
     <div class="ribbon-groups" data-ribbon-panel="view" hidden>
       <div class="ribbon-group">
         <div class="rg-row">
+          <button class="rg-btn rg-btn-stack" id="btnViewNormal" title="Xem bình thường">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <rect x="2" y="2" width="12" height="12" rx="1" stroke="currentColor" stroke-width="1.2"/>
+              <path d="M2 6h12M6 2v12" stroke="currentColor" stroke-width="1"/>
+            </svg>
+            <span class="rg-btn-label">Normal</span>
+          </button>
+          <button class="rg-btn rg-btn-stack" id="btnViewPageLayout" title="Bố cục trang (Page Layout)">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <rect x="3" y="1.5" width="10" height="13" rx="1" stroke="currentColor" stroke-width="1.2"/>
+              <path d="M5 4h6M5 6.5h6" stroke="currentColor" stroke-width="1"/>
+            </svg>
+            <span class="rg-btn-label">Page Layout</span>
+          </button>
+          <button class="rg-btn rg-btn-stack" id="btnViewPageBreak" title="Xem ngắt trang (Page Break Preview)">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <rect x="3" y="1.5" width="10" height="13" rx="1" stroke="currentColor" stroke-width="1.2"/>
+              <path d="M3 9h10" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2"/>
+            </svg>
+            <span class="rg-btn-label">Page Break</span>
+          </button>
+        </div>
+        <div class="rg-label">Chế độ xem</div>
+      </div>
+      <div class="ribbon-group">
+        <div class="rg-row">
           <button class="rg-btn" id="btnGridlines" title="Bật/tắt lưới">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
               <rect x="1" y="1" width="14" height="14" stroke="currentColor" stroke-width="1.2"/>
@@ -732,6 +758,7 @@ GRID
 <div class="grid-scroll" id="gridScroll">
 <div class="grid-spacer" id="gridSpacer">
 <div class="fill-handle" id="fillHandle" hidden></div>
+<div class="page-breaks" id="pageBreaks" hidden></div>
 </div>
 </div>
 </div>
@@ -762,13 +789,13 @@ STATUS BAR
       <path d="M2 6h12M6 2v12" stroke="currentColor" stroke-width="1"/>
     </svg>
   </button>
-  <button type="button" class="sb-view" id="sbViewPageLayout" title="Bố cục trang — sẽ có ở P4" disabled>
+  <button type="button" class="sb-view" id="sbViewPageLayout" title="Bố cục trang">
     <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
       <rect x="3" y="1.5" width="10" height="13" rx="1" stroke="currentColor" stroke-width="1.2"/>
       <path d="M5 4h6M5 6.5h6" stroke="currentColor" stroke-width="1"/>
     </svg>
   </button>
-  <button type="button" class="sb-view" id="sbViewPageBreak" title="Xem ngắt trang — sẽ có ở P4" disabled>
+  <button type="button" class="sb-view" id="sbViewPageBreak" title="Xem ngắt trang">
     <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
       <rect x="3" y="1.5" width="10" height="13" rx="1" stroke="currentColor" stroke-width="1.2"/>
       <path d="M3 9h10" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2"/>

@@ -4,8 +4,31 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.63.0) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.64.0) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.65.0] — Excel 2021 P4: View modes — Normal · Page Layout · Page Break
+================================================================================
+
+FEATURE · 3 chế độ xem (View tab + status bar)
+  · **Normal** · **Page Layout** · **Page Break Preview**; lưu
+    `paw:sheet.viewMode`, khôi phục khi mở lại.
+  · View tab thêm nhóm **Chế độ xem** với 3 nút (icon SVG); 2 nút status bar
+    trước đây để trống đã được kích hoạt.
+FEATURE · Page Layout
+  · Trang trắng có viền + đổ bóng, nền xung quanh chuyển màu panel (theme-aware),
+    phần ngoài vùng trang hiển thị rõ như Excel.
+FEATURE · Page Break Preview
+  · Overlay `#pageBreaks` (pointer-events:none) vẽ **khung vùng in** (nét đứt)
+    + đường **ngắt trang** dọc/ngang theo 30 hàng × 10 cột.
+  · Overlay nằm trên ô, không chặn chuột; cập nhật qua hook `H.renderPageBreaks`
+    sau mỗi lần render; màu `--page-break-color` (light/dark).
+OTHER
+  · `sheet.core` thêm `state.viewMode`; `tests/sheet.view.test.mjs` (7 test).
+  · Các mục P4 đã có từ trước: select-all corner, resize/autofit, gridline/freeze.
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
+(0) · **1001 → 1008 test**. Đã kiểm tra trực quan cả 3 chế độ.
 
 ================================================================================
 [3.64.0] — Excel 2021 P6: Status bar — chế độ · AutoCalculate · zoom SVG
@@ -61,33 +84,6 @@ OTHER
   · Phím tắt bảng tính bị chặn khi dialog mở.
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
 (0) · **979 → 992 test**. Đã kiểm tra trực quan formula bar + dialog.
-
-================================================================================
-[3.62.0] — Excel 2021 P7: Command Registry · Data tab · tab PenAutoWeb
-================================================================================
-
-FEATURE · Command Registry (`src/ui/sheet.commands.js`)
-  · Một nguồn lệnh duy nhất: `{ id, label, icon, excelTab, excelGroup, order,
-    keytip, shortcut, handler }`; API `registerCommand(s)`, `getCommand`,
-    `getTabCommands`, `groupTabCommands`, `runCommand`, `renderTab`.
-  · Module **thuần** (không chạm DOM toàn cục); UI được tiêm qua
-    `setCommandContext({ $, doFlashFill, openHelp, openBackstage })` → test Node
-    trực tiếp, không vòng import.
-  · Ribbon render từ dữ liệu: icon SVG `currentColor`, nhóm + thứ tự theo `order`.
-FEATURE · Data tab chuẩn Excel 2021 (thay panel chỉ có Export)
-  · 3 nhóm: **Nhập dữ liệu** (từ .xlsx) · **Sắp xếp & lọc** (Sắp xếp, Lọc) ·
-    **Công cụ dữ liệu** (Tách cột, Xóa trùng, Kiểm tra dữ liệu, Flash Fill).
-  · **Export rời khỏi Data** → chỉ còn ở **File/Backstage** (Excel taxonomy).
-    Nút Import/Export chuyển thành *command targets* ẩn để Backstage và registry
-    vẫn gọi `.click()` (không nhân đôi logic).
-FEATURE · Tab PenAutoWeb (RPA — không trộn vào tab Excel)
-  · Nhóm **Kịch bản**: Lưu · Tải lại · Khôi phục.
-  · Nhóm **Trợ giúp**: Thông tin (Backstage) · Hướng dẫn · Phím tắt.
-  · Tab đứng sau Help; dải tab nay 9 tab.
-OTHER
-  · `tests/sheet.commands.test.mjs` (18 test) + cập nhật guard 8 → 9 tab.
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
-(0) · **964 → 979 test**. Đã kiểm tra trực quan Data/PenAutoWeb bằng Chromium.
 
 ================================================================================
 END OF CHANGELOG

@@ -73,6 +73,9 @@ import {
 import "./sheet.namebox.js"; // side-effect (Name Box dropdown)
 import "./sheet.functions.js"; // side-effect (Insert Function dialog + fbFx)
 import {
+  renderPageBreaks
+} from "./sheet.view.js";
+import {
   showWarnings,
   updateSelectionStats,
   updateStatusMeta
@@ -84,7 +87,7 @@ import "./sheet.undobtn.js"; // side-effect
 // (đặt ngay trước INIT để mọi declaration đã sẵn sàng)
 // ============================================================
 Object.assign(H, {
-  clearFxRefs, commitEdit, fxClassFor, hiddenRanges, hideFormulaTip, onEditKey, refreshMiniToolbar, renderFormulaBar, renderSheetTabs, renderToolbarState, showWarnings, updateAutocompleteFromInput, updateFormulaTip, updateSelectionStats, updateStatusMeta, updateUndoButtons
+  clearFxRefs, commitEdit, fxClassFor, hiddenRanges, hideFormulaTip, onEditKey, refreshMiniToolbar, renderFormulaBar, renderSheetTabs, renderToolbarState, showWarnings, updateAutocompleteFromInput, updateFormulaTip, updateSelectionStats, updateStatusMeta, updateUndoButtons, renderPageBreaks
 });
 
 // ============================================================

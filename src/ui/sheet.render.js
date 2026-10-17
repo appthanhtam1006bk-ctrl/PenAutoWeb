@@ -65,6 +65,7 @@ function render() {
     renderColHeaders(s, colOffsets, rowOffsets);
     renderRowHeaders(s, colOffsets, rowOffsets);
     renderCells(s, colOffsets, rowOffsets);
+    H.renderPageBreaks?.();
     H.renderSheetTabs?.();
     H.renderFormulaBar?.();
     H.renderToolbarState?.();

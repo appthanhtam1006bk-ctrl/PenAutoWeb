@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.64.0
+Phiên bản: 3.65.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,17 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.65.0] — Excel 2021 P4: View modes — Normal · Page Layout · Page Break
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: 3 chế độ xem (View tab + status bar), lưu `paw:sheet.viewMode`;
+      Page Layout = trang trắng có viền/đổ bóng, nền panel theme-aware;
+      Page Break Preview = overlay khung vùng in + ngắt trang (30 hàng × 10 cột),
+      cập nhật qua hook `H.renderPageBreaks`.
+    · +test `sheet.view` (7). check-all PASS · eslint 0 (warning=0) ·
+      check-types OK (0) · 1008/1008 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.64.0] — Excel 2021 P6: Status bar — chế độ · AutoCalculate · zoom SVG
   ────────────────────────────────────────────────────────────────────
 
@@ -1231,21 +1242,6 @@ MỤC LỤC
       `fx` + `btnFxInsert` + Shift+F3 dùng chung; bỏ `prompt` khỏi interaction.
     · +test `sheet.formulabar` (13). check-all PASS · eslint 0 (warning=0) ·
       check-types OK (0) · 992/992 xanh.
-
-  ────────────────────────────────────────────────────────────────────
-  [3.62.0] — Excel 2021 P7: Command Registry · Data tab · tab PenAutoWeb
-  ────────────────────────────────────────────────────────────────────
-
-    · FEATURE: `src/ui/sheet.commands.js` — registry lệnh duy nhất
-      `{id,label,icon,excelTab,excelGroup,order,keytip,shortcut,handler}` +
-      `renderTab` (icon SVG currentColor). Module thuần, UI tiêm qua
-      `setCommandContext` → test Node trực tiếp.
-    · Data tab render từ registry: **Nhập dữ liệu** · **Sắp xếp & lọc** ·
-      **Công cụ dữ liệu** (7 lệnh). **Export rời Data** → chỉ còn ở File/Backstage.
-    · Tab **PenAutoWeb** (RPA): Kịch bản (Lưu/Tải lại/Khôi phục) + Trợ giúp
-      (Thông tin/Hướng dẫn/Phím tắt). Dải tab nay 9 tab.
-    · +test `sheet.commands` (18) + cập nhật guard 9 tab.
-    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 979/979 xanh.
 
   Các phiên bản cũ hơn (≤ v3.62.0) xem git history / CHANGELOG.md.
 
