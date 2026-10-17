@@ -34,6 +34,7 @@ import {
 import {
   commitEdit
 } from "./sheet.edit.js";
+import { SICON } from "./sheet.icons.js";
 
 // ============================================================
 // BORDERS UI
@@ -328,7 +329,7 @@ function openColorPopup(kind, anchorEl, onPick) {
     if ((state.recentColors || []).length) {
         html += `<div class="pop-sub">Dùng gần đây</div><div class="pal-std">${state.recentColors.map(sw).join("")}</div>`;
     }
-    html += `<div class="pal-more" data-more="1">🎨 Thêm màu…</div>`;
+    html += `<div class="pal-more" data-more="1">${SICON.palette} Thêm màu…</div>`;
     const r = anchorEl.getBoundingClientRect();
     const el = openPopup(html, r.left, r.bottom + 4);
     el.querySelectorAll(".pal-swatch").forEach(sp => {
@@ -411,9 +412,9 @@ function openBorderGallery(anchorEl) {
     const html = `<div class="pop-title">Borders</div>
         <div class="bgal-list">${items}</div>
         <div class="pop-sub">Draw Borders</div>
-        <div class="bgal-item${drawing?.mode === "draw" ? " active" : ""}" data-draw="draw" title="Kéo để vẽ viền ngoài từng ô"><span class="bprev-ex">✏️</span><span class="bgal-label">Draw Border${drawing?.mode === "draw" ? " ✓" : ""}</span></div>
-        <div class="bgal-item${drawing?.mode === "grid" ? " active" : ""}" data-draw="grid" title="Kéo để vẽ viền tất cả các ô"><span class="bprev-ex">▦</span><span class="bgal-label">Draw Border Grid${drawing?.mode === "grid" ? " ✓" : ""}</span></div>
-        <div class="bgal-item${drawing?.mode === "erase" ? " active" : ""}" data-draw="erase" title="Kéo để tẩy viền"><span class="bprev-ex">🧽</span><span class="bgal-label">Erase Border${drawing?.mode === "erase" ? " ✓" : ""}</span></div>
+        <div class="bgal-item${drawing?.mode === "draw" ? " active" : ""}" data-draw="draw" title="Kéo để vẽ viền ngoài từng ô"><span class="bprev-ex">${SICON.pencil}</span><span class="bgal-label">Draw Border${drawing?.mode === "draw" ? " •" : ""}</span></div>
+        <div class="bgal-item${drawing?.mode === "grid" ? " active" : ""}" data-draw="grid" title="Kéo để vẽ viền tất cả các ô"><span class="bprev-ex">${SICON.grid}</span><span class="bgal-label">Draw Border Grid${drawing?.mode === "grid" ? " •" : ""}</span></div>
+        <div class="bgal-item${drawing?.mode === "erase" ? " active" : ""}" data-draw="erase" title="Kéo để tẩy viền"><span class="bprev-ex">${SICON.eraser}</span><span class="bgal-label">Erase Border${drawing?.mode === "erase" ? " •" : ""}</span></div>
         <div class="bgal-row"><label>Màu nét:</label><span class="bgal-lineswatch" id="bgColorSw" title="${esc(bl.color)}" style="background:${bl.color}"></span><span class="bgal-hex">${esc(bl.color)}</span></div>
         <div class="bgal-row"><label>Kiểu nét:</label><select id="bgStyle">${styleOpts}</select></div>
         <div class="bgal-more" data-more="1">More Borders…</div>`;
@@ -530,23 +531,23 @@ function openExcelBorderGallery(anchorEl) {
     const drawing = state.drawing;
     function drawItem(mode, icon, label) {
         var active = drawing && drawing.mode === mode ? " active" : "";
-        var check = drawing && drawing.mode === mode ? " ✓" : "";
+        var check = drawing && drawing.mode === mode ? " •" : "";
         return '<div class="bgal-excel-item' + active + '" data-draw="' + mode + '" title="' + label + '">' +
             '<span class="bprev-ex">' + icon + '</span>' +
             '<span class="bgal-excel-label">' + label + check + '</span></div>';
     }
     function moreItem() {
         return '<div class="bgal-excel-item" data-more="1" title="Mở hộp thoại viền chi tiết">' +
-            '<span class="bprev-ex">⚙️</span>' +
+            '<span class="bprev-ex">' + SICON.gear + '</span>' +
             '<span class="bgal-excel-label">More Borders…</span></div>';
     }
     const html = '<div class="pop-title">Borders</div>' +
         '<div class="bgal-excel-grid">' + presetItems + '</div>' +
         '<div class="pop-sub">Draw Borders</div>' +
         '<div class="bgal-excel-grid" style="grid-template-columns:1fr 1fr;">' +
-            drawItem("draw", "✏️", "Kéo để vẽ viền ngoài từng ô") +
-            drawItem("grid", "▦", "Kéo để vẽ viền tất cả các ô") +
-            drawItem("erase", "🧽", "Kéo để tẩy viền") +
+            drawItem("draw", SICON.pencil, "Kéo để vẽ viền ngoài từng ô") +
+            drawItem("grid", SICON.grid, "Kéo để vẽ viền tất cả các ô") +
+            drawItem("erase", SICON.eraser, "Kéo để tẩy viền") +
             moreItem() +
         '</div>' +
         '<div class="pop-sub">Line Color</div>' +
@@ -614,7 +615,7 @@ function applyBorderPreset(modes, styleOverride) {
     notify.toast("ok", list.includes("none") ? "Đã xóa viền" : "Đã áp dụng viền",
         `${label} · ${style} ${color}`, { id: "sheet-border", duration: 2000 });
 }
-// ✏️ Draw Border kiểu Excel: kéo để vẽ/tẩy viền từng ô, 1 entry undo cho cả nét vẽ
+// Draw Border kiểu Excel: kéo để vẽ/tẩy viền từng ô, 1 entry undo cho cả nét vẽ
 function startDrawBorder(mode) {
     const s = getActiveSheet(state.workbook);
     if (!s || s.isDoc) return;
@@ -657,7 +658,7 @@ function applyDrawAt(r, c) {
 // Nâng cấp nút màu + viền kiểu Excel — split button (click áp dụng, dropdown chọn màu)
 (function initColorButtons() {
     const fontInput = $("fmtColor"), bgInput = $("fmtBg");
-    // ⚠️ Chỉ ẩn input màu + đảm bảo color-bar tồn tại.
+    // Chỉ ẩn input màu + đảm bảo color-bar tồn tại.
     // KHÔNG gắn click lên input.parentElement: parent là CẢ .rg-row chứa
     // fmtClear / fmtPainter / btnFontColor / bgColorSplit → mọi click trong
     // hàng đều mở popup màu (listener "fill" chạy sau nên luôn thắng).

@@ -488,7 +488,7 @@ function renderFormulaBar() {
     if (s.isDoc) showFormulaBarActions(false);
 }
 
-// ⭐ Excel: nút ✕ (hủy) / ✓ (nhập) chỉ hiện khi đang sửa thanh công thức.
+// ⭐ Excel: nút X (hủy) / check (nhập) chỉ hiện khi đang sửa thanh công thức.
 function showFormulaBarActions(on) {
     const cancel = $("fbCancel");
     const enter = $("fbEnter");
@@ -586,7 +586,7 @@ fbValue.addEventListener("blur", () => {
     }
 });
 
-// ⭐ Excel: ✕ hủy · ✓ nhập (mousedown preventDefault để không mất focus trước click).
+// ⭐ Excel: X hủy · check nhập (mousedown preventDefault để không mất focus trước click).
 const fbCancelBtn = $("fbCancel");
 if (fbCancelBtn) {
     fbCancelBtn.addEventListener("mousedown", (e) => e.preventDefault());

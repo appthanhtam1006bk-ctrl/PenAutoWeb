@@ -36,7 +36,7 @@ function showRuntimeConflictBanner(flowId, cellsCount, blockId) {
             id: "sheet-runtime-conflict",
             actions: [
                 {
-                    label: "🔄 Reload",
+                    label: "Reload",
                     variant: "primary",
                     onClick: () => reloadFromScenario()
                 },
@@ -57,7 +57,7 @@ function showPersistErrorBanner(message) {
             id: "sheet-persist-error",
             actions: [
                 {
-                    label: "🔄 Thử lại",
+                    label: "Thử lại",
                     variant: "primary",
                     onClick: () => saveToDesigner()
                 }

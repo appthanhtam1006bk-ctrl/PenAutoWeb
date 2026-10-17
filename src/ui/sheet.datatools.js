@@ -12,6 +12,7 @@ import { makeAddr, numToCol } from "../core/table/addr.js";
 import { notify } from "../shared/notify.js";
 import { askChoice } from "./sheet.prompt.js";
 import { getGroupSheets } from "./sheet.groups.js";
+import { SICON } from "./sheet.icons.js";
 import {
   $,
   clamp,
@@ -131,7 +132,7 @@ function openNamedRangeDialog() {
     dlg.className = "dialog";
     dlg.innerHTML = `
         <div class="dialog-card">
-            <div class="dialog-title">🔖 Đặt tên vùng</div>
+            <div class="dialog-title">${SICON.bookmark} Đặt tên vùng</div>
             <div class="dialog-row"><label>Vùng:</label><span style="font-family:ui-monospace,monospace;color:var(--accent-blue);font-weight:600">${esc(s.name)}!${esc(range)}</span></div>
             <div class="dialog-row"><label>Tên mới:</label><input type="text" id="nrName" placeholder="TồnKho" autocomplete="off"></div>
             <div class="dialog-note">Tên phải bắt đầu bằng chữ cái hoặc _, không dấu cách.</div>

@@ -24,6 +24,7 @@ import {
 } from "./sheet.sheets.js";
 import { clearGroup, selectAllSheets } from "./sheet.groups.js";
 import "./sheet.menus.js"; // side-effect (đăng ký menu chuột phải ô)
+import { SICON } from "./sheet.icons.js";
 import {
   askChoice,
   askText,
@@ -177,7 +178,7 @@ gridScroll.addEventListener("mousedown", (e) => {
     const r = parseInt(cell.dataset.r, 10);
     const c = parseInt(cell.dataset.c, 10);
     trackMouse(e);
-    // ✏️ Draw Border: kéo để vẽ/tẩy viền, không đổi selection
+    // Draw Border: kéo để vẽ/tẩy viền, không đổi selection
     if (state.drawing) {
         e.preventDefault();
         e.stopPropagation();
@@ -637,7 +638,7 @@ colHeadScroll.addEventListener("click", (e) => {
         b.className = "tb-icon";
         b.id = "fmtPainter";
         b.title = "Sơn định dạng (click 1 lần, dblclick giữ chế độ)";
-        b.textContent = "🖌";
+        b.innerHTML = SICON.paintbrush;
         clearBtn.after(b);
         b.addEventListener("click", () => startPaintFormat(false));
         b.addEventListener("dblclick", (e) => { e.stopPropagation(); startPaintFormat(true); });
@@ -739,8 +740,8 @@ rowHeadScroll.addEventListener("contextmenu", (e) => {
     const a = parseInt(m.dataset.ua, 10), b = parseInt(m.dataset.ub, 10);
     state._unhidePending = { type: "rows", a, b };
     showContextMenu(e.clientX, e.clientY, [
-        { icon: "👁", label: `Hiện hàng ${a + 1}–${b + 1} (${b - a + 1})`, cmd: "unhideHere" },
-        { icon: "👁", label: "Hiện tất cả hàng ẩn", cmd: "showAllRows" },
+        { icon: SICON.eye, label: `Hiện hàng ${a + 1}–${b + 1} (${b - a + 1})`, cmd: "unhideHere" },
+        { icon: SICON.eye, label: "Hiện tất cả hàng ẩn", cmd: "showAllRows" },
     ]);
 });
 colHeadScroll.addEventListener("click", (e) => {
@@ -763,8 +764,8 @@ colHeadScroll.addEventListener("contextmenu", (e) => {
     const a = parseInt(m.dataset.ua, 10), b = parseInt(m.dataset.ub, 10);
     state._unhidePending = { type: "cols", a, b };
     showContextMenu(e.clientX, e.clientY, [
-        { icon: "👁", label: `Hiện cột ${numToCol(a)}–${numToCol(b)} (${b - a + 1})`, cmd: "unhideHere" },
-        { icon: "👁", label: "Hiện tất cả cột ẩn", cmd: "showAllCols" },
+        { icon: SICON.eye, label: `Hiện cột ${numToCol(a)}–${numToCol(b)} (${b - a + 1})`, cmd: "unhideHere" },
+        { icon: SICON.eye, label: "Hiện tất cả cột ẩn", cmd: "showAllCols" },
     ]);
 });
 
@@ -903,10 +904,10 @@ function showFillOptionsAt(src, tgt, x, y) {
         { icon: "⧉", label: "Copy Cells", cmd: "fillCopy" },
         { icon: "↗", label: "Fill Series", cmd: "fillSeries" },
         { sep: true },
-        { icon: "🎨", label: "Fill Formatting Only", cmd: "fillFormat" },
-        { icon: "🔢", label: "Fill Without Formatting", cmd: "fillNoFormat" },
+        { icon: SICON.palette, label: "Fill Formatting Only", cmd: "fillFormat" },
+        { icon: SICON.hash, label: "Fill Without Formatting", cmd: "fillNoFormat" },
         { sep: true },
-        { icon: "⚡", label: "Flash Fill", cmd: "fillFlash" },
+        { icon: SICON.bolt, label: "Flash Fill", cmd: "fillFlash" },
     ]);
 }
 // ⭐ Series detection cho fill: số cách đều / ngày cách đều → tiếp tục dãy, ngược lại copy lặp

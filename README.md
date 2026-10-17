@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.78.0
+Phiên bản: 3.79.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,16 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.79.0] — Excel 2021 P8: Icon SVG dùng chung — hết emoji trong Sheet IDE
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: `sheet.icons.js` (16 icon SVG currentColor) thay toàn bộ emoji
+      còn lại: border palette, dialog titles, filter/fill menu, painter, undo
+      panel, runtime actions, unhide menu. **0 emoji** trong `sheet*.{js,html,css}`.
+    · +test `sheet.icons` (4). check-all PASS · eslint 0 (warning=0) ·
+      check-types OK (0) · 1076/1076.
+
+  ────────────────────────────────────────────────────────────────────
   [3.78.0] — Excel 2021 P2b: Group launcher + ARIA ribbon
   ────────────────────────────────────────────────────────────────────
 
@@ -1227,18 +1237,7 @@ MỤC LỤC
       1 undo). +test `sheet.groups` (9). check-all PASS · eslint 0 ·
       check-types OK (0) · 1065/1065.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.76.0] — Excel 2021 P7h: Dialog thay window.prompt (hết prompt)
-  ────────────────────────────────────────────────────────────────────
-
-    · FEATURE: `sheet.prompt.js` — `showPrompt/askText/askChoice` (input/select/
-      textarea, Promise, Enter/Escape). Thay **toàn bộ** `prompt()`: Go To, Dán
-      đặc biệt, named range, chú thích, CF list, Error Check, Series, Auto-Fill,
-      Multi-sort. Không còn `prompt(` trong `src/ui/sheet*.js`.
-    · +test `sheet.prompt` (5). check-all PASS · eslint 0 (warning=0) ·
-      check-types OK (0) · 1056/1056.
-
-  Các phiên bản cũ hơn (≤ v3.75.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.76.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

@@ -32,6 +32,7 @@ import {
   closePopup,
   openPopup
 } from "./sheet.borders.js";
+import { SICON } from "./sheet.icons.js";
 
 // ============================================================
 // FILTER DROPDOWN
@@ -59,7 +60,7 @@ function openFilterDropdown(col, x, y) {
         <div class="fd-action" data-act="sort-desc"><span class="fd-icon">↓</span><span>Sắp xếp Z→A</span></div>
         <div class="fd-action" data-act="clear-col"><span class="fd-icon">∅</span><span>Xóa lọc khỏi "${letter}"</span></div>
         <div class="fd-sep"></div>
-        <div class="fd-action" data-act="cond-toggle"><span class="fd-icon">🔢</span><span>Lọc theo điều kiện ${curCond.op ? "●" : "▸"}</span></div>
+        <div class="fd-action" data-act="cond-toggle"><span class="fd-icon">${SICON.hash}</span><span>Lọc theo điều kiện ${curCond.op ? "●" : "▸"}</span></div>
         <div id="fdCond" ${curCond.op ? "" : 'hidden style="display:none"'}>
             <div style="display:flex;gap:6px;padding:4px 14px">
                 <select id="fdOp" style="flex:1;font:inherit;font-size:11.5px;padding:4px 6px;border:1px solid var(--border-2);border-radius:4px;background:var(--bg-input);color:var(--text-1)">
@@ -220,7 +221,7 @@ function sortLevelRow(c, dir, idx, s) {
             <option value="asc"${dir === "asc" ? " selected" : ""}>A→Z, 1→9</option>
             <option value="desc"${dir === "desc" ? " selected" : ""}>Z→A, 9→1</option>
         </select>
-        <button class="tb-btn danger" data-sl-del title="Xóa cấp này">✕</button>
+        <button class="tb-btn danger" data-sl-del title="Xóa cấp này">${SICON.close}</button>
     </div>`;
 }
 function openSortDialog() {

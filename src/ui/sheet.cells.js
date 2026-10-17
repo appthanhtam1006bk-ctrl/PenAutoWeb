@@ -17,6 +17,7 @@ import { isFormula } from "../core/table/formula.js";
 import { notify } from "../shared/notify.js";
 import { askChoice, showPrompt } from "./sheet.prompt.js";
 import { getGroupSheets } from "./sheet.groups.js";
+import { SICON } from "./sheet.icons.js";
 import {
   $,
   computeCell,
@@ -408,7 +409,7 @@ function openValidationDialog() {
     dlg.className = "dialog";
     dlg.innerHTML = `
         <div class="dialog-card">
-            <div class="dialog-title">🔍 Kiểm tra dữ liệu — ${esc(addr)}</div>
+            <div class="dialog-title">${SICON.search} Kiểm tra dữ liệu — ${esc(addr)}</div>
             <div class="dialog-row"><label>Kiểu:</label>
                 <select id="valType">
                     <option value=""      ${!cur.type ? "selected" : ""}>(Không kiểm tra)</option>
@@ -484,7 +485,7 @@ function openConditionalFormatDialog() {
     dlg.className = "dialog";
     dlg.innerHTML = `
         <div class="dialog-card">
-            <div class="dialog-title">🎨 Định dạng có điều kiện</div>
+            <div class="dialog-title">${SICON.palette} Định dạng có điều kiện</div>
             <div class="dialog-row"><label>Vùng:</label><span style="font-family:ui-monospace,monospace;color:var(--accent-blue);font-weight:600">${esc(range)}</span></div>
             <div class="dialog-row"><label>Kiểu điều kiện:</label>
                 <select id="cfType">

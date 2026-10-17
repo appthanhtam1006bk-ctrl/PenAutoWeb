@@ -802,7 +802,7 @@ function renderToolbarState() {
     if (freezeRows > 0) parts.push(`${freezeRows} hàng`);
     if (freezeCols > 0) parts.push(`${freezeCols} cột`);
     const hint = $("tbHint");
-    if (hint) hint.textContent = parts.length ? "❄ " + parts.join(" + ") : "";
+    if (hint) hint.textContent = parts.length ? "Đóng băng: " + parts.join(" + ") : "";
     const grid = $("btnGridlines");
     if (grid) grid.classList.toggle("active", s.showGridlines !== false);
     const filtBtn = $("btnFilter");

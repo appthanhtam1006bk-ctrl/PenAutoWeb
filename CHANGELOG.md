@@ -4,8 +4,34 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.77.0) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.78.0) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.79.0] — Excel 2021 P8: Icon SVG dùng chung — hết emoji trong Sheet IDE
+================================================================================
+
+FEATURE · `src/ui/sheet.icons.js`
+  · Bộ icon SVG đơn sắc `currentColor` (16×16): palette · pencil · grid ·
+    eraser · gear · search · bookmark · clock · broom · scissors · refresh ·
+    eye · bolt · hash · close · paintbrush; `sIcon(name)`.
+  · Thay toàn bộ emoji còn lại:
+    - Border palette: 🎨/✏️/▦/🧽/⚙️ → SVG.
+    - Dialog titles: 🔍 (Validation) · 🎨 (CF) · 🔖 (Named range) ·
+      🧹 (Remove dupes) · ✂ (Text to Columns) → SVG.
+    - Filters: 🔢 → hash SVG; nút xóa cấp → close SVG.
+    - Fill menu: 🎨/🔢/⚡ → SVG.
+    - Format Painter button: 🖌 → paintbrush SVG.
+    - Unhide marker menus: 👁 → eye SVG.
+    - Runtime actions: “🔄 Reload/Thử lại” → text.
+    - Undo panel: 🕘/✕ → clock/close SVG.
+    - Bỏ emoji trong comment (✏️/⚠️/✕/✓).
+  · Kiểm tra tự động: **0 emoji** trong mọi `src/ui/sheet*.{js,html,css}`.
+OTHER
+  · `tests/sheet.icons.test.mjs` (4 test: icon set, quét emoji, dialog SVG,
+    modules dùng SICON).
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
+(0) · **1072 → 1076 test**. Đã kiểm tra trực quan dialog có icon SVG.
 
 ================================================================================
 [3.78.0] — Excel 2021 P2b: Group launcher + ARIA ribbon
@@ -50,31 +76,6 @@ OTHER
   · `tests/sheet.groups.test.mjs` (9 test: cấu trúc + runtime toggle/extend/all).
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
 (0) · **1056 → 1065 test**. Đã kiểm tra trực quan 3 tab nhóm + status.
-
-================================================================================
-[3.76.0] — Excel 2021 P7h: Dialog thay window.prompt (hết prompt)
-================================================================================
-
-FEATURE · Prompt dialog dùng chung (`src/ui/sheet.prompt.js`)
-  · `showPrompt({title,message,label,value,options,multiline,okLabel})` trả
-    Promise<string|null>; `askText`, `askChoice`.
-  · Modal Excel-like: input / select / textarea, Enter (input) = OK,
-    Escape/click nền = Hủy; tự focus + select; `#promptAreaRow[hidden]` ẩn đúng.
-  · Thay **toàn bộ** `window.prompt` trong Sheet IDE:
-    - Đi tới ô (Ctrl+G) → askText.
-    - Dán đặc biệt → select 6 kiểu.
-    - Quản lý named range → select tên cần xóa.
-    - Chú thích ô → textarea (multiline).
-    - Danh sách/xóa Conditional Formatting → select.
-    - Error Check → chọn Giữ/Xóa/Chuyển giá trị.
-    - Series → 3 bước (loại/bước/dừng) bằng async/await.
-    - Auto-Fill Options → select 4 kiểu.
-    - Multi-sort → chọn cột + hướng cho từng cấp.
-  · Không còn `prompt(` trong bất kỳ `src/ui/sheet*.js`.
-OTHER
-  · `tests/sheet.prompt.test.mjs` (5 test), gồm quét toàn bộ module sheet.
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
-(0) · **1051 → 1056 test**. Đã kiểm tra trực quan dialog Đi tới ô.
 
 ================================================================================
 END OF CHANGELOG

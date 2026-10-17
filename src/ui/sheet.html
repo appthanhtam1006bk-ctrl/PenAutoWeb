@@ -869,8 +869,10 @@ UNDO HISTORY PANEL
 ============================================================ -->
 <div id="undoPanel" class="undo-panel" hidden>
 <div class="undo-panel-head">
-<span>🕘 Lịch sử hoàn tác</span>
-<button id="undoPanelClose" title="Đóng">✕</button>
+<span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><circle cx="8" cy="8" r="6"/><path d="M8 4v4l3 2"/></svg>Lịch sử hoàn tác</span>
+<button id="undoPanelClose" title="Đóng" aria-label="Đóng">
+<svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+</button>
 </div>
 <div class="undo-panel-body" id="undoPanelBody"></div>
 </div>
@@ -1108,7 +1110,7 @@ REMOVE DUPLICATES DIALOG
 ============================================================ -->
 <div class="dialog" id="removeDupesDialog" hidden>
 <div class="dialog-card">
-<div class="dialog-title">🧹 Xóa dòng trùng lặp</div>
+<div class="dialog-title"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><path d="M9 2l5 4-2 2-5-4z"/><path d="M7 5l-4 5 3 3 5-4"/><path d="M4 10l3 3"/></svg>Xóa dòng trùng lặp</div>
 <div class="dialog-row">
 <label>Xét trùng theo:</label>
 <select id="dupeCol">
@@ -1132,7 +1134,7 @@ TEXT TO COLUMNS DIALOG
 ============================================================ -->
 <div class="dialog" id="textToColsDialog" hidden>
 <div class="dialog-card">
-<div class="dialog-title">✂ Tách cột (Text to Columns)</div>
+<div class="dialog-title"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><circle cx="4.5" cy="12" r="1.9"/><circle cx="11.5" cy="12" r="1.9"/><path d="M6 10.5L12.5 4M10 10.5L3.5 4"/></svg>Tách cột (Text to Columns)</div>
 <div class="dialog-row">
 <label>Ký tự phân cách:</label>
 <input type="text" id="ttcDelim" value="," style="width:60px;text-align:center">

@@ -131,7 +131,7 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - Git đã khởi tạo + CI workflow (`ci.yml`) nhưng **chưa đẩy lên remote** →
   CI chưa chạy thật; tag phát hành ở local.
 
-## 9. Độ phủ test (v3.78.0)
+## 9. Độ phủ test (v3.79.0)
 - Tổng: line ~74.3% · branches ~61.5% · functions ~61%. Đã phủ tốt: control/exception/
   Sheet, formula, xlsx, transforms, depgraph, notify, render + **tương tác** panel,
   schema validation, scheduler, bridge, storage, WebRouter/ChromeNet/CDPWeb/CDP,
@@ -179,7 +179,8 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
   toolbar; thay các `prompt`; Backstage. `[x]` 3.61–3.76 — registry (ribbon/
   mini/menu), menu tab·ô·cột·hàng, KeyTips 2 cấp, hết `window.prompt`.
 - **P8 — Typography/icons/theme + đo**: icon SVG đồng bộ, light theme khớp Excel,
-  screenshot-diff, smoke, a11y/keyboard. `[~]` (icon SVG đã đồng bộ 3.58).
+  screenshot-diff, smoke, a11y/keyboard. `[x]` 3.69 typography; 3.78 ARIA/keyboard;
+  3.79 **0 emoji** + icon SVG dùng chung. Screenshot-diff vẫn kiểm tra thủ công.
 - **Bổ sung Help**: ✅ 3.60 — bỏ doc-sheet, Help dialog + F1 (thay vì worksheet).
 - Trạng thái: `[ ]` chưa · `[~]` một phần · `[x]` xong. Mỗi bước verify xanh.
 
