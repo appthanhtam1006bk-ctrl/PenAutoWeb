@@ -4,8 +4,30 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.80.0) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.81.0) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.82.0] — Excel 2021 P2e: Number format + Insert/Delete Cells dropdown
+================================================================================
+
+FEATURE · Number format (Home · Number)
+  · Select **numFormat** thật: General · Number · Currency · Percentage ·
+    Thousands; nút **$** áp dụng Currency (₫).
+  · `applyNumberFormat` hiển thị đúng: **percent** (×100 + %), **comma**
+    (phân cách vi-VN), **currency** (số + “₫”), decimals; preset áp dụng theo
+    nhóm sheet (qua `applyFormat`).
+  · `renderToolbarState` đồng bộ select theo định dạng ô đang chọn.
+FEATURE · Insert/Delete Cells dropdown (Home · Cells)
+  · Split **Chèn**: main = chèn hàng trên; mũi tên: Chèn ô (dời phải/xuống),
+    Chèn hàng trên/dưới, Chèn cột trái/phải.
+  · Split **Xóa**: main = xóa hàng; mũi tên: Xóa ô (dồn trái/lên), Xóa hàng,
+    Xóa cột.
+  · Dùng lại các handler `insCells*/delCells*/insRow*/delRows…` sẵn có.
+OTHER
+  · `tests/sheet.ribbonmenus.test.mjs` (7 test, gồm runtime applyNumberFormat).
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
+(0) · **1086 → 1093 test**. Đã kiểm tra trực quan Number + Insert dropdown.
 
 ================================================================================
 [3.81.0] — Excel 2021 P2d: Clear + Merge dropdown
@@ -46,32 +68,6 @@ OTHER
   · `tests/sheet.fill.test.mjs` (4 test); cập nhật `sheet.excel2021`.
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
 (0) · **1076 → 1080 test**. Đã kiểm tra trực quan dropdown Fill.
-
-================================================================================
-[3.79.0] — Excel 2021 P8: Icon SVG dùng chung — hết emoji trong Sheet IDE
-================================================================================
-
-FEATURE · `src/ui/sheet.icons.js`
-  · Bộ icon SVG đơn sắc `currentColor` (16×16): palette · pencil · grid ·
-    eraser · gear · search · bookmark · clock · broom · scissors · refresh ·
-    eye · bolt · hash · close · paintbrush; `sIcon(name)`.
-  · Thay toàn bộ emoji còn lại:
-    - Border palette: 🎨/✏️/▦/🧽/⚙️ → SVG.
-    - Dialog titles: 🔍 (Validation) · 🎨 (CF) · 🔖 (Named range) ·
-      🧹 (Remove dupes) · ✂ (Text to Columns) → SVG.
-    - Filters: 🔢 → hash SVG; nút xóa cấp → close SVG.
-    - Fill menu: 🎨/🔢/⚡ → SVG.
-    - Format Painter button: 🖌 → paintbrush SVG.
-    - Unhide marker menus: 👁 → eye SVG.
-    - Runtime actions: “🔄 Reload/Thử lại” → text.
-    - Undo panel: 🕘/✕ → clock/close SVG.
-    - Bỏ emoji trong comment (✏️/⚠️/✕/✓).
-  · Kiểm tra tự động: **0 emoji** trong mọi `src/ui/sheet*.{js,html,css}`.
-OTHER
-  · `tests/sheet.icons.test.mjs` (4 test: icon set, quét emoji, dialog SVG,
-    modules dùng SICON).
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
-(0) · **1072 → 1076 test**. Đã kiểm tra trực quan dialog có icon SVG.
 
 ================================================================================
 END OF CHANGELOG

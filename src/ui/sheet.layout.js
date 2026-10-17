@@ -781,6 +781,13 @@ function renderToolbarState() {
     if (pctBtn) pctBtn.classList.toggle("active", !!fmt?.percent);
     const commaBtn = $("fmtComma");
     if (commaBtn) commaBtn.classList.toggle("active", !!fmt?.comma);
+    const nfSel = $("numFormat");
+    if (nfSel) {
+        nfSel.value = fmt?.currency ? "currency"
+            : fmt?.percent ? "percent"
+                : fmt?.comma ? "comma"
+                    : Number.isInteger(fmt?.decimals) ? "number" : "general";
+    }
     const bordBtn = $("btnBorders");
     if (bordBtn) {
         bordBtn.title = `Viền ô — click áp dụng viền dưới, click phải mở gallery (nét ${state.borderLine.style} ${state.borderLine.color})`;

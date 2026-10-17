@@ -215,6 +215,30 @@ function toggleFormatBool(key) {
     const cur = !!(fmt && fmt[key]);
     applyFormat({ [key]: !cur });
 }
+/** Preset định dạng số từ dropdown Number (Home). */
+function applyNumberFormatPreset(kind) {
+    const patch = kind === "general"
+        ? { percent: false, comma: false, decimals: false, currency: false }
+        : kind === "percent"
+            ? { percent: true, comma: false, decimals: 2, currency: false }
+            : kind === "currency"
+                ? { percent: false, comma: true, decimals: 0, currency: "₫" }
+                : kind === "comma"
+                    ? { percent: false, comma: true, decimals: 2, currency: false }
+                    : { percent: false, comma: false, decimals: 2, currency: false };
+    applyFormat(patch);
+}
+const numFormatSelect = $("numFormat");
+if (numFormatSelect) {
+    numFormatSelect.addEventListener("change", () => applyNumberFormatPreset(numFormatSelect.value));
+}
+const btnCurrency = $("btnCurrency");
+if (btnCurrency) {
+    btnCurrency.addEventListener("click", () => {
+        if (numFormatSelect) numFormatSelect.value = "currency";
+        applyNumberFormatPreset("currency");
+    });
+}
 $("fmtBold").onclick = () => toggleFormatBool("bold");
 $("fmtItalic").onclick = () => toggleFormatBool("italic");
 $("fmtUnderline").onclick = () => toggleFormatBool("underline");
@@ -426,6 +450,7 @@ export {
   manageNamedRanges,
   applyFormat,
   toggleFormatBool,
+  applyNumberFormatPreset,
   _decTimer,
   openRemoveDuplicatesDialog,
   openTextToColumnsDialog,

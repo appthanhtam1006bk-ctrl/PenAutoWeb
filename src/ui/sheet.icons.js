@@ -23,6 +23,8 @@ const SICON = {
     eye: svg('<path d="M2 8c2-3 4-4.5 6-4.5S12 5 14 8c-2 3-4 4.5-6 4.5S4 11 2 8z"/><circle cx="8" cy="8" r="2"/>'),
     bolt: svg('<path d="M9 1L3 9h4l-1 6 6-8H8l1-6z"/>'),
     hash: svg('<path d="M6 2L5 14M11 2L10 14M2.5 6h11M2 10h11"/>'),
+    insert: svg('<rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M8 5.5v5M5.5 8h5"/>'),
+    delete: svg('<path d="M4 5h8M6.5 5V3.5h3V5M5 5l.6 8h4.8L11 5"/>'),
     close: svg('<path d="M4 4l8 8M12 4l-8 8"/>'),
     arrowDown: svg('<path d="M8 3v10M4.5 9.5L8 13l3.5-3.5"/>'),
     arrowUp: svg('<path d="M8 13V3M4.5 6.5L8 3l3.5 3.5"/>'),

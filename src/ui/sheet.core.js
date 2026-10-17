@@ -364,11 +364,25 @@ function formatStyle(fmt) {
     if (fmt.wrap) css.push("white-space:normal;word-break:break-word;line-height:1.3");
     return css.join(";");
 }
+function formatGrouped(v, dec) {
+    return v.toLocaleString("vi-VN", {
+        minimumFractionDigits: dec,
+        maximumFractionDigits: dec
+    });
+}
 function applyNumberFormat(v, fmt) {
     if (v == null || v === "") return "";
     if (isErrorValue(v)) return v;
     if (typeof v === "boolean") return v ? "TRUE" : "FALSE";
     if (typeof v === "number") {
+        const dec = fmt && Number.isInteger(fmt.decimals) && fmt.decimals >= 0 ? fmt.decimals : 0;
+        if (fmt && fmt.currency) {
+            return formatGrouped(v, dec) + " " + fmt.currency;
+        }
+        if (fmt && fmt.percent) {
+            return formatGrouped(v * 100, dec) + "%";
+        }
+        if (fmt && fmt.comma) return formatGrouped(v, dec);
         if (fmt && Number.isInteger(fmt.decimals) && fmt.decimals >= 0) {
             return v.toFixed(fmt.decimals);
         }

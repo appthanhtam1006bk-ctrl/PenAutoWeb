@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.81.0
+Phiên bản: 3.82.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,17 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.82.0] — Excel 2021 P2e: Number format + Insert/Delete Cells dropdown
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: select **Number format** (General/Number/Currency/Percentage/
+      Thousands) + nút **$**; hiển thị percent ×100+%, comma vi-VN, currency ₫.
+      Đồng bộ select theo ô đang chọn.
+    · FEATURE: split **Chèn/Xóa** trong Cells group với dropdown ô/hàng/cột.
+    · +test `sheet.ribbonmenus` (7, gồm runtime format). check-all PASS ·
+      eslint 0 (warning=0) · check-types OK (0) · 1093/1093.
+
+  ────────────────────────────────────────────────────────────────────
   [3.81.0] — Excel 2021 P2d: Clear + Merge dropdown
   ────────────────────────────────────────────────────────────────────
 
@@ -1225,17 +1236,7 @@ MỤC LỤC
     · +test `sheet.fill` (4). check-all PASS · eslint 0 (warning=0) ·
       check-types OK (0) · 1080/1080.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.79.0] — Excel 2021 P8: Icon SVG dùng chung — hết emoji trong Sheet IDE
-  ────────────────────────────────────────────────────────────────────
-
-    · FEATURE: `sheet.icons.js` (16 icon SVG currentColor) thay toàn bộ emoji
-      còn lại: border palette, dialog titles, filter/fill menu, painter, undo
-      panel, runtime actions, unhide menu. **0 emoji** trong `sheet*.{js,html,css}`.
-    · +test `sheet.icons` (4). check-all PASS · eslint 0 (warning=0) ·
-      check-types OK (0) · 1076/1076.
-
-  Các phiên bản cũ hơn (≤ v3.78.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.79.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

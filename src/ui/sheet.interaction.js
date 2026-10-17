@@ -1161,6 +1161,37 @@ const btnClearAll = $("btnClearAll");
 if (btnClearAll) btnClearAll.addEventListener("click", () => clearAllSelection());
 const btnClearDropdown = $("btnClearDropdown");
 if (btnClearDropdown) btnClearDropdown.addEventListener("click", () => openClearMenu(btnClearDropdown));
+// ⭐ Excel: dropdown Chèn/Xóa ô-hàng-cột (Cells group)
+function openInsertCellsMenu(anchor) {
+    const r = anchor.getBoundingClientRect();
+    showContextMenu(r.left, r.bottom + 4, [
+        { icon: SICON.insert, label: "Chèn ô (dời phải)", cmd: "insCellsRight" },
+        { icon: SICON.insert, label: "Chèn ô (dời xuống)", cmd: "insCellsDown" },
+        { sep: true },
+        { icon: SICON.insert, label: "Chèn hàng trên", cmd: "insRowAbove" },
+        { icon: SICON.insert, label: "Chèn hàng dưới", cmd: "insRowBelow" },
+        { icon: SICON.insert, label: "Chèn cột trái", cmd: "insColLeft" },
+        { icon: SICON.insert, label: "Chèn cột phải", cmd: "insColRight" }
+    ]);
+}
+const btnInsertCellsDropdown = $("btnInsertCellsDropdown");
+if (btnInsertCellsDropdown) {
+    btnInsertCellsDropdown.addEventListener("click", () => openInsertCellsMenu(btnInsertCellsDropdown));
+}
+function openDeleteCellsMenu(anchor) {
+    const r = anchor.getBoundingClientRect();
+    showContextMenu(r.left, r.bottom + 4, [
+        { icon: SICON.delete, label: "Xóa ô (dồn trái)", cmd: "delCellsLeft" },
+        { icon: SICON.delete, label: "Xóa ô (dồn lên)", cmd: "delCellsUp" },
+        { sep: true },
+        { icon: SICON.delete, label: "Xóa hàng", cmd: "delRows" },
+        { icon: SICON.delete, label: "Xóa cột", cmd: "delCols" }
+    ]);
+}
+const btnDeleteCellsDropdown = $("btnDeleteCellsDropdown");
+if (btnDeleteCellsDropdown) {
+    btnDeleteCellsDropdown.addEventListener("click", () => openDeleteCellsMenu(btnDeleteCellsDropdown));
+}
 // ⭐ Drag-move / Alt-drag-copy vùng (Excel: kéo viền di chuyển, Alt+kéo = copy)
 function applyMove(src, dst, isCopy) {
     const s = getActiveSheet(state.workbook);

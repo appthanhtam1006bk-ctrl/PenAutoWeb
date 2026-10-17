@@ -280,8 +280,14 @@ RIBBON (Excel 365 style — 2 rows: tabs + groups)
       <!-- Number group -->
       <div class="ribbon-group">
         <div class="rg-row">
-          <select class="rg-select rg-fontsize" disabled title="Định dạng số — chưa hỗ trợ"><option>General</option></select>
-          <button class="rg-btn" disabled title="Định dạng tiền tệ ($) — chưa hỗ trợ">
+          <select class="rg-select" id="numFormat" title="Định dạng số">
+            <option value="general">General</option>
+            <option value="number">Number</option>
+            <option value="currency">Currency</option>
+            <option value="percent">Percentage</option>
+            <option value="comma">Thousands</option>
+          </select>
+          <button class="rg-btn" id="btnCurrency" title="Định dạng tiền tệ (₫)">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><text x="4" y="13" font-size="13" fill="currentColor">$</text></svg>
           </button>
         </div>
@@ -337,13 +343,18 @@ RIBBON (Excel 365 style — 2 rows: tabs + groups)
       <!-- Cells group -->
       <div class="ribbon-group">
         <div class="rg-row">
-          <button class="rg-btn" id="btnInsertRowAbove" title="Chèn hàng trên">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-              <rect x="1" y="5" width="14" height="10" stroke="currentColor" stroke-width="1.2"/>
-              <line x1="8" y1="5" x2="8" y2="15" stroke="currentColor" stroke-width="1"/>
-              <path d="M5 3l3-2 3 2" stroke="currentColor" stroke-width="1.2" fill="none"/>
-            </svg>
-          </button>
+          <div class="rg-split" id="insertCellsSplit">
+            <button class="rg-btn" id="btnInsertRowAbove" title="Chèn hàng trên">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <rect x="1" y="5" width="14" height="10" stroke="currentColor" stroke-width="1.2"/>
+                <line x1="8" y1="5" x2="8" y2="15" stroke="currentColor" stroke-width="1"/>
+                <path d="M5 3l3-2 3 2" stroke="currentColor" stroke-width="1.2" fill="none"/>
+              </svg>
+            </button>
+            <button class="rg-btn rg-split-arrow" id="btnInsertCellsDropdown" title="Tùy chọn chèn">
+              <svg width="8" height="8" viewBox="0 0 8 8"><path d="M2 3l2 2 2-2" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+            </button>
+          </div>
           <button class="rg-btn" id="btnInsertRowBelow" title="Chèn hàng dưới">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
               <rect x="1" y="1" width="14" height="10" stroke="currentColor" stroke-width="1.2"/>
@@ -351,13 +362,18 @@ RIBBON (Excel 365 style — 2 rows: tabs + groups)
               <path d="M5 13l3 2 3-2" stroke="currentColor" stroke-width="1.2" fill="none"/>
             </svg>
           </button>
-          <button class="rg-btn" id="btnDeleteRow" title="Xóa hàng">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-              <rect x="1" y="3" width="14" height="10" stroke="currentColor" stroke-width="1.2"/>
-              <line x1="8" y1="3" x2="8" y2="13" stroke="currentColor" stroke-width="1"/>
-              <path d="M4 6l4 4M8 6l-4 4" stroke="currentColor" stroke-width="1.2"/>
-            </svg>
-          </button>
+          <div class="rg-split" id="deleteCellsSplit">
+            <button class="rg-btn" id="btnDeleteRow" title="Xóa hàng">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <rect x="1" y="3" width="14" height="10" stroke="currentColor" stroke-width="1.2"/>
+                <line x1="8" y1="3" x2="8" y2="13" stroke="currentColor" stroke-width="1"/>
+                <path d="M4 6l4 4M8 6l-4 4" stroke="currentColor" stroke-width="1.2"/>
+              </svg>
+            </button>
+            <button class="rg-btn rg-split-arrow" id="btnDeleteCellsDropdown" title="Tùy chọn xóa ô/hàng/cột">
+              <svg width="8" height="8" viewBox="0 0 8 8"><path d="M2 3l2 2 2-2" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+            </button>
+          </div>
           <button class="rg-btn" id="btnInsertColLeft" title="Chèn cột trái">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
               <rect x="5" y="1" width="10" height="14" stroke="currentColor" stroke-width="1.2"/>
