@@ -131,7 +131,7 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - Git đã khởi tạo + CI workflow (`ci.yml`) nhưng **chưa đẩy lên remote** →
   CI chưa chạy thật; tag phát hành ở local.
 
-## 9. Độ phủ test (v3.63.0)
+## 9. Độ phủ test (v3.64.0)
 - Tổng: line ~74.3% · branches ~61.5% · functions ~61%. Đã phủ tốt: control/exception/
   Sheet, formula, xlsx, transforms, depgraph, notify, render + **tương tác** panel,
   schema validation, scheduler, bridge, storage, WebRouter/ChromeNet/CDPWeb/CDP,
@@ -163,7 +163,9 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - **P4 — Grid**: Select-All corner, gridline/freeze line, resize/autofit,
   Page Layout/Page Break, split, view modes. `[ ]`
 - **P5 — Sheet tabs**: scroll arrows/list, tab color, rename, group, context menu. `[ ]`
-- **P6 — Status bar**: mode trái; view buttons + zoom + AutoCalculate phải. `[ ]`
+- **P6 — Status bar**: mode trái; view buttons + zoom + AutoCalculate phải. `[~]`
+  3.64: chế độ Nhập, AutoCalculate (chuột phải, lưu cấu hình), zoom SVG tĩnh.
+  Còn: view mode Page Layout/Page Break (gộp P4).
 - **P7 — Dialogs/menus + Command Registry**: 1 registry `{id,label,icon,excelTab,
   excelGroup,order,keytip,shortcut,handler}` render ribbon/context menu/mini
   toolbar; thay các `prompt`; Backstage. `[~]` Backstage ✅ 3.61; registry +

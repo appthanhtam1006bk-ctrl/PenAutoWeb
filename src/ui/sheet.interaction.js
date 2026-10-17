@@ -624,28 +624,6 @@ colHeadScroll.addEventListener("click", (e) => {
         b.addEventListener("click", () => startPaintFormat(false));
         b.addEventListener("dblclick", (e) => { e.stopPropagation(); startPaintFormat(true); });
     }
-    const meta = document.querySelector(".sb-meta");
-    if (meta && !document.getElementById("zoomRange")) {
-        const wrap = document.createElement("span");
-        wrap.style.display = "inline-flex";
-        wrap.style.alignItems = "center";
-        wrap.style.gap = "4px";
-        wrap.innerHTML = `<span style="opacity:.7">🔍</span>`;
-        const rg = document.createElement("input");
-        rg.type = "range"; rg.id = "zoomRange"; rg.min = "50"; rg.max = "200"; rg.value = "100";
-        rg.style.width = "80px";
-        rg.title = "Zoom 50–200%";
-        const lb = document.createElement("span");
-        lb.id = "zoomLabel"; lb.textContent = "100%";
-        lb.style.minWidth = "36px";
-        wrap.appendChild(rg); wrap.appendChild(lb);
-        meta.prepend(wrap);
-        rg.addEventListener("input", () => {
-            state.zoom = clamp(parseInt(rg.value, 10) / 100 || 1, 0.5, 2);
-            lb.textContent = rg.value + "%";
-            render();
-        });
-    }
 })();
 // ⭐ Excel: error checking — giải thích + chuyển lỗi thành giá trị/trống
 function errorCheckMenu() {

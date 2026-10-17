@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.63.0
+Phiên bản: 3.64.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,19 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.64.0] — Excel 2021 P6: Status bar — chế độ · AutoCalculate · zoom SVG
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: chế độ **“Nhập”** khi sửa ô; AutoCalculate kiểu Excel
+      (**Trung bình · Đếm · Tổng**, bật thêm Nhỏ nhất/Lớn nhất), chuột phải để
+      chọn (icon check SVG), lưu `paw:sheet.autocalc`; `formatStats()` pure.
+    · FEATURE: nhóm **zoom** tĩnh (− · slider 50–200% · + · 100% click reset),
+      bỏ chèn động + emoji 🔍; lưu `paw:sheet.zoom`. 3 nút view đúng vị trí
+      (Normal active; Page Layout/Page Break để P4).
+    · +test `sheet.statusbar` (9). check-all PASS · eslint 0 (warning=0) ·
+      check-types OK (0) · 1001/1001 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.63.0] — Excel 2021 P3: Formula bar — Name Box · ✕/✓ · Insert Function
   ────────────────────────────────────────────────────────────────────
 
@@ -1234,21 +1247,7 @@ MỤC LỤC
     · +test `sheet.commands` (18) + cập nhật guard 9 tab.
     · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 979/979 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.61.0] — Excel 2021 P1: File/Backstage · QAT sạch · thu gọn ribbon
-  ────────────────────────────────────────────────────────────────────
-
-    · FEATURE: tab **File** (đầu dải tab) mở **Backstage** toàn màn hình — 10 mục
-      (Trang chủ/Mới/Mở/Thông tin/Lưu/Lưu thành/Xuất/In/Đóng/PenAutoWeb), panel
-      trái kiểu Excel (xanh #217346 ở theme Sáng). “Mới” tạo workbook trống;
-      “Thông tin” hiển thị kịch bản/block/sheet/kích thước/ô/trạng thái/phiên bản.
-      Esc hoặc “Bảng tính” để đóng.
-    · QAT: bỏ logo + tiêu đề; scenario → tiêu đề tài liệu; hint xuống **status bar**.
-      Thêm nút **thu gọn ribbon** + **Ctrl+F1** (lưu `paw:sheet.ribbonCollapsed`);
-      F1 chỉ mở Help khi không giữ Ctrl. +test (8).
-    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 964/964 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.61.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.62.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

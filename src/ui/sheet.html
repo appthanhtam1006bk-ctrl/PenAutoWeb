@@ -753,9 +753,45 @@ STATUS BAR
 <span class="sb-dot" id="sbDot"></span>
 <span class="sb-text" id="sbText">Sẵn sàng</span>
 <span class="sb-hint" id="tbHint"></span>
-<span class="sb-stats" id="sbStats"></span>
+<span class="sb-stats" id="sbStats" title="Chuột phải để chọn thống kê hiển thị"></span>
 <span class="sb-spacer"></span>
-<span class="sb-meta">
+<span class="sb-views">
+  <button type="button" class="sb-view active" id="sbViewNormal" title="Xem bình thường">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+      <rect x="2" y="2" width="12" height="12" rx="1" stroke="currentColor" stroke-width="1.2"/>
+      <path d="M2 6h12M6 2v12" stroke="currentColor" stroke-width="1"/>
+    </svg>
+  </button>
+  <button type="button" class="sb-view" id="sbViewPageLayout" title="Bố cục trang — sẽ có ở P4" disabled>
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+      <rect x="3" y="1.5" width="10" height="13" rx="1" stroke="currentColor" stroke-width="1.2"/>
+      <path d="M5 4h6M5 6.5h6" stroke="currentColor" stroke-width="1"/>
+    </svg>
+  </button>
+  <button type="button" class="sb-view" id="sbViewPageBreak" title="Xem ngắt trang — sẽ có ở P4" disabled>
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+      <rect x="3" y="1.5" width="10" height="13" rx="1" stroke="currentColor" stroke-width="1.2"/>
+      <path d="M3 9h10" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2"/>
+    </svg>
+  </button>
+</span>
+<span class="sb-sep"></span>
+<span class="sb-zoom">
+  <button type="button" class="sb-zoom-btn" id="sbZoomOut" title="Thu nhỏ">
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+      <path d="M4 8h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+  </button>
+  <input type="range" class="sb-zoom-range" id="zoomRange" min="50" max="200" step="10" value="100" title="Zoom 50–200%">
+  <button type="button" class="sb-zoom-btn" id="sbZoomIn" title="Phóng to">
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+      <path d="M8 4v8M4 8h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+  </button>
+  <button type="button" class="sb-zoom-pct" id="zoomLabel" title="Đặt lại 100%">100%</button>
+</span>
+<span class="sb-sep"></span>
+<span class="sb-meta" title="Thông tin bảng tính">
 <span id="sbRange">A1</span>
 <span id="sbSize">20×5</span>
 <span id="sbSheets">1 sheet</span>

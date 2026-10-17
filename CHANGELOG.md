@@ -4,8 +4,34 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.62.0) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.63.0) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.64.0] — Excel 2021 P6: Status bar — chế độ · AutoCalculate · zoom SVG
+================================================================================
+
+FEATURE · Chế độ (trái)
+  · `updateStatusMeta` hiển thị **“Nhập”** khi đang sửa ô và trả về
+    `SHEET_READY_TEXT` khi kết thúc; không ghi đè thông báo trạng thái khác.
+FEATURE · AutoCalculate (phải)
+  · Thống kê vùng chọn theo Excel: **Trung bình · Đếm · Tổng** (mặc định),
+    bật thêm **Nhỏ nhất / Lớn nhất**.
+  · **Chuột phải** vào vùng thống kê mở menu tick chọn (icon check SVG) +
+    “Tắt thống kê”; lưu `paw:sheet.autocalc`; Escape/click ngoài để đóng.
+  · `formatStats()` tách riêng (pure) để test; chỉ hiện thống kê có dữ liệu
+    (vùng text chỉ hiện “Đếm”).
+FEATURE · Zoom (phải)
+  · Nhóm zoom tĩnh kiểu Excel: **−** · slider 50–200% · **+** · `100%`
+    (click % để đặt lại 100%); icon **SVG** (bỏ chèn động + emoji 🔍 cũ).
+  · Lưu `paw:sheet.zoom`, khôi phục khi mở lại; bước 10%.
+FEATURE · View shortcuts
+  · 3 nút view (Normal active; Page Layout/Page Break disabled — thuộc P4)
+    đúng vị trí Excel 2021; giữ meta bảng tính ở cuối (app-specific, tooltip).
+OTHER
+  · `tests/sheet.statusbar.test.mjs` (9 test).
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
+(0) · **992 → 1001 test**. Đã kiểm tra trực quan (view + zoom + menu).
 
 ================================================================================
 [3.63.0] — Excel 2021 P3: Formula bar — Name Box · ✕/✓ · Insert Function dialog
@@ -62,32 +88,6 @@ OTHER
   · `tests/sheet.commands.test.mjs` (18 test) + cập nhật guard 8 → 9 tab.
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
 (0) · **964 → 979 test**. Đã kiểm tra trực quan Data/PenAutoWeb bằng Chromium.
-
-================================================================================
-[3.61.0] — Excel 2021 P1: File/Backstage · QAT sạch · thu gọn ribbon
-================================================================================
-
-FEATURE · File (Backstage)
-  · Tab **File** đứng đầu dải tab (Excel 2021) → mở Backstage toàn màn hình,
-    panel trái kiểu Excel (nền xanh #217346 ở theme Sáng, tối ở theme Tối).
-  · 10 mục: Trang chủ · Mới · Mở · Thông tin · Lưu · Lưu thành · Xuất · In ·
-    Đóng · PenAutoWeb. Hành động nối thẳng lệnh sẵn có (Import/XLSX/CSV/TSV/
-    Print/Save/Reload) — không nhân đôi logic.
-  · **Mới**: tạo workbook trống (`createWorkbook`), reset selection/history/cache,
-    xác nhận nếu đang có thay đổi chưa lưu; giữ `originalWorkbook` cho Revert.
-  · **Thông tin**: kịch bản · block · sheet đang mở · số sheet · kích thước ·
-    số ô có dữ liệu · trạng thái lưu · phiên bản.
-  · Esc / nút “Bảng tính” đóng Backstage; phím tắt bảng tính bị chặn khi mở.
-FEATURE · QAT & ribbon
-  · Bỏ logo + tiêu đề “Bảng tính” khỏi QAT (không giống Excel); scenario info
-    thành tiêu đề tài liệu bên phải; hint chuyển xuống **status bar**.
-  · Nút **thu gọn ribbon** (chevron) + **Ctrl+F1**; trạng thái lưu
-    `paw:sheet.ribbonCollapsed`.
-  · F1 chỉ mở Help khi KHÔNG giữ Ctrl (Ctrl+F1 dành cho ribbon).
-  · File/Help/ribbon-collapse không bị vô hiệu hoá khi sheet read-only.
-  · +`tests/sheet.backstage.test.mjs` (8 test).
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
-(0) · **956 → 964 test**.
 
 ================================================================================
 END OF CHANGELOG

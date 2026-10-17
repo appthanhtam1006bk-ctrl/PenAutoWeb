@@ -109,7 +109,7 @@
       sheet.commands.js    ❄ Stable   Sheet IDE — Command Registry (ribbon từ data)
       sheet.namebox.js     ❄ Stable   Sheet IDE — Name Box (địa chỉ/vùng/tên/sheet)
       sheet.functions.js   ❄ Stable   Sheet IDE — Insert Function dialog
-      sheet.statusbar.js   ❄ Stable   Sheet IDE — status bar
+      sheet.statusbar.js   ❄ Stable   Sheet IDE — status bar (mode · AutoCalc · zoom)
       sheet.undobtn.js     ❄ Stable   Sheet IDE — undo/redo buttons
       sheet.hooks.js       🎯 Contract Sheet IDE — Hooks registry
                                         (render ↔ feature module)
