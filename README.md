@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.85.0
+Phiên bản: 3.86.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,15 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.86.0] — Excel 2021 Insert: Table gallery + Symbol dialog
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: Insert tab có **Bảng** (gallery Format as Table) + **Ký tự**
+      (dialog 30 ký tự, chèn vào ô đang sửa/formula bar). Module `sheet.insert.js`.
+    · +test `sheet.insert` (3). check-all PASS · eslint 0 (warning=0) ·
+      check-types OK (0) · 1110/1110.
+
+  ────────────────────────────────────────────────────────────────────
   [3.85.0] — Excel 2021 P2h: Page Layout settings
   ────────────────────────────────────────────────────────────────────
 
@@ -1225,17 +1234,7 @@ MỤC LỤC
     · +test `sheet.tellme` (6). check-all PASS · eslint 0 (warning=0) ·
       check-types OK (0) · 1103/1103.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.83.0] — Excel 2021 P2f: Styles gallery
-  ────────────────────────────────────────────────────────────────────
-
-    · FEATURE: gallery **Cell Styles** (Good/Bad/Neutral, Title/Heading,
-      Comma/Currency/Percent, Normal) + **Format as Table** 4 kiểu (header,
-      banded rows, viền) cho vùng chọn, 1 undo. Module `sheet.styles.js`.
-    · +test `sheet.styles` (4). check-all PASS · eslint 0 (warning=0) ·
-      check-types OK (0) · 1097/1097.
-
-  Các phiên bản cũ hơn (≤ v3.82.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.83.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

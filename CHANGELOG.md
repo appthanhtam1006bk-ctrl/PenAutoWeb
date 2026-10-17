@@ -4,8 +4,25 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.84.0) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.85.0) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.86.0] — Excel 2021 Insert: Table gallery + Symbol dialog
+================================================================================
+
+FEATURE · Insert tab
+  · Nhóm **Tables & Symbols**: nút **Bảng** mở gallery Format as Table
+    (Blue/Green/Orange/Gray, dùng lại `sheet.styles.js`).
+  · Nút **Ký tự** mở **Symbol dialog**: 30 ký tự thông dụng (© ® ™ € £ ¥ ₫ ± ×
+    ÷ ≤ ≥ ≠ ∞ µ ° α β π ∑ √ → ← ↑ ↓ • … § ¶ †), grid 10 cột.
+  · Chèn ký tự vào ô đang sửa hoặc thanh công thức tại vị trí con trỏ; đóng
+    dialog; Escape/click nền để đóng.
+  · Module mới `src/ui/sheet.insert.js`; dialog + CSS `.symbol-grid`.
+OTHER
+  · `tests/sheet.insert.test.mjs` (3 test).
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
+(0) · **1107 → 1110 test**. Đã kiểm tra trực quan Symbol dialog.
 
 ================================================================================
 [3.85.0] — Excel 2021 P2h: Page Layout (margins/orientation/paper/print area)
@@ -42,26 +59,6 @@ OTHER
   · `tests/sheet.tellme.test.mjs` (6 test, gồm runtime `searchTellme`).
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
 (0) · **1097 → 1103 test**. Đã kiểm tra trực quan tìm “lọc”.
-
-================================================================================
-[3.83.0] — Excel 2021 P2f: Styles gallery (Cell Styles + Format as Table)
-================================================================================
-
-FEATURE · Cell Styles (Home · Styles)
-  · `btnCellStyles` mở gallery: **Tốt/Xấu/Trung tính** (Good/Bad/Neutral) ·
-    **Tiêu đề** (Title/Heading 1/2) · **Định dạng số** (Comma/Currency/Percent) ·
-    **Normal** (xóa định dạng).
-  · Preview màu/ký tự “Aa”; click áp dụng qua `applyFormat` (hỗ trợ nhóm sheet),
-    đóng popup; Escape/click ngoài để đóng.
-FEATURE · Format as Table (Home · Styles)
-  · `btnFormatTable` mở gallery 4 kiểu: Blue/Green/Orange/Gray (preview 3 dải).
-  · Áp dụng cho vùng chọn: header đậm + nền màu + căn giữa, banded rows, viền
-    mảnh quanh ô; 1 entry undo; yêu cầu ≥ 2 hàng.
-  · Module mới `src/ui/sheet.styles.js`; popup `.style-pop` theme-aware.
-OTHER
-  · `tests/sheet.styles.test.mjs` (4 test); cập nhật guard `sheet.excel2021`.
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
-(0) · **1093 → 1097 test**. Đã kiểm tra trực quan gallery Cell Styles.
 
 ================================================================================
 END OF CHANGELOG

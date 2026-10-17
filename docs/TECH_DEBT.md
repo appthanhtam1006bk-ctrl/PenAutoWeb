@@ -131,7 +131,7 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - Git đã khởi tạo + CI workflow (`ci.yml`) nhưng **chưa đẩy lên remote** →
   CI chưa chạy thật; tag phát hành ở local.
 
-## 9. Độ phủ test (v3.85.0)
+## 9. Độ phủ test (v3.86.0)
 - Tổng: line ~74.3% · branches ~61.5% · functions ~61%. Đã phủ tốt: control/exception/
   Sheet, formula, xlsx, transforms, depgraph, notify, render + **tương tác** panel,
   schema validation, scheduler, bridge, storage, WebRouter/ChromeNet/CDPWeb/CDP,
@@ -163,7 +163,8 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
   Home + Function Library ✅ 3.78; Fill dropdown 4 hướng ✅ 3.80; Clear + Merge
   dropdown ✅ 3.81; Number format + Insert/Delete Cells ✅ 3.82; Styles gallery
   (Cell Styles + Format as Table) ✅ 3.83; **Page Layout (margins/orientation/
-  paper/print area) ✅ 3.85**; còn gallery/dropdown cho Insert.
+  paper/print area) ✅ 3.85; Insert (Table gallery + Symbol) ✅ 3.86**; còn
+  gallery/dropdown cho Insert (Chart/Picture) và Review/View.
 - **P3 — Formula bar**: Name Box dropdown, nút ✕/✓, fx → Insert Function dialog
   thật, chevron, autocomplete/tooltip. `[x]` 3.63 — Name Box (địa chỉ/vùng/tên/
   sheet + dropdown), ✕/✓, dialog chèn hàm (9 nhóm, tìm kiếm, tự điền vùng),

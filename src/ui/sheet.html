@@ -519,6 +519,24 @@ RIBBON (Excel 365 style — 2 rows: tabs + groups)
         </div>
         <div class="rg-label">Sheet</div>
       </div>
+      <div class="ribbon-group">
+        <div class="rg-row">
+          <button class="rg-btn rg-btn-stack" id="btnInsertTable" title="Chèn bảng (Format as Table)">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+              <rect x="1" y="2" width="14" height="12" stroke="currentColor" stroke-width="1.2"/>
+              <path d="M1 6h14M1 10h14M6 2v12M11 2v12" stroke="currentColor" stroke-width="1"/>
+            </svg>
+            <span class="rg-btn-label">Bảng</span>
+          </button>
+          <button class="rg-btn rg-btn-stack" id="btnInsertSymbol" title="Chèn ký tự (Symbol)">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+              <text x="2" y="12.5" font-size="12" fill="currentColor" stroke="none">Ω</text>
+            </svg>
+            <span class="rg-btn-label">Ký tự</span>
+          </button>
+        </div>
+        <div class="rg-label">Tables &amp; Symbols</div>
+      </div>
     </div>
 
     <!-- ===== PAGE LAYOUT TAB ===== -->
@@ -1274,6 +1292,19 @@ PROMPT DIALOG dùng chung (v3.76.0) — thay window.prompt
 <div class="dialog-actions">
 <button class="tb-btn" id="promptCancel">Hủy</button>
 <button class="tb-btn primary" id="promptOk">OK</button>
+</div>
+</div>
+</div>
+
+<!-- ============================================================
+SYMBOL DIALOG (v3.86.0)
+============================================================ -->
+<div class="dialog" id="symbolDialog" hidden>
+<div class="dialog-card" style="min-width:400px;max-width:480px;">
+<div class="dialog-title">Chèn ký tự</div>
+<div class="symbol-grid" id="symbolGrid"></div>
+<div class="dialog-actions">
+<button class="tb-btn" id="symbolClose">Đóng</button>
 </div>
 </div>
 </div>

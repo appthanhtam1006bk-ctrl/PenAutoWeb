@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "PenAutoWeb",
-  "version": "3.85.0",
+  "version": "3.86.0",
   "description": "PenAutoWeb — Chrome Extension · RPA / Web Automation",
   "minimum_chrome_version": "116",
   "permissions": [

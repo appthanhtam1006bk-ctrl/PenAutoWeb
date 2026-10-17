@@ -2475,6 +2475,27 @@ cursor: pointer;
 .bs-note { max-width: 720px; color: var(--text-3); font-size: 12.5px; line-height: 1.6; }
 
 /* ============================================================
+SYMBOL DIALOG (v3.86.0)
+============================================================ */
+.symbol-grid {
+display: grid;
+grid-template-columns: repeat(10, 1fr);
+gap: 4px;
+margin: 6px 0 10px;
+}
+.symbol-btn {
+height: 28px;
+border: 1px solid var(--border-2);
+border-radius: 4px;
+background: var(--bg-elevated);
+color: var(--text-1);
+font-size: 15px;
+line-height: 1;
+cursor: pointer;
+}
+.symbol-btn:hover { background: var(--bg-hover); border-color: var(--accent-blue); }
+
+/* ============================================================
 STYLES GALLERY (v3.83.0 · P2f)
 ============================================================ */
 .style-pop {

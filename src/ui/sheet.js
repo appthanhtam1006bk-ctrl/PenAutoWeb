@@ -78,6 +78,7 @@ import "./sheet.launchers.js"; // side-effect (group launcher + ARIA ribbon)
 import "./sheet.styles.js"; // side-effect (Cell Styles + Format as Table)
 import "./sheet.tellme.js"; // side-effect (Tell-me search)
 import "./sheet.pagelayout.js"; // side-effect (Page Layout: margins/orientation/size/print area)
+import "./sheet.insert.js"; // side-effect (Insert Table gallery + Symbol)
 import {
   renderPageBreaks
 } from "./sheet.view.js";
