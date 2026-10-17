@@ -946,11 +946,21 @@ line-height: 18px;
 border-right: 1px solid var(--border-1);
 border-bottom: 1px solid var(--border-1);
 }
-.cell.num     { text-align: right; color: var(--accent-green); }
-.cell.bool    { text-align: center; color: var(--accent-amber); }
+.cell.num     { text-align: right; color: var(--text-1); }
+.cell.bool    { text-align: center; color: var(--text-1); }
 .cell.empty   { color: transparent; }
-.cell.formula { color: var(--accent-blue); font-style: italic; }
-.cell.error   { color: var(--accent-red); font-weight: 600; background: rgba(248,113,113,.08); }
+.cell.formula { color: var(--text-1); }
+.cell.error   { color: var(--accent-red); font-weight: 600; }
+/* ⭐ Excel: text dài tràn sang ô trống; span phủ lên nhưng không chặn chuột. */
+.cell.overflow { overflow: visible; z-index: 1; }
+.cell-text {
+position: absolute;
+left: 5px;
+top: 1px;
+white-space: nowrap;
+line-height: 18px;
+pointer-events: none;
+}
 .cell.selected {
 background: rgba(33,115,70,.12);
 box-shadow: inset 0 0 0 2px var(--accent-blue-d);

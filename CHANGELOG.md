@@ -4,8 +4,27 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.68.0) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.69.0) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.70.0] — Excel 2021 P4c: Text overflow + number alignment
+================================================================================
+
+FEATURE · Text tràn sang ô trống (Excel)
+  · Văn bản dài (chuỗi, không phải lỗi), **không Wrap**, **không căn chỉnh
+    thủ công**, không merged → tràn sang các ô trống bên phải.
+  · Dừng ở ô có dữ liệu, cột ẩn, ô merged hoặc hết sheet.
+  · Render bằng `<span class="cell-text">` phủ lên (`pointer-events:none`),
+    ô giữ kích thước gốc để click/copy vẫn đúng; `z-index` để chữ nằm trên lưới.
+FEATURE · Căn chỉnh mặc định
+  · **Số căn phải** (kể cả kết quả công thức), **boolean căn giữa**.
+  · Bỏ màu không giống Excel: số xanh, boolean vàng, công thức xanh-italic,
+    nền đỏ ô lỗi (lỗi vẫn đỏ đậm + tooltip).
+OTHER
+  · `tests/sheet.gridrender.test.mjs` (5 test).
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
+(0) · **1028 → 1033 test**. Đã kiểm tra trực quan overflow + căn số.
 
 ================================================================================
 [3.69.0] — Excel 2021 P0: Typography & grid metrics
@@ -47,30 +66,6 @@ OTHER
   · `tests/sheet.keytips.test.mjs` (6 test: map duy nhất, CSS, wiring, runtime).
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
 (0) · **1017 → 1023 test**. Đã kiểm tra trực quan badge trên 10 tab.
-
-================================================================================
-[3.67.0] — Excel 2021 P7b: Mini toolbar render từ Command Registry
-================================================================================
-
-FEATURE · Command Registry mở rộng
-  · `renderMiniToolbar(container)` render các lệnh `excelTab: "mini"` theo
-    nhóm + `order`, tự chèn `.mini-sep` giữa nhóm; hỗ trợ `miniText`, `bar`
-    (thanh màu chữ/nền).
-  · `runCommand(id, arg)` truyền **button** cho handler (màu chữ/nền/viền cần
-    anchor popup) — backward-compatible với lệnh không tham số.
-FEATURE · Mini toolbar (chuột phải ô)
-  · 20 lệnh đăng ký trong `sheet.interaction.js` với group Excel: Clipboard ·
-    Font · Colors · Alignment · Merge · Number · Clear.
-  · Bỏ `runMiniCmd` switch + markup hardcode; click → `runCommand(data-mini, btn)`
-    rồi refresh trạng thái active/thanh màu.
-  · Thay emoji cũ (📥 ✂ 📋 ▨) bằng **SVG currentColor** (paste/cut/copy/fill).
-  · Giữ nguyên hành vi: giữ vùng chọn khi bấm (mousedown guard), màu/viền mở
-    popup đúng anchor, mini toolbar hiện/ẩn cùng context menu.
-OTHER
-  · Cập nhật `tests/sheet.contextmenu.test.mjs` + thêm 3 test trong
-    `sheet.commands` (20 lệnh mini, render group/sep, truyền arg).
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
-(0) · **1014 → 1017 test**. Đã kiểm tra trực quan mini toolbar.
 
 ================================================================================
 END OF CHANGELOG

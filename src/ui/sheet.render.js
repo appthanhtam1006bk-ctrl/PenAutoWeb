@@ -274,6 +274,9 @@ function renderCells(s, colOffsets, rowOffsets) {
             else if (isFormula(raw)) cls.push("formula");
             else if (typeof raw === "number") cls.push("num");
             else if (typeof raw === "boolean") cls.push("bool");
+            // ⭐ Excel: căn phải cho số / giữa cho boolean (kể cả kết quả công thức).
+            if (typeof computed === "number" && Number.isFinite(computed) && !cls.includes("num")) cls.push("num");
+            else if (typeof computed === "boolean" && !cls.includes("bool")) cls.push("bool");
             if (isSelected) cls.push("selected");
             else if (inSel) cls.push("in-selection");
             const fxCls = H.fxClassFor?.(r, c);
@@ -327,6 +330,21 @@ function renderCells(s, colOffsets, rowOffsets) {
                 w = getColWidth(s, c);
                 h = getRowHeight(s, r);
             }
+            // ⭐ Excel: văn bản dài tràn sang các ô trống bên phải (không wrap,
+            // không căn chỉnh thủ công). Dừng ở ô có dữ liệu/merged/ẩn.
+            let overflow = false;
+            if (typeof computed === "string" && computed !== "" && !isErrorValue(computed)
+                && !fmt?.wrap && !fmt?.align && !anchorInfo) {
+                let cc = c + 1;
+                while (cc < s.cols
+                    && !isColHidden(s, cc)
+                    && !mergedCellsAnchor.has(r + "_" + cc)
+                    && (cells[makeAddr(r, cc)] == null || cells[makeAddr(r, cc)] === "")) {
+                    cc++;
+                }
+                overflow = cc > c + 1;
+            }
+            if (overflow) cls.push("overflow");
             const styleExtra = formatStyle(fmt);
             const condStyle = conditionalStyleForCell(s, r, c, computed);
             const borderStyle = borderStyleForCell(s, r, c);
@@ -340,7 +358,7 @@ function renderCells(s, colOffsets, rowOffsets) {
             html += `<div class="${cls.join(" ")}"
                 style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${styleExtra};${condStyle};${borderStyle}"
                 ${dataAttrs}
-                title="${esc(raw ?? "")}">${esc(display)}</div>`;
+                title="${esc(raw ?? "")}">${overflow ? `<span class="cell-text">${esc(display)}</span>` : esc(display)}</div>`;
         }
     }
     gridSpacer.querySelectorAll(".cell").forEach(el => el.remove());

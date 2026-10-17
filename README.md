@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.69.0
+Phiên bản: 3.70.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,17 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.70.0] — Excel 2021 P4c: Text overflow + number alignment
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: text dài tràn sang ô trống (dừng ở ô có dữ liệu/merged/ẩn);
+      span `.cell-text` pointer-events none, ô giữ hitbox. Số **căn phải**
+      (kể cả công thức), boolean **căn giữa**; bỏ màu xanh/vàng/italic/nền đỏ
+      không giống Excel.
+    · +test `sheet.gridrender` (5). check-all PASS · eslint 0 (warning=0) ·
+      check-types OK (0) · 1033/1033.
+
+  ────────────────────────────────────────────────────────────────────
   [3.69.0] — Excel 2021 P0: Typography & grid metrics
   ────────────────────────────────────────────────────────────────────
 
@@ -1224,18 +1235,7 @@ MỤC LỤC
     · +test `sheet.keytips` (6). check-all PASS · eslint 0 (warning=0) ·
       check-types OK (0) · 1023/1023 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.67.0] — Excel 2021 P7b: Mini toolbar render từ Command Registry
-  ────────────────────────────────────────────────────────────────────
-
-    · FEATURE: `renderMiniToolbar()` render 20 lệnh `excelTab:"mini"` theo nhóm
-      (Clipboard/Font/Colors/Alignment/Merge/Number/Clear) + `.mini-sep`;
-      `runCommand(id, arg)` truyền button cho popup màu/viền.
-    · Bỏ `runMiniCmd` + markup hardcode; thay emoji 📥✂📋▨ bằng **SVG**.
-    · +3 test trong `sheet.commands`; cập nhật `sheet.contextmenu`.
-      check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 1017/1017.
-
-  Các phiên bản cũ hơn (≤ v3.66.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.67.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)
