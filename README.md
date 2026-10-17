@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.86.0
+Phiên bản: 3.87.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,17 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.87.0] — P9: Screenshot + pixel-diff tự động (zero-dep)
+  ────────────────────────────────────────────────────────────────────
+
+    · TOOL: `tools/screenshots.mjs` — Chromium headless qua CDP, 7 scenario
+      (home/backstage/help/data/penautoweb/styles/pagelayout), baseline PNG,
+      pixel-diff (decode/encode PNG bằng zlib), ảnh diff đỏ; `npm run shots`,
+      `shots:update`, `--check`. Docs `docs/SCREENSHOTS.md`.
+    · +test `screenshots` (4). check-all PASS · eslint 0 (warning=0) ·
+      check-types OK (0) · 1114/1114 · shots 7/7 OK.
+
+  ────────────────────────────────────────────────────────────────────
   [3.86.0] — Excel 2021 Insert: Table gallery + Symbol dialog
   ────────────────────────────────────────────────────────────────────
 
@@ -1224,17 +1235,7 @@ MỤC LỤC
     · +test `sheet.pagelayout` (4). check-all PASS · eslint 0 (warning=0) ·
       check-types OK (0) · 1107/1107.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.84.0] — Excel 2021 P1b: Tell-me search
-  ────────────────────────────────────────────────────────────────────
-
-    · FEATURE: ô tìm lệnh/trợ giúp góc phải ribbon — index Command Registry +
-      nút ribbon + mục Hướng dẫn, tìm không dấu; Arrow/Enter/Escape.
-      Module `sheet.tellme.js`.
-    · +test `sheet.tellme` (6). check-all PASS · eslint 0 (warning=0) ·
-      check-types OK (0) · 1103/1103.
-
-  Các phiên bản cũ hơn (≤ v3.83.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.84.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

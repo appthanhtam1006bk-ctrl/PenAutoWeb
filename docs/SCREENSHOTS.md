@@ -1,0 +1,59 @@
+# Screenshot / pixel-diff (P9)
+
+Công cụ chụp giao diện Sheet IDE bằng **Chromium headless (CDP)** và so sánh
+pixel với baseline — **zero-dependency** (Node 22+ có `WebSocket`/`fetch`).
+
+## Lệnh
+
+```powershell
+# Chụp + so sánh với baseline (tạo screenshots/actual + diff)
+node tools/screenshots.mjs
+
+# Cập nhật baseline (sau khi thay đổi UI có chủ đích)
+node tools/screenshots.mjs --update
+
+# Chỉ vài màn hình
+node tools/screenshots.mjs --only=home,help
+
+# Chế độ CI: fail cả khi thiếu baseline hoặc lệch > 0.5%
+node tools/screenshots.mjs --check
+```
+
+Hoặc qua npm:
+
+```powershell
+npm run shots
+npm run shots:update
+```
+
+## Kịch bản
+
+| Tên | Trạng thái |
+|---|---|
+| `home` | tab Home mặc định |
+| `backstage` | File → Backstage |
+| `help` | F1 → Help dialog |
+| `data` | tab Data |
+| `penautoweb` | tab PenAutoWeb |
+| `styles` | Home → Cell Styles gallery |
+| `pagelayout` | Page Layout → Margins menu |
+
+## Cơ chế
+
+- Static server nội bộ phục vụ repo; Chromium mở `src/ui/sheet.html`.
+- `Page.addScriptToEvaluateOnNewDocument` tiêm stub `chrome.*` tối thiểu
+  (tool chạy ngoài extension, không có background/session).
+- Sau khi load, tool import `sheet.render.js` + `sheet.core.js` để render lưới
+  và đặt status ổn định; dọn toast lỗi khởi tạo trước khi chụp.
+- So sánh pixel: decode PNG (zlib + unfilter), đếm pixel lệch > 12/255,
+  xuất ảnh diff (pixel đổi = đỏ) vào `screenshots/diff/`.
+- Ngưỡng mặc định 0.5% (chỉ fail khi `--check`; chạy thường chỉ báo diff).
+
+## Lưu ý
+
+- Cần Chrome/Chromium. Đặt `CHROME_PATH` nếu không nằm ở đường dẫn mặc định
+  (ưu tiên Playwright Chromium trong `%LOCALAPPDATA%\ms-playwright`).
+- Baseline được commit trong `screenshots/baseline/` (7 PNG ~ vài chục KB).
+  `actual/` và `diff/` bị gitignore.
+- Ảnh có thể khác nhau giữa OS/GPU/font — nên cập nhật baseline theo môi trường
+  phát hành nếu cần; diff vẫn hữu ích để bắt thay đổi lớn.

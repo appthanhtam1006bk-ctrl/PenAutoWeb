@@ -4,8 +4,28 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.85.0) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.86.0) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.87.0] — P9: Screenshot + pixel-diff tự động (zero-dep)
+================================================================================
+
+TOOL · `tools/screenshots.mjs`
+  · Chromium headless qua **CDP** (Node 22+ `WebSocket`/`fetch`, không dependency):
+    static server nội bộ + stub `chrome.*` + render lưới bằng module thật.
+  · 7 kịch bản: **home · backstage · help · data · penautoweb · styles ·
+    pagelayout** (baseline PNG trong `screenshots/baseline`, 353 KB).
+  · So sánh **pixel** (decode/encode PNG bằng zlib, CRC32, unfilter):
+    ngưỡng 12/255, báo % lệch, xuất ảnh diff đỏ vào `screenshots/diff`.
+  · CLI: `node tools/screenshots.mjs` · `--update` · `--only=…` · `--check`.
+  · npm: `npm run shots` · `npm run shots:update`; `actual/`,`diff/` gitignore.
+  · Hướng dẫn: `docs/SCREENSHOTS.md`.
+OTHER
+  · `tests/screenshots.test.mjs` (4 test: scenarios/CDP/PNG, scripts,
+    baseline hợp lệ, docs).
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
+(0) · **1110 → 1114 test** · `shots` 7/7 OK (0.00%).
 
 ================================================================================
 [3.86.0] — Excel 2021 Insert: Table gallery + Symbol dialog
@@ -43,22 +63,6 @@ OTHER
   · `tests/sheet.pagelayout.test.mjs` (4 test).
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
 (0) · **1103 → 1107 test**. Đã kiểm tra trực quan tab Page Layout + Margins.
-
-================================================================================
-[3.84.0] — Excel 2021 P1b: Tell-me search
-================================================================================
-
-FEATURE · Ô tìm lệnh/trợ giúp (góc phải ribbon)
-  · `tellmeInput` + dropdown `tellmeResults`: gõ từ khoá → gợi ý lệnh.
-  · Nguồn index: **Command Registry** (Data/PenAutoWeb) + **nút ribbon** (title)
-    + **các mục Hướng dẫn**; chuẩn hoá tiếng Việt (bỏ dấu) khi tìm.
-  · Điều hướng ArrowUp/Down, Enter chạy, Escape đóng; click ra ngoài/blur đóng;
-    giới hạn 12 kết quả, hiển thị nhóm (Ribbon · nhóm / PenAutoWeb / Hướng dẫn).
-  · Module mới `src/ui/sheet.tellme.js`; CSS `.tellme*` theme-aware.
-OTHER
-  · `tests/sheet.tellme.test.mjs` (6 test, gồm runtime `searchTellme`).
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
-(0) · **1097 → 1103 test**. Đã kiểm tra trực quan tìm “lọc”.
 
 ================================================================================
 END OF CHANGELOG

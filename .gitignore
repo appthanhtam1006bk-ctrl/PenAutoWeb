@@ -22,3 +22,7 @@ desktop.ini
 # ---- Local env ----
 .env
 .env.local
+
+# ---- Screenshot runs (baseline được commit) ----
+screenshots/actual/
+screenshots/diff/
