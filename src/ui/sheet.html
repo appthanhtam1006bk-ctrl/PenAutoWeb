@@ -15,7 +15,7 @@
     width: 100%;
   }
   .ribbon, .qat, .formula-bar, .warn-banner, .sheet-tabs,
-  .statusbar, .ctx-menu, .filter-dd, .dialog,
+  .statusbar, .ctx-menu, .filter-dd, .dialog, .backstage,
   .undo-panel, .freeze-dd, .formula-autocomplete,
   .validation-dd, .mtb-popup { display: none !important; }
 }
@@ -30,11 +30,8 @@ RIBBON (Excel 365 style — 2 rows: tabs + groups)
 ⭐ SVG icons mô phỏng Excel 365
 ============================================================ -->
 
-<!-- Quick Access Toolbar -->
+<!-- Quick Access Toolbar (Excel 2021: Save/Undo/Redo + tuỳ biến) -->
 <div class="qat">
-  <span class="qat-logo">📊</span>
-  <span class="qat-title">Bảng tính</span>
-  <span class="qat-sep"></span>
   <button class="qat-btn" id="btnSave" title="Lưu (Ctrl+S)">
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
       <path d="M2 2h10l2 2v10H2V2z" stroke="currentColor" stroke-width="1.2" fill="none"/>
@@ -79,14 +76,14 @@ RIBBON (Excel 365 style — 2 rows: tabs + groups)
     </svg>
   </button>
   <span class="qat-spacer"></span>
-  <span class="qat-hint" id="tbHint"></span>
-  <span class="qat-scenario" id="scenarioInfo"></span>
+  <span class="qat-doc" id="scenarioInfo" title="Kịch bản hiện tại"></span>
 </div>
 
 <!-- Ribbon -->
 <div class="ribbon">
   <!-- Tab bar -->
   <div class="ribbon-tabs">
+    <button class="ribbon-file-tab" id="btnFileTab" title="File (Backstage)">File</button>
     <button class="ribbon-tab active" data-ribbon-tab="home">Home</button>
     <button class="ribbon-tab" data-ribbon-tab="insert">Insert</button>
     <button class="ribbon-tab" data-ribbon-tab="pagelayout">Page Layout</button>
@@ -95,6 +92,12 @@ RIBBON (Excel 365 style — 2 rows: tabs + groups)
     <button class="ribbon-tab" data-ribbon-tab="review">Review</button>
     <button class="ribbon-tab" data-ribbon-tab="view">View</button>
     <button class="ribbon-tab" data-ribbon-tab="help">Help</button>
+    <span class="ribbon-tabs-spacer"></span>
+    <button class="ribbon-collapse" id="btnRibbonCollapse" title="Thu gọn ribbon (Ctrl+F1)">
+      <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+        <path d="M4 10l4-4 4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
   </div>
 
   <!-- Ribbon body -->
@@ -752,6 +755,7 @@ STATUS BAR
 <footer class="statusbar">
 <span class="sb-dot" id="sbDot"></span>
 <span class="sb-text" id="sbText">Sẵn sàng</span>
+<span class="sb-hint" id="tbHint"></span>
 <span class="sb-stats" id="sbStats"></span>
 <span class="sb-spacer"></span>
 <span class="sb-meta">
@@ -792,6 +796,34 @@ UNDO HISTORY PANEL
 PRINT AREA (hidden — chỉ hiện khi in)
 ============================================================ -->
 <div id="printArea" style="display:none"></div>
+
+<!-- ============================================================
+BACKSTAGE (File) — Excel 2021
+============================================================ -->
+<div class="backstage" id="backstage" hidden>
+  <aside class="bs-side">
+    <button class="bs-back" id="bsBack" title="Quay lại bảng tính (Esc)">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Bảng tính</span>
+    </button>
+    <nav class="bs-nav" id="bsNav">
+      <button class="bs-item active" data-bs-item="home">Trang chủ</button>
+      <button class="bs-item" data-bs-item="new">Mới</button>
+      <button class="bs-item" data-bs-item="open">Mở</button>
+      <button class="bs-item" data-bs-item="info">Thông tin</button>
+      <button class="bs-item" data-bs-item="save">Lưu</button>
+      <button class="bs-item" data-bs-item="saveas">Lưu thành</button>
+      <button class="bs-item" data-bs-item="export">Xuất</button>
+      <button class="bs-item" data-bs-item="print">In</button>
+      <button class="bs-item" data-bs-item="close">Đóng</button>
+      <div class="bs-sep"></div>
+      <button class="bs-item" data-bs-item="penautoweb">PenAutoWeb</button>
+    </nav>
+  </aside>
+  <section class="bs-main" id="bsMain"></section>
+</div>
 
 <!-- ============================================================
 DIALOGS (tĩnh)

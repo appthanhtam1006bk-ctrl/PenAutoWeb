@@ -60,6 +60,7 @@ import {
 import "./sheet.runtime.js"; // side-effect
 import "./sheet.keyboard.js"; // side-effect
 import "./sheet.ribbon.js"; // side-effect
+import "./sheet.backstage.js"; // side-effect (File/Backstage + ribbon collapse)
 import {
   showWarnings,
   updateSelectionStats,

@@ -798,7 +798,8 @@ function renderToolbarState() {
     if (filtBtn) filtBtn.classList.toggle("active", hasActiveFilter(s));
     const readonly = !!s.isDoc;
     document.querySelectorAll(".ribbon button, .ribbon input, .ribbon select, .qat button").forEach(el => {
-        if (["btnGridlines","btnFreeze","btnSort","btnFilter","btnReload","btnSave"].includes(el.id)) return;
+        if (["btnGridlines","btnFreeze","btnSort","btnFilter","btnReload","btnSave",
+             "btnFileTab","btnRibbonCollapse","btnHelpGuide","btnHelpShortcuts","btnHelpAbout"].includes(el.id)) return;
         el.disabled = readonly;
     });
 }

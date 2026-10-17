@@ -16,8 +16,6 @@ EXCEL 365 RIBBON — Quick Access Toolbar
   min-height: 32px;
   z-index: 35;
 }
-.qat-logo { font-size: 15px; margin-right: 2px; }
-.qat-title { font-weight: 700; font-size: 12.5px; margin-right: 4px; }
 .qat-sep {
   width: 1px;
   height: 18px;
@@ -47,21 +45,11 @@ EXCEL 365 RIBBON — Quick Access Toolbar
 }
 .qat-btn:disabled { opacity: .3; cursor: not-allowed; }
 .qat-spacer { flex: 1; min-width: 8px; }
-.qat-hint {
-  font-size: 10.5px;
-  color: var(--accent-amber);
-  font-family: ui-monospace, monospace;
-  padding: 0 8px;
-  flex-shrink: 0;
-}
-.qat-scenario {
-  font-size: 10.5px;
+.qat-doc {
+  font-size: 11px;
   color: var(--text-3);
-  font-family: ui-monospace, monospace;
   padding: 3px 8px;
-  border-left: 1px solid var(--border-1);
-  margin-left: 4px;
-  max-width: 280px;
+  max-width: 360px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -69,7 +57,7 @@ EXCEL 365 RIBBON — Quick Access Toolbar
   user-select: text;
   cursor: default;
 }
-.qat-scenario:hover { color: var(--text-2); }
+.qat-doc:hover { color: var(--text-2); }
 
 /* ============================================================
 EXCEL 365 RIBBON — Tab bar
@@ -118,6 +106,41 @@ EXCEL 365 RIBBON — Tab bar
   height: 2px;
   background: var(--accent-blue);
 }
+/* ⭐ v3.61 — File tab (mở Backstage) */
+.ribbon-file-tab {
+  font: inherit;
+  font-size: 12px;
+  padding: 4px 14px;
+  border: 1px solid transparent;
+  border-bottom: none;
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+  border-radius: 4px 4px 0 0;
+  transition: color .1s, background .1s;
+  white-space: nowrap;
+}
+.ribbon-file-tab:hover { color: var(--text-1); background: var(--bg-hover); }
+.ribbon-file-tab.open { color: var(--accent-blue); background: var(--bg-panel); }
+.ribbon-tabs-spacer { flex: 1; }
+.ribbon-collapse {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin-right: 2px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+}
+.ribbon-collapse:hover { background: var(--bg-hover); color: var(--text-1); }
+.ribbon-collapse svg { transition: transform .15s; }
+.ribbon.collapsed .ribbon-body { display: none; }
+.ribbon.collapsed .ribbon-collapse svg { transform: rotate(180deg); }
 
 /* ============================================================
 EXCEL 365 RIBBON — Groups
@@ -275,6 +298,11 @@ PenAutoWeb Sheet IDE (Google Sheets style)
 --frozen-border: 2px solid #217346;
 --frozen-bg: #f3f8f4;
 --fill-handle-size: 8px;
+/* Backstage (File) */
+--bs-side-bg: #217346;
+--bs-side-fg: #ffffff;
+--bs-side-hover: rgba(255,255,255,.14);
+--bs-side-active: rgba(255,255,255,.22);
 }
 * { box-sizing: border-box; }
 html, body {
@@ -1169,6 +1197,16 @@ flex-shrink: 0;
 .sb-dot.busy { background: var(--accent-blue); animation: sbpulse 1.2s infinite; }
 @keyframes sbpulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
 .sb-text { color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px; }
+.sb-hint {
+font-size: 10.5px;
+color: var(--accent-amber);
+font-family: ui-monospace, monospace;
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
+max-width: 260px;
+}
+.sb-hint:empty { display: none; }
 .sb-stats {
 color: var(--accent-blue);
 font-family: ui-monospace, monospace;
@@ -1898,6 +1936,95 @@ background: #fde7e9;
 color: #fff;
 }
 /* ============================================================
+BACKSTAGE (File) — Excel 2021 (v3.61.0)
+============================================================ */
+.backstage {
+position: fixed;
+inset: 0;
+z-index: 600;
+display: flex;
+background: var(--bg-app);
+color: var(--text-1);
+}
+.backstage[hidden] { display: none !important; }
+.bs-side {
+flex: 0 0 240px;
+display: flex;
+flex-direction: column;
+padding: 10px 0 14px;
+background: var(--bs-side-bg);
+color: var(--bs-side-fg);
+overflow-y: auto;
+}
+.bs-back {
+display: flex;
+align-items: center;
+gap: 8px;
+margin: 0 10px 14px;
+padding: 8px 10px;
+border: none;
+border-radius: 5px;
+background: transparent;
+color: inherit;
+font: inherit;
+font-size: 13px;
+cursor: pointer;
+}
+.bs-back:hover { background: var(--bs-side-hover); }
+.bs-nav { display: flex; flex-direction: column; }
+.bs-item {
+padding: 9px 16px;
+border: none;
+border-left: 3px solid transparent;
+background: transparent;
+color: inherit;
+font: inherit;
+font-size: 13px;
+text-align: left;
+cursor: pointer;
+}
+.bs-item:hover { background: var(--bs-side-hover); }
+.bs-item.active { background: var(--bs-side-active); border-left-color: #fff; font-weight: 600; }
+.bs-sep { height: 1px; margin: 10px 16px; background: var(--bs-side-hover); }
+.bs-main { flex: 1; min-width: 0; overflow-y: auto; padding: 34px 48px; }
+.bs-title { margin: 0 0 6px; font-size: 24px; font-weight: 600; }
+.bs-sub { margin: 0 0 22px; color: var(--text-3); font-size: 13px; }
+.bs-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+.bs-card {
+display: flex;
+flex-direction: column;
+gap: 4px;
+min-width: 190px;
+padding: 14px 16px;
+border: 1px solid var(--border-1);
+border-radius: 6px;
+background: var(--bg-elevated);
+color: var(--text-1);
+font: inherit;
+text-align: left;
+cursor: pointer;
+}
+.bs-card:hover { border-color: var(--accent-blue); background: var(--bg-hover); }
+.bs-card b { font-size: 13px; }
+.bs-card span { color: var(--text-3); font-size: 11.5px; }
+.bs-btn {
+padding: 7px 16px;
+border: 1px solid var(--border-2);
+border-radius: 4px;
+background: var(--bg-elevated);
+color: var(--text-1);
+font: inherit;
+cursor: pointer;
+}
+.bs-btn:hover { background: var(--bg-hover); }
+.bs-btn.primary { background: var(--accent-blue); border-color: var(--accent-blue); color: #fff; }
+.bs-btn.primary:hover { background: var(--accent-blue-d); }
+.bs-info { display: grid; grid-template-columns: 180px 1fr; gap: 8px 16px; max-width: 720px; font-size: 13px; }
+.bs-info dt { color: var(--text-3); }
+.bs-info dd { margin: 0; color: var(--text-1); word-break: break-word; }
+.bs-note { max-width: 720px; color: var(--text-3); font-size: 12.5px; line-height: 1.6; }
+
+/* ============================================================
 HELP DIALOG (v3.60.0)
 ============================================================ */
 .help-dialog {
@@ -2075,7 +2202,7 @@ top: 0; left: 0;
 width: 100%;
 }
 .toolbar, .formula-bar, .warn-banner, .sheet-tabs,
-.statusbar, .ctx-menu, .filter-dd, .dialog,
+.statusbar, .ctx-menu, .filter-dd, .dialog, .backstage,
 .undo-panel, .freeze-dd, .formula-autocomplete,
 .validation-dd, .fill-handle, .ctx-submenu { display: none !important; }
 }
@@ -2552,6 +2679,8 @@ font-weight: 600;
   --accent-blue:#60a5fa; --accent-blue-d:#3b82f6; --accent-green:#34d399;
   --accent-red:#f87171; --accent-amber:#fbbf24; --frozen-bg:#0a101e;
   --frozen-border: 2px solid #fbbf24;
+  --bs-side-bg:#1e293b; --bs-side-fg:#e2e8f0;
+  --bs-side-hover: rgba(255,255,255,.07); --bs-side-active: rgba(96,165,250,.18);
 }
 :root[data-theme="dark"] .col-head,
 :root[data-theme="dark"] .row-head,

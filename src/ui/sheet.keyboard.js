@@ -48,6 +48,10 @@ import {
 } from "./sheet.layout.js";
 import { openHelp } from "./sheet.help.js";
 import {
+  isBackstageOpen,
+  toggleRibbon
+} from "./sheet.backstage.js";
+import {
   openFindReplace,
   openNamedRangeDialog,
   toggleFormatBool
@@ -82,7 +86,8 @@ document.addEventListener("keydown", (e) => {
     if ($("textToColsDialog") && !$("textToColsDialog").hidden) return;
     const helpDlg = $("helpDialog");
     if (helpDlg && !helpDlg.hidden) return;
-    if (e.key === "F1") { e.preventDefault(); openHelp(); return; }
+    if (isBackstageOpen()) return;
+    if (e.key === "F1" && !e.ctrlKey && !e.metaKey) { e.preventDefault(); openHelp(); return; }
     const s = getActiveSheet(state.workbook);
     if (!s) return;
     const { focus } = state.selection;
@@ -96,6 +101,8 @@ document.addEventListener("keydown", (e) => {
     }
     if (ctrl) {
         const k = e.key.toLowerCase();
+        // ⭐ Excel: Ctrl+F1 thu gọn / mở rộng ribbon
+        if (k === "f1") { e.preventDefault(); toggleRibbon(); return; }
         if (k === "s") { e.preventDefault(); saveToDesigner(); return; }
         if (k === "z" && !shift) { e.preventDefault(); undo(); return; }
         if (k === "y" || (k === "z" && shift)) { e.preventDefault(); redo(); return; }

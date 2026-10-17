@@ -105,6 +105,7 @@
       sheet.keyboard.js    ❄ Stable   Sheet IDE — keyboard shortcuts
       sheet.ribbon.js      ❄ Stable   Sheet IDE — ribbon
       sheet.help.js        ❄ Stable   Sheet IDE — Help dialog (thay doc-sheet)
+      sheet.backstage.js   ❄ Stable   Sheet IDE — File/Backstage + ribbon collapse
       sheet.statusbar.js   ❄ Stable   Sheet IDE — status bar
       sheet.undobtn.js     ❄ Stable   Sheet IDE — undo/redo buttons
       sheet.hooks.js       🎯 Contract Sheet IDE — Hooks registry

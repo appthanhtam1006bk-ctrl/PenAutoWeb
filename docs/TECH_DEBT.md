@@ -131,7 +131,7 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - Git đã khởi tạo + CI workflow (`ci.yml`) nhưng **chưa đẩy lên remote** →
   CI chưa chạy thật; tag phát hành ở local.
 
-## 9. Độ phủ test (v3.60.0)
+## 9. Độ phủ test (v3.61.0)
 - Tổng: line ~74.3% · branches ~61.5% · functions ~61%. Đã phủ tốt: control/exception/
   Sheet, formula, xlsx, transforms, depgraph, notify, render + **tương tác** panel,
   schema validation, scheduler, bridge, storage, WebRouter/ChromeNet/CDPWeb/CDP,
@@ -150,7 +150,9 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - **P0 — Nền tảng**: token Excel (Calibri/Aptos 11pt, row 20px, col 64px, header
   26px, gridline) + doc fidelity. `[ ]`
 - **P1 — Chrome/Ribbon shell**: QAT chuẩn, **File/Backstage**, Draw/Developer (ẩn),
-  contextual tabs, group launcher, thu gọn ribbon, KeyTips, ô Search. `[ ]`
+  contextual tabs, group launcher, thu gọn ribbon, KeyTips, ô Search. `[~]`
+  ✅ 3.61: QAT sạch, File/Backstage (10 mục), thu gọn ribbon + Ctrl+F1.
+  Còn: Draw/Developer, contextual tabs, group launcher, KeyTips, ô Search.
 - **P2 — Ribbon content** từng tab: Home → Insert → Page Layout → Formulas → Data →
   Review → View → Help (nút/dropdown/gallery đúng Excel). `[~]` Help đã xong (3.60).
 - **P3 — Formula bar**: Name Box dropdown, nút ✕/✓, fx → Insert Function dialog
@@ -161,7 +163,7 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - **P6 — Status bar**: mode trái; view buttons + zoom + AutoCalculate phải. `[ ]`
 - **P7 — Dialogs/menus + Command Registry**: 1 registry `{id,label,icon,excelTab,
   excelGroup,order,keytip,shortcut,handler}` render ribbon/context menu/mini
-  toolbar; thay các `prompt`; Backstage. `[ ]`
+  toolbar; thay các `prompt`; Backstage. `[~]` Backstage ✅ 3.61.
 - **P8 — Typography/icons/theme + đo**: icon SVG đồng bộ, light theme khớp Excel,
   screenshot-diff, smoke, a11y/keyboard. `[~]` (icon SVG đã đồng bộ 3.58).
 - **Bổ sung Help**: ✅ 3.60 — bỏ doc-sheet, Help dialog + F1 (thay vì worksheet).

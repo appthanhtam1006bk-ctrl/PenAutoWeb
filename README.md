@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.60.0
+Phiên bản: 3.61.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,20 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.61.0] — Excel 2021 P1: File/Backstage · QAT sạch · thu gọn ribbon
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: tab **File** (đầu dải tab) mở **Backstage** toàn màn hình — 10 mục
+      (Trang chủ/Mới/Mở/Thông tin/Lưu/Lưu thành/Xuất/In/Đóng/PenAutoWeb), panel
+      trái kiểu Excel (xanh #217346 ở theme Sáng). “Mới” tạo workbook trống;
+      “Thông tin” hiển thị kịch bản/block/sheet/kích thước/ô/trạng thái/phiên bản.
+      Esc hoặc “Bảng tính” để đóng.
+    · QAT: bỏ logo + tiêu đề; scenario → tiêu đề tài liệu; hint xuống **status bar**.
+      Thêm nút **thu gọn ribbon** + **Ctrl+F1** (lưu `paw:sheet.ribbonCollapsed`);
+      F1 chỉ mở Help khi không giữ Ctrl. +test (8).
+    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 964/964 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.60.0] — "Hướng dẫn" → Help dialog (bỏ doc-sheet) · bắt đầu Excel 2021
   ────────────────────────────────────────────────────────────────────
 
@@ -1225,17 +1239,7 @@ MỤC LỤC
       Nay dùng `var(--bg-panel)` (theo theme). +test `sheet.theme` (2).
     · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 949/949 xanh.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.58.0] — Đồng bộ icon SVG: bổ sung 20 emoji thiếu vào EMOJI_SVG
-  ────────────────────────────────────────────────────────────────────
-
-    · FIX: icon "👆 Cơ bản" (Click) + 19 icon khác **thiếu map** `EMOJI_SVG` →
-      hiển thị emoji màu, lệch style so với 🎯/🎬 (đã SVG). Bổ sung **20 mapping**
-      (SVG đơn sắc): 👆 ⚖ ⛓ ⛶ 💥 📜 📞 🔂 🔤 🔵 🕒 🖱 🖼 😴 🟣 ❄ 📑 🔠 🔽 🖨.
-      `EMOJI_SVG` 89 → **109**; audit icon **0 thiếu**. +test (5).
-    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 947/947 xanh.
-
-  Các phiên bản cũ hơn (≤ v3.59.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.60.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)
