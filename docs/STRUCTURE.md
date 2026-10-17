@@ -110,6 +110,7 @@
       sheet.namebox.js     ❄ Stable   Sheet IDE — Name Box (địa chỉ/vùng/tên/sheet)
       sheet.functions.js   ❄ Stable   Sheet IDE — Insert Function dialog
       sheet.view.js        ❄ Stable   Sheet IDE — view modes (Normal/Page Layout/Page Break)
+      sheet.prompt.js      ❄ Stable   Sheet IDE — prompt dialog dùng chung
       sheet.keytips.js     ❄ Stable   Sheet IDE — KeyTips 2 cấp (Alt)
       sheet.menus.js       ❄ Stable   Sheet IDE — context menus (ô/cột/hàng) registry
       sheet.sheets.js      ❄ Stable   Sheet IDE — ẩn/hiện · move/copy · menu tab

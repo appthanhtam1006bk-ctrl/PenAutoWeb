@@ -1171,6 +1171,28 @@ INSERT FUNCTION DIALOG (v3.63.0)
   </div>
 </div>
 
+<!-- ============================================================
+PROMPT DIALOG dùng chung (v3.76.0) — thay window.prompt
+============================================================ -->
+<div class="dialog" id="promptDialog" hidden>
+<div class="dialog-card" style="min-width:380px;max-width:520px;">
+<div class="dialog-title" id="promptTitle">Nhập</div>
+<div class="dialog-note" id="promptMsg" style="white-space:pre-wrap;"></div>
+<div class="dialog-row" id="promptRow">
+<label id="promptLabel">Giá trị:</label>
+<input type="text" id="promptInput">
+<select id="promptSelect" hidden></select>
+</div>
+<div class="dialog-row" id="promptAreaRow" hidden>
+<textarea id="promptArea" rows="4"></textarea>
+</div>
+<div class="dialog-actions">
+<button class="tb-btn" id="promptCancel">Hủy</button>
+<button class="tb-btn primary" id="promptOk">OK</button>
+</div>
+</div>
+</div>
+
 <script type="module" src="sheet.js"></script>
 </body>
 </html>

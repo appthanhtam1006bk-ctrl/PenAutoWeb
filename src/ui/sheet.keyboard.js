@@ -72,6 +72,7 @@ import {
   jumpToEdge
 } from "./sheet.interaction.js";
 import { openInsertFunctionDialog } from "./sheet.functions.js";
+import { askText } from "./sheet.prompt.js";
 
 // ============================================================
 // KEYBOARD
@@ -181,18 +182,19 @@ document.addEventListener("keydown", (e) => {
         if (k === "e" && !shift) { e.preventDefault(); if (!s.isDoc) doFlashFill(); return; }
         if (k === "g") {
             e.preventDefault();
-            const addr = prompt("Nhập địa chỉ ô (VD: B5, AA10):", makeAddr(focus.r, focus.c));
-            if (!addr) return;
-            try {
-                const p = parseAddr(addr);
-                state.selection.anchor = { r: p.row, c: p.col };
-                state.selection.focus = { r: p.row, c: p.col };
-                refreshSelection();
-                scrollIntoView(p.row, p.col);
-                notify.toast("info", `Đã nhảy tới ${addr}`, null, { id: "sheet-goto", duration: 1500 });
-            } catch {
-                notify.toast("warn", "Địa chỉ không hợp lệ", addr, { id: "sheet-goto" });
-            }
+            askText("Đi tới ô", "Địa chỉ (VD: B5, AA10):", makeAddr(focus.r, focus.c)).then((addr) => {
+                if (!addr) return;
+                try {
+                    const p = parseAddr(addr);
+                    state.selection.anchor = { r: p.row, c: p.col };
+                    state.selection.focus = { r: p.row, c: p.col };
+                    refreshSelection();
+                    scrollIntoView(p.row, p.col);
+                    notify.toast("info", `Đã nhảy tới ${addr}`, null, { id: "sheet-goto", duration: 1500 });
+                } catch {
+                    notify.toast("warn", "Địa chỉ không hợp lệ", addr, { id: "sheet-goto" });
+                }
+            });
             return;
         }
         return;

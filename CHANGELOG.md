@@ -4,8 +4,33 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.74.0) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.75.0) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.76.0] — Excel 2021 P7h: Dialog thay window.prompt (hết prompt)
+================================================================================
+
+FEATURE · Prompt dialog dùng chung (`src/ui/sheet.prompt.js`)
+  · `showPrompt({title,message,label,value,options,multiline,okLabel})` trả
+    Promise<string|null>; `askText`, `askChoice`.
+  · Modal Excel-like: input / select / textarea, Enter (input) = OK,
+    Escape/click nền = Hủy; tự focus + select; `#promptAreaRow[hidden]` ẩn đúng.
+  · Thay **toàn bộ** `window.prompt` trong Sheet IDE:
+    - Đi tới ô (Ctrl+G) → askText.
+    - Dán đặc biệt → select 6 kiểu.
+    - Quản lý named range → select tên cần xóa.
+    - Chú thích ô → textarea (multiline).
+    - Danh sách/xóa Conditional Formatting → select.
+    - Error Check → chọn Giữ/Xóa/Chuyển giá trị.
+    - Series → 3 bước (loại/bước/dừng) bằng async/await.
+    - Auto-Fill Options → select 4 kiểu.
+    - Multi-sort → chọn cột + hướng cho từng cấp.
+  · Không còn `prompt(` trong bất kỳ `src/ui/sheet*.js`.
+OTHER
+  · `tests/sheet.prompt.test.mjs` (5 test), gồm quét toàn bộ module sheet.
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
+(0) · **1051 → 1056 test**. Đã kiểm tra trực quan dialog Đi tới ô.
 
 ================================================================================
 [3.75.0] — Excel 2021 P7g: KeyTips cấp 2 cho tab tĩnh
@@ -45,26 +70,6 @@ OTHER
     icon SVG, wiring, taxonomy).
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
 (0) · **1049 → 1050 test**. Đã kiểm tra trực quan menu tiêu đề cột.
-
-================================================================================
-[3.73.0] — Excel 2021 P7e: Menu chuột phải ô → registry
-================================================================================
-
-FEATURE · Cell context menu vào Command Registry
-  · Toàn bộ menu chuột phải ô (Clipboard · Insert/Delete · Filter/Sort ·
-    Format · Bảng tính · Gộp ô & viền) chuyển sang module mới
-    `src/ui/sheet.menus.js`, đăng ký `registerMenu("cell", …)`.
-  · `sheet.interaction.js` chỉ còn `buildMenu("cell")`; giảm ~250 dòng khỏi
-    file tương tác.
-  · `CTX_ICONS` (SVG `currentColor`) chuyển theo module menus; toàn bộ icon
-    menu vẫn SVG, không emoji.
-  · Giữ nguyên taxonomy Excel 2021, thứ tự item, submenu, phím tắt và
-    `handleContextCmd` (cmd string) → hành vi không đổi.
-OTHER
-  · `tests/sheet.menus.test.mjs` (4 test: registry/export, icon SVG, wiring,
-    thứ tự taxonomy); cập nhật `sheet.contextmenu`.
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
-(0) · **1045 → 1049 test**. Đã kiểm tra trực quan menu ô + mini toolbar.
 
 ================================================================================
 END OF CHANGELOG

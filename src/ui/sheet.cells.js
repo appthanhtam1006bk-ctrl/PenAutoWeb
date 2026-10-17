@@ -15,6 +15,7 @@ import {
 import { makeAddr, parseAddr, numToCol } from "../core/table/addr.js";
 import { isFormula } from "../core/table/formula.js";
 import { notify } from "../shared/notify.js";
+import { askChoice, showPrompt } from "./sheet.prompt.js";
 import {
   $,
   computeCell,
@@ -379,16 +380,22 @@ function openCommentDialog() {
     const { r, c } = state.selection.focus;
     const addr = makeAddr(r, c);
     const cur = getComment(s, addr) || {};
-    const text = prompt(`Chú thích ô ${addr}:`, cur.text || "");
-    if (text == null) return;
-    pushHistory(`Chú thích ${addr}`);
-    if (text.trim() === "") removeComment(s, addr);
-    else setComment(s, addr, text, "user");
-    markDirty();
-    render();
-    notify.toast("ok",
-        text.trim() === "" ? `Đã xóa chú thích ${addr}` : `Đã thêm chú thích ${addr}`,
-        null, { id: "sheet-comment", duration: 2000 });
+    showPrompt({
+        title: `Chú thích ô ${addr}`,
+        label: "Nội dung:",
+        value: cur.text || "",
+        multiline: true
+    }).then((text) => {
+        if (text == null) return;
+        pushHistory(`Chú thích ${addr}`);
+        if (text.trim() === "") removeComment(s, addr);
+        else setComment(s, addr, text, "user");
+        markDirty();
+        render();
+        notify.toast("ok",
+            text.trim() === "" ? `Đã xóa chú thích ${addr}` : `Đã thêm chú thích ${addr}`,
+            null, { id: "sheet-comment", duration: 2000 });
+    });
 }
 function openValidationDialog() {
     const s = getActiveSheet(state.workbook);
@@ -555,16 +562,23 @@ function listConditionalFormats() {
         notify.toast("info", "Chưa có định dạng", "Sheet này chưa có conditional format nào", { id: "sheet-cf-list" });
         return;
     }
-    const lines = list.map((f, i) => `${i + 1}. ${f.range}  [${f.cond.type}]  ${JSON.stringify(f.cond).slice(0, 60)}`);
-    const choice = prompt(`Định dạng có điều kiện (${list.length}):\n${lines.join("\n")}\n\nNhập số để XÓA, hoặc để trống để đóng:`);
-    if (!choice) return;
-    const idx = parseInt(choice, 10) - 1;
-    if (idx < 0 || idx >= list.length) return;
-    pushHistory(`Xóa CF`);
-    removeConditionalFormat(s, list[idx].id);
-    markDirty();
-    render();
-    notify.toast("ok", "Đã xóa CF", list[idx].range, { id: "sheet-cf-list", duration: 2000 });
+    const options = [{ value: "", label: "— Đóng —" }].concat(
+        list.map((f) => ({
+            value: String(f.id),
+            label: `${f.range}  [${f.cond.type}]  ${JSON.stringify(f.cond).slice(0, 50)}`
+        }))
+    );
+    askChoice("Định dạng có điều kiện", `Có ${list.length} định dạng. Chọn một định dạng để XÓA:`, options, "")
+        .then((id) => {
+            if (!id) return;
+            const f = list.find((x) => String(x.id) === id);
+            if (!f) return;
+            pushHistory("Xóa CF");
+            removeConditionalFormat(s, f.id);
+            markDirty();
+            render();
+            notify.toast("ok", "Đã xóa CF", f.range, { id: "sheet-cf-list", duration: 2000 });
+        });
 }
 
 

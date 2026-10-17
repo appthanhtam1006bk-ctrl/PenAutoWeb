@@ -24,6 +24,11 @@ import {
 } from "./sheet.sheets.js";
 import "./sheet.menus.js"; // side-effect (đăng ký menu chuột phải ô)
 import {
+  askChoice,
+  askText,
+  showPrompt
+} from "./sheet.prompt.js";
+import {
   $,
   adjustFormula,
   buildColOffsets,
@@ -658,16 +663,23 @@ function errorCheckMenu() {
         [FERR.CIRCULAR]: "Công thức tham chiếu vòng tròn.",
         [FERR.PARSE]: "Cú pháp công thức sai.",
     }[String(computed)] || "Lỗi công thức — kiểm tra tham chiếu và kiểu dữ liệu.";
-    const choice = prompt(`Lỗi ${addr}: ${computed}\n${help}\nRaw: ${String(raw).slice(0, 80)}\n\n1. Giữ nguyên\n2. Xóa thành trống\n3. Chuyển thành giá trị hiển thị`, "1");
-    if (choice === "2") {
-        pushHistory(`Xóa lỗi ${addr}`);
-        setCellAt(s.cells, r, c, "");
-        invalidateFormulaCache(); markDirty(); render();
-    } else if (choice === "3") {
-        pushHistory(`Chuyển lỗi ${addr} thành giá trị`);
-        setCellAt(s.cells, r, c, String(computed));
-        invalidateFormulaCache(); markDirty(); render();
-    }
+    askChoice(`Lỗi ${addr}: ${computed}`,
+        help + "\nRaw: " + String(raw).slice(0, 80),
+        [
+            { value: "keep", label: "Giữ nguyên" },
+            { value: "blank", label: "Xóa thành trống" },
+            { value: "value", label: "Chuyển thành giá trị hiển thị" }
+        ], "keep").then((choice) => {
+        if (choice === "blank") {
+            pushHistory(`Xóa lỗi ${addr}`);
+            setCellAt(s.cells, r, c, "");
+            invalidateFormulaCache(); markDirty(); render();
+        } else if (choice === "value") {
+            pushHistory(`Chuyển lỗi ${addr} thành giá trị`);
+            setCellAt(s.cells, r, c, String(computed));
+            invalidateFormulaCache(); markDirty(); render();
+        }
+    });
 }
 colHeadScroll.addEventListener("contextmenu", (e) => {
     e.preventDefault();
@@ -1137,11 +1149,21 @@ function applyMove(src, dst, isCopy) {
 function openSeriesDialog() {
     const s = getActiveSheet(state.workbook);
     if (!s || s.isDoc) return;
-    const type = prompt("Chuỗi số (Series) — chọn loại:\n1. Tuyến tính (step)\n2. Cấp số nhân (growth)\n3. Ngày (mỗi ngày)\n4. Ngày làm việc (bỏ T7/CN)", "1");
+    (async () => {
+    const type = await askChoice("Chuỗi số (Series)", "Chọn loại chuỗi:", [
+        { value: "1", label: "Tuyến tính (step)" },
+        { value: "2", label: "Cấp số nhân (growth)" },
+        { value: "3", label: "Ngày (mỗi ngày)" },
+        { value: "4", label: "Ngày làm việc (bỏ T7/CN)" }
+    ], "1");
     if (!type) return;
-    const stepRaw = prompt("Bước nhảy (step):", "1");
+    const stepRaw = await askText("Chuỗi số", "Bước nhảy (step):", "1");
     if (stepRaw == null) return;
-    const stopRaw = prompt("Giá trị dừng (để trống = tới cuối vùng chọn):", "");
+    const stopRaw = await showPrompt({
+        title: "Chuỗi số",
+        label: "Giá trị dừng (trống = tới cuối vùng chọn):",
+        value: ""
+    });
     if (stopRaw == null) return;
     const step = Number(stepRaw) || 1;
     const stop = stopRaw.trim() === "" ? null : Number(stopRaw);
@@ -1192,12 +1214,19 @@ function openSeriesDialog() {
     markDirty();
     render();
     notify.toast("ok", "Đã điền chuỗi", null, { id: "sheet-series", duration: 2000 });
+    })();
 }
 function showFillOptions() {
     // ⭐ Auto-Fill Options: chọn lại cách fill vừa thực hiện (copy/series/giá trị/định dạng)
     const lf = state.lastFill;
     if (!lf) return;
-    const choice = prompt("Tùy chọn Auto-Fill:\n1. Copy ô\n2. Điền chuỗi (series nếu là số/ngày)\n3. Chỉ giá trị (không định dạng)\n4. Chỉ định dạng (không đổi giá trị)", "1");
+    (async () => {
+    const choice = await askChoice("Tùy chọn Auto-Fill", "Chọn cách điền:", [
+        { value: "1", label: "Copy ô" },
+        { value: "2", label: "Điền chuỗi (series nếu là số/ngày)" },
+        { value: "3", label: "Chỉ giá trị (không định dạng)" },
+        { value: "4", label: "Chỉ định dạng (không đổi giá trị)" }
+    ], "1");
     if (!choice) return;
     undo();
     const s = getActiveSheet(state.workbook);
@@ -1236,6 +1265,7 @@ function showFillOptions() {
     } else {
         applyFill(lf.src, lf.tgt);
     }
+    })();
 }
 function doFlashFill() {
     // ⭐ Flash Fill cơ bản: học pattern từ 1-2 ô mẫu phía trên (tách từ, số, hoa/thường)
@@ -1317,14 +1347,30 @@ function applyFlashPattern(src, pats) {
 function openMultiSortDialog() {
     const s = getActiveSheet(state.workbook);
     if (!s || s.isDoc) return;
-    const colOpts = [];
-    for (let c = 0; c < s.cols; c++) colOpts.push(`${c}:${numToCol(c)}`);
+    (async () => {
+    const colOptions = [{ value: "", label: "— Bỏ qua —" }];
+    for (let c = 0; c < s.cols; c++) {
+        colOptions.push({ value: String(c), label: `${numToCol(c)} (cột ${c})` });
+    }
     const lv = [];
     for (let i = 0; i < 3; i++) {
-        const colRaw = prompt(`Sort cấp ${i + 1} — nhập số cột (0=${numToCol(0)}..${s.cols - 1}, để trống để bỏ qua):${i === 0 ? "" : " (Enter bỏ qua)"}`, i === 0 ? String(state.selection.focus.c) : "");
-        if (colRaw == null || colRaw.trim() === "") break;
+        const colRaw = await askChoice(
+            `Sắp xếp cấp ${i + 1}`,
+            "Chọn cột (bỏ qua để dừng):",
+            colOptions,
+            i === 0 ? String(state.selection.focus.c) : ""
+        );
+        if (colRaw == null || colRaw === "") break;
         const col = clamp(parseInt(colRaw, 10) || 0, 0, s.cols - 1);
-        const dir = (prompt(`Cấp ${i + 1} cột ${numToCol(col)} — 1. A→Z, 2. Z→A`, "1") || "1").startsWith("2") ? "desc" : "asc";
+        const dir = await askChoice(
+            `Cấp ${i + 1}`,
+            `Cột ${numToCol(col)} — hướng sắp xếp:`,
+            [
+                { value: "asc", label: "A → Z (tăng)" },
+                { value: "desc", label: "Z → A (giảm)" }
+            ], "asc"
+        );
+        if (dir == null) break;
         lv.push({ col, dir });
     }
     if (!lv.length) return;
@@ -1350,6 +1396,7 @@ function openMultiSortDialog() {
     markDirty();
     render();
     notify.toast("ok", `Sort ${lv.length} cấp xong`, `${rows.length} hàng`, { id: "sheet-sort", duration: 2500 });
+    })();
 }
 
 

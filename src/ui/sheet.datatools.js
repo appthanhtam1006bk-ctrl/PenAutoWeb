@@ -10,6 +10,7 @@ import {
 } from "../core/table/sparse.js";
 import { makeAddr, numToCol } from "../core/table/addr.js";
 import { notify } from "../shared/notify.js";
+import { askChoice } from "./sheet.prompt.js";
 import {
   $,
   clamp,
@@ -171,16 +172,18 @@ function manageNamedRanges() {
         notify.toast("info", "Chưa có named range", "Chọn vùng rồi dùng 'Đặt tên vùng'", { id: "sheet-named-mgr" });
         return;
     }
-    const lines = list.map((x, i) => `${i + 1}. ${x.name} = ${x.sheet}!${x.range}`);
-    const choice = prompt(`Named ranges (${list.length}):\n${lines.join("\n")}\n\nNhập số để XÓA, hoặc để trống để đóng:`);
-    if (!choice) return;
-    const idx = parseInt(choice, 10) - 1;
-    if (idx < 0 || idx >= list.length) return;
-    pushHistory(`Xóa named range`);
-    removeNamedRange(state.workbook, list[idx].name);
-    markDirty();
-    render();
-    notify.toast("ok", "Đã xóa named range", list[idx].name, { id: "sheet-named-mgr", duration: 2000 });
+    const options = [{ value: "", label: "— Đóng —" }].concat(
+        list.map((x) => ({ value: x.name, label: `${x.name} = ${x.sheet}!${x.range}` }))
+    );
+    askChoice("Quản lý tên vùng", `Có ${list.length} tên. Chọn một tên để XÓA:`, options, "")
+        .then((name) => {
+            if (!name) return;
+            pushHistory("Xóa named range");
+            removeNamedRange(state.workbook, name);
+            markDirty();
+            render();
+            notify.toast("ok", "Đã xóa named range", name, { id: "sheet-named-mgr", duration: 2000 });
+        });
 }
 
 

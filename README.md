@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.75.0
+Phiên bản: 3.76.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,17 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.76.0] — Excel 2021 P7h: Dialog thay window.prompt (hết prompt)
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: `sheet.prompt.js` — `showPrompt/askText/askChoice` (input/select/
+      textarea, Promise, Enter/Escape). Thay **toàn bộ** `prompt()`: Go To, Dán
+      đặc biệt, named range, chú thích, CF list, Error Check, Series, Auto-Fill,
+      Multi-sort. Không còn `prompt(` trong `src/ui/sheet*.js`.
+    · +test `sheet.prompt` (5). check-all PASS · eslint 0 (warning=0) ·
+      check-types OK (0) · 1056/1056.
+
+  ────────────────────────────────────────────────────────────────────
   [3.75.0] — Excel 2021 P7g: KeyTips cấp 2 cho tab tĩnh
   ────────────────────────────────────────────────────────────────────
 
@@ -1225,17 +1236,7 @@ MỤC LỤC
       CTX_ICONS; giữ nhãn/thứ tự/cmd. +test `sheet.menus` (5).
     · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 1050/1050.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.73.0] — Excel 2021 P7e: Menu chuột phải ô → registry
-  ────────────────────────────────────────────────────────────────────
-
-    · FEATURE: toàn bộ menu chuột phải ô chuyển sang `sheet.menus.js`,
-      đăng ký `registerMenu("cell", …)`; `interaction` chỉ còn `buildMenu("cell")`
-      (giảm ~250 dòng). Giữ taxonomy Excel + `handleContextCmd`, icon SVG.
-    · +test `sheet.menus` (4); cập nhật `sheet.contextmenu`. check-all PASS ·
-      eslint 0 (warning=0) · check-types OK (0) · 1049/1049.
-
-  Các phiên bản cũ hơn (≤ v3.72.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.73.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

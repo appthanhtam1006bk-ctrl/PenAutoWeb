@@ -131,7 +131,7 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
 - Git đã khởi tạo + CI workflow (`ci.yml`) nhưng **chưa đẩy lên remote** →
   CI chưa chạy thật; tag phát hành ở local.
 
-## 9. Độ phủ test (v3.75.0)
+## 9. Độ phủ test (v3.76.0)
 - Tổng: line ~74.3% · branches ~61.5% · functions ~61%. Đã phủ tốt: control/exception/
   Sheet, formula, xlsx, transforms, depgraph, notify, render + **tương tác** panel,
   schema validation, scheduler, bridge, storage, WebRouter/ChromeNet/CDPWeb/CDP,
@@ -175,11 +175,8 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
   3.64: chế độ Nhập, AutoCalculate, zoom SVG; 3.65: view modes hoạt động.
 - **P7 — Dialogs/menus + Command Registry**: 1 registry `{id,label,icon,excelTab,
   excelGroup,order,keytip,shortcut,handler}` render ribbon/context menu/mini
-  toolbar; thay các `prompt`; Backstage. `[~]` Backstage ✅ 3.61; registry +
-  render Data/PenAutoWeb ✅ 3.62; mini toolbar ✅ 3.67; **menu registry + menu
-  tab sheet ✅ 3.72; KeyTips cấp 2 (registry + tab tĩnh) ✅ 3.72/3.75; cell
-  context menu ✅ 3.73; header menus (cột/hàng) ✅ 3.74**; còn thay `prompt`
-  còn lại (error check, series…).
+  toolbar; thay các `prompt`; Backstage. `[x]` 3.61–3.76 — registry (ribbon/
+  mini/menu), menu tab·ô·cột·hàng, KeyTips 2 cấp, hết `window.prompt`.
 - **P8 — Typography/icons/theme + đo**: icon SVG đồng bộ, light theme khớp Excel,
   screenshot-diff, smoke, a11y/keyboard. `[~]` (icon SVG đã đồng bộ 3.58).
 - **Bổ sung Help**: ✅ 3.60 — bỏ doc-sheet, Help dialog + F1 (thay vì worksheet).

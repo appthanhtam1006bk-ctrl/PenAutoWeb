@@ -10,9 +10,9 @@ import {
 import { parseClipboard, toTSV, toHTML } from "../core/table/clipboard.js";
 import { isFormula } from "../core/table/formula.js";
 import { notify } from "../shared/notify.js";
+import { askChoice } from "./sheet.prompt.js";
 import {
   adjustFormula,
-  clamp,
   clone,
   getFormat,
   invalidateFormulaCache,
@@ -168,10 +168,8 @@ function openPasteSpecialDialog() {
         ["values+transpose", "Giá trị + Chuyển vị (Transpose)"],
         ["formulas+transpose", "Công thức + Chuyển vị"],
     ];
-    const choice = prompt("Dán đặc biệt — chọn:\n" + modes.map((m, i) => `${i + 1}. ${m[1]}`).join("\n"), "1");
-    if (!choice) return;
-    const idx = clamp(parseInt(choice, 10) - 1 || 0, 0, modes.length - 1);
-    doPasteSpecial(modes[idx][0]);
+    askChoice("Dán đặc biệt", "Chọn kiểu dán:", modes.map(([value, label]) => ({ value, label })))
+        .then((mode) => { if (mode) doPasteSpecial(mode); });
 }
 function doCopy() {
     const grid = getSelectionGrid();
