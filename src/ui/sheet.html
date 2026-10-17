@@ -92,6 +92,7 @@ RIBBON (Excel 365 style — 2 rows: tabs + groups)
     <button class="ribbon-tab" data-ribbon-tab="review">Review</button>
     <button class="ribbon-tab" data-ribbon-tab="view">View</button>
     <button class="ribbon-tab" data-ribbon-tab="help">Help</button>
+    <button class="ribbon-tab" data-ribbon-tab="penautoweb">PenAutoWeb</button>
     <span class="ribbon-tabs-spacer"></span>
     <button class="ribbon-collapse" id="btnRibbonCollapse" title="Thu gọn ribbon (Ctrl+F1)">
       <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
@@ -465,12 +466,6 @@ RIBBON (Excel 365 style — 2 rows: tabs + groups)
               <path d="M8 5v6M5 8h6" stroke="currentColor" stroke-width="1.5"/>
             </svg>
           </button>
-          <button class="rg-btn" id="btnImportXLSX" title="Import file .xlsx vào workbook">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-              <path d="M8 2v8M8 10l-3-3M8 10l3-3" stroke="currentColor" stroke-width="1.2"/>
-              <path d="M2 12v2a1 1 0 001 1h10a1 1 0 001-1v-2" stroke="currentColor" stroke-width="1.2"/>
-            </svg>
-          </button>
         </div>
         <div class="rg-label">Sheet</div>
       </div>
@@ -611,35 +606,11 @@ RIBBON (Excel 365 style — 2 rows: tabs + groups)
       </div>
     </div>
 
-    <!-- ===== DATA TAB ===== -->
-    <div class="ribbon-groups" data-ribbon-panel="data" hidden>
-      <div class="ribbon-group">
-        <div class="rg-row">
-          <button class="rg-btn" id="btnExportXLSX" title="Export workbook ra .xlsx">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-              <path d="M8 10V2M8 2L5 5M8 2l3 3" stroke="currentColor" stroke-width="1.2"/>
-              <path d="M2 10v3a1 1 0 001 1h10a1 1 0 001-1v-3" stroke="currentColor" stroke-width="1.2"/>
-            </svg>
-          </button>
-          <button class="rg-btn" id="btnExportCSV" title="Export CSV">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-              <rect x="2" y="1" width="12" height="14" stroke="currentColor" stroke-width="1.2"/>
-              <line x1="5" y1="5" x2="11" y2="5" stroke="currentColor" stroke-width="1"/>
-              <line x1="5" y1="8" x2="11" y2="8" stroke="currentColor" stroke-width="1"/>
-              <line x1="5" y1="11" x2="11" y2="11" stroke="currentColor" stroke-width="1"/>
-            </svg>
-          </button>
-          <button class="rg-btn" id="btnExportTSV" title="Export TSV">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-              <rect x="2" y="1" width="12" height="14" stroke="currentColor" stroke-width="1.2"/>
-              <line x1="5" y1="5" x2="11" y2="5" stroke="currentColor" stroke-width="1"/>
-              <line x1="5" y1="8" x2="11" y2="8" stroke="currentColor" stroke-width="1"/>
-            </svg>
-          </button>
-        </div>
-        <div class="rg-label">Export</div>
-      </div>
-    </div>
+    <!-- ===== DATA TAB (render từ Command Registry) ===== -->
+    <div class="ribbon-groups" data-ribbon-panel="data" id="dataRibbon" hidden></div>
+
+    <!-- ===== PENAUTOWEB TAB (RPA — render từ Command Registry) ===== -->
+    <div class="ribbon-groups" data-ribbon-panel="penautoweb" id="pwRibbon" hidden></div>
 
     <!-- ===== VIEW TAB ===== -->
     <div class="ribbon-groups" data-ribbon-panel="view" hidden>
@@ -705,6 +676,14 @@ RIBBON (Excel 365 style — 2 rows: tabs + groups)
       </div>
     </div>
   </div>
+</div>
+
+<!-- Command targets ẩn: Import/Export (Backstage + Command Registry gọi .click()) -->
+<div id="hiddenCmdTargets" hidden>
+  <button type="button" id="btnImportXLSX"></button>
+  <button type="button" id="btnExportXLSX"></button>
+  <button type="button" id="btnExportCSV"></button>
+  <button type="button" id="btnExportTSV"></button>
 </div>
 
 <!-- ============================================================

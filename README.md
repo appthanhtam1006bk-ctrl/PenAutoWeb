@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.61.0
+Phiên bản: 3.62.0
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,21 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.62.0] — Excel 2021 P7: Command Registry · Data tab · tab PenAutoWeb
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: `src/ui/sheet.commands.js` — registry lệnh duy nhất
+      `{id,label,icon,excelTab,excelGroup,order,keytip,shortcut,handler}` +
+      `renderTab` (icon SVG currentColor). Module thuần, UI tiêm qua
+      `setCommandContext` → test Node trực tiếp.
+    · Data tab render từ registry: **Nhập dữ liệu** · **Sắp xếp & lọc** ·
+      **Công cụ dữ liệu** (7 lệnh). **Export rời Data** → chỉ còn ở File/Backstage.
+    · Tab **PenAutoWeb** (RPA): Kịch bản (Lưu/Tải lại/Khôi phục) + Trợ giúp
+      (Thông tin/Hướng dẫn/Phím tắt). Dải tab nay 9 tab.
+    · +test `sheet.commands` (18) + cập nhật guard 9 tab.
+    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 979/979 xanh.
+
+  ────────────────────────────────────────────────────────────────────
   [3.61.0] — Excel 2021 P1: File/Backstage · QAT sạch · thu gọn ribbon
   ────────────────────────────────────────────────────────────────────
 
@@ -1227,17 +1242,6 @@ MỤC LỤC
       Hướng dẫn (mục lục + nội dung + tìm kiếm, theme-aware, 10 mục); tab Help có
       nút `Hướng dẫn`/`Phím tắt` (SVG) + **F1**. +test (7). Ghi lộ trình §10.
     · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 956/956 xanh.
-
-  ────────────────────────────────────────────────────────────────────
-  [3.59.0] — Fix Bảng tính: icon "viền ô" + statusbar theo theme
-  ────────────────────────────────────────────────────────────────────
-
-    · FIX (Sheet theme Tối): icon "viền ô" (`#btnBorders`) bị ép
-      `color: var(--accent-blue)` → dark = `#60a5fa` xanh, lệch tông. Bỏ ép màu +
-      hover riêng → dùng màu mặc định `.rg-btn` (đồng bộ SVG).
-    · FIX: `.statusbar` hardcode `linear-gradient(#f3f2f1…)` → dark vẫn sáng/trắng.
-      Nay dùng `var(--bg-panel)` (theo theme). +test `sheet.theme` (2).
-    · check-all PASS · eslint 0 (warning=0) · check-types OK (0) · 949/949 xanh.
 
   Các phiên bản cũ hơn (≤ v3.60.0) xem git history / CHANGELOG.md.
 

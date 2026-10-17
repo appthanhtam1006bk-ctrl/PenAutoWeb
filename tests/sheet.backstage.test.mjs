@@ -71,7 +71,7 @@ describe('P1 · File tab + Backstage', () => {
 
   it('sheet.js nạp module Backstage', () => {
     const sheetJs = readFileSync(join(here, '..', 'src', 'ui', 'sheet.js'), 'utf8');
-    assert.match(sheetJs, /import "\.\/sheet\.backstage\.js"/);
+    assert.match(sheetJs, /from "\.\/sheet\.backstage\.js"/);
   });
 
   it('không còn style/khai báo QAT cũ', () => {

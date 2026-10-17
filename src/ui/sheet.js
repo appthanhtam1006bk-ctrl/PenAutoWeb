@@ -10,6 +10,7 @@ notify.init();
 
 
 import {
+  $,
   SHEET_READY_TEXT,
   gridScroll,
   setStatus,
@@ -55,12 +56,20 @@ import "./sheet.cells.js"; // side-effect
 import "./sheet.datatools.js"; // side-effect
 import "./sheet.xlsio.js"; // side-effect
 import {
+  doFlashFill,
   refreshMiniToolbar
 } from "./sheet.interaction.js";
 import "./sheet.runtime.js"; // side-effect
 import "./sheet.keyboard.js"; // side-effect
 import "./sheet.ribbon.js"; // side-effect
-import "./sheet.backstage.js"; // side-effect (File/Backstage + ribbon collapse)
+import {
+  openBackstage
+} from "./sheet.backstage.js";
+import { openHelp } from "./sheet.help.js";
+import {
+  renderTab,
+  setCommandContext
+} from "./sheet.commands.js";
 import {
   showWarnings,
   updateSelectionStats,
@@ -75,6 +84,13 @@ import "./sheet.undobtn.js"; // side-effect
 Object.assign(H, {
   clearFxRefs, commitEdit, fxClassFor, hiddenRanges, hideFormulaTip, onEditKey, refreshMiniToolbar, renderFormulaBar, renderSheetTabs, renderToolbarState, showWarnings, updateAutocompleteFromInput, updateFormulaTip, updateSelectionStats, updateStatusMeta, updateUndoButtons
 });
+
+// ============================================================
+// COMMAND REGISTRY — render Data + PenAutoWeb từ dữ liệu
+// ============================================================
+setCommandContext({ $, doFlashFill, openHelp, openBackstage });
+renderTab($("dataRibbon"), "data");
+renderTab($("pwRibbon"), "penautoweb");
 
 
 

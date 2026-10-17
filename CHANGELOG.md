@@ -4,8 +4,35 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.60.0) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.61.0) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.62.0] — Excel 2021 P7: Command Registry · Data tab · tab PenAutoWeb
+================================================================================
+
+FEATURE · Command Registry (`src/ui/sheet.commands.js`)
+  · Một nguồn lệnh duy nhất: `{ id, label, icon, excelTab, excelGroup, order,
+    keytip, shortcut, handler }`; API `registerCommand(s)`, `getCommand`,
+    `getTabCommands`, `groupTabCommands`, `runCommand`, `renderTab`.
+  · Module **thuần** (không chạm DOM toàn cục); UI được tiêm qua
+    `setCommandContext({ $, doFlashFill, openHelp, openBackstage })` → test Node
+    trực tiếp, không vòng import.
+  · Ribbon render từ dữ liệu: icon SVG `currentColor`, nhóm + thứ tự theo `order`.
+FEATURE · Data tab chuẩn Excel 2021 (thay panel chỉ có Export)
+  · 3 nhóm: **Nhập dữ liệu** (từ .xlsx) · **Sắp xếp & lọc** (Sắp xếp, Lọc) ·
+    **Công cụ dữ liệu** (Tách cột, Xóa trùng, Kiểm tra dữ liệu, Flash Fill).
+  · **Export rời khỏi Data** → chỉ còn ở **File/Backstage** (Excel taxonomy).
+    Nút Import/Export chuyển thành *command targets* ẩn để Backstage và registry
+    vẫn gọi `.click()` (không nhân đôi logic).
+FEATURE · Tab PenAutoWeb (RPA — không trộn vào tab Excel)
+  · Nhóm **Kịch bản**: Lưu · Tải lại · Khôi phục.
+  · Nhóm **Trợ giúp**: Thông tin (Backstage) · Hướng dẫn · Phím tắt.
+  · Tab đứng sau Help; dải tab nay 9 tab.
+OTHER
+  · `tests/sheet.commands.test.mjs` (18 test) + cập nhật guard 8 → 9 tab.
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
+(0) · **964 → 979 test**. Đã kiểm tra trực quan Data/PenAutoWeb bằng Chromium.
 
 ================================================================================
 [3.61.0] — Excel 2021 P1: File/Backstage · QAT sạch · thu gọn ribbon
@@ -50,16 +77,6 @@ FEATURE · Hướng dẫn không còn là worksheet
   · Ghi lộ trình mô phỏng Excel 2021 vào `docs/TECH_DEBT.md §10`.
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
 (0) · **949 → 956 test**.
-
-================================================================================
-[3.59.0] — Fix Bảng tính: icon "viền ô" + statusbar theo theme
-================================================================================
-
-FIX (Sheet theme Tối): icon "viền ô" (`#btnBorders`) bị ép `color: var(--accent-blue)`
-  → dark = `#60a5fa`, lệch tông → bỏ ép màu (dùng `.rg-btn` mặc định).
-FIX: `.statusbar` hardcode `linear-gradient(#f3f2f1…)` → dark vẫn sáng → dùng
-  `var(--bg-panel)`. +test `sheet.theme` (2).
-XÁC MINH: check-all PASS · eslint 0 · check-types OK (0) · 949/949.
 
 ================================================================================
 END OF CHANGELOG
