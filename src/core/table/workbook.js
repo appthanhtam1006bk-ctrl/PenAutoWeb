@@ -18,7 +18,7 @@ export const BORDER_STYLES = [
     "mediumDashDotDot", "slantDashDot", "none"
 ];
 export const BORDER_EDGES = ["top", "right", "bottom", "left"];
-
+
 // ============================================================
 // Soft caps
 // ============================================================
@@ -49,6 +49,8 @@ export function createSheet(name, rows = 20, cols = 5, hasHeader = false) {
         // ⭐ backward-compat: giữ boolean cũ
         freezeTopRow: false,
         freezeFirstCol: false,
+        // ⭐ v3.102: split view (px tại zoom 1) — loại trừ với freeze
+        split: { x: 0, y: 0 },
         showGridlines: true,
         filters: {},
         autoFilter: false,
@@ -164,7 +166,9 @@ export function normalizeWorkbook(wb) {
             title: typeof ch.title === "string" ? ch.title : "Biểu đồ",
             anchor: typeof ch.anchor === "string" ? ch.anchor : "A1",
             w: Number.isFinite(ch.w) ? Math.max(120, Math.min(2000, ch.w)) : 360,
-            h: Number.isFinite(ch.h) ? Math.max(80, Math.min(1600, ch.h)) : 220
+            h: Number.isFinite(ch.h) ? Math.max(80, Math.min(1600, ch.h)) : 220,
+            dx: Number.isFinite(ch.dx) ? ch.dx : 0,
+            dy: Number.isFinite(ch.dy) ? ch.dy : 0
         })).filter(ch => ch.range);
         // ⭐ v3.93: ảnh
         if (!Array.isArray(s.pictures)) s.pictures = [];
@@ -176,7 +180,11 @@ export function normalizeWorkbook(wb) {
                 name: typeof p.name === "string" ? p.name : `Ảnh ${i + 1}`,
                 anchor: typeof p.anchor === "string" ? p.anchor : "A1",
                 w: Number.isFinite(p.w) ? Math.max(24, Math.min(2000, p.w)) : 320,
-                h: Number.isFinite(p.h) ? Math.max(24, Math.min(2000, p.h)) : 200
+                h: Number.isFinite(p.h) ? Math.max(24, Math.min(2000, p.h)) : 200,
+                dx: Number.isFinite(p.dx) ? p.dx : 0,
+                dy: Number.isFinite(p.dy) ? p.dy : 0,
+                naturalW: Number.isFinite(p.naturalW) ? p.naturalW : (Number.isFinite(p.w) ? p.w : 320),
+                naturalH: Number.isFinite(p.naturalH) ? p.naturalH : (Number.isFinite(p.h) ? p.h : 200)
             }));
         // ⭐ v3.94: hyperlink
         if (!s.links || typeof s.links !== "object" || Array.isArray(s.links)) s.links = {};
@@ -214,6 +222,13 @@ export function normalizeWorkbook(wb) {
         // Sync boolean cũ từ số mới (để code cũ vẫn hoạt động)
         s.freezeTopRow = s.freezeRows > 0;
         s.freezeFirstCol = s.freezeCols > 0;
+
+        // ⭐ v3.102: split (px @ zoom 1) — backward-compat
+        if (!s.split || typeof s.split !== "object" || Array.isArray(s.split)) s.split = { x: 0, y: 0 };
+        if (!Number.isFinite(s.split.x) || s.split.x < 0) s.split.x = 0;
+        if (!Number.isFinite(s.split.y) || s.split.y < 0) s.split.y = 0;
+        // Split và freeze loại trừ nhau — freeze thắng khi cả hai cùng có
+        if (s.freezeRows > 0 || s.freezeCols > 0) s.split = { x: 0, y: 0 };
 
         // ⭐ v3.7: printArea
         if (s.printArea != null && typeof s.printArea !== "string") s.printArea = null;
@@ -971,6 +986,8 @@ export function setFreeze(sheet, freezeRows = 0, freezeCols = 0) {
     // Sync boolean cũ
     sheet.freezeTopRow = sheet.freezeRows > 0;
     sheet.freezeFirstCol = sheet.freezeCols > 0;
+    // ⭐ v3.102: freeze và split loại trừ nhau
+    if (sheet.freezeRows > 0 || sheet.freezeCols > 0) sheet.split = { x: 0, y: 0 };
 }
 
 /**

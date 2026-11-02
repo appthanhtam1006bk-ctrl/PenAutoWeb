@@ -131,6 +131,13 @@
       sheet.undobtn.js     ❄ Stable   Sheet IDE — undo/redo buttons
       sheet.hooks.js       🎯 Contract Sheet IDE — Hooks registry
                                         (render ↔ feature module)
+      sheet.floating.js    ❄ Stable   Sheet IDE — drag/resize chart+picture
+                                        (pure helpers + wireFloating) — v3.102.0
+      sheet.contextual.js  ❄ Stable   Sheet IDE — tab ngữ cảnh Biểu đồ/Ảnh
+                                        (show/hide + cặp loại trừ) — v3.102.0
+      sheet.split.js       ❄ Stable   Sheet IDE — Split view 4 pane
+                                        (computeSplit thuần; KHÔNG import
+                                        render.js — vẽ qua H.renderAll) — v3.102.0
       workbookHelpers.js   ❄ Stable   Helper cho workbook
       panels/              🔥 Hot      27 master panels + base helpers
 

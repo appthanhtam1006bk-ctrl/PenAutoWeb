@@ -38,9 +38,10 @@ const STATIC_KEYTIPS = {
     insert: { btnAddSheet: "A" },
     pagelayout: { btnPLGridlines: "G", btnPLFreeze: "F", btnPLPrint: "P" },
     formulas: { btnFxInsert: "F", btnTracePrec: "P", btnTraceDep: "D", btnTraceClear: "C" },
-    review: { btnRevComment: "C", btnRevValidation: "V", btnRevError: "E" },
+    review: { btnRevComment: "C", btnRevValidation: "V", btnRevError: "E", btnCommentPrev: "P", btnCommentNext: "N" },
     view: {
         btnViewNormal: "N", btnViewPageLayout: "L", btnViewPageBreak: "B",
+        btnViewGallery: "V",
         btnGridlines: "G", btnFreeze: "F", btnToggleHeader: "H",
         btnHideRows: "R", btnHideCols: "O", btnShowRows: "S", btnShowCols: "A",
         btnPrint: "P"

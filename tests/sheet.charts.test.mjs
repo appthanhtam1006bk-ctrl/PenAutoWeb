@@ -110,6 +110,8 @@ describe('P14 · charts UI + workbook', () => {
     assert.equal(wb.sheets[0].charts.length, 2);
     assert.equal(wb.sheets[0].charts[0].type, 'line');
     assert.equal(wb.sheets[0].charts[0].w, 400);
+    assert.equal(wb.sheets[0].charts[0].dx, 0);
+    assert.equal(wb.sheets[0].charts[0].dy, 0);
     assert.equal(wb.sheets[0].charts[1].type, 'column');
     assert.equal(wb.sheets[0].charts[1].w, 360);
   });

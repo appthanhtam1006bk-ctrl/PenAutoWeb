@@ -60,5 +60,7 @@ describe('P15 · Pictures', () => {
     assert.equal(wb.sheets[0].pictures.length, 1);
     assert.equal(wb.sheets[0].pictures[0].id, 'p1');
     assert.equal(wb.sheets[0].pictures[0].w, 100);
+    assert.equal(wb.sheets[0].pictures[0].dx, 0);
+    assert.equal(wb.sheets[0].pictures[0].dy, 0);
   });
 });

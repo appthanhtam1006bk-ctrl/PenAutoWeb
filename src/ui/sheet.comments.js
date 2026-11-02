@@ -1,6 +1,6 @@
 // ============================================================
-// PenAutoWeb — Sheet IDE: Review ▸ Show Comments pane (v3.91.0)
-// Danh sách chú thích của sheet đang chọn: chọn để nhảy tới ô, xóa.
+// PenAutoWeb — Sheet IDE: Review ▸ Comments (v3.91.0 · v3.102.0)
+// Pane danh sách chú thích + điều hướng Trước/Sau (nhảy tới ô).
 // ============================================================
 
 import { getActiveSheet, removeComment } from "../core/table/workbook.js";
@@ -105,9 +105,43 @@ export function toggleCommentsPane(force) {
     if (open) refreshCommentsPane();
 }
 
+/** (thuần) Chỉ số chú thích kế tiếp theo hướng dir (-1 trước, +1 sau) — quay vòng. */
+export function nextCommentIndex(items, focus, dir) {
+    if (!items || !items.length) return -1;
+    if (dir >= 0) {
+        const idx = items.findIndex(it => it.r > focus.r || (it.r === focus.r && it.c > focus.c));
+        return idx === -1 ? 0 : idx;
+    }
+    for (let i = items.length - 1; i >= 0; i--) {
+        if (items[i].r < focus.r || (items[i].r === focus.r && items[i].c < focus.c)) return i;
+    }
+    return items.length - 1;
+}
+
+/** Nhảy đến chú thích trước/sau ô đang chọn (Review ▸ Trước/Sau). */
+export function jumpComment(dir) {
+    const s = getActiveSheet(state.workbook);
+    if (!s) return;
+    const items = entries(s);
+    if (!items.length) {
+        notify.toast("info", "Không có chú thích", "Sheet này chưa có chú thích nào.", { id: "sheet-comment", duration: 2200 });
+        return;
+    }
+    const { focus } = state.selection;
+    const idx = nextCommentIndex(items, focus, dir);
+    if (idx < 0) return;
+    const it = items[idx];
+    setSelection(it.r, it.c);
+    render();
+    markActive();
+    notify.toast("info", `Chú thích ${it.addr}`, it.text ? it.text.slice(0, 60) : "", { id: "sheet-comment", duration: 2000 });
+}
+
 // ─── Wiring ──────────────────────────────────────────────────
 $("btnShowComments")?.addEventListener("click", () => toggleCommentsPane());
 $("cpClose")?.addEventListener("click", () => toggleCommentsPane(false));
+$("btnCommentPrev")?.addEventListener("click", () => jumpComment(-1));
+$("btnCommentNext")?.addEventListener("click", () => jumpComment(+1));
 
 // Chú thích thay đổi từ dialog/hành động khác.
 document.addEventListener("paw:comments-changed", refreshCommentsPane);

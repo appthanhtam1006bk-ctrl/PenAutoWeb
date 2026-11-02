@@ -26,6 +26,8 @@ import {
   loadEditingSession
 } from "./sheet.io.js";
 import {
+  markDirty,
+  pushHistory,
   updateUndoButtons
 } from "./sheet.history.js";
 
@@ -84,6 +86,9 @@ import "./sheet.formulas.js"; // side-effect (Formulas ▸ names/show formulas/c
 import "./sheet.comments.js"; // side-effect (Review ▸ Show Comments pane)
 import "./sheet.charts.js"; // side-effect (Insert ▸ Charts + H.renderCharts)
 import "./sheet.pictures.js"; // side-effect (Insert ▸ Pictures + H.renderPictures)
+import "./sheet.floating.js"; // side-effect (pure helpers kéo thả/resize đối tượng nổi)
+import "./sheet.contextual.js"; // side-effect (tab Biểu đồ/Ảnh theo đối tượng chọn + H.showContextualTab)
+import "./sheet.split.js"; // side-effect (Split view 4 pane + H.renderAll để vẽ lại)
 import "./sheet.hyperlink.js"; // side-effect (Insert ▸ Link)
 import "./sheet.stats.js"; // side-effect (Review ▸ Workbook Statistics)
 import "./sheet.protect.js"; // side-effect (Protect Sheet)
@@ -102,7 +107,9 @@ import "./sheet.undobtn.js"; // side-effect
 // (đặt ngay trước INIT để mọi declaration đã sẵn sàng)
 // ============================================================
 Object.assign(H, {
-  clearFxRefs, commitEdit, fxClassFor, hiddenRanges, hideFormulaTip, onEditKey, refreshMiniToolbar, renderFormulaBar, renderSheetTabs, renderToolbarState, showWarnings, updateAutocompleteFromInput, updateFormulaTip, updateSelectionStats, updateStatusMeta, updateUndoButtons, renderPageBreaks
+  clearFxRefs, commitEdit, fxClassFor, hiddenRanges, hideFormulaTip, onEditKey, refreshMiniToolbar, renderFormulaBar, renderSheetTabs, renderToolbarState, showWarnings, updateAutocompleteFromInput, updateFormulaTip, updateSelectionStats, updateStatusMeta, updateUndoButtons, renderPageBreaks,
+  renderAll: render,
+  markDirty, pushHistory
 });
 
 // ============================================================

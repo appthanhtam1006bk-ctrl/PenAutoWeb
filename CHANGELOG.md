@@ -8,6 +8,58 @@ Ghi chú:
     nếu cần chi tiết.
 
 ================================================================================
+[3.102.0] — Excel 2021: chỉnh biểu đồ/ảnh, tab ngữ cảnh, split view, gallery
+================================================================================
+
+FEATURE · Đối tượng nổi (chart/picture) — kéo thả + resize
+  · `ui/sheet.floating.js` (mới, pure — test trong Node):
+    **applyDragDelta/applyResizeDelta** chuẩn hóa zoom (dx/dy lưu px tại
+    zoom 1); 8 tay cầm nw/n/ne/e/se/s/sw/w — mép tây/bắc dịch dx/dy để mép
+    đối diện đứng yên, min-clamp giữ mép khớp chuột; **wireFloating**:
+    ngưỡng 3px trước khi pushHistory (snapshot TRƯỚC đột biến),
+    blockIfProtected guard, rerender mỗi mousemove.
+  · insertChart/addPicture khởi tạo `dx: 0, dy: 0` (+ naturalW/H cho ảnh);
+    chọn đối tượng → hiện 8 handle + tab ngữ cảnh tương ứng.
+
+FEATURE · Contextual tabs (Chart Tools / Picture Tools)
+  · `ui/sheet.contextual.js` (mới): 2 tab ẩn mặc định (`ribbon-tab-ctx` —
+    không phá đếm 8 tab thường), hiện theo đối tượng chọn, loại trừ cặp
+    (charttools ↔ picturetools), quay về Home khi ẩn tab đang active;
+    **activateRibbonTab** chặn tab ẩn (return false).
+  · Chart Tools: đổi loại biểu đồ (4 loại, buildChartModel validate),
+    dialog đổi vùng dữ liệu (parseRange + bounds check), xóa.
+  · Picture Tools: đổi ảnh (file mới → naturalW/H), khôi phục kích thước
+    gốc, xóa.
+
+FEATURE · Split view 4 pane
+  · `ui/sheet.split.js` (mới): **computeSplit** thuần (snap biên ô, clamp
+    MIN_SPLIT 40px, chuẩn hóa zoom, splitCol/splitRow trong [1, n-1]);
+    BR pane = #gridScroll margin-left/top (math tương tác cũ giữ nguyên vì
+    offsetX tính từ mép padding); TL/TR/BL = 3 pane hiển thị + click chọn
+    ô/đối tượng; header dùng freeze ảo; thanh chia kéo được, dblclick bỏ;
+    **split ↔ freeze loại trừ nhau** (setFreeze xóa split, setSplit xóa
+    freeze).
+  · Bản sao chart/picture không tương tác trong các pane
+    (renderPaneCharts/renderPanePictures); vẽ lại qua H.renderAll —
+    split.js KHÔNG import render.js (không circular).
+  · Model: `sheet.split = {x, y}` (px tại zoom 1) — normalizeWorkbook +
+    createSheet khởi tạo, ưu tiên freeze khi cả hai cùng có.
+
+FEATURE · Galleries Review/View
+  · Review ▸ Trước/Sau: điều hướng chú thích — **nextCommentIndex** thuần
+    (r-major, quay vòng), nhảy tới ô + toast khi sheet không có chú thích.
+  · View ▸ Views: gallery chế độ xem (Normal / Page Break Preview /
+    Page Layout) — mở/đóng toggle, click ngoài đóng, đánh dấu chế độ
+    active, keytips mới (Views V · Trước P · Sau N).
+
+TEST
+  · `tests/sheet.floating.test.mjs` (13), `tests/sheet.contextual.test.mjs`
+    (13), `tests/sheet.split.test.mjs` (19), `tests/sheet.galleries.test.mjs`
+    (10) — pure helpers + UI wiring regex; normalize split/dx/dy/naturalW/H.
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 · check-types OK (0) ·
+coverage OK · test PASS · smoke-chrome PASS (core).
+
+================================================================================
 [3.101.0] — Recorder: ghi thao tác người dùng thành kịch bản
 ================================================================================
 

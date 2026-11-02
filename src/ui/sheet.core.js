@@ -214,6 +214,9 @@ function ensureSizes(sheet) {
     if (!sheet.borders || typeof sheet.borders !== "object") sheet.borders = {};
     if (!Array.isArray(sheet.hiddenRows)) sheet.hiddenRows = [];
     if (!Array.isArray(sheet.hiddenCols)) sheet.hiddenCols = [];
+    if (!sheet.split || typeof sheet.split !== "object" || Array.isArray(sheet.split)) sheet.split = { x: 0, y: 0 };
+    if (!Number.isFinite(sheet.split.x)) sheet.split.x = 0;
+    if (!Number.isFinite(sheet.split.y)) sheet.split.y = 0;
 }
 function ensureAllSizes() {
     for (const s of state.workbook.sheets || []) ensureSizes(s);

@@ -106,6 +106,15 @@ EXCEL 365 RIBBON — Tab bar
   height: 2px;
   background: var(--accent-blue);
 }
+/* ⭐ v3.102 — Contextual tabs (Biểu đồ / Ảnh) — accent xanh lá kiểu Excel */
+.ribbon-tab[hidden] { display: none !important; }
+.ribbon-tab-ctx { color: var(--accent-green, #107c41); font-weight: 600; }
+.ribbon-tab-ctx.active {
+  color: #107c41;
+  background: var(--bg-panel);
+  border-color: #107c41;
+}
+.ribbon-tab-ctx.active::after { background: #107c41; }
 /* ⭐ v3.61 — File tab (mở Backstage) */
 .ribbon-file-tab {
   font: inherit;
@@ -1021,6 +1030,33 @@ background: var(--bg-app);
 .grid-scroll.no-gridlines .cell.frozen-row { border-bottom: var(--frozen-border); }
 .grid-scroll.no-gridlines .cell.frozen-col { border-right: var(--frozen-border); }
 .grid-scroll.no-gridlines .cell[style*="border-"] { border-color: revert; }
+
+/* ⭐ v3.102 Split view: 3 pane hiển thị + 2 thanh chia kéo được */
+.split-pane {
+  position: absolute;
+  overflow: hidden;
+  background: var(--bg-app);
+  z-index: 7;
+}
+.split-pane[hidden] { display: none !important; }
+.split-pane .split-objs {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+.split-pane .split-objs .chart-box,
+.split-pane .split-objs .picture-box { pointer-events: auto; }
+.split-bar {
+  position: absolute;
+  z-index: 8;
+  background: transparent;
+  user-select: none;
+}
+.split-bar:hover, .split-bar.dragging { background: rgba(16, 124, 65, .20); }
+.split-bar-v { cursor: col-resize; }
+.split-bar-h { cursor: row-resize; }
+.split-bar[hidden] { display: none !important; }
 
 /* ============================================================
 CELLS
@@ -2424,7 +2460,7 @@ box-shadow: 0 10px 25px rgba(0,0,0,.5);
   border-radius: 2px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
   overflow: hidden;
-  cursor: default;
+  cursor: move;
 }
 .chart-box.selected { outline: 2px solid #107c41; outline-offset: 1px; }
 .chart-box svg { display: block; width: 100%; height: 100%; }
@@ -2448,6 +2484,26 @@ box-shadow: 0 10px 25px rgba(0,0,0,.5);
 }
 .chart-box:hover .chart-del, .chart-box.selected .chart-del { opacity: 1; }
 .chart-del:hover { background: #fde7e9; color: #a4262c; }
+
+/* Handle resize 8 hướng cho đối tượng nổi (chart/picture) — v3.102.0 */
+.fh {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: #ffffff;
+  border: 1px solid #107c41;
+  border-radius: 1px;
+  z-index: 4;
+  pointer-events: auto;
+}
+.fh-nw { left: -5px; top: -5px; cursor: nwse-resize; }
+.fh-n  { left: 50%; top: -5px; margin-left: -4px; cursor: ns-resize; }
+.fh-ne { right: -5px; top: -5px; cursor: nesw-resize; }
+.fh-e  { right: -5px; top: 50%; margin-top: -4px; cursor: ew-resize; }
+.fh-se { right: -5px; bottom: -5px; cursor: nwse-resize; }
+.fh-s  { left: 50%; bottom: -5px; margin-left: -4px; cursor: ns-resize; }
+.fh-sw { left: -5px; bottom: -5px; cursor: nesw-resize; }
+.fh-w  { left: -5px; top: 50%; margin-top: -4px; cursor: ew-resize; }
 .chart-gallery {
   position: fixed;
   z-index: 60;
@@ -2474,6 +2530,11 @@ box-shadow: 0 10px 25px rgba(0,0,0,.5);
 }
 .cg-item:hover { background: var(--bg-hover); border-color: var(--border-1); }
 .cg-item span { font-size: 10px; color: var(--text-2); }
+/* ⭐ v3.102: mục active trong gallery (chế độ xem đang dùng) */
+.cg-item.active { border-color: var(--accent-green, #107c41); background: var(--bg-hover); }
+.cg-item.active span { color: var(--accent-green, #107c41); font-weight: 600; }
+.cg-item.active svg { color: var(--accent-green, #107c41); }
+.cg-views { grid-template-columns: repeat(3, 1fr); }
 .cg-note { font-size: 10px; color: var(--text-3); margin-top: 6px; }
 
 /* ============================================================
@@ -2486,7 +2547,7 @@ box-shadow: 0 10px 25px rgba(0,0,0,.5);
   background: #ffffff;
   border: 1px solid transparent;
   box-shadow: 0 1px 4px rgba(0, 0, 0, .10);
-  cursor: default;
+  cursor: move;
 }
 .picture-box.selected { border-color: #107c41; box-shadow: 0 0 0 1px #107c41, 0 2px 8px rgba(0, 0, 0, .15); }
 .picture-box img { display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; pointer-events: none; }

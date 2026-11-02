@@ -51,21 +51,32 @@ import { openInsertFunctionDialog } from "./sheet.functions.js";
 // ============================================================
 // RIBBON EXCEL 365 — Chuyển tab + Xử lý nút mới
 // ============================================================
-document.querySelectorAll(".ribbon-tab").forEach(tab => {
-    tab.addEventListener("click", () => {
-        document.querySelectorAll(".ribbon-tab").forEach(t => {
-            t.classList.remove("active");
-            t.setAttribute("aria-selected", "false");
-            t.setAttribute("tabindex", "-1");
-        });
-        tab.classList.add("active");
-        tab.setAttribute("aria-selected", "true");
-        tab.setAttribute("tabindex", "0");
-        const target = tab.dataset.ribbonTab;
-        document.querySelectorAll("[data-ribbon-panel]").forEach(panel => {
-            panel.hidden = panel.dataset.ribbonPanel !== target;
-        });
+/** Kích hoạt tab ribbon theo tên (data-ribbon-tab). Tab ẩn → bỏ qua. */
+export function activateRibbonTab(name) {
+    const tab = document.querySelector(`.ribbon-tab[data-ribbon-tab="${name}"]`);
+    if (!tab || tab.hidden) return false;
+    document.querySelectorAll(".ribbon-tab").forEach(t => {
+        t.classList.remove("active");
+        t.setAttribute("aria-selected", "false");
+        t.setAttribute("tabindex", "-1");
     });
+    tab.classList.add("active");
+    tab.setAttribute("aria-selected", "true");
+    tab.setAttribute("tabindex", "0");
+    document.querySelectorAll("[data-ribbon-panel]").forEach(panel => {
+        panel.hidden = panel.dataset.ribbonPanel !== name;
+    });
+    return true;
+}
+
+/** Tên tab đang active (null nếu không có). */
+export function activeRibbonTab() {
+    const t = document.querySelector(".ribbon-tab.active");
+    return t ? t.dataset.ribbonTab : null;
+}
+
+document.querySelectorAll(".ribbon-tab").forEach(tab => {
+    tab.addEventListener("click", () => activateRibbonTab(tab.dataset.ribbonTab));
 });
 
 // === Nhóm Clipboard — ủy quyền cho doCopy/doCut/doPaste ===

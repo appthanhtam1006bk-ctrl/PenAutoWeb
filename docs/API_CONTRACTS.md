@@ -103,3 +103,15 @@
     · CS_ACTION cmds: rec.start / rec.stop / rec.state (qua bootstrap).
     · REDACT: input type=password → value "***" + extra.sensitive
       (không ghi plaintext — đồng bộ triết lý redact v3.99.0).
+  ## 11. Sheet DTO additions (v3.102.0)
+    · sheet.split = {x, y} — px tại zoom 1 (0/0 = không split);
+      normalizeWorkbook/createSheet khởi tạo; split ↔ freeze loại
+      trừ nhau (freeze thắng khi cả hai cùng có).
+    · chart/picture: thêm dx/dy (px @ zoom 1, mặc định 0) +
+      naturalW/naturalH cho picture (fallback w/h).
+    · sheet.html DOM ids mới (internal UI — tooling/test dùng):
+      btnSplit btnRemoveSplit splitTL splitTR splitBL splitBarV splitBarH
+      btnViewGallery viewGallery btnCommentPrev btnCommentNext
+      charttools picturetools (ribbon-tab-ctx + data-ribbon-panel)
+      chartTypeDropdown chartRangeDialog btnChartType btnChartRange
+      btnChartDelete btnPicChange btnPicReset btnPicDelete.

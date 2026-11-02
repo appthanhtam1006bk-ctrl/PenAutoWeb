@@ -92,6 +92,8 @@ RIBBON (Excel 365 style — 2 rows: tabs + groups)
     <button class="ribbon-tab" data-ribbon-tab="review">Review</button>
     <button class="ribbon-tab" data-ribbon-tab="view">View</button>
     <button class="ribbon-tab" data-ribbon-tab="help">Help</button>
+    <button class="ribbon-tab ribbon-tab-ctx" data-ribbon-tab="charttools" hidden>Biểu đồ</button>
+    <button class="ribbon-tab ribbon-tab-ctx" data-ribbon-tab="picturetools" hidden>Ảnh</button>
     <span class="ribbon-tabs-spacer"></span>
     <div class="tellme">
       <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -766,6 +768,20 @@ RIBBON (Excel 365 style — 2 rows: tabs + groups)
             </svg>
             <span class="rg-btn-label">Hiện chú thích</span>
           </button>
+          <button class="rg-btn rg-btn-stack" id="btnCommentPrev" title="Đến chú thích trước">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+              <path d="M2.5 8h11v2.5h-6L4.5 13.5V10.5h-2z" stroke="currentColor" stroke-width="1.2"/>
+              <path d="M8 1.5v4M5.5 4L8 1.5 10.5 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+            </svg>
+            <span class="rg-btn-label">Trước</span>
+          </button>
+          <button class="rg-btn rg-btn-stack" id="btnCommentNext" title="Đến chú thích sau">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+              <path d="M2.5 8h11v2.5h-6L4.5 13.5V10.5h-2z" stroke="currentColor" stroke-width="1.2"/>
+              <path d="M8 14.5v-4M5.5 12L8 14.5 10.5 12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+            </svg>
+            <span class="rg-btn-label">Sau</span>
+          </button>
           <button class="rg-btn rg-btn-stack" id="btnRevValidation" title="Kiểm tra dữ liệu (Data Validation)">
             <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
               <circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.2"/>
@@ -868,6 +884,13 @@ RIBBON (Excel 365 style — 2 rows: tabs + groups)
             </svg>
             <span class="rg-btn-label">Page Break</span>
           </button>
+          <button class="rg-btn rg-btn-stack" id="btnViewGallery" title="Bộ sưu tập chế độ xem (Workbook Views)">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <rect x="1.5" y="1.5" width="13" height="13" rx="1" stroke="currentColor" stroke-width="1.2"/>
+              <path d="M1.5 5.5h13M1.5 9.5h13M5.5 1.5v13M9.5 1.5v13" stroke="currentColor" stroke-width="0.9"/>
+            </svg>
+            <span class="rg-btn-label">Views</span>
+          </button>
         </div>
         <div class="rg-label">Chế độ xem</div>
       </div>
@@ -933,6 +956,27 @@ RIBBON (Excel 365 style — 2 rows: tabs + groups)
       </div>
       <div class="ribbon-group">
         <div class="rg-row">
+          <button class="rg-btn rg-btn-stack" id="btnSplit" title="Chia khung nhìn (Split) tại ô đang chọn">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <rect x="1" y="1" width="14" height="14" stroke="currentColor" stroke-width="1.2"/>
+              <line x1="1" y1="8" x2="15" y2="8" stroke="currentColor" stroke-width="1.3"/>
+              <line x1="8" y1="1" x2="8" y2="15" stroke="currentColor" stroke-width="1.3"/>
+            </svg>
+            <span class="rg-btn-label">Split</span>
+          </button>
+          <button class="rg-btn rg-btn-stack" id="btnRemoveSplit" title="Bỏ chia khung nhìn">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <rect x="1" y="1" width="14" height="14" stroke="currentColor" stroke-width="1.2"/>
+              <line x1="3" y1="8" x2="13" y2="8" stroke="currentColor" stroke-width="1.3" stroke-dasharray="2 1.5"/>
+              <line x1="8" y1="3" x2="8" y2="13" stroke="currentColor" stroke-width="1.3" stroke-dasharray="2 1.5"/>
+            </svg>
+            <span class="rg-btn-label">Bỏ Split</span>
+          </button>
+        </div>
+        <div class="rg-label">Window</div>
+      </div>
+      <div class="ribbon-group">
+        <div class="rg-row">
           <button class="rg-btn rg-btn-stack" id="btnZoomDialog" title="Zoom… (mở hộp thoại)">
             <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
               <circle cx="6.8" cy="6.8" r="4.3" stroke="currentColor" stroke-width="1.3"/>
@@ -954,6 +998,66 @@ RIBBON (Excel 365 style — 2 rows: tabs + groups)
           </button>
         </div>
         <div class="rg-label">Zoom</div>
+      </div>
+    </div>
+
+    <!-- ===== CHART TOOLS (contextual — hiện khi chọn biểu đồ) ===== -->
+    <div class="ribbon-groups" data-ribbon-panel="charttools" hidden>
+      <div class="ribbon-group">
+        <div class="rg-row">
+          <button class="rg-btn rg-btn-stack" id="btnChartType" title="Đổi loại biểu đồ">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+              <rect x="2" y="9" width="3" height="5" stroke="currentColor" stroke-width="1.2"/>
+              <rect x="6.5" y="5" width="3" height="9" stroke="currentColor" stroke-width="1.2"/>
+              <rect x="11" y="2" width="3" height="12" stroke="currentColor" stroke-width="1.2"/>
+            </svg>
+            <span class="rg-btn-label">Đổi loại</span>
+          </button>
+          <button class="rg-btn rg-btn-stack" id="btnChartRange" title="Đổi vùng dữ liệu biểu đồ">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+              <rect x="1.5" y="1.5" width="13" height="13" rx="1" stroke="currentColor" stroke-width="1.2"/>
+              <path d="M1.5 6h13M6 1.5v13" stroke="currentColor" stroke-width="1.2"/>
+            </svg>
+            <span class="rg-btn-label">Vùng dữ liệu</span>
+          </button>
+          <button class="rg-btn rg-btn-stack" id="btnChartDelete" title="Xóa biểu đồ">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+              <path d="M3 4h10M6.5 4V2.5h3V4M4.5 4l.7 9h5.6l.7-9M7 6.5v4M9 6.5v4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="rg-btn-label">Xóa</span>
+          </button>
+        </div>
+        <div class="rg-label">Biểu đồ</div>
+      </div>
+    </div>
+
+    <!-- ===== PICTURE TOOLS (contextual — hiện khi chọn ảnh) ===== -->
+    <div class="ribbon-groups" data-ribbon-panel="picturetools" hidden>
+      <div class="ribbon-group">
+        <div class="rg-row">
+          <button class="rg-btn rg-btn-stack" id="btnPicChange" title="Đổi ảnh khác">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+              <rect x="1.5" y="2.5" width="13" height="11" rx="1" stroke="currentColor" stroke-width="1.2"/>
+              <circle cx="5.5" cy="6.5" r="1.4" stroke="currentColor" stroke-width="1.2"/>
+              <path d="M2.5 12l3.5-3.5 2.5 2.5 2-2 3 3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="rg-btn-label">Đổi ảnh</span>
+          </button>
+          <button class="rg-btn rg-btn-stack" id="btnPicReset" title="Khôi phục kích thước gốc">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+              <path d="M2.5 6V2.5H6M13.5 10v3.5H10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M14 2.5L9.5 7M2 13.5l4.5-4.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+            </svg>
+            <span class="rg-btn-label">Kích thước gốc</span>
+          </button>
+          <button class="rg-btn rg-btn-stack" id="btnPicDelete" title="Xóa ảnh">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+              <path d="M3 4h10M6.5 4V2.5h3V4M4.5 4l.7 9h5.6l.7-9M7 6.5v4M9 6.5v4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="rg-btn-label">Xóa</span>
+          </button>
+        </div>
+        <div class="rg-label">Ảnh</div>
       </div>
     </div>
   </div>
@@ -1018,6 +1122,12 @@ GRID
 <div class="page-breaks" id="pageBreaks" hidden></div>
 </div>
 </div>
+<!-- ⭐ v3.102 Split view: 3 pane hiển thị + 2 thanh chia kéo được -->
+<div class="split-pane" id="splitTL" hidden></div>
+<div class="split-pane" id="splitTR" hidden></div>
+<div class="split-pane" id="splitBL" hidden></div>
+<div class="split-bar split-bar-v" id="splitBarV" hidden></div>
+<div class="split-bar split-bar-h" id="splitBarH" hidden></div>
 </div>
 
 <!-- ============================================================
@@ -1361,6 +1471,24 @@ FORMAT CELLS DIALOG (Excel — Ctrl+1)
 </div>
 
 <!-- ============================================================
+CHART DATA RANGE DIALOG (Chart Tools ▸ Vùng dữ liệu)
+============================================================ -->
+<div class="dialog" id="chartRangeDialog" hidden>
+<div class="dialog-card">
+<div class="dialog-title">Vùng dữ liệu biểu đồ</div>
+<div class="dialog-row">
+<label>Vùng:</label>
+<input type="text" id="chartRangeInput" placeholder="Ví dụ: A1:B10" autocomplete="off" spellcheck="false">
+</div>
+<div class="dialog-note" id="chartRangeNote"></div>
+<div class="dialog-actions">
+  <button class="tb-btn" id="chartRangeCancel">Hủy</button>
+  <button class="tb-btn primary" id="chartRangeOk">Áp dụng</button>
+</div>
+</div>
+</div>
+
+<!-- ============================================================
 REMOVE DUPLICATES DIALOG
 ============================================================ -->
 <div class="dialog" id="removeDupesDialog" hidden>
@@ -1535,6 +1663,46 @@ SYMBOL DIALOG (v3.86.0)
     </button>
   </div>
   <div class="cg-note">Dùng vùng đang chọn · xóa biểu đồ bằng phím Delete</div>
+</div>
+
+<!-- Đổi loại biểu đồ (Chart Tools ▸ Đổi loại) -->
+<div class="chart-gallery" id="chartTypeDropdown" hidden>
+  <div class="cg-title">Đổi loại biểu đồ</div>
+  <div class="cg-items">
+    <button type="button" class="cg-item" data-type="column"><span class="rg-icon-text">▮▮▮</span><span>Cột</span></button>
+    <button type="button" class="cg-item" data-type="bar"><span class="rg-icon-text">▬▬▬</span><span>Thanh</span></button>
+    <button type="button" class="cg-item" data-type="line"><span class="rg-icon-text">⌁</span><span>Đường</span></button>
+    <button type="button" class="cg-item" data-type="pie"><span class="rg-icon-text">◔</span><span>Tròn</span></button>
+  </div>
+</div>
+
+<!-- ⭐ v3.102: Bộ sưu tập chế độ xem (View ▸ Views) -->
+<div class="chart-gallery view-gallery" id="viewGallery" hidden>
+  <div class="cg-title">Chế độ xem workbook</div>
+  <div class="cg-items cg-views">
+    <button type="button" class="cg-item" data-mode="normal">
+      <svg width="34" height="26" viewBox="0 0 34 26" fill="none">
+        <rect x="3" y="3" width="28" height="20" rx="1" stroke="currentColor" stroke-width="1"/>
+        <path d="M3 10h28M10 3v20M17 3v20M24 3v20" stroke="currentColor" stroke-width="0.8"/>
+      </svg>
+      <span>Normal</span>
+    </button>
+    <button type="button" class="cg-item" data-mode="page-break">
+      <svg width="34" height="26" viewBox="0 0 34 26" fill="none">
+        <rect x="3" y="3" width="28" height="20" rx="1" stroke="currentColor" stroke-width="1"/>
+        <path d="M3 13h28" stroke="currentColor" stroke-width="1.3" stroke-dasharray="3 2"/>
+      </svg>
+      <span>Page Break Preview</span>
+    </button>
+    <button type="button" class="cg-item" data-mode="page-layout">
+      <svg width="34" height="26" viewBox="0 0 34 26" fill="none">
+        <rect x="5" y="1.5" width="24" height="23" rx="1" stroke="currentColor" stroke-width="1"/>
+        <rect x="8.5" y="5" width="17" height="16" stroke="currentColor" stroke-width="0.8"/>
+      </svg>
+      <span>Page Layout</span>
+    </button>
+  </div>
+  <div class="cg-note">Chuyển nhanh giữa các chế độ xem</div>
 </div>
 
 <div class="dialog" id="linkDialog" hidden>

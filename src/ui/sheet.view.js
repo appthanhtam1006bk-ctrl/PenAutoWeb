@@ -1,6 +1,7 @@
 // ============================================================
-// PenAutoWeb — Sheet IDE: View modes (v3.65.0 · P4)
-// Normal · Page Layout · Page Break Preview + overlay ngắt trang.
+// PenAutoWeb — Sheet IDE: View modes (v3.65.0 · v3.102.0 P4)
+// Normal · Page Layout · Page Break Preview + overlay ngắt trang
+// + gallery chế độ xem (View ▸ Views).
 // ============================================================
 
 import {
@@ -79,6 +80,28 @@ function syncButtons() {
             if (el && el.classList) el.classList.toggle("active", mode === current);
         }
     }
+    const g = $("viewGallery");
+    if (g) g.querySelectorAll(".cg-item").forEach((el) => {
+        el.classList.toggle("active", el.dataset.mode === current);
+    });
+}
+
+/** Mở gallery chế độ xem (View ▸ Views). */
+export function openViewGallery() {
+    const g = $("viewGallery");
+    const btn = $("btnViewGallery");
+    if (!g || !btn) return;
+    const rect = btn.getBoundingClientRect();
+    g.hidden = false;
+    g.style.left = Math.max(6, Math.min(rect.left, window.innerWidth - 350)) + "px";
+    g.style.top = Math.round(rect.bottom + 4) + "px";
+    syncButtons();
+}
+
+/** Đóng gallery chế độ xem. */
+export function closeViewGallery() {
+    const g = $("viewGallery");
+    if (g) g.hidden = true;
 }
 
 /** Đổi chế độ xem (normal | page-layout | page-break). */
@@ -123,6 +146,31 @@ for (const [id, mode] of WIRE) {
     const el = $(id);
     if (el) el.addEventListener("click", () => applyViewMode(mode));
 }
+
+// ─── Gallery chế độ xem (View ▸ Views) ─────────────────────
+$("btnViewGallery")?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const g = $("viewGallery");
+    if (!g) return;
+    if (g.hidden) openViewGallery();
+    else closeViewGallery();
+});
+
+$("viewGallery")?.addEventListener("click", (e) => {
+    const target = e.target instanceof Element ? e.target : null;
+    const item = target?.closest(".cg-item");
+    if (!item) return;
+    applyViewMode(item.dataset.mode || "normal");
+    closeViewGallery();
+});
+
+document.addEventListener("click", (e) => {
+    const g = $("viewGallery");
+    const target = e.target instanceof Element ? e.target : null;
+    if (g && !g.hidden && target && !g.contains(target) && !$("btnViewGallery")?.contains(target)) {
+        g.hidden = true;
+    }
+});
 
 applyViewMode(readSaved(), { silent: true });
 renderPageBreaks();

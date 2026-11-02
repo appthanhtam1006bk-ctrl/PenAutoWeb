@@ -20,6 +20,12 @@ import { getSelectionRange, render } from "./sheet.render.js";
 import { markDirty, pushHistory } from "./sheet.history.js";
 import { blockIfProtected } from "./sheet.protect.js";
 import { H } from "./sheet.hooks.js";
+import {
+    floatDx,
+    floatDy,
+    floatingHandlesHtml,
+    wireFloating
+} from "./sheet.floating.js";
 
 const DELETE_ICON = `<svg width="9" height="9" viewBox="0 0 10 10" fill="none">
   <path d="M2 2l6 6M8 2L2 8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
@@ -52,22 +58,32 @@ function chartModel(s, ch) {
     return buildChartModel(readMatrix(s, rg), { type: ch.type, title: ch.title });
 }
 
-function renderChartBox(ch, model) {
+function renderChartBox(ch, model, view = {}) {
     const s = getActiveSheet(state.workbook);
     if (!s) return "";
+    const offX = view.offX || 0;
+    const offY = view.offY || 0;
+    const interactive = view.interactive !== false;
     const zoom = state.zoom || 1;
     let anchor = { row: 0, col: 0 };
     try { anchor = parseAddr(ch.anchor); } catch { /* mặc định A1 */ }
     const r = Math.max(0, Math.min(s.rows - 1, anchor.row));
     const c = Math.max(0, Math.min(s.cols - 1, anchor.col));
     const { x, y } = cellOffset(s, r, c);
+    const left = x + floatDx(ch) * zoom - offX;
+    const top = y + floatDy(ch) * zoom - offY;
     const w = Math.max(120, ch.w * zoom);
     const h = Math.max(80, ch.h * zoom);
-    const selected = state.selectedChartId === ch.id ? " selected" : "";
-    return `<div class="chart-box${selected}" data-id="${esc(ch.id)}"
-        style="left:${Math.round(x)}px;top:${Math.round(y)}px;width:${Math.round(w)}px;height:${Math.round(h)}px">
+    const selected = interactive && state.selectedChartId === ch.id;
+    const handles = selected ? floatingHandlesHtml() : "";
+    const del = interactive
+        ? `<button type="button" class="chart-del" data-del-chart="${esc(ch.id)}" title="Xóa biểu đồ">${DELETE_ICON}</button>`
+        : "";
+    return `<div class="chart-box${selected ? " selected" : ""}" data-id="${esc(ch.id)}"
+        style="left:${Math.round(left)}px;top:${Math.round(top)}px;width:${Math.round(w)}px;height:${Math.round(h)}px">
         ${buildChartSvg(model, Math.round(w), Math.round(h))}
-        <button type="button" class="chart-del" data-del-chart="${esc(ch.id)}" title="Xóa biểu đồ">${DELETE_ICON}</button>
+        ${del}
+        ${handles}
     </div>`;
 }
 
@@ -84,6 +100,7 @@ export function renderCharts() {
     const charts = s.charts || [];
     if (state.selectedChartId && !charts.some(ch => ch.id === state.selectedChartId)) {
         state.selectedChartId = null;
+        H.hideContextualTab?.("charttools");
     }
     let html = "";
     for (const ch of charts) {
@@ -132,7 +149,9 @@ export function insertChart(type) {
         title: model.title,
         anchor: makeAddr(anchorRow, sel.c1),
         w: 360,
-        h: 220
+        h: 220,
+        dx: 0,
+        dy: 0
     });
     state.selectedChartId = null;
     markDirty();
@@ -149,10 +168,75 @@ export function removeChart(id) {
     if (i < 0) return;
     pushHistory("Xóa biểu đồ");
     s.charts.splice(i, 1);
-    if (state.selectedChartId === id) state.selectedChartId = null;
+    if (state.selectedChartId === id) {
+        state.selectedChartId = null;
+        H.hideContextualTab?.("charttools");
+    }
     markDirty();
     render();
     notify.toast("ok", "Đã xóa biểu đồ", null, { id: "sheet-chart", duration: 1800 });
+}
+
+/** Đổi loại biểu đồ đang chọn (Chart Tools ▸ Đổi loại). */
+export function changeChartType(type) {
+    const s = getActiveSheet(state.workbook);
+    if (!s) return;
+    const ch = (s.charts || []).find(c => c.id === state.selectedChartId);
+    if (!ch) return;
+    if (blockIfProtected("Không thể đổi loại biểu đồ")) return;
+    try {
+        buildChartModel(readMatrix(s, parseRange(ch.range)), { type });
+    } catch (e) {
+        notify.toast("warn", "Không đổi được loại", e.message, { id: "sheet-chart", duration: 3000 });
+        return;
+    }
+    pushHistory("Đổi loại biểu đồ");
+    ch.type = type;
+    markDirty();
+    render();
+    notify.toast("ok", "Đã đổi loại biểu đồ", type, { id: "sheet-chart", duration: 2000 });
+}
+
+/** Mở dialog đổi vùng dữ liệu (Chart Tools ▸ Vùng dữ liệu). */
+export function openChartRangeDialog() {
+    const s = getActiveSheet(state.workbook);
+    const ch = s && (s.charts || []).find(c => c.id === state.selectedChartId);
+    const dlg = $("chartRangeDialog");
+    const input = $("chartRangeInput");
+    if (!ch || !dlg || !input) return;
+    input.value = ch.range;
+    const note = $("chartRangeNote");
+    if (note) note.textContent = "";
+    dlg.hidden = false;
+    input.focus();
+    input.select();
+}
+
+export function applyChartRangeDialog() {
+    const s = getActiveSheet(state.workbook);
+    const ch = s && (s.charts || []).find(c => c.id === state.selectedChartId);
+    const dlg = $("chartRangeDialog");
+    const input = $("chartRangeInput");
+    const note = $("chartRangeNote");
+    if (!ch || !dlg || !input) return;
+    if (blockIfProtected("Không thể đổi vùng dữ liệu")) return;
+    const val = String(input.value || "").trim();
+    let rg;
+    try {
+        rg = parseRange(val);
+        if (rg.r1 > s.rows - 1 || rg.c1 > s.cols - 1) throw new Error("vùng ngoài lưới");
+        buildChartModel(readMatrix(s, rg), { type: ch.type });
+    } catch (e) {
+        if (note) note.textContent = "Không hợp lệ: " + e.message;
+        return;
+    }
+    pushHistory("Đổi vùng dữ liệu biểu đồ");
+    ch.range = val;
+    ch.title = buildChartModel(readMatrix(s, rg), { type: ch.type }).title;
+    markDirty();
+    render();
+    dlg.hidden = true;
+    notify.toast("ok", "Đã đổi vùng dữ liệu", val, { id: "sheet-chart", duration: 2200 });
 }
 
 // ─── Wiring ──────────────────────────────────────────────────
@@ -183,14 +267,61 @@ $("chartLayer")?.addEventListener("click", (e) => {
     if (!box) return;
     e.stopPropagation();
     state.selectedChartId = box.dataset.id;
-    document.querySelectorAll(".chart-box").forEach((el) => {
-        el.classList.toggle("selected", el === box);
-    });
+    renderCharts();
+    H.showContextualTab?.("charttools");
 });
 
-$("chartLayer")?.addEventListener("mousedown", (e) => {
+$("btnChartType")?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const dd = $("chartTypeDropdown");
+    const btn = $("btnChartType");
+    if (!dd || !btn) return;
+    if (!dd.hidden) {
+        dd.hidden = true;
+        return;
+    }
+    const rect = btn.getBoundingClientRect();
+    dd.hidden = false;
+    dd.style.left = Math.max(6, Math.min(rect.left, window.innerWidth - 230)) + "px";
+    dd.style.top = Math.round(rect.bottom + 4) + "px";
+});
+
+$("chartTypeDropdown")?.addEventListener("click", (e) => {
     const target = e.target instanceof Element ? e.target : null;
-    if (target?.closest(".chart-box")) e.stopPropagation();
+    const item = target?.closest(".cg-item");
+    if (!item) return;
+    const dd = $("chartTypeDropdown");
+    if (dd) dd.hidden = true;
+    changeChartType(item.dataset.type || "column");
+});
+
+$("btnChartRange")?.addEventListener("click", () => openChartRangeDialog());
+$("btnChartDelete")?.addEventListener("click", () => {
+    if (state.selectedChartId) removeChart(state.selectedChartId);
+});
+$("chartRangeCancel")?.addEventListener("click", () => {
+    const dlg = $("chartRangeDialog");
+    if (dlg) dlg.hidden = true;
+});
+$("chartRangeOk")?.addEventListener("click", () => applyChartRangeDialog());
+
+wireFloating({
+    layer: $("chartLayer"),
+    boxSel: ".chart-box",
+    selAttr: "data-id",
+    getObject: (id) => {
+        const s = getActiveSheet(state.workbook);
+        return s ? (s.charts || []).find(ch => ch.id === id) || null : null;
+    },
+    guard: () => !blockIfProtected("Không thể chỉnh biểu đồ"),
+    history: (label) => pushHistory(label),
+    histMove: "Di chuyển biểu đồ",
+    histResize: "Đổi kích thước biểu đồ",
+    rerender: renderCharts,
+    done: () => markDirty(),
+    getZoom: () => state.zoom || 1,
+    minW: 120,
+    minH: 80
 });
 
 // Chọn ô ngoài → bỏ chọn biểu đồ.
@@ -199,7 +330,8 @@ document.addEventListener("mousedown", (e) => {
     const target = e.target instanceof Element ? e.target : null;
     if (target?.closest(".chart-box")) return;
     state.selectedChartId = null;
-    document.querySelectorAll(".chart-box.selected").forEach((el) => el.classList.remove("selected"));
+    renderCharts();
+    H.hideContextualTab?.("charttools");
 }, true);
 
 // Delete/Backspace xóa biểu đồ đang chọn (không áp dụng khi đang gõ).
@@ -217,10 +349,33 @@ document.addEventListener("keydown", (e) => {
 // Đóng gallery khi click ra ngoài.
 document.addEventListener("mousedown", (e) => {
     const g = $("chartGallery");
-    if (!g || g.hidden) return;
+    const dd = $("chartTypeDropdown");
     const target = e.target instanceof Element ? e.target : null;
-    if (target && (g.contains(target) || $("btnInsertChart")?.contains(target))) return;
-    closeGallery();
+    if (g && !g.hidden && target && !g.contains(target) && !$("btnInsertChart")?.contains(target)) {
+        g.hidden = true;
+    }
+    if (dd && !dd.hidden && target && !dd.contains(target) && !$("btnChartType")?.contains(target)) {
+        dd.hidden = true;
+    }
 });
 
 H.renderCharts = renderCharts;
+
+/** Bản sao biểu đồ vào pane split (không tương tác, dịch theo pane). */
+export function renderPaneCharts(paneEl, offX, offY) {
+    const objs = paneEl?.querySelector?.(".split-objs");
+    if (!objs) return;
+    const s = getActiveSheet(state.workbook);
+    if (!s || s.isDoc) {
+        objs.innerHTML = "";
+        return;
+    }
+    let html = "";
+    for (const ch of s.charts || []) {
+        try {
+            html += renderChartBox(ch, chartModel(s, ch), { offX: offX || 0, offY: offY || 0, interactive: false });
+        } catch { /* bỏ qua biểu đồ lỗi dữ liệu */ }
+    }
+    objs.innerHTML = html;
+}
+H.renderPaneCharts = renderPaneCharts;

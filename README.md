@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.101.0
+Phiên bản: 3.102.0
 ================================================================================
 
 MỤC LỤC
@@ -248,6 +248,9 @@ MỤC LỤC
       sheet.statusbar.js  ❄ Sheet IDE — status bar
       sheet.undobtn.js    ❄ Sheet IDE — undo/redo buttons
       sheet.hooks.js      🎯 Sheet IDE — Hooks registry (render ↔ feature)
+      sheet.floating.js   ❄ Sheet IDE — drag/resize chart+picture (pure) — v3.102.0
+      sheet.contextual.js ❄ Sheet IDE — tab ngữ cảnh Biểu đồ/Ảnh — v3.102.0
+      sheet.split.js      ❄ Sheet IDE — Split view 4 pane — v3.102.0
       panels/             🔥 27 master panels + base helpers
 
     background.js         ❄ Service worker + keep-alive + suspend flush
@@ -1228,6 +1231,24 @@ MỤC LỤC
 
   Xem CHANGELOG.md để biết chi tiết đầy đủ.
   README chỉ giữ 3 phiên bản gần nhất.
+
+  ────────────────────────────────────────────────────────────────────
+  [3.102.0] — Excel 2021: chỉnh biểu đồ/ảnh, tab ngữ cảnh, split view, gallery
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: kéo/thả + resize 8 tay cầm cho biểu đồ/ảnh
+      (`ui/sheet.floating.js` — dx/dy chuẩn hóa zoom, min-clamp giữ mép
+      khớp chuột, history snapshot trước đột biến).
+    · FEATURE: tab ngữ cảnh Chart Tools / Picture Tools — đổi loại biểu
+      đồ, đổi vùng dữ liệu, đổi ảnh + khôi phục kích thước gốc; tab ẩn
+      mặc định, loại trừ cặp, quay về Home khi ẩn.
+    · FEATURE: Split view 4 pane (`ui/sheet.split.js`) — BR pane tái dùng
+      #gridScroll, 3 pane hiển thị + click chọn ô, thanh chia kéo được,
+      dblclick bỏ; split ↔ freeze loại trừ nhau; model `sheet.split`.
+    · FEATURE: gallery Review ▸ Trước/Sau (nhảy tới ô chú thích, quay
+      vòng) + View ▸ Views (Normal / Page Break Preview / Page Layout).
+    · +test floating/contextual/split/galleries (55) — tất cả pure helper
+      test trong Node + UI wiring regex.
 
   ────────────────────────────────────────────────────────────────────
   [3.101.0] — Recorder: ghi thao tác người dùng thành kịch bản

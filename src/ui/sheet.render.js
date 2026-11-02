@@ -46,6 +46,7 @@ import {
   state
 } from "./sheet.core.js";
 import { H } from "./sheet.hooks.js";
+import { computeSplit } from "./sheet.split.js";
 
 const FILTER_FUNNEL = `<svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
   <path d="M1.5 2.5h13L10 8.2V14l-4-2V8.2L1.5 2.5z" fill="currentColor"/>
@@ -67,9 +68,18 @@ function render() {
     colHeadInner.style.width = totalW + "px";
     rowHeadInner.style.height = totalH + "px";
     gridScroll.classList.toggle("no-gridlines", s.showGridlines === false);
-    renderColHeaders(s, colOffsets, rowOffsets);
-    renderRowHeaders(s, colOffsets, rowOffsets);
-    renderCells(s, colOffsets, rowOffsets);
+    // ⭐ v3.102 Split view: BR pane = gridScroll đẩy lệch theo split (mép
+    // padding → offsetX của interaction vẫn tính đúng); TL/TR/BL = pane phụ.
+    const sp = splitView(s, colOffsets, rowOffsets);
+    gridScroll.style.marginLeft = sp ? sp.x + "px" : "";
+    gridScroll.style.marginTop = sp ? sp.y + "px" : "";
+    renderColHeaders(s, colOffsets, rowOffsets, sp ? { freezeCols: sp.splitCol } : null);
+    renderRowHeaders(s, colOffsets, rowOffsets, sp ? { freezeRows: sp.splitRow } : null);
+    renderCells(s, colOffsets, rowOffsets, sp
+        ? { freezeRows: 0, freezeCols: 0, renderR1: sp.splitRow, renderC1: sp.splitCol }
+        : null);
+    if (sp) renderSplitPanes(s, colOffsets, rowOffsets, sp);
+    else clearSplitPanes();
     H.renderPageBreaks?.();
     H.renderSheetTabs?.();
     H.renderFormulaBar?.();
@@ -126,25 +136,27 @@ function updateFillHandle() {
     fillHandle.style.top = py + "px";
     fillHandle.hidden = false;
 }
-function visibleRange(s, colOffsets, rowOffsets) {
-    const sl = gridScroll.scrollLeft;
-    const st = gridScroll.scrollTop;
-    const vw = gridScroll.clientWidth;
-    const vh = gridScroll.clientHeight;
+function visibleRange(s, colOffsets, rowOffsets, opts = null) {
+    const o = opts || {};
+    const sl = o.scrollLeft ?? gridScroll.scrollLeft;
+    const st = o.scrollTop ?? gridScroll.scrollTop;
+    const vw = o.clientW ?? gridScroll.clientWidth;
+    const vh = o.clientH ?? gridScroll.clientHeight;
     const c1 = Math.max(0, findColByX(colOffsets, sl) - BUFFER_COLS);
     const c2 = Math.min(s.cols - 1, findColByX(colOffsets, sl + vw) + BUFFER_COLS);
     const r1 = Math.max(0, findRowByY(rowOffsets, st) - BUFFER_ROWS);
     const r2 = Math.min(s.rows - 1, findRowByY(rowOffsets, st + vh) + BUFFER_ROWS);
     return { r1, r2, c1, c2 };
 }
-function renderColHeaders(s, colOffsets, rowOffsets) {
-    const { c1, c2 } = visibleRange(s, colOffsets, rowOffsets);
+function renderColHeaders(s, colOffsets, rowOffsets, opts = null) {
+    const o = opts || {};
+    const { c1, c2 } = visibleRange(s, colOffsets, rowOffsets, o);
     const { anchor, focus } = state.selection;
     const selC1 = Math.min(anchor.c, focus.c);
     const selC2 = Math.max(anchor.c, focus.c);
-    const scrollLeft = gridScroll.scrollLeft;
+    const scrollLeft = o.scrollLeft ?? gridScroll.scrollLeft;
     const headerRowVisible = s.hasHeader;
-    const freezeCols = s.freezeCols || (s.freezeFirstCol ? 1 : 0);
+    const freezeCols = o.freezeCols ?? (s.freezeCols || (s.freezeFirstCol ? 1 : 0));
     const renderC1 = freezeCols > 0 ? 0 : c1;
     let html = "";
     for (let c = renderC1; c <= c2; c++) {
@@ -182,13 +194,14 @@ function renderColHeaders(s, colOffsets, rowOffsets) {
         if (marks) colHeadInner.insertAdjacentHTML("beforeend", marks);
     }
 }
-function renderRowHeaders(s, colOffsets, rowOffsets) {
-    const { r1, r2 } = visibleRange(s, colOffsets, rowOffsets);
+function renderRowHeaders(s, colOffsets, rowOffsets, opts = null) {
+    const o = opts || {};
+    const { r1, r2 } = visibleRange(s, colOffsets, rowOffsets, o);
     const { anchor, focus } = state.selection;
     const selR1 = Math.min(anchor.r, focus.r);
     const selR2 = Math.max(anchor.r, focus.r);
-    const scrollTop = gridScroll.scrollTop;
-    const freezeRows = s.freezeRows || (s.freezeTopRow ? 1 : 0);
+    const scrollTop = o.scrollTop ?? gridScroll.scrollTop;
+    const freezeRows = o.freezeRows ?? (s.freezeRows || (s.freezeTopRow ? 1 : 0));
     const renderR1 = freezeRows > 0 ? 0 : r1;
     let html = "";
     for (let r = renderR1; r <= r2; r++) {
@@ -221,22 +234,29 @@ function renderRowHeaders(s, colOffsets, rowOffsets) {
         if (marks) rowHeadInner.insertAdjacentHTML("beforeend", marks);
     }
 }
-function renderCells(s, colOffsets, rowOffsets) {
-    const { r1, r2, c1, c2 } = visibleRange(s, colOffsets, rowOffsets);
+function renderCells(s, colOffsets, rowOffsets, opts = null) {
+    const o = opts || {};
+    const target = o.target || gridSpacer;
+    const isMain = target === gridSpacer;
+    const { r1, r2, c1, c2 } = visibleRange(s, colOffsets, rowOffsets, o);
     const { anchor, focus } = state.selection;
     const selR1 = Math.min(anchor.r, focus.r);
     const selR2 = Math.max(anchor.r, focus.r);
     const selC1 = Math.min(anchor.c, focus.c);
     const selC2 = Math.max(anchor.c, focus.c);
-    const scrollTop = gridScroll.scrollTop;
-    const scrollLeft = gridScroll.scrollLeft;
+    const scrollTop = o.scrollTop ?? gridScroll.scrollTop;
+    const scrollLeft = o.scrollLeft ?? gridScroll.scrollLeft;
+    const offX = o.offX || 0;
+    const offY = o.offY || 0;
     const cells = s.cells || {};
     const headerRow = s.hasHeader ? 0 : -1;
     const filterRange = s.autoFilter ? getFilterRange(s) : null;
-    const freezeRows = s.freezeRows || (s.freezeTopRow ? 1 : 0);
-    const freezeCols = s.freezeCols || (s.freezeFirstCol ? 1 : 0);
-    const renderR1 = freezeRows > 0 ? 0 : r1;
-    const renderC1 = freezeCols > 0 ? 0 : c1;
+    const freezeRows = o.freezeRows ?? (s.freezeRows || (s.freezeTopRow ? 1 : 0));
+    const freezeCols = o.freezeCols ?? (s.freezeCols || (s.freezeFirstCol ? 1 : 0));
+    const renderR1 = o.renderR1 ?? (freezeRows > 0 ? 0 : r1);
+    const renderC1 = o.renderC1 ?? (freezeCols > 0 ? 0 : c1);
+    const renderR2 = o.renderR2 ?? r2;
+    const renderC2 = o.renderC2 ?? c2;
     const mergedCellsHidden = new Set();
     const mergedCellsAnchor = new Map();
     for (const m of s.mergeCells || []) {
@@ -256,15 +276,15 @@ function renderCells(s, colOffsets, rowOffsets) {
         }
     }
     let html = "";
-    for (let r = renderR1; r <= r2; r++) {
+    for (let r = renderR1; r <= renderR2; r++) {
         if (!isRowVisible(s, r)) continue;
-        for (let c = renderC1; c <= c2; c++) {
+        for (let c = renderC1; c <= renderC2; c++) {
             if (isColHidden(s, c) && c >= freezeCols) continue;
             if (mergedCellsHidden.has(r + "_" + c)) continue;
             const isFrozenRow = r < freezeRows;
             const isFrozenCol = c < freezeCols;
-            let x = colOffsets[c];
-            let y = rowOffsets[r];
+            let x = colOffsets[c] - offX;
+            let y = rowOffsets[r] - offY;
             if (isFrozenRow) y = scrollTop;
             if (isFrozenCol) x = scrollLeft;
             const addr = makeAddr(r, c);
@@ -336,9 +356,9 @@ function renderCells(s, colOffsets, rowOffsets) {
                 const endX = colOffsets[anchorInfo.c + anchorInfo.colSpan];
                 const endY = rowOffsets[anchorInfo.r + anchorInfo.rowSpan];
                 if (anchorInfo.r < freezeRows) y = scrollTop;
-                else y = anchorY;
+                else y = anchorY - offY;
                 if (anchorInfo.c < freezeCols) x = scrollLeft;
-                else x = anchorX;
+                else x = anchorX - offX;
                 w = endX - anchorX;
                 h = endY - anchorY;
                 cls.push("merged-anchor");
@@ -387,9 +407,10 @@ function renderCells(s, colOffsets, rowOffsets) {
                 title="${esc(link ? link.url : (raw ?? ""))}">${inner}</div>`;
         }
     }
-    gridSpacer.querySelectorAll(".cell").forEach(el => el.remove());
-    gridSpacer.querySelectorAll(".ants-overlay").forEach(el => el.remove());
-    gridSpacer.insertAdjacentHTML("afterbegin", html);
+    target.querySelectorAll(".cell").forEach(el => el.remove());
+    target.querySelectorAll(".ants-overlay").forEach(el => el.remove());
+    target.insertAdjacentHTML("afterbegin", html);
+    if (!isMain) return;
     // ⭐ Excel 365: marquee copy/cut là MỘT khung bao quanh cả vùng — overlay
     // tuyệt đối phủ trọn bounding box (không vẽ viền từng ô như trước).
     const marquee = state.cutRange || state.copyRange;
@@ -436,6 +457,90 @@ function isInFillPreview(r, c) {
     if (!f || !f.preview) return false;
     const p = f.preview;
     return r >= p.r1 && r <= p.r2 && c >= p.c1 && c <= p.c2;
+}
+
+// ============================================================
+// SPLIT VIEW (v3.102.0) — pane TL/TR/BL + thanh chia
+// ============================================================
+function splitView(s, colOffsets, rowOffsets) {
+    return computeSplit(
+        s.split,
+        state.zoom || 1,
+        gridScroll.clientWidth,
+        gridScroll.clientHeight,
+        colOffsets,
+        rowOffsets,
+        s.cols,
+        s.rows
+    );
+}
+function clearSplitPanes() {
+    for (const id of ["splitTL", "splitTR", "splitBL", "splitBarV", "splitBarH"]) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        el.hidden = true;
+        if (id.startsWith("splitT") || id.startsWith("splitB")) el.innerHTML = "";
+    }
+}
+function renderSplitPanes(s, colOffsets, rowOffsets, sp) {
+    const scrollLeft = gridScroll.scrollLeft;
+    const scrollTop = gridScroll.scrollTop;
+    const vr = visibleRange(s, colOffsets, rowOffsets);
+    const panes = [
+        {
+            id: "splitTL",
+            offX: 0, offY: 0,
+            r1: 0, r2: sp.splitRow - 1,
+            c1: 0, c2: sp.splitCol - 1,
+            style: `left:var(--row-hdr-w);top:var(--col-hdr-h);width:${sp.x}px;height:${sp.y}px`
+        },
+        {
+            id: "splitTR",
+            offX: scrollLeft, offY: 0,
+            r1: 0, r2: sp.splitRow - 1,
+            c1: sp.splitCol, c2: vr.c2,
+            style: `left:calc(var(--row-hdr-w) + ${sp.x}px);top:var(--col-hdr-h);right:0;height:${sp.y}px`
+        },
+        {
+            id: "splitBL",
+            offX: 0, offY: scrollTop,
+            r1: sp.splitRow, r2: vr.r2,
+            c1: 0, c2: sp.splitCol - 1,
+            style: `left:var(--row-hdr-w);top:calc(var(--col-hdr-h) + ${sp.y}px);width:${sp.x}px;bottom:0`
+        }
+    ];
+    for (const p of panes) {
+        const el = document.getElementById(p.id);
+        if (!el) continue;
+        el.hidden = false;
+        el.style.cssText = p.style;
+        el.innerHTML = `<div class="split-objs"></div>`;
+        renderCells(s, colOffsets, rowOffsets, {
+            target: el,
+            scrollLeft: p.offX,
+            scrollTop: p.offY,
+            freezeRows: 0,
+            freezeCols: 0,
+            renderR1: p.r1,
+            renderR2: p.r2,
+            renderC1: p.c1,
+            renderC2: p.c2,
+            offX: p.offX,
+            offY: p.offY
+        });
+        H.renderPaneCharts?.(el, p.offX, p.offY);
+        H.renderPanePictures?.(el, p.offX, p.offY);
+    }
+    const barV = document.getElementById("splitBarV");
+    const barH = document.getElementById("splitBarH");
+    if (barV) {
+        barV.hidden = false;
+        barV.style.cssText = `left:calc(var(--row-hdr-w) + ${sp.x - 3}px);top:var(--col-hdr-h);bottom:0;width:6px`;
+    }
+    if (barH) {
+        barH.hidden = false;
+        barH.style.cssText = `left:var(--row-hdr-w);top:calc(var(--col-hdr-h) + ${sp.y - 3}px);right:0;height:6px`;
+    }
 }
 
 
@@ -596,9 +701,13 @@ gridScroll.addEventListener("scroll", () => {
     if (!s) return;
     const co = buildColOffsets(s);
     const ro = buildRowOffsets(s);
-    renderColHeaders(s, co, ro);
-    renderRowHeaders(s, co, ro);
-    renderCells(s, co, ro);
+    const sp = splitView(s, co, ro);
+    renderColHeaders(s, co, ro, sp ? { freezeCols: sp.splitCol } : null);
+    renderRowHeaders(s, co, ro, sp ? { freezeRows: sp.splitRow } : null);
+    renderCells(s, co, ro, sp
+        ? { freezeRows: 0, freezeCols: 0, renderR1: sp.splitRow, renderC1: sp.splitCol }
+        : null);
+    if (sp) renderSplitPanes(s, co, ro, sp);
     updateFillHandle();
 });
 window.addEventListener("resize", () => {
