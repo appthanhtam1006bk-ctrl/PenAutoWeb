@@ -39,6 +39,14 @@
               · PUT: { schedule: { id, scenarioId, mode once|interval,
                 when | periodMinutes, enabled?, inputs? } } → { schedule }
               · REMOVE/RUN_NOW: { id }; RUN_NOW → { flowId }
+    REC     : REC_START STOP STATE CLEAR EVENT          ← v3.101.0
+              · START: { tabId? } → { tabId } (mặc định Tab đích)
+              · STOP: → { events, startedAt, tabId } (đặt endedAt)
+              · STATE: → { session | null } { tabId, startedAt, count,
+                lastUrl, endedAt? }
+              · CLEAR: → {} (hủy phiên; events đã thu vẫn trả về khi STOP)
+              · EVENT: content → SW fire-and-forget
+                { kind, fp, value, extra?, url, ts }
 
   ## 4. Panel registry contract
     registerPanel(type, { render, bind })
@@ -79,3 +87,19 @@
     paw.tick      — backup 1 phút cho queue
     paw.sched:<id> — lịch scenario (ScheduleRegistry); alarm fire
     → enqueue scenario + keep-alive; once tự disable (markFired)
+
+  ## 10. Recorder contract (v3.101.0)
+    · Content (recorder.js): NS.recorder bắt click/dblclick/contextmenu/
+      input/change/keydown Enter + fingerprint {id, ariaLabel, text,
+      tag, inputType, cssPath} — KHÔNG tự resolve selector.
+    · SW: phiên lưu storage.session key "paw:rec.session" (sống sót
+      qua SW restart; mất khi đóng trình duyệt); persist debounce 400ms.
+    · Conversion (core/recorder/convert.js, pure/Node-testable):
+      fingerprintToSelector() → #id → aria= → text= → cssPath;
+      eventsToSteps() cap LIMITS.REC_MAX_EVENTS (500), dedup input/
+      navigate liên tiếp, validateScenario defensive.
+    · Designer: poll REC_STATE 1s → endedAt (tab đóng) → STOP + insert
+      qua decompileList + insertManyForNewActions (undo được).
+    · CS_ACTION cmds: rec.start / rec.stop / rec.state (qua bootstrap).
+    · REDACT: input type=password → value "***" + extra.sensitive
+      (không ghi plaintext — đồng bộ triết lý redact v3.99.0).

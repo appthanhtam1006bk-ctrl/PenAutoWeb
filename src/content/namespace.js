@@ -30,7 +30,7 @@
 
   const NS = {
     // ─── Meta ───────────────────────────────────────────────
-    version: "3.100.0",
+    version: "3.101.0",
     _loaded: true,
     _loadedAt: NOW,
     _injectCount: 1,
@@ -44,7 +44,10 @@
 
       // Actions
       SCREENSHOT: "paw.screenshot",  // content → background: chụp màn hình
-      WAIT_NET:   "paw.waitNet"      // content → background: chờ request
+      WAIT_NET:   "paw.waitNet",     // content → background: chờ request
+
+      // Recorder (v3.101.0)
+      REC_EVENT:  "paw.rec.event"    // content → background: sự kiện ghi được
     },
 
     // ─── Namespaces con — fill bởi selector.js + actions.js ─

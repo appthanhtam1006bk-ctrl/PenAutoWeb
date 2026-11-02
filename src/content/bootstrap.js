@@ -148,6 +148,11 @@
         return NS._snapshot();
       }
 
+      // ─── Recorder (v3.101.0) ───
+      case "rec.start": return NS.recorder ? NS.recorder.start() : { recording: false };
+      case "rec.stop":  return NS.recorder ? NS.recorder.stop()  : { recording: false };
+      case "rec.state": return NS.recorder ? NS.recorder.state() : { recording: false };
+
       default:
         throw new Error("cmd không hỗ trợ: " + cmd);
     }

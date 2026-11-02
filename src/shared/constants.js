@@ -10,7 +10,7 @@
 //   · Giữ 100% tương thích scenario JSON + checkpoint format cũ
 // ============================================================
 
-export const VERSION       = "3.100.0";
+export const VERSION       = "3.101.0";
 export const TOOL_NAME     = "PenAutoWeb";
 export const SCHEMA_ID     = "penautoweb/1.0";
 export const SCHEMA_VERSION = "1.0";
@@ -85,7 +85,10 @@ export const LIMITS = Object.freeze({
 
   // ─── Schedule (v3.100.0) ───
   SCHEDULE_MAX_ENTRIES:   20,        // tối đa 20 lịch đang kích hoạt
-  SCHEDULE_MAX_PERIOD_MINUTES: 43200 // cap interval 30 ngày
+  SCHEDULE_MAX_PERIOD_MINUTES: 43200, // cap interval 30 ngày
+
+  // ─── Recorder (v3.101.0) ───
+  REC_MAX_EVENTS:         500        // tối đa 500 sự kiện / phiên ghi
 });
 
 // ============================================================
@@ -184,7 +187,16 @@ export const MSG = {
   SCHEDULE_LIST:       "paw.schedule.list",
   SCHEDULE_PUT:        "paw.schedule.put",
   SCHEDULE_REMOVE:     "paw.schedule.remove",
-  SCHEDULE_RUN_NOW:    "paw.schedule.run-now"
+  SCHEDULE_RUN_NOW:    "paw.schedule.run-now",
+
+  // ============================================================
+  // RECORDER — ghi thao tác người dùng (v3.101.0)
+  // ============================================================
+  REC_START:           "paw.rec.start",
+  REC_STOP:            "paw.rec.stop",
+  REC_STATE:           "paw.rec.state",
+  REC_CLEAR:           "paw.rec.clear",
+  REC_EVENT:           "paw.rec.event"
 };
 
 // ============================================================
@@ -207,7 +219,8 @@ export const STORAGE_KEYS = Object.freeze({
   SHEET_EDITING:      "paw:sheet.editing",
   SHEET_UPDATE:       "paw:sheet.update",
   SCHEDULE_PREFIX:    "paw:schedule:",
-  SCHEDULE_INDEX:     "paw:schedules"
+  SCHEDULE_INDEX:     "paw:schedules",
+  REC_SESSION:        "paw:rec.session"
 });
 
 // ============================================================
@@ -233,7 +246,8 @@ export const MSG_GROUPS = {
           "SHEET_UPDATE", "SHEET_GET_UPDATE", "SHEET_CLEAR_UPDATE",
           "SHEET_UPDATED"],
   SCHEDULE: ["SCHEDULE_LIST", "SCHEDULE_PUT", "SCHEDULE_REMOVE",
-             "SCHEDULE_RUN_NOW"]
+             "SCHEDULE_RUN_NOW"],
+  REC: ["REC_START", "REC_STOP", "REC_STATE", "REC_CLEAR", "REC_EVENT"]
 };
 
 // ============================================================

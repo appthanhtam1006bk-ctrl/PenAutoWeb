@@ -2054,6 +2054,15 @@ body.theme-light {
 .rg-btn.rg-run:hover:not(:disabled) { background: rgba(52,211,153,.14); color: var(--accent-green); }
 .rg-btn.rg-stop { color: var(--accent-red); }
 .rg-btn.rg-stop:hover:not(:disabled) { background: rgba(248,113,113,.14); color: var(--accent-red); }
+/* ⭐ v3.101.0 — Recorder */
+.rg-btn.rg-rec .rec-dot { width: 9px; height: 9px; border-radius: 50%; background: currentColor; opacity: .85; }
+.rg-btn.rg-rec.rec-on { color: var(--accent-red); background: rgba(248,113,113,.12); }
+.rg-btn.rg-rec.rec-on .rec-dot { animation: pawRecPulse 1.1s ease-in-out infinite; }
+.rg-btn.rg-rec.rec-on:hover { background: rgba(248,113,113,.2); color: var(--accent-red); }
+@keyframes pawRecPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .25; transform: scale(.65); }
+}
 .tab-picker { position: relative; }
 .tab-btn.rg-big { flex-direction: row; min-width: auto; gap: 6px; }
 .tab-btn.rg-big svg { width: 18px; height: 18px; }

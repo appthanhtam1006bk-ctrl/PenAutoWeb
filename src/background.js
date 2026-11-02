@@ -11,6 +11,8 @@
 //   · Event batching khi flow chạy nhanh (tùy chọn)
 //   · Wire KEEP_ALIVE / CHECKPOINT_FLUSH / STORAGE_FLUSH từ bridge
 //   · onSuspend → scheduler.dispose() để flush checkpoint
+// ⭐ v3.100.0 — SCHEDULE: alarms cho lịch chạy scenario
+// ⭐ v3.101.0 — RECORDER: phiên ghi thao tác (storage.session)
 // ============================================================
 
 import { Logger } from "./shared/logger.js";
@@ -22,7 +24,7 @@ import { ScheduleRegistry, SCHEDULE_ALARM_PREFIX } from "./runtime/schedule.js";
 import { bindUIHandlers } from "./platform/chrome/bridge.js";
 import { downloadBase64, downloadText } from "./platform/chrome/Downloader.js";
 import { Vault, VAULT_ERR } from "./shared/vault.js";
-import { MSG, k, LIMITS } from "./shared/constants.js";
+import { MSG, k, LIMITS, STORAGE_KEYS } from "./shared/constants.js";
 import { setVaultProvider } from "./core/expression/evaluator.js";
 import { markSensitive } from "./shared/sensitive.js";
 
@@ -50,6 +52,74 @@ const scheduleRegistry = new ScheduleRegistry(storage, {
   clearAlarm: async (name) => { chrome.alarms.clear(name); },
   getAlarm: async (name) => !!(await chrome.alarms.get(name))
 });
+
+// ============================================================
+// RECORDER (v3.101.0) — phiên ghi thao tác người dùng
+//   Phiên lưu storage.session → sống sót qua SW restart
+//   (không ghi đĩa; mất khi đóng trình duyệt — chấp nhận).
+//   Content chỉ bắt sự kiện; conversion → steps nằm ở designer
+//   (core/recorder/convert.js — 1 nguồn, test được trong Node).
+// ============================================================
+let recSession = null;   // {tabId, startedAt, lastUrl, events, count, endedAt?}
+let recPersistTimer = null;
+
+const REC_SESSION_KEY = STORAGE_KEYS.REC_SESSION;
+const REC_CONTENT_FILES = [
+  "src/content/namespace.js",
+  "src/content/selector.js",
+  "src/content/actions.js",
+  "src/content/bootstrap.js",
+  "src/content/recorder.js"
+];
+
+async function recPersist() {
+  try {
+    if (recSession) await chrome.storage.session.set({ [REC_SESSION_KEY]: recSession });
+    else await chrome.storage.session.remove(REC_SESSION_KEY);
+  } catch {}
+}
+
+function recSchedulePersist() {
+  if (recPersistTimer) clearTimeout(recPersistTimer);
+  recPersistTimer = setTimeout(() => { recPersistTimer = null; recPersist(); }, 400);
+}
+
+async function recSendToTab(tabId, cmd) {
+  try {
+    const resp = await chrome.tabs.sendMessage(
+      tabId, { type: MSG.CS_ACTION, cmd, args: {} }, { frameId: 0 }
+    );
+    return !!(resp && resp.ok);
+  } catch { return false; }
+}
+
+async function recArm(tabId) {
+  if (!recSession) return;
+  let ok = await recSendToTab(tabId, "rec.start");
+  if (!ok) {
+    // Content chưa load (tab đang tải / page không có content script)
+    try {
+      await chrome.scripting.executeScript({
+        target: { tabId, frameIds: [0] }, files: REC_CONTENT_FILES
+      });
+      ok = await recSendToTab(tabId, "rec.start");
+    } catch { ok = false; }
+  }
+  if (ok) logger.debug(`[recorder] armed tab ${tabId}`);
+  else logger.warn(`[recorder] không ghi được trên tab ${tabId}`);
+  return ok;
+}
+
+async function recLoad() {
+  try {
+    const o = await chrome.storage.session.get(REC_SESSION_KEY);
+    const s = /** @type {any} */ (o && o[REC_SESSION_KEY]);
+    if (s && s.tabId && Array.isArray(s.events)) {
+      recSession = s;
+      logger.debug(`[recorder] khôi phục phiên ghi: ${s.events.length} sự kiện (tab ${s.tabId})`);
+    }
+  } catch {}
+}
 
 // ============================================================
 // ACTION CLICK — mở Designer
@@ -90,6 +160,11 @@ chrome.tabs.onRemoved.addListener((tabId) => {
   if (tabId === activeTabId) {
     logger.warn(`Tab ${tabId} đã đóng → activeTabId = null`);
     activeTabId = null;
+  }
+  if (recSession && recSession.tabId === tabId && !recSession.endedAt) {
+    recSession.endedAt = Date.now();
+    recSchedulePersist();
+    logger.warn(`[recorder] tab ${tabId} đóng — phiên ghi dừng (giữ ${recSession.events.length} sự kiện)`);
   }
 });
 
@@ -470,6 +545,42 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   // ════════════ CS_READY ════════════
   if (msg.type === MSG.CS_READY) {
     logger.debug(`CS ready: ${msg.url}`);
+    // Recorder: page mới load trong tab đang ghi → navigate event + re-arm
+    if (recSession && sender.tab && sender.tab.id === recSession.tabId) {
+      if (typeof msg.url === "string" && msg.url && msg.url !== recSession.lastUrl) {
+        recSession.lastUrl = msg.url;
+        recSession.events.push({
+          kind: "navigate", fp: null, value: "", extra: {},
+          url: msg.url, ts: Date.now()
+        });
+        recSession.count = recSession.events.length;
+        recSchedulePersist();
+        logger.debug(`[recorder] navigate → ${msg.url}`);
+      }
+      recArm(recSession.tabId).catch(() => {});
+    }
+    return;
+  }
+
+  // ════════════ REC_EVENT (content → SW, fire-and-forget) ════════════
+  if (msg.type === MSG.REC_EVENT) {
+    if (recSession && sender.tab && sender.tab.id === recSession.tabId && !recSession.endedAt) {
+      if (recSession.events.length >= LIMITS.REC_MAX_EVENTS) {
+        logger.warn(`[recorder] đạt cap ${LIMITS.REC_MAX_EVENTS} sự kiện — bỏ qua thêm`);
+      } else {
+        recSession.events.push({
+          kind: msg.kind,
+          fp: msg.fp || null,
+          value: msg.value == null ? "" : msg.value,
+          extra: msg.extra || {},
+          url: msg.url || "",
+          ts: msg.ts || Date.now()
+        });
+        recSession.count = recSession.events.length;
+        recSchedulePersist();
+      }
+      scheduleKeepAlive();
+    }
     return;
   }
 
@@ -558,6 +669,76 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         scheduleKeepAlive();
         Promise.resolve().then(() => scheduler.tick());
         return sendResponse({ ok: true, flowId });
+      }
+
+      // ──────── RECORDER (v3.101.0) ────────
+      if (msg.type === MSG.REC_START) {
+        if (recSession && !recSession.endedAt) {
+          return sendResponse({ ok: false, error: "Đang có phiên ghi — dừng phiên cũ trước" });
+        }
+        let tabId = Number(msg.tabId);
+        if (!tabId) tabId = await refreshActiveTab();
+        try {
+          const t = await chrome.tabs.get(tabId);
+          if (!t || !isUsableTabUrl(t.url)) {
+            return sendResponse({ ok: false, error: "Tab đích không ghi được (chrome://, extension...)" });
+          }
+          recSession = {
+            tabId,
+            startedAt: Date.now(),
+            lastUrl: t.url || "",
+            events: [],
+            count: 0,
+            endedAt: null
+          };
+
+          const armed = await recArm(tabId);
+          await recPersist();
+          scheduleKeepAlive();
+          if (!armed) {
+            return sendResponse({
+              ok: false,
+              error: "Không ghi được trên tab này (content script chưa sẵn sàng)"
+            });
+          }
+          return sendResponse({ ok: true, tabId });
+        } catch (e) {
+          return sendResponse({ ok: false, error: e.message });
+        }
+      }
+      if (msg.type === MSG.REC_STOP) {
+        const sess = recSession;
+        recSession = null;
+
+        await recPersist();
+        if (sess && !sess.endedAt) {
+          try { await chrome.tabs.sendMessage(sess.tabId, { type: MSG.CS_ACTION, cmd: "rec.stop", args: {} }, { frameId: 0 }); } catch {}
+        }
+        return sendResponse({
+          ok: true,
+          events: sess ? sess.events : [],
+          startedAt: sess ? sess.startedAt : null,
+          tabId: sess ? sess.tabId : null
+        });
+      }
+      if (msg.type === MSG.REC_STATE) {
+        if (!recSession) return sendResponse({ ok: true, session: null });
+        return sendResponse({
+          ok: true,
+          session: {
+            tabId: recSession.tabId,
+            startedAt: recSession.startedAt,
+            count: recSession.count,
+            lastUrl: recSession.lastUrl,
+            endedAt: recSession.endedAt || null
+          }
+        });
+      }
+      if (msg.type === MSG.REC_CLEAR) {
+        recSession = null;
+
+        await recPersist();
+        return sendResponse({ ok: true });
       }
 
       // ──────── FILE MANAGEMENT ────────
@@ -753,6 +934,16 @@ bindUIHandlers(scheduler, logger, storage, {
     await scheduleRegistry.rebuild();
   } catch (e) {
     logger.warn("Schedule rebuild lỗi: " + e.message);
+  }
+
+  // ⭐ v3.101.0 — khôi phục phiên ghi nếu SW bị kill giữa chừng
+  try {
+    await recLoad();
+    if (recSession && !recSession.endedAt) {
+      recArm(recSession.tabId).catch(() => {});
+    }
+  } catch (e) {
+    logger.warn("Recorder restore lỗi: " + e.message);
   }
 })();
 

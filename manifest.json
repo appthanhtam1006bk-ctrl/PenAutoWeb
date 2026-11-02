@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "PenAutoWeb",
-  "version": "3.100.0",
+  "version": "3.101.0",
   "description": "PenAutoWeb — Chrome Extension · RPA / Web Automation",
   "minimum_chrome_version": "116",
   "permissions": [
@@ -21,7 +21,8 @@
       "src/content/namespace.js",
       "src/content/selector.js",
       "src/content/actions.js",
-      "src/content/bootstrap.js"
+      "src/content/bootstrap.js",
+      "src/content/recorder.js"
     ],
     "run_at": "document_idle",
     "all_frames": true

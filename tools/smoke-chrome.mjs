@@ -8,6 +8,7 @@
 //     2) content script inject (đọc window.__PenAutoWeb ở isolated world)
 //     3) trang Designer (extension page) nạp đủ module graph
 //     3b) trang IDE options nạp đủ tab + panel Lịch (v3.100.0)
+//     3c) Recorder: content recorder.js + REC round-trip qua SW (v3.101.0)
 //     4) chrome.scripting.executeScript(files)
 //     5) chrome.debugger attach/sendCommand/detach  (nền tảng CDP adapter)
 //   THÔNG TIN (cảnh báo, không fail): offscreen · webRequest · alarms/keep-alive
@@ -47,7 +48,7 @@ const CHROME = findChrome();
 if (!CHROME) { console.log('[smoke-chrome] SKIP — không tìm thấy Chrome/Chromium (đặt $CHROME_PATH).'); process.exit(0); }
 console.log('[smoke-chrome] Chrome:', CHROME, HEADLESS ? '(headless)' : '(headed)');
 
-const srv = http.createServer((req, res) => { res.writeHead(200, { 'content-type': 'text/html' }); res.end('<!doctype html><html><body><h1>hello</h1></body></html>'); });
+const srv = http.createServer((req, res) => { res.writeHead(200, { 'content-type': 'text/html' }); res.end('<!doctype html><html><body><h1>hello</h1><button id="btn1">Go</button><input id="inp1" type="text"></body></html>'); });
 await new Promise((r) => srv.listen(0, '127.0.0.1', r));
 const webPort = srv.address().port;
 const base = `http://127.0.0.1:${webPort}`;
@@ -93,7 +94,10 @@ try {
   R.extensionLoaded = !!extId;
 
   // content script (isolated world)
-  const pg = await (await fetch(`http://127.0.0.1:${PORT}/json/new?${base}/`, { method: 'PUT' })).json();
+  // URL duy nhất — Chrome khởi động với `${base}/` làm tab đầu nên
+  // tab /json/new trùng URL nếu không thêm path riêng (recorder cần
+  // map chính xác target CDP ↔ chrome tab).
+  const pg = await (await fetch(`http://127.0.0.1:${PORT}/json/new?${base}/smoke-${Date.now()}`, { method: 'PUT' })).json();
   await sleep(1500);
   {
     const s = await connect(pg.webSocketDebuggerUrl);
@@ -103,16 +107,20 @@ try {
     if (iso) {
       const r = await s.send('Runtime.evaluate', { expression: 'window.__PenAutoWeb && window.__PenAutoWeb.version', contextId: iso.id, returnByValue: true });
       R.contentScriptVersion = r && r.result && r.result.value;
+      const rec = await s.send('Runtime.evaluate', { expression: `JSON.stringify({ rec: !!(window.__PenAutoWeb && window.__PenAutoWeb.recorder), fp: (window.__PenAutoWeb && window.__PenAutoWeb.recorder) ? window.__PenAutoWeb.recorder.fingerprint(document.getElementById('btn1')) : null })`, contextId: iso.id, returnByValue: true });
+      R.recorder = rec && rec.result && JSON.parse(rec.result.value);
     }
     s.close();
   }
 
   // designer extension page
+  let designerWsUrl = null;
   if (extId) {
     const created = await (await fetch(`http://127.0.0.1:${PORT}/json/new?chrome-extension://${extId}/src/ui/designer.html`, { method: 'PUT' })).json();
+    designerWsUrl = created.webSocketDebuggerUrl;
     await sleep(1600);
     const s = await connect(created.webSocketDebuggerUrl); await s.send('Runtime.enable');
-    const r = await s.send('Runtime.evaluate', { expression: 'JSON.stringify({ ribbon: !!document.querySelector(".ribbon"), ver: window.__PAW_DESIGNER_VERSION || null })', returnByValue: true });
+    const r = await s.send('Runtime.evaluate', { expression: 'JSON.stringify({ ribbon: !!document.querySelector(".ribbon"), hasRec: !!document.getElementById("btnRec"), ver: window.__PAW_DESIGNER_VERSION || null })', returnByValue: true });
     R.designer = r && r.result && JSON.parse(r.result.value);
     s.close();
   }
@@ -133,9 +141,40 @@ try {
     R.executeScript = await evalSW(s, `(async () => {
       const tabs = await chrome.tabs.query({}); const t = tabs.find(x => x.url && x.url.startsWith('http://127.0.0.1:'));
       if (!t) return 'no tab';
-      try { await chrome.scripting.executeScript({ target: { tabId: t.id, frameIds: [0] }, files: ['src/content/namespace.js','src/content/selector.js','src/content/actions.js','src/content/bootstrap.js'] }); return 'ok'; }
+      try { await chrome.scripting.executeScript({ target: { tabId: t.id, frameIds: [0] }, files: ['src/content/namespace.js','src/content/selector.js','src/content/actions.js','src/content/bootstrap.js','src/content/recorder.js'] }); return 'ok'; }
       catch (e) { return 'FAIL: ' + e.message; }
     })()`);
+
+    // ⭐ v3.101.0 — RECORDER round-trip: start → click+input trên page → state → stop
+    try {
+      const tabId = await evalSW(s, `(async () => { const tabs = await chrome.tabs.query({}); const t = tabs.find(x => x.url === ${JSON.stringify(pg.url)}); return t ? t.id : -1; })()`);
+      const d = await connect(designerWsUrl); await d.send('Runtime.enable');
+      const sendFromDesigner = async (payload) => {
+        const r = await d.send('Runtime.evaluate', {
+          expression: `chrome.runtime.sendMessage(${JSON.stringify(payload)})`,
+          awaitPromise: true, returnByValue: true
+        });
+        return r && r.result && r.result.value;
+      };
+      const startR = await sendFromDesigner({ type: 'paw.rec.start', tabId });
+      const p = await connect(pg.webSocketDebuggerUrl); await p.send('Runtime.enable');
+      await p.send('Runtime.evaluate', { expression: `document.getElementById('btn1').click(); (() => { const el = document.getElementById('inp1'); el.value = 'abc'; el.dispatchEvent(new Event('input', { bubbles: true })); })(); 'ok'`, returnByValue: true });
+      p.close();
+      await sleep(800);
+      const stateR = await sendFromDesigner({ type: 'paw.rec.state' });
+      const stopR = await sendFromDesigner({ type: 'paw.rec.stop' });
+      await sendFromDesigner({ type: 'paw.rec.clear' });
+      d.close();
+      const events = stopR && stopR.ok ? stopR.events : [];
+      const kinds = events.map((e) => e.kind).join(',');
+      const clickOk = events.some((e) => e.kind === 'click' && e.fp && e.fp.id === 'btn1');
+      const inputOk = events.some((e) => e.kind === 'input' && e.value === 'abc');
+      R.recRoundtrip = startR && startR.ok && stateR && stateR.ok && stateR.session
+        ? (clickOk && inputOk ? 'ok' : 'events mismatch: ' + kinds)
+        : 'FAIL: start=' + JSON.stringify(startR) + ' state=' + JSON.stringify(stateR);
+    } catch (e) {
+      R.recRoundtrip = 'FAIL: ' + e.message;
+    }
 
     R.debugger = await evalSW(s, `(async () => {
       const tabs = await chrome.tabs.query({}); const t = tabs.find(x => x.url && x.url.startsWith('http://127.0.0.1:'));
@@ -184,6 +223,8 @@ try {
 
 console.log('[smoke-chrome] extensionLoaded :', R.extensionLoaded);
 console.log('[smoke-chrome] contentScript   :', R.contentScriptVersion || '(none)');
+console.log('[smoke-chrome] recorder        :', JSON.stringify(R.recorder || null));
+console.log('[smoke-chrome] recRoundtrip    :', R.recRoundtrip);
 console.log('[smoke-chrome] designer        :', JSON.stringify(R.designer || null));
 console.log('[smoke-chrome] options (IDE)   :', JSON.stringify(R.options || null));
 console.log('[smoke-chrome] executeScript   :', R.executeScript);
@@ -195,7 +236,9 @@ console.log('[smoke-chrome] swRestart       :', R.swRestart, '(thông tin)');
 
 const coreOk = R.extensionLoaded
   && !!R.contentScriptVersion
-  && R.designer && R.designer.ribbon
+  && R.recorder && R.recorder.rec && R.recorder.fp && R.recorder.fp.id === 'btn1'
+  && R.recRoundtrip === 'ok'
+  && R.designer && R.designer.ribbon && R.designer.hasRec
   && R.options && R.options.tabs >= 6 && R.options.hasSched && R.options.hasSchedForm
   && R.executeScript === 'ok'
   && typeof R.debugger === 'string' && R.debugger.startsWith('ok');

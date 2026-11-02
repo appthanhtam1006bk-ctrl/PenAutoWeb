@@ -4,8 +4,42 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.98.1) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.98.2) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.101.0] — Recorder: ghi thao tác người dùng thành kịch bản
+================================================================================
+
+FEATURE · Recorder
+  · `core/recorder/convert.js` (mới, pure — test trong Node):
+    **fingerprintToSelector** (id → aria= → text= → cssPath nth-of-type) +
+    **eventsToSteps** — sự kiện ghi được → steps nested schema-valid
+    (click/input/select/check/navigate); gộp input liên tiếp cùng selector,
+    dedup navigate trùng, cap 500 sự kiện (LIMITS.REC_MAX_EVENTS).
+  · `content/recorder.js` (mới): bắt click/dblclick/contextmenu/input
+    (debounce 200ms)/change/keydown Enter bằng capture listener; element →
+    fingerprint thô (KHÔNG build selector — conversion tập trung 1 nơi);
+    **input type=password ghi "***" + extra.sensitive** — không ghi plaintext.
+  · SW: phiên ghi `{tabId, events}` lưu **storage.session** (sống sót SW
+    restart, debounce 400ms); REC_EVENT nối sự kiện; navigation bắt qua
+    CS_READY (page mới load → navigate event + tự re-arm); tab đóng →
+    endedAt (designer tự kết thúc + chèn); REC_START tự inject content files
+    nếu tab chưa có (scripting.executeScript fallback).
+  · MSG mới (đã ghi API_CONTRACTS): REC_START/STOP/STATE/CLEAR/EVENT +
+    CS_ACTION cmd `rec.start`/`rec.stop`/`rec.state`.
+  · Designer: nhóm ribbon **Ghi thao tác** (Ghi/Dừng có đếm sự kiện + nút
+    Hủy); poll REC_STATE 1s; Dừng → eventsToSteps → decompileList → chèn
+    blocks vào vị trí chọn (undo được); khôi phục phiên ghi dang dở khi mở
+    lại Designer.
+TEST
+  · `tests/recorder.convert.test.mjs` (24) — cssEscape, fingerprintToSelector,
+    eventsToSteps (mọi kind, dedup, cap, schema-valid đầu ra).
+  · `tools/smoke-chrome.mjs`: check content recorder + **REC round-trip thật**
+    (start → click+input trên page → state → stop → verify events) vào core
+    gate; executeScript files thêm recorder.js.
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 · check-types OK (0) ·
+coverage OK · **1236/1236 test** · smoke-chrome PASS (core).
 
 ================================================================================
 [3.100.0] — Lập lịch chạy scenario (chrome.alarms) + tab Lịch trong IDE
@@ -60,27 +94,6 @@ TEST
     vm.web.test.mjs.
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 · check-types OK (0) ·
 coverage OK (74.06/62.53/60.52) · **1186/1186 test**.
-
-================================================================================
-[3.98.2] — Tooling: coverage ratchet + smoke-chrome trong CI
-================================================================================
-
-TOOLING · CI / Quality gates
-  · Thêm `tools/check-coverage.mjs` — **ratchet gate** độ phủ test: chạy
-    toàn bộ test với `--experimental-test-coverage`, chặn nếu line/branch/
-    funcs giảm quá baseline `tools/coverage-baseline.json` (khởi tạo
-    73.98 / 62.30 / 60.48). `--update` để nâng baseline.
-  · `npm run verify` giờ kết thúc bằng `coverage` (thay cho test trần — test
-    vẫn chạy trong bước coverage, không tăng thời gian đáng kể). Thêm
-    script `npm run coverage`.
-  · CI (`.github/workflows/ci.yml`): thêm bước **smoke trên Chrome thật
-    (headless)** `node tools/smoke-chrome.mjs --headless`; bước test thay
-    bằng coverage ratchet. `smoke-chrome.mjs` thêm `--no-sandbox` +
-    `--disable-dev-shm-usage` khi chạy trong CI (GitHub runner).
-  · Docs: STANDARDS §9 · STRUCTURE (tools) · CONTRIBUTING §3 ·
-    DEFINITION_OF_DONE · RELEASE_CADENCE §4.
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 · check-types OK (0) ·
-coverage OK · **1165/1165 test**.
 
 ================================================================================
 END OF CHANGELOG

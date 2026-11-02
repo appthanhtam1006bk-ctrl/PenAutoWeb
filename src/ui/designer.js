@@ -8,8 +8,8 @@
 import { state, pushUndo, undo, redo, onAfterUndoRedo, clearUndoHistory } from "./designer.state.js";
 import {
   $, esc, send, forceCommit,
-  compileScenario, decompileScenario, clearSelection,
-  findBlock, SETTINGS_KEY, SAVE_GUARD_MS
+  compileScenario, decompileScenario, decompileList, clearSelection,
+  findBlock, insertManyForNewActions, SETTINGS_KEY, SAVE_GUARD_MS
 } from "./designer.core.js";
 import {
   log, renderLog, seedOldLogs, setMaxLogLines,
@@ -22,6 +22,7 @@ import { MSG, TOOL_NAME, SCHEMA_ID, VERSION } from "../shared/constants.js";
 import { scheduleRender, flushRender, emit as storeEmit } from "./designer.store.js";
 import { notify } from "../shared/notify.js";
 import { validateScenario } from "../core/ir/schema.js";
+import { eventsToSteps } from "../core/recorder/convert.js";
 import { BLOCK_DEFS } from "./blockDefs.js";
 import { uiIcon, emojisToSvg } from "./designer.icons.js";
 
@@ -1140,6 +1141,159 @@ function bindSettingsSync() {
 }
 
 // ═══════════════════════════════════════════════════════════
+// RECORDER (v3.101.0) — ghi thao tác → steps → blocks
+// ═══════════════════════════════════════════════════════════
+let recPollTimer = null;
+let recPollCount = 0;
+
+function recSetUI(on, count) {
+  const btn = $("btnRec");
+  const lbl = $("recLabel");
+  if (!btn || !lbl) return;
+  btn.classList.toggle("rec-on", on);
+  btn.title = on
+    ? "Dừng ghi và chèn các bước vào kịch bản"
+    : "Ghi thao tác trên tab đích thành kịch bản";
+  lbl.textContent = on ? `Dừng (${count})` : "Ghi";
+}
+
+function recStopPolling() {
+  if (recPollTimer) { clearInterval(recPollTimer); recPollTimer = null; }
+}
+
+function recStartPolling() {
+  recStopPolling();
+  recPollTimer = setInterval(async () => {
+    try {
+      const r = await send({ type: MSG.REC_STATE });
+      if (!r.ok || !r.session) {
+        recStopPolling();
+        recSetUI(false, 0);
+        return;
+      }
+      const s = r.session;
+      recPollCount = s.count || 0;
+      recSetUI(true, recPollCount);
+      if (s.endedAt) {
+        // Tab đích đã đóng — kết thúc phiên + chèn luôn
+        recStopAndInsert();
+      }
+    } catch { /* SW đang ngủ — poll tiếp */ }
+  }, 1000);
+}
+
+async function recApplyEvents(events) {
+  let conv;
+  try {
+    conv = eventsToSteps(events);
+  } catch (e) {
+    toastErr("Recorder lỗi", e.message);
+    return;
+  }
+  const { steps, skipped } = conv;
+  if (!steps.length) {
+    setMasterStatus("warn", "Không có thao tác nào để chèn");
+    toastWarn("Không có thao tác", "Phiên ghi không có sự kiện hợp lệ");
+    return;
+  }
+  const blocks = decompileList(steps);
+  pushUndo();
+  insertManyForNewActions(blocks);
+  renderAll();
+  const note = skipped > 0 ? ` (bỏ qua ${skipped} sự kiện)` : "";
+  setMasterStatus("ok", `Đã ghi ${events.length} sự kiện → ${blocks.length} bước${note}`);
+  toastOk("Đã ghi thao tác", `${events.length} sự kiện → ${blocks.length} bước${note}`);
+}
+
+async function recStopAndInsert() {
+  recStopPolling();
+  let r;
+  try {
+    r = await send({ type: MSG.REC_STOP });
+  } catch (e) {
+    recSetUI(false, 0);
+    toastErr("Recorder lỗi", e.message);
+    return;
+  }
+  recSetUI(false, 0);
+  if (!r.ok) { toastErr("Recorder lỗi", r.error || "REC_STOP thất bại"); return; }
+  const events = Array.isArray(r.events) ? r.events : [];
+  if (!events.length) {
+    setMasterStatus("warn", "Phiên ghi trống");
+    toastWarn("Phiên ghi trống", "Chưa có thao tác nào được ghi");
+    return;
+  }
+  recApplyEvents(events);
+}
+
+async function recToggle() {
+  if (recPollTimer) {
+    recStopAndInsert();
+    return;
+  }
+  // Kiểm tra phiên ghi dang dở (VD: designer đóng mở lại)
+  let st = null;
+  try { st = await send({ type: MSG.REC_STATE }); } catch {}
+  if (st && st.ok && st.session) {
+    recPollCount = st.session.count || 0;
+    recSetUI(true, recPollCount);
+    recStartPolling();
+    setMasterStatus("info", `Đang ghi (${recPollCount} sự kiện) — bấm Dừng để chèn`);
+    return;
+  }
+  const tabId = state.targetTabId || null;
+  let r;
+  try {
+    r = await send({ type: MSG.REC_START, tabId });
+  } catch (e) {
+    toastErr("Recorder lỗi", e.message);
+    return;
+  }
+  if (!r.ok) {
+    toastErr("Không ghi được", r.error || "REC_START thất bại");
+    return;
+  }
+  recPollCount = 0;
+  recSetUI(true, 0);
+  recStartPolling();
+  setMasterStatus("info", "Đang ghi thao tác — chuyển sang tab đích và thao tác");
+  toastInfo("Đang ghi", "Chuyển sang tab đích, thao tác xong bấm Dừng để chèn bước");
+}
+
+async function recClear() {
+  recStopPolling();
+  recSetUI(false, 0);
+  try { await send({ type: MSG.REC_CLEAR }); } catch {}
+  setMasterStatus("info", "Đã hủy bản ghi");
+  toastInfo("Đã hủy bản ghi", "");
+}
+
+function bindRecorder() {
+  const btn = $("btnRec");
+  if (btn && !btn._pawBound) {
+    btn._pawBound = true;
+    btn.addEventListener("click", recToggle);
+  }
+  const btnClear = $("btnRecClear");
+  if (btnClear && !btnClear._pawBound) {
+    btnClear._pawBound = true;
+    btnClear.addEventListener("click", recClear);
+  }
+  // Khôi phục trạng thái nếu có phiên ghi dang dở
+  (async () => {
+    try {
+      const r = await send({ type: MSG.REC_STATE });
+      if (r.ok && r.session) {
+        recPollCount = r.session.count || 0;
+        recSetUI(true, recPollCount);
+        recStartPolling();
+        setMasterStatus("info", `Phiên ghi đang chạy (${recPollCount} sự kiện)`);
+      }
+    } catch {}
+  })();
+}
+
+// ═══════════════════════════════════════════════════════════
 // INIT
 // ═══════════════════════════════════════════════════════════
 async function init() {
@@ -1187,6 +1341,7 @@ async function init() {
   bindPanelTabs();
   bindTabPicker();
   bindFilePicker();
+  bindRecorder();
   bindScenarioFileInput();
   bindRuntimeEvents();
   bindSheetUpdates();

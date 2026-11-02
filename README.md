@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.100.0
+Phiên bản: 3.101.0
 ================================================================================
 
 MỤC LỤC
@@ -98,7 +98,9 @@ MỤC LỤC
 
   UI
     · Designer — 3 cột: palette · step table · panel detail/vars/config.
-    · IDE      — Editor JSON + Vault + Log + Files + Settings.
+    · Recorder — ghi thao tác người dùng (click · gõ · chọn · tick ·
+      navigate) trên tab đích → chèn thành steps vào kịch bản (v3.101.0).
+    · IDE      — Editor JSON + Vault + Log + Files + Lịch + Settings.
     · Sheet    — Sheet IDE với context menu, filter, sort, freeze,
                  border, validation, conditional format, named range.
     · Notify   — Toast / Banner / Progress tự inject CSS.
@@ -158,6 +160,7 @@ MỤC LỤC
       selector.js         ❄ resolve CSS/XPath/text/aria + LRU cache
       actions.js          🔥 Mode-aware DOM handlers + dialog overlay
       bootstrap.js        ❄ Message listener + double-inject guard
+      recorder.js         ❄ Recorder: bắt sự kiện DOM — v3.101.0
 
     core/
       exception/          ❄ errors, retry, checkpoint v2
@@ -165,6 +168,8 @@ MỤC LỤC
         evaluator.js      🔥 Pratt parser + AST eval + LRU cache
       ir/
         schema.js         🔥 Validation + STEP_TYPES (27 master)
+      recorder/
+        convert.js        ❄ Recorder: fingerprint → selector, events → steps — v3.101.0
       table/
         formula.js        🔥 Formula engine (80+ hàm)
         depgraph.js       🔥 Dep graph (range-level + cell-level)
@@ -1225,6 +1230,21 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.101.0] — Recorder: ghi thao tác người dùng thành kịch bản
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: nhóm ribbon **Ghi thao tác** trong Designer — bấm Ghi,
+      thao tác trên tab đích (click · gõ · chọn · tick · navigate),
+      bấm Dừng → steps chèn vào kịch bản (undo được). Phiên ghi lưu
+      storage.session → sống sót SW restart; tab đóng → tự kết thúc.
+    · `core/recorder/convert.js` (pure) — fingerprint → selector
+      (id → aria= → text= → cssPath) + events → steps schema-valid;
+      `content/recorder.js` bắt sự kiện, password ghi "***" (không
+      plaintext). MSG mới REC_START/STOP/STATE/CLEAR/EVENT.
+    · +test `recorder.convert` (24) + smoke-chrome REC round-trip thật
+      (start → click+input → stop → verify) vào core gate.
+
+  ────────────────────────────────────────────────────────────────────
   [3.100.0] — Lập lịch chạy scenario (chrome.alarms) + tab Lịch trong IDE
   ────────────────────────────────────────────────────────────────────
 
@@ -1252,20 +1272,7 @@ MỤC LỤC
       check-all PASS · eslint 0 · check-types OK (0) · coverage OK ·
       1186/1186 test.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.98.2] — Tooling: coverage ratchet + smoke-chrome trong CI
-  ────────────────────────────────────────────────────────────────────
-
-    · TOOLING: `tools/check-coverage.mjs` — ratchet gate độ phủ (line/branch/
-      funcs, baseline 73.98/62.30/60.48); `npm run verify` kết thúc bằng
-      coverage; script `npm run coverage`.
-    · CI: thêm smoke trên Chrome thật (headless) + bước test thay bằng
-      coverage; `smoke-chrome.mjs` thêm cờ `--no-sandbox` khi chạy CI.
-    · Docs: STANDARDS/STRUCTURE/CONTRIBUTING/DEFINITION_OF_DONE/
-      RELEASE_CADENCE. check-all PASS · eslint 0 · check-types OK (0) ·
-      coverage OK · 1165/1165 test.
-
-  Các phiên bản cũ hơn (≤ v3.98.1) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.98.2) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

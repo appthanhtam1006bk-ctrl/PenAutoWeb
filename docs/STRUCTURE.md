@@ -21,6 +21,7 @@
       selector.js          ❄ Stable   resolve CSS/XPath/text/aria
       actions.js           🔥 Hot      Mode-aware DOM handlers
       bootstrap.js         ❄ Stable   Message listener
+      recorder.js          ❄ Stable   Bắt sự kiện DOM + fingerprint — v3.101.0
 
     core/
       exception/           ❄ Stable   errors, retry, checkpoint
@@ -35,6 +36,8 @@
         schema.validate.misc.js    ❄ Stable Validators extract/if/wait/legacy
         schema.validate.dialog.js  ❄ Stable Validators dialog
         schema.validate.shared.js  ❄ Stable Validator dùng chung (click pre/waitAfter)
+      recorder/
+        convert.js         ❄ Stable   fingerprint → selector + events → steps — v3.101.0
       table/               ❄ Stable   Sheet engine (formula, xlsx, ...)
       vm/
         vm.js              🔥 Hot      Interpreter + dispatcher
