@@ -60,6 +60,7 @@ const flags = [
   '--window-size=1000,700',
 ];
 if (HEADLESS) flags.push('--headless=new');
+if (process.env.CI) flags.push('--no-sandbox', '--disable-dev-shm-usage');
 flags.push(base + '/');
 const proc = spawn(CHROME, flags, { stdio: 'ignore' });
 

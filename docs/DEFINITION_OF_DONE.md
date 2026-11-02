@@ -11,6 +11,7 @@
 - [ ] `LIMITS` hợp lệ (`node tools/check-limits.mjs`).
 - [ ] Không phát sinh `console.*` mới (`node tools/check-logging.mjs`).
 - [ ] `node --test "tests/**/*.test.mjs"` xanh 100%.
+- [ ] `node tools/check-coverage.mjs` PASS (độ phủ không giảm quá baseline).
 - [ ] Nếu sửa UI module Sheet: `node tools/smoke-ui.mjs` PASS.
 - [ ] Không đổi contract: DOM id · `MSG.EVT` payload · storage key ·
       `sheet.html`/`designer.html` entry · panel ctx.

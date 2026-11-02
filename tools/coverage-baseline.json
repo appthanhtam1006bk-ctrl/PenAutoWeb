@@ -1,0 +1,6 @@
+{
+  "line": 73.98,
+  "branch": 62.3,
+  "funcs": 60.48,
+  "_note": "Ratchet coverage — % tối thiểu cho line/branch/funcs (chỉ tăng, không giảm). Cập nhật bằng: node tools/check-coverage.mjs --update"
+}

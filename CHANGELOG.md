@@ -4,8 +4,29 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.96.2) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.97.0) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.98.2] — Tooling: coverage ratchet + smoke-chrome trong CI
+================================================================================
+
+TOOLING · CI / Quality gates
+  · Thêm `tools/check-coverage.mjs` — **ratchet gate** độ phủ test: chạy
+    toàn bộ test với `--experimental-test-coverage`, chặn nếu line/branch/
+    funcs giảm quá baseline `tools/coverage-baseline.json` (khởi tạo
+    73.98 / 62.30 / 60.48). `--update` để nâng baseline.
+  · `npm run verify` giờ kết thúc bằng `coverage` (thay cho test trần — test
+    vẫn chạy trong bước coverage, không tăng thời gian đáng kể). Thêm
+    script `npm run coverage`.
+  · CI (`.github/workflows/ci.yml`): thêm bước **smoke trên Chrome thật
+    (headless)** `node tools/smoke-chrome.mjs --headless`; bước test thay
+    bằng coverage ratchet. `smoke-chrome.mjs` thêm `--no-sandbox` +
+    `--disable-dev-shm-usage` khi chạy trong CI (GitHub runner).
+  · Docs: STANDARDS §9 · STRUCTURE (tools) · CONTRIBUTING §3 ·
+    DEFINITION_OF_DONE · RELEASE_CADENCE §4.
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 · check-types OK (0) ·
+coverage OK · **1165/1165 test**.
 
 ================================================================================
 [3.98.1] — Fix: đồng bộ version cả package-lock
@@ -47,23 +68,6 @@ TEST
     (17 ảnh baseline).
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
 (0) · **1165/1165 test** · shots 17/17 OK (0.00%).
-
-================================================================================
-[3.97.0] — Bỏ tab PenAutoWeb khỏi ribbon
-================================================================================
-
-CHANGE · Ribbon
-  · Xóa tab **PenAutoWeb** và panel `#pwRibbon`; bỏ 6 lệnh registry
-    `pw.save`, `pw.reload`, `pw.revert`, `pw.info`, `pw.help`, `pw.shortcuts`
-    cùng `renderTab($("pwRibbon"), …)`.
-  · Bỏ KeyTip `B` của tab và nhánh hint “PenAutoWeb” trong Tell-me.
-  · Bỏ mục **File ▸ PenAutoWeb** (trang thông tin scenario) cùng action
-    `reload` của Backstage; các nút **QAT** Lưu/Khôi phục/Tải lại vẫn giữ.
-TEST
-  · Cập nhật test: ribbon còn **8 tab**, 9 KeyTip, Data là tab registry duy
-    nhất; xóa scenario screenshot `penautoweb` (còn 16 baseline).
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
-(0) · **1159/1159 test** · shots 16/16 OK (0.00%).
 
 ================================================================================
 END OF CHANGELOG

@@ -24,7 +24,7 @@
 ## 3. Trước khi commit — bắt buộc xanh
 ```bash
 npm install         # lần đầu (devDependencies)
-npm run verify      # check-all + smoke-ui + eslint + toàn bộ test
+npm run verify      # check-all + smoke-ui + eslint + typecheck + coverage (gồm toàn bộ test)
 ```
 - `check-all` gồm: syntax · imports · cycles · limits · logging · headers ·
   **war** (web_accessible_resources) · **version** (đồng bộ 6 nơi).
@@ -34,6 +34,9 @@ npm run verify      # check-all + smoke-ui + eslint + toàn bộ test
 - `npm run typecheck` — **ratchet gate**: chặn lỗi type MỚI. Hiện baseline = **0**
   (đã dọn sạch JSDoc); mọi lỗi mới sẽ đỏ. Cập nhật baseline khi cần:
   `node tools/check-types.mjs --update`.
+- `npm run coverage` — **ratchet gate**: chặn độ phủ test GIẢM (line/branch/funcs,
+  baseline ở `tools/coverage-baseline.json`). Mã mới phải có test; nếu giảm có
+  lý do → `node tools/check-coverage.mjs --update`.
 
 ## 4. Thêm module UI mới
 1. Đặt file trong `src/ui/` (hoặc `src/ui/panels/`).

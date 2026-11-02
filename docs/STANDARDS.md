@@ -68,10 +68,13 @@
 | `node tools/version.mjs` | quản lý phiên bản một nguồn (`check`/`set`/`bump`) |
 | `npm run lint` (eslint . --max-warnings 0) | **gate**: 0 error + 0 warning; `-- --fix` dọn import thừa |
 | `npm run typecheck` (check-types) | **ratchet gate**: số lỗi type không tăng quá baseline (`tools/typecheck-baseline.json`) |
+| `npm run coverage` (check-coverage) | **ratchet gate**: độ phủ line/branch/funcs không giảm quá baseline (`tools/coverage-baseline.json`) — chạy toàn bộ test với `--experimental-test-coverage` |
 | `node tools/smoke-ui.mjs` | nạp đồ thị Sheet IDE dưới DOM stub |
 | `node --test "tests/**/*.test.mjs"` | bộ test đơn vị |
 
-> `npm run verify` = `check-all` + toàn bộ test. CI chạy tự động (`.github/workflows/ci.yml`).
+> `npm run verify` = `check-all` + `smoke-ui` + `eslint` + `typecheck` + `coverage`
+> (test nằm trong bước coverage). CI chạy tự động (`.github/workflows/ci.yml`,
+> gồm cả `smoke:chrome` headless trên runner).
 
 ## 10. Backward-compat
 - Scenario cũ chạy không cần sửa: VM auto-wrap flat→nested + migration idempotent.

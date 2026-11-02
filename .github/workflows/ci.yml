@@ -21,5 +21,7 @@ jobs:
         run: npx eslint . --max-warnings 0
       - name: Type-check (ratchet)
         run: node tools/check-types.mjs
-      - name: Bộ test đơn vị
-        run: node --test "tests/**/*.test.mjs"
+      - name: Bộ test đơn vị + coverage (ratchet)
+        run: node tools/check-coverage.mjs
+      - name: Smoke trên Chrome thật (headless)
+        run: node tools/smoke-chrome.mjs --headless

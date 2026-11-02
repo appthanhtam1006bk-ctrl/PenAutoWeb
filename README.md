@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.98.1
+Phiên bản: 3.98.2
 ================================================================================
 
 MỤC LỤC
@@ -1205,6 +1205,19 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.98.2] — Tooling: coverage ratchet + smoke-chrome trong CI
+  ────────────────────────────────────────────────────────────────────
+
+    · TOOLING: `tools/check-coverage.mjs` — ratchet gate độ phủ (line/branch/
+      funcs, baseline 73.98/62.30/60.48); `npm run verify` kết thúc bằng
+      coverage; script `npm run coverage`.
+    · CI: thêm smoke trên Chrome thật (headless) + bước test thay bằng
+      coverage; `smoke-chrome.mjs` thêm cờ `--no-sandbox` khi chạy CI.
+    · Docs: STANDARDS/STRUCTURE/CONTRIBUTING/DEFINITION_OF_DONE/
+      RELEASE_CADENCE. check-all PASS · eslint 0 · check-types OK (0) ·
+      coverage OK · 1165/1165 test.
+
+  ────────────────────────────────────────────────────────────────────
   [3.98.1] — Fix: đồng bộ version cả package-lock
   ────────────────────────────────────────────────────────────────────
 
@@ -1227,18 +1240,7 @@ MỤC LỤC
     · +test `sheet.filter` (8) + ảnh `filter`; check-all PASS · eslint 0 ·
       check-types OK (0) · 1165/1165 · shots 17/17.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.97.0] — Bỏ tab PenAutoWeb khỏi ribbon
-  ────────────────────────────────────────────────────────────────────
-
-    · CHANGE: xóa tab **PenAutoWeb** + panel `#pwRibbon`, 6 lệnh registry
-      `pw.*`, KeyTip `B`, nhánh hint Tell-me và mục **File ▸ PenAutoWeb**;
-      giữ QAT Lưu/Khôi phục/Tải lại.
-    · Test cập nhật: ribbon **8 tab**, 9 KeyTip; xóa ảnh `penautoweb`.
-      check-all PASS · eslint 0 · check-types OK (0) ·
-      1159/1159 · shots 16/16.
-
-  Các phiên bản cũ hơn (≤ v3.96.2) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.97.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

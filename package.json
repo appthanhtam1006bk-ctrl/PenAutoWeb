@@ -1,6 +1,6 @@
 {
   "name": "penautoweb",
-  "version": "3.98.1",
+  "version": "3.98.2",
   "private": true,
   "description": "PenAutoWeb — Chrome Extension · RPA / Web Automation (Manifest V3, zero-dependency runtime)",
   "type": "module",
@@ -13,7 +13,8 @@
     "lint": "eslint . --max-warnings 0",
     "typecheck": "node tools/check-types.mjs",
     "test": "node --test \"tests/**/*.test.mjs\"",
-    "verify": "node tools/check-all.mjs && node tools/smoke-ui.mjs && eslint . --max-warnings 0 && node tools/check-types.mjs && node --test \"tests/**/*.test.mjs\"",
+    "coverage": "node tools/check-coverage.mjs",
+    "verify": "node tools/check-all.mjs && node tools/smoke-ui.mjs && eslint . --max-warnings 0 && node tools/check-types.mjs && node tools/check-coverage.mjs",
     "version": "node tools/version.mjs",
     "war": "node tools/check-war.mjs"
   },

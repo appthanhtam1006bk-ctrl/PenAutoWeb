@@ -147,12 +147,14 @@
     smoke-chrome.mjs       smoke Chrome/Chromium THẬT (CDP): extension · content · designer · executeScript · debugger · offscreen · webRequest · SW restart
 screenshots.mjs        screenshot + pixel-diff 17 màn hình Sheet IDE (CDP, zero-dep) · `npm run shots`
     check-types.mjs        ratchet typecheck (tsc) ↔ typecheck-baseline.json
+    check-coverage.mjs     ratchet coverage (node --experimental-test-coverage) ↔ coverage-baseline.json
     version.mjs            quản lý phiên bản một nguồn (check/set/bump)
     check-headers.mjs      header comment mỗi module (--strict = gate)
     check-all.mjs          chạy các cổng trên (gate: +war +version)
     smoke-ui.mjs           nạp đồ thị Sheet IDE dưới DOM stub
     logging-allowlist.json allowlist console.* theo file (ratchet)
     typecheck-baseline.json số lỗi type tối đa cho phép (ratchet)
+    coverage-baseline.json % line/branch/funcs tối thiểu (ratchet)
 
   .github/workflows/ci.yml  CI: check-all + smoke + eslint + tsc + test
   .gitignore · .gitattributes  Git: bỏ file rác · thống nhất LF
