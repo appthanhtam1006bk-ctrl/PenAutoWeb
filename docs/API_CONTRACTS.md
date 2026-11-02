@@ -35,6 +35,10 @@
     FILE    : FILE_LIST GET PUT REMOVE UPLOAD DOWNLOAD
     SHEET   : SHEET_PUT_EDITING GET_EDITING CLEAR_EDITING
               SHEET_UPDATE GET_UPDATE CLEAR_UPDATE SHEET_UPDATED
+    SCHEDULE: SCHEDULE_LIST PUT REMOVE RUN_NOW          ← v3.100.0
+              · PUT: { schedule: { id, scenarioId, mode once|interval,
+                when | periodMinutes, enabled?, inputs? } } → { schedule }
+              · REMOVE/RUN_NOW: { id }; RUN_NOW → { flowId }
 
   ## 4. Panel registry contract
     registerPanel(type, { render, bind })
@@ -69,3 +73,9 @@
     (vault/SensitiveValue) → "***". Designer/Live Mode/history chỉ
     đọc event → luôn thấy "***".
     VM.run() flow result KHÔNG redact — flow vẫn dùng giá trị thật.
+
+  ## 9. Alarm names (v3.100.0)
+    paw.keepAlive — keep-alive 20s khi flow active (when-based)
+    paw.tick      — backup 1 phút cho queue
+    paw.sched:<id> — lịch scenario (ScheduleRegistry); alarm fire
+    → enqueue scenario + keep-alive; once tự disable (markFired)

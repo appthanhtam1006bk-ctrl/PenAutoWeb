@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.99.0
+Phiên bản: 3.100.0
 ================================================================================
 
 MỤC LỤC
@@ -187,12 +187,14 @@ MỤC LỤC
     runtime/
       context.js          ❄ RunContext + flow history LRU
       scheduler.js        🔥 Queue + checkpoint + persist lock
+      schedule.js         ❄ Lịch chạy scenario (alarms) — v3.100.0
 
     shared/
       constants.js        🎯 MSG + LIMITS + STORAGE_KEYS + FLAGS
       crypto.js           ❄ AES-GCM + PBKDF2 + chunked base64
       logger.js           ❄ Buffer + batch sink + streaming
       notify.js           ❄ Toast / Banner / Progress
+      sensitive.js        ❄ SensitiveValue + redact (vault) — v3.99.0
       vault.js            ❄ Credential manager
 
     ui/
@@ -418,7 +420,7 @@ MỤC LỤC
 7. IDE — TRUNG TÂM QUẢN LÝ
 ================================================================================
 
-  5 TAB CHÍNH
+  6 TAB CHÍNH
 
   EDITOR
     · Sidebar: danh sách scenario + search + nút tạo mới.
@@ -453,6 +455,13 @@ MỤC LỤC
     · Auto-scroll log.
     · Theme / Density.
     · Xoá toàn bộ dữ liệu (scenario + vault + file + log + settings).
+
+  LỊCH (v3.100.0)
+    · Hẹn giờ chạy scenario tự động qua chrome.alarms.
+    · 2 chế độ: Một lần (ngày giờ cụ thể) / Lặp lại (mỗi N phút).
+    · Chạy ngay · Bật/Tắt · Sửa · Xóa · Inputs JSON tuỳ chọn.
+    · Chạy được cả khi trình duyệt đóng trước giờ hẹn rồi mở lại
+      (rebuild tự hàn gắn alarm); lịch "một lần" tự tắt sau khi chạy.
 
 ================================================================================
 8. BẢNG TÍNH (WORKBOOK) — SHEET IDE
@@ -1216,6 +1225,19 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.100.0] — Lập lịch chạy scenario (chrome.alarms) + tab Lịch trong IDE
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: ScheduleRegistry (`runtime/schedule.js`) — once/interval,
+      tối đa 20 lịch; đồng bộ alarm `paw.sched:<id>`; rebuild lúc SW khởi
+      động tự hàn gắn alarm sau browser restart; once tự tắt sau khi chạy.
+    · IDE: tab **Lịch** — thêm/sửa/xóa, chạy ngay, bật/tắt, inputs JSON.
+      MSG mới SCHEDULE_LIST/PUT/REMOVE/RUN_NOW.
+    · +test `schedule` (26) + smoke-chrome check trang IDE options.
+      check-all PASS · eslint 0 · check-types OK (0) · coverage OK ·
+      1212/1212 · smoke-chrome PASS.
+
+  ────────────────────────────────────────────────────────────────────
   [3.99.0] — Vault ↔ runtime: scenario đọc credential qua {{ vault() }}
   ────────────────────────────────────────────────────────────────────
 
@@ -1243,17 +1265,7 @@ MỤC LỤC
       RELEASE_CADENCE. check-all PASS · eslint 0 · check-types OK (0) ·
       coverage OK · 1165/1165 test.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.98.1] — Fix: đồng bộ version cả package-lock
-  ────────────────────────────────────────────────────────────────────
-
-    · BUGFIX: `package-lock.json` kẹt ở 3.30.1 → đồng bộ 3.98.1 (top-level +
-      `packages[""].version`). `tools/version.mjs` giờ check/ghi cả lockfile
-      nên bump sau không tái lệch.
-    · Không đổi tính năng IDE/screenshot. check-all PASS · eslint 0 ·
-      check-types OK (0) · 1165/1165 · shots 17/17.
-
-  Các phiên bản cũ hơn (≤ v3.98.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.98.1) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

@@ -7,6 +7,7 @@
 //     1) extension nạp được (service worker src/background.js)
 //     2) content script inject (đọc window.__PenAutoWeb ở isolated world)
 //     3) trang Designer (extension page) nạp đủ module graph
+//     3b) trang IDE options nạp đủ tab + panel Lịch (v3.100.0)
 //     4) chrome.scripting.executeScript(files)
 //     5) chrome.debugger attach/sendCommand/detach  (nền tảng CDP adapter)
 //   THÔNG TIN (cảnh báo, không fail): offscreen · webRequest · alarms/keep-alive
@@ -116,6 +117,16 @@ try {
     s.close();
   }
 
+  // options (IDE) extension page — 6 tab gồm Lịch (v3.100.0)
+  if (extId) {
+    const created = await (await fetch(`http://127.0.0.1:${PORT}/json/new?chrome-extension://${extId}/src/ui/options.html`, { method: 'PUT' })).json();
+    await sleep(1600);
+    const s = await connect(created.webSocketDebuggerUrl); await s.send('Runtime.enable');
+    const r = await s.send('Runtime.evaluate', { expression: `JSON.stringify({ tabs: document.querySelectorAll('.tab-btn').length, hasSched: !!document.querySelector('[data-panel="schedule"]'), hasSchedForm: !!document.getElementById('schedForm') })`, returnByValue: true });
+    R.options = r && r.result && JSON.parse(r.result.value);
+    s.close();
+  }
+
   // SW-driven capability checks
   if (sw) {
     const s = await connect(sw.webSocketDebuggerUrl); await s.send('Runtime.enable');
@@ -174,6 +185,7 @@ try {
 console.log('[smoke-chrome] extensionLoaded :', R.extensionLoaded);
 console.log('[smoke-chrome] contentScript   :', R.contentScriptVersion || '(none)');
 console.log('[smoke-chrome] designer        :', JSON.stringify(R.designer || null));
+console.log('[smoke-chrome] options (IDE)   :', JSON.stringify(R.options || null));
 console.log('[smoke-chrome] executeScript   :', R.executeScript);
 console.log('[smoke-chrome] debugger (CDP)  :', R.debugger);
 console.log('[smoke-chrome] offscreen       :', R.offscreen, '(thông tin)');
@@ -184,6 +196,7 @@ console.log('[smoke-chrome] swRestart       :', R.swRestart, '(thông tin)');
 const coreOk = R.extensionLoaded
   && !!R.contentScriptVersion
   && R.designer && R.designer.ribbon
+  && R.options && R.options.tabs >= 6 && R.options.hasSched && R.options.hasSchedForm
   && R.executeScript === 'ok'
   && typeof R.debugger === 'string' && R.debugger.startsWith('ok');
 if (coreOk) { console.log('[smoke-chrome] PASS (core)'); process.exit(0); }

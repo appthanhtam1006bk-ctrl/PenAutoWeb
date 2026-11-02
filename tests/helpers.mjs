@@ -19,6 +19,12 @@ export function memStorage() {
     set: async (k, v) => { if (v == null) map.delete(k); else map.set(k, v); },
     list: async (p) => [...map.keys()].filter((k) => k.startsWith(p)),
     setMany: async (kv) => { for (const [k, v] of Object.entries(kv)) map.set(k, v); },
+    remove: async (k) => { map.delete(k); },
+    getMany: async (keys) => {
+      const out = {};
+      for (const k of keys) if (map.has(k)) out[k] = map.get(k);
+      return out;
+    },
   };
 }
 

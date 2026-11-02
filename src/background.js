@@ -18,6 +18,7 @@ import { ChromeStorage } from "./adapters/chrome/ChromeStorage.js";
 import { ChromeNet } from "./adapters/chrome/ChromeNet.js";
 import { WebRouter } from "./adapters/chrome/WebRouter.js";
 import { Scheduler } from "./runtime/scheduler.js";
+import { ScheduleRegistry, SCHEDULE_ALARM_PREFIX } from "./runtime/schedule.js";
 import { bindUIHandlers } from "./platform/chrome/bridge.js";
 import { downloadBase64, downloadText } from "./platform/chrome/Downloader.js";
 import { Vault, VAULT_ERR } from "./shared/vault.js";
@@ -40,6 +41,15 @@ const vault = new Vault(storage);
 //   (SW restart giữa phiên), flow chạy được ngay không cần re-unlock.
 setVaultProvider((name) => markSensitive(vault.getSync(name)));
 vault.rehydrate().catch(() => {});
+
+// ⭐ v3.100.0 — Lập lịch chạy scenario qua chrome.alarms
+//   Registry lưu storage; hooks wire chrome.alarms. Alarm tồn tại
+//   độc lập với SW lifecycle → fire được cả khi SW đang ngủ.
+const scheduleRegistry = new ScheduleRegistry(storage, {
+  createAlarm: async (name, spec) => { chrome.alarms.create(name, spec); },
+  clearAlarm: async (name) => { chrome.alarms.clear(name); },
+  getAlarm: async (name) => !!(await chrome.alarms.get(name))
+});
 
 // ============================================================
 // ACTION CLICK — mở Designer
@@ -309,6 +319,37 @@ chrome.alarms.onAlarm.addListener(async (a) => {
 });
 
 // ============================================================
+// SCHEDULE ALARM (v3.100.0) — fire lịch đã đặt
+// ============================================================
+chrome.alarms.onAlarm.addListener(async (a) => {
+  if (!a || !a.name || !a.name.startsWith(SCHEDULE_ALARM_PREFIX)) return;
+  const id = a.name.slice(SCHEDULE_ALARM_PREFIX.length);
+  try {
+    const entry = await scheduleRegistry.get(id);
+    if (!entry || !entry.enabled) return;
+
+    // Self-healing: scenario có thể chưa nạp (SW vừa dậy) hoặc đã xóa
+    if (!scheduler.has(entry.scenarioId)) {
+      const raw = /** @type {any} */ (await storage.get(k("scenario:" + entry.scenarioId)));
+      if (raw && raw.id) scheduler.register(raw);
+    }
+    if (!scheduler.has(entry.scenarioId)) {
+      logger.warn(`[schedule] ${id}: scenario ${entry.scenarioId} không tồn tại — bỏ qua`);
+      await scheduleRegistry.markFired(id); // once → disable, tránh lặp lỗi
+      return;
+    }
+
+    await refreshActiveTab();
+    scheduler.enqueue(entry.scenarioId, entry.inputs || {});
+    scheduleKeepAlive();
+    Promise.resolve().then(() => scheduler.tick());
+    await scheduleRegistry.markFired(id);
+  } catch (e) {
+    logger.error(`[schedule] ${id} lỗi: ${e.message}`);
+  }
+});
+
+// ============================================================
 // TICK ALARM (backup, tần suất thấp — cho queue khi không flow)
 // ============================================================
 chrome.alarms.create("paw.tick", { periodInMinutes: 1 });
@@ -485,6 +526,40 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         return sendResponse({ ok: true });
       }
 
+      // ──────── SCHEDULE (v3.100.0) ────────
+      if (msg.type === MSG.SCHEDULE_LIST) {
+        return sendResponse({ ok: true, schedules: await scheduleRegistry.list() });
+      }
+      if (msg.type === MSG.SCHEDULE_PUT) {
+        if (!msg.schedule || typeof msg.schedule !== "object") {
+          return sendResponse({ ok: false, error: "SCHEDULE_PUT: thiếu schedule" });
+        }
+        try {
+          const entry = await scheduleRegistry.put(msg.schedule);
+          return sendResponse({ ok: true, schedule: entry });
+        } catch (e) {
+          return sendResponse({ ok: false, error: e.message });
+        }
+      }
+      if (msg.type === MSG.SCHEDULE_REMOVE) {
+        if (!msg.id) return sendResponse({ ok: false, error: "SCHEDULE_REMOVE: thiếu id" });
+        await scheduleRegistry.remove(msg.id);
+        return sendResponse({ ok: true });
+      }
+      if (msg.type === MSG.SCHEDULE_RUN_NOW) {
+        if (!msg.id) return sendResponse({ ok: false, error: "SCHEDULE_RUN_NOW: thiếu id" });
+        const entry = await scheduleRegistry.get(msg.id);
+        if (!entry) return sendResponse({ ok: false, error: "Lịch không tồn tại: " + msg.id });
+        if (!scheduler.has(entry.scenarioId)) {
+          return sendResponse({ ok: false, error: "Scenario không tồn tại: " + entry.scenarioId });
+        }
+        await refreshActiveTab();
+        const flowId = scheduler.enqueue(entry.scenarioId, entry.inputs || {});
+        scheduleKeepAlive();
+        Promise.resolve().then(() => scheduler.tick());
+        return sendResponse({ ok: true, flowId });
+      }
+
       // ──────── FILE MANAGEMENT ────────
       if (msg.type === MSG.FILE_LIST) {
         const keys = await storage.list("paw:file:");
@@ -650,26 +725,34 @@ bindUIHandlers(scheduler, logger, storage, {
   try {
     const prefix = k("scenario:");
     const keys = await storage.list(prefix);
-    if (keys.length === 0) {
+    if (keys.length > 0) {
+      // Batch load
+      const kv = typeof storage.getMany === "function"
+        ? await storage.getMany(keys)
+        : await (async () => {
+            const out = {};
+            for (const kk of keys) { try { out[kk] = await storage.get(kk); } catch {} }
+            return out;
+          })();
+      let n = 0;
+      for (const key of keys) {
+        const sc = kv[key];
+        if (sc && sc.id) { scheduler.register(sc); n++; }
+      }
+      logger.info(`Đã nạp ${n} scenario vào registry.`);
+    } else {
       logger.info("Chưa có scenario nào trong storage");
-      return;
     }
-    // Batch load
-    const kv = typeof storage.getMany === "function"
-      ? await storage.getMany(keys)
-      : await (async () => {
-          const out = {};
-          for (const kk of keys) { try { out[kk] = await storage.get(kk); } catch {} }
-          return out;
-        })();
-    let n = 0;
-    for (const key of keys) {
-      const sc = kv[key];
-      if (sc && sc.id) { scheduler.register(sc); n++; }
-    }
-    logger.info(`Đã nạp ${n} scenario vào registry.`);
   } catch (e) {
     logger.error("Boot load scenarios lỗi: " + e.message);
+  }
+
+  // ⭐ v3.100.0 — đồng bộ lịch với chrome.alarms (tự hàn gắn
+  // alarm bị mất sau browser restart)
+  try {
+    await scheduleRegistry.rebuild();
+  } catch (e) {
+    logger.warn("Schedule rebuild lỗi: " + e.message);
   }
 })();
 

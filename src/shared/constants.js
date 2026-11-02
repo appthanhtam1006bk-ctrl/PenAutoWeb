@@ -10,7 +10,7 @@
 //   · Giữ 100% tương thích scenario JSON + checkpoint format cũ
 // ============================================================
 
-export const VERSION       = "3.99.0";
+export const VERSION       = "3.100.0";
 export const TOOL_NAME     = "PenAutoWeb";
 export const SCHEMA_ID     = "penautoweb/1.0";
 export const SCHEMA_VERSION = "1.0";
@@ -81,7 +81,11 @@ export const LIMITS = Object.freeze({
 
   // ─── Storage ───
   STORAGE_BATCH_MS:       200,       // debounce batch non-critical writes (ChromeStorage.queueSet)
-  STORAGE_WRITE_LRU:      100
+  STORAGE_WRITE_LRU:      100,
+
+  // ─── Schedule (v3.100.0) ───
+  SCHEDULE_MAX_ENTRIES:   20,        // tối đa 20 lịch đang kích hoạt
+  SCHEDULE_MAX_PERIOD_MINUTES: 43200 // cap interval 30 ngày
 });
 
 // ============================================================
@@ -172,7 +176,15 @@ export const MSG = {
   SHEET_UPDATE:        "paw.sheet.update",
   SHEET_GET_UPDATE:    "paw.sheet.get-update",
   SHEET_CLEAR_UPDATE:  "paw.sheet.clear-update",
-  SHEET_UPDATED:       "paw.sheet.updated"
+  SHEET_UPDATED:       "paw.sheet.updated",
+
+  // ============================================================
+  // SCHEDULE — lập lịch chạy scenario (v3.100.0)
+  // ============================================================
+  SCHEDULE_LIST:       "paw.schedule.list",
+  SCHEDULE_PUT:        "paw.schedule.put",
+  SCHEDULE_REMOVE:     "paw.schedule.remove",
+  SCHEDULE_RUN_NOW:    "paw.schedule.run-now"
 };
 
 // ============================================================
@@ -193,7 +205,9 @@ export const STORAGE_KEYS = Object.freeze({
   FILE_PREFIX:        "paw:file:",
   FILE_INDEX:         "paw:file:index",
   SHEET_EDITING:      "paw:sheet.editing",
-  SHEET_UPDATE:       "paw:sheet.update"
+  SHEET_UPDATE:       "paw:sheet.update",
+  SCHEDULE_PREFIX:    "paw:schedule:",
+  SCHEDULE_INDEX:     "paw:schedules"
 });
 
 // ============================================================
@@ -217,7 +231,9 @@ export const MSG_GROUPS = {
          "FILE_UPLOAD", "FILE_DOWNLOAD"],
   SHEET: ["SHEET_PUT_EDITING", "SHEET_GET_EDITING", "SHEET_CLEAR_EDITING",
           "SHEET_UPDATE", "SHEET_GET_UPDATE", "SHEET_CLEAR_UPDATE",
-          "SHEET_UPDATED"]
+          "SHEET_UPDATED"],
+  SCHEDULE: ["SCHEDULE_LIST", "SCHEDULE_PUT", "SCHEDULE_REMOVE",
+             "SCHEDULE_RUN_NOW"]
 };
 
 // ============================================================

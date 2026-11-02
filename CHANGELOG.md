@@ -4,8 +4,35 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.97.0) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.98.1) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.100.0] — Lập lịch chạy scenario (chrome.alarms) + tab Lịch trong IDE
+================================================================================
+
+FEATURE · Scenario scheduling
+  · `runtime/schedule.js` (mới): ScheduleRegistry — lịch lưu storage
+    (`paw:schedule:<id>` + index `paw:schedules`), 2 mode **once** (when, epoch
+    ms) / **interval** (periodMinutes 1–43200), giới hạn 20 lịch. Module
+    không đụng chrome API (hooks wire alarm) → test được trong Node.
+  · Đồng bộ chrome.alarms (`paw.sched:<id>`): put/toggle tạo-hoặc-xoá alarm;
+    **rebuild()** lúc SW khởi động tự hàn gắn alarm mất sau browser restart;
+    once quá hạn được clamp now + 60s (chạy bù thay vì bỏ rơi).
+  · Fire lịch: onAlarm → nạp scenario (self-healing nếu SW vừa dậy), refresh
+    active tab, enqueue + keep-alive; **once tự disable sau khi chạy**
+    (markFired), interval cập nhật lastRunAt/nextRunAt/runCount.
+  · MSG mới (đã ghi API_CONTRACTS): SCHEDULE_LIST/PUT/REMOVE/RUN_NOW.
+  · IDE: tab **Lịch** — danh sách (scenario, lịch, trạng thái, chạy lần cuối,
+    số lần), Thêm/Sửa (once + datetime / interval + phút, inputs JSON tùy
+    chọn), Chạy ngay, Bật/Tắt, Xóa.
+TEST
+  · `tests/schedule.test.mjs` (26) — normalize/put/list/remove/markFired/
+    rebuild + alarm hooks; memStorage thêm remove/getMany.
+  · `tools/smoke-chrome.mjs` thêm check trang IDE options (6 tab + panel
+    Lịch) vào core gate.
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 · check-types OK (0) ·
+coverage OK · **1212/1212 test** · smoke-chrome PASS (core).
 
 ================================================================================
 [3.99.0] — Vault ↔ runtime: scenario đọc credential qua {{ vault() }}
@@ -54,19 +81,6 @@ TOOLING · CI / Quality gates
     DEFINITION_OF_DONE · RELEASE_CADENCE §4.
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 · check-types OK (0) ·
 coverage OK · **1165/1165 test**.
-
-================================================================================
-[3.98.1] — Fix: đồng bộ version cả package-lock
-================================================================================
-
-BUGFIX · Version tooling
-  · `package-lock.json` bị kẹt ở **3.30.1** trong khi 6 nơi chính đã 3.98.0.
-    Đã đồng bộ top-level và `packages[""].version` lên **3.98.1**.
-  · `tools/version.mjs` giờ đọc/ghi/check cả `package-lock.json` (xem chung
-    “package” trong 6 nơi) → bump sau này không thể tái lệch lockfile.
-  · Không thay đổi tính năng IDE bảng tính; không đổi screenshot.
-XÁC MINH: `version check` OK (6 nơi + lock) · check-all PASS · smoke-ui PASS ·
-eslint 0 · check-types OK (0) · **1165/1165 test** · shots 17/17.
 
 ================================================================================
 END OF CHANGELOG

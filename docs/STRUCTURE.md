@@ -52,6 +52,7 @@
     runtime/
       context.js           ❄ Stable   RunContext
       scheduler.js         🔥 Hot      Queue + checkpoint + persist
+      schedule.js          ❄ Stable   Lịch chạy scenario (alarms) — v3.100.0
 
     shared/
       constants.js         🎯 Contract MSG + storage prefix

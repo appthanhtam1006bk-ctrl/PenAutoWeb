@@ -135,6 +135,7 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
     if (tab === "vault") refreshVault();
     if (tab === "log") renderLog();
     if (tab === "files") refreshFiles();
+    if (tab === "schedule") { loadScenarioNames(); refreshSchedule(); }
     if (tab === "settings") refreshSettings();
   });
 });
@@ -1417,6 +1418,248 @@ $("fileInput").addEventListener("change", async (e) => {
   $("fileInput").value = "";
   refreshFiles();
 });
+
+// ============================================================
+// SCHEDULE (v3.100.0) — lập lịch chạy scenario
+// ============================================================
+const SCHEDULE_MAX_PERIOD = 43200;
+state.schedules = [];
+state.schedEditId = null;
+state.scenarioNames = {};
+
+function fmtDateTime(ms) {
+  if (!ms) return "—";
+  return new Date(ms).toLocaleString("vi-VN", {
+    day: "2-digit", month: "2-digit", year: "numeric",
+    hour: "2-digit", minute: "2-digit"
+  });
+}
+
+function schedModeText(s) {
+  if (s.mode === "once") return `Một lần · ${fmtDateTime(s.when)}`;
+  return `Lặp lại · mỗi ${s.periodMinutes} phút`;
+}
+
+async function refreshSchedule() {
+  const r = await send({ type: MSG.SCHEDULE_LIST });
+  state.schedules = r.ok ? (r.schedules || []) : [];
+  renderScheduleList();
+}
+
+async function loadScenarioNames() {
+  const r = await send({ type: MSG.LIST_SCENARIOS });
+  if (r.ok && Array.isArray(r.items)) {
+    state.scenarioNames = {};
+    for (const sc of r.items) state.scenarioNames[sc.id] = sc.name || sc.id;
+  }
+}
+
+function renderScheduleList() {
+  const list = $("schedList");
+  const scName = (id) => state.scenarioNames[id] || id || "(đã xóa)";
+
+  if (!state.schedules.length) {
+    list.innerHTML = `<div class="vault-empty">
+      <span class="icon"><svg viewBox="0 0 16 16" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8.5" r="5"/><path d="M8 5.5v3l2 1.4M6 2h4"/></svg></span>
+      Chưa có lịch chạy. Bấm "Thêm lịch" để hẹn giờ chạy scenario.
+    </div>`;
+    return;
+  }
+
+  list.innerHTML = `
+    <table class="vault-table">
+      <thead>
+        <tr>
+          <th style="width:22%">Scenario</th>
+          <th style="width:26%">Lịch</th>
+          <th style="width:10%">Trạng thái</th>
+          <th style="width:16%">Chạy lần cuối</th>
+          <th style="width:6%">Số lần</th>
+          <th class="actions"></th>
+        </tr>
+      </thead>
+      <tbody>
+        ${state.schedules.map(s => `
+          <tr data-id="${esc(s.id)}" class="${s.enabled ? "" : "sched-row-off"}">
+            <td class="name" title="${esc(scName(s.scenarioId))}">${esc(scName(s.scenarioId))}</td>
+            <td>${esc(schedModeText(s))}</td>
+            <td>${s.enabled ? '<span class="sched-on">Bật</span>' : '<span class="sched-off">Tắt</span>'}</td>
+            <td>${esc(fmtDateTime(s.lastRunAt))}</td>
+            <td>${Number(s.runCount) || 0}</td>
+            <td class="actions">
+              <button class="vault-copy-user primary sched-run" data-id="${esc(s.id)}" title="Chạy ngay">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3l9 5-9 5V3z"/></svg>
+              </button>
+              <button class="vault-reveal sched-toggle" data-id="${esc(s.id)}" title="${s.enabled ? "Tắt lịch" : "Bật lịch"}">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${s.enabled
+                  ? '<circle cx="8" cy="8" r="5"/><path d="M4.5 8h7"/>'
+                  : '<circle cx="8" cy="8" r="5"/><path d="M5.5 8h5"/>'}</svg>
+              </button>
+              <button class="vault-edit sched-edit" data-id="${esc(s.id)}" title="Sửa">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 2.5l3 3L6 13H3v-3z"/></svg>
+              </button>
+              <button class="vault-del danger sched-del" data-id="${esc(s.id)}" title="Xóa">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h8M6.5 5V3.5h3V5M5 5l.6 8h4.8L11 5"/><path d="M7 7.5v3.5M9 7.5v3.5"/></svg>
+              </button>
+            </td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>`;
+
+  list.querySelectorAll(".sched-run").forEach(b => {
+    b.addEventListener("click", async () => {
+      const r = await send({ type: MSG.SCHEDULE_RUN_NOW, id: b.dataset.id });
+      if (r.ok) {
+        notify.toast("ok", "Đã chạy ngay", `flowId: ${r.flowId}`, { id: "sched-run", duration: 2500 });
+        refreshSchedule();
+      } else {
+        notify.toast("error", "Chạy ngay thất bại", r.error, { id: "sched-run" });
+      }
+    });
+  });
+  list.querySelectorAll(".sched-toggle").forEach(b => {
+    b.addEventListener("click", async () => {
+      const s = state.schedules.find(x => x.id === b.dataset.id);
+      if (!s) return;
+      const next = !s.enabled;
+      const patch = { ...s, enabled: next };
+      // Bật lại lịch once đã quá hạn → hẹn lại now + 60s
+      if (next && s.mode === "once" && s.when <= Date.now()) {
+        patch.when = Date.now() + 60_000;
+      }
+      const r = await send({ type: MSG.SCHEDULE_PUT, schedule: patch });
+      if (r.ok) {
+        notify.toast("ok", next ? "Đã bật lịch" : "Đã tắt lịch", schedModeText(r.schedule), { id: "sched-toggle", duration: 2500 });
+        refreshSchedule();
+      } else {
+        notify.toast("error", "Cập nhật thất bại", r.error, { id: "sched-toggle" });
+      }
+    });
+  });
+  list.querySelectorAll(".sched-edit").forEach(b => {
+    b.addEventListener("click", () => {
+      const s = state.schedules.find(x => x.id === b.dataset.id);
+      if (s) openSchedForm(s);
+    });
+  });
+  list.querySelectorAll(".sched-del").forEach(b => {
+    b.addEventListener("click", async () => {
+      const s = state.schedules.find(x => x.id === b.dataset.id);
+      if (!s) return;
+      if (!confirm(`Xóa lịch chạy scenario "${state.scenarioNames[s.scenarioId] || s.scenarioId}"?`)) return;
+      const r = await send({ type: MSG.SCHEDULE_REMOVE, id: s.id });
+      if (r.ok) {
+        notify.toast("ok", "Đã xóa lịch", "", { id: "sched-del", duration: 2500 });
+        refreshSchedule();
+      } else {
+        notify.toast("error", "Xóa thất bại", r.error, { id: "sched-del" });
+      }
+    });
+  });
+}
+
+function schedWhenInputValue(ms) {
+  if (!ms) return "";
+  const d = new Date(ms);
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+async function openSchedForm(existing) {
+  await loadScenarioNames();
+  const sel = $("schedScenario");
+  const scenarioIds = Object.keys(state.scenarioNames);
+  if (!scenarioIds.length) {
+    notify.toast("warn", "Chưa có scenario", "Tạo scenario trong tab Editor trước.", { id: "sched-form" });
+    return;
+  }
+  sel.innerHTML = scenarioIds.map(id =>
+    `<option value="${esc(id)}">${esc(state.scenarioNames[id])}</option>`).join("");
+
+  state.schedEditId = existing ? existing.id : null;
+  const once = !existing || existing.mode === "once";
+  document.querySelectorAll('input[name="schedMode"]').forEach(r => { r.checked = r.value === (once ? "once" : "interval"); });
+  $("schedWhen").value = existing && existing.mode === "once"
+    ? schedWhenInputValue(existing.when > Date.now() ? existing.when : Date.now() + 60_000)
+    : schedWhenInputValue(Date.now() + 3600_000);
+  $("schedPeriod").value = existing && existing.mode === "interval" ? existing.periodMinutes : 5;
+  $("schedInputs").value = existing && existing.inputs && Object.keys(existing.inputs).length
+    ? JSON.stringify(existing.inputs) : "";
+  if (existing) sel.value = existing.scenarioId;
+  syncSchedFormMode();
+  $("schedForm").style.display = "";
+  $("schedWhen").focus();
+}
+
+function closeSchedForm() {
+  $("schedForm").style.display = "none";
+  state.schedEditId = null;
+}
+
+function syncSchedFormMode() {
+  const once = document.querySelector('input[name="schedMode"]:checked')?.value !== "interval";
+  $("schedWhen").style.display = once ? "" : "none";
+  $("schedPeriod").style.display = once ? "none" : "";
+  $("schedPeriodLbl").style.display = once ? "none" : "";
+}
+
+async function saveSchedForm() {
+  const scenarioId = $("schedScenario").value;
+  const mode = document.querySelector('input[name="schedMode"]:checked')?.value || "once";
+  const raw = {
+    id: state.schedEditId || "sched_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
+    scenarioId,
+    mode,
+    enabled: true
+  };
+  if (mode === "once") {
+    const v = $("schedWhen").value;
+    if (!v) {
+      notify.toast("warn", "Thiếu thời điểm", "Chọn ngày giờ chạy.", { id: "sched-form" });
+      return;
+    }
+    raw.when = new Date(v).getTime();
+    if (!Number.isFinite(raw.when) || raw.when <= Date.now()) {
+      notify.toast("warn", "Thời điểm không hợp lệ", "Phải ở tương lai.", { id: "sched-form" });
+      return;
+    }
+  } else {
+    const p = parseInt($("schedPeriod").value, 10);
+    if (!Number.isInteger(p) || p < 1 || p > SCHEDULE_MAX_PERIOD) {
+      notify.toast("warn", "Chu kỳ không hợp lệ", `Phút phải là số nguyên 1–${SCHEDULE_MAX_PERIOD}.`, { id: "sched-form" });
+      return;
+    }
+    raw.periodMinutes = p;
+  }
+  const inputsText = $("schedInputs").value.trim();
+  if (inputsText) {
+    try {
+      const parsed = JSON.parse(inputsText);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) raw.inputs = parsed;
+      else throw new Error("phải là object");
+    } catch (e) {
+      notify.toast("warn", "Inputs JSON không hợp lệ", e.message, { id: "sched-form" });
+      return;
+    }
+  }
+
+  const r = await send({ type: MSG.SCHEDULE_PUT, schedule: raw });
+  if (r.ok) {
+    notify.toast("ok", state.schedEditId ? "Đã cập nhật lịch" : "Đã thêm lịch", schedModeText(r.schedule), { id: "sched-form", duration: 3000 });
+    closeSchedForm();
+    refreshSchedule();
+  } else {
+    notify.toast("error", "Lưu lịch thất bại", r.error, { id: "sched-form" });
+  }
+}
+
+$("schedAdd").addEventListener("click", () => openSchedForm(null));
+$("schedRefresh").addEventListener("click", refreshSchedule);
+$("schedSave").addEventListener("click", saveSchedForm);
+$("schedCancel").addEventListener("click", closeSchedForm);
+document.querySelectorAll('input[name="schedMode"]').forEach(r =>
+  r.addEventListener("change", syncSchedFormMode));
 
 // ============================================================
 // SETTINGS
