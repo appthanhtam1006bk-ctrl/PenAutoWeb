@@ -187,14 +187,47 @@ export const EMOJI_SVG = {
 
 const EMOJI_RE = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{2300}-\u{23FF}\u{25A0}-\u{25FF}\u{24D8}\u{2139}\u{21BA}\u{21BB}]/gu;
 
+const toSvg = (text) => text.replace(EMOJI_RE, (ch) => EMOJI_SVG[ch] || ch);
+
+// Thay emoji → SVG CHỈ trong text node. Trong tag (kể cả attribute value như
+// title=/data-tip=) phải giữ nguyên emoji: SVG chứa dấu nháy kép sẽ cắt cụt
+// attribute và làm vỡ HTML (panel "Chụp ảnh" hiển thị text tooltip chồng lấn).
+function replaceInTextNodes(s) {
+  let out = "";
+  let i = 0;
+  while (i < s.length) {
+    const lt = s.indexOf("<", i);
+    if (lt < 0) { out += toSvg(s.slice(i)); break; }
+    out += toSvg(s.slice(i, lt));
+    // Quét hết tag, tôn trọng nháy đơn/kép bao attribute value (value có thể chứa '>')
+    let j = lt + 1;
+    let quote = null;
+    for (; j < s.length; j++) {
+      const c = s[j];
+      if (quote) { if (c === quote) quote = null; }
+      else if (c === '"' || c === "'") quote = c;
+      else if (c === ">") break;
+    }
+    out += s.slice(lt, j < s.length ? j + 1 : s.length);
+    i = j + 1;
+  }
+  return out;
+}
+
 export function emojisToSvg(html) {
   if (html == null) return html;
   let s = String(html).replace(/\uFE0F/g, "");
-  // Bảo vệ nội dung <option>…</option> (SVG không render trong <option>).
-  const opts = [];
-  s = s.replace(/<option\b[^>]*>[\s\S]*?<\/option>/gi, (m) => { opts.push(m); return `\u0000${opts.length - 1}\u0000`; });
-  s = s.replace(EMOJI_RE, (ch) => EMOJI_SVG[ch] || ch);
-  // eslint-disable-next-line no-control-regex -- NUL placeholder (\u0000) là chủ ý, khôi phục <option> đã che
-  s = s.replace(/\u0000(\d+)\u0000/g, (_, i) => opts[+i]);
+  // Bảo vệ nội dung <option>…</option> (SVG không render trong <option>)
+  // và <textarea>/<style> (chứa text thô, không phải markup).
+  const kept = [];
+  const hide = (re) => {
+    s = s.replace(re, (m) => { kept.push(m); return `\u0000${kept.length - 1}\u0000`; });
+  };
+  hide(/<option\b[^>]*>[\s\S]*?<\/option>/gi);
+  hide(/<textarea\b[^>]*>[\s\S]*?<\/textarea>/gi);
+  hide(/<(style|script)\b[^>]*>[\s\S]*?<\/\1>/gi);
+  s = replaceInTextNodes(s);
+  // eslint-disable-next-line no-control-regex -- NUL placeholder (\u0000) là chủ ý, khôi phục phần đã che
+  s = s.replace(/\u0000(\d+)\u0000/g, (_, i) => kept[+i]);
   return s;
 }

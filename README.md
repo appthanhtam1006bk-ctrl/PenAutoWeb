@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.102.0
+Phiên bản: 3.102.1
 ================================================================================
 
 MỤC LỤC
@@ -1233,6 +1233,23 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.102.1] — FIX: panel Designer vỡ HTML vì emoji→SVG lọt vào attribute
+  ────────────────────────────────────────────────────────────────────
+
+    · BUG: `emojisToSvg()` thay emoji bằng `<svg viewBox="0 0 16 16" …>` ở
+      MỌI vị trí, kể cả trong attribute value. Panel "Chụp ảnh" có
+      `title="⚠ Mode này cần CDP…"` → dấu `"` của `viewBox="` cắt cụt
+      attribute, phần còn lại bị parser thành text node → nhiều bản tooltip
+      chồng lấn, mode-grid vỡ layout (SVG trong map đều có viewBox/size).
+    · FIX: chỉ thay emoji trong TEXT NODE (quét tag theo dấu nháy, an toàn
+      cả khi attribute chứa `>`); mở rộng vùng bảo vệ sang `<textarea>`,
+      `<style>`, `<script>` ngoài `<option>`. Áp dụng cho 27 panel.
+    · +test `designer.icons.attrs` (12) — markup lành cho cả 5 mode
+      screenshot, không residue SVG trong text node.
+      check-all PASS · eslint 0 · check-types OK (0) · coverage OK ·
+      1303/1303 test.
+
+  ────────────────────────────────────────────────────────────────────
   [3.102.0] — Excel 2021: chỉnh biểu đồ/ảnh, tab ngữ cảnh, split view, gallery
   ────────────────────────────────────────────────────────────────────
 
@@ -1265,35 +1282,7 @@ MỤC LỤC
     · +test `recorder.convert` (24) + smoke-chrome REC round-trip thật
       (start → click+input → stop → verify) vào core gate.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.100.0] — Lập lịch chạy scenario (chrome.alarms) + tab Lịch trong IDE
-  ────────────────────────────────────────────────────────────────────
-
-    · FEATURE: ScheduleRegistry (`runtime/schedule.js`) — once/interval,
-      tối đa 20 lịch; đồng bộ alarm `paw.sched:<id>`; rebuild lúc SW khởi
-      động tự hàn gắn alarm sau browser restart; once tự tắt sau khi chạy.
-    · IDE: tab **Lịch** — thêm/sửa/xóa, chạy ngay, bật/tắt, inputs JSON.
-      MSG mới SCHEDULE_LIST/PUT/REMOVE/RUN_NOW.
-    · +test `schedule` (26) + smoke-chrome check trang IDE options.
-      check-all PASS · eslint 0 · check-types OK (0) · coverage OK ·
-      1212/1212 · smoke-chrome PASS.
-
-  ────────────────────────────────────────────────────────────────────
-  [3.99.0] — Vault ↔ runtime: scenario đọc credential qua {{ vault() }}
-  ────────────────────────────────────────────────────────────────────
-
-    · FEATURE: whitelist fn **vault()** trong biểu thức — `{{ vault("db").password }}`
-      đọc credential ngay trong flow (provider gắn ở SW + rehydrate warm-up
-      khi SW khởi động; ngoài runtime ném lỗi rõ ràng).
-    · SECURITY: `shared/sensitive.js` — giá trị vault được đánh dấu nhạy
-      cảm; flow dùng bình thường nhưng **step.end/checkpoint/JSON đều
-      redact "***"** → log/Designer/history không rò rỉ. `Vault.getSync()`
-      cho evaluator.
-    · +test `sensitive` + `vault.sync` + vault() cases + VM redaction.
-      check-all PASS · eslint 0 · check-types OK (0) · coverage OK ·
-      1186/1186 test.
-
-  Các phiên bản cũ hơn (≤ v3.98.2) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.100.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)
