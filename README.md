@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.98.2
+Phiên bản: 3.99.0
 ================================================================================
 
 MỤC LỤC
@@ -809,6 +809,7 @@ MỤC LỤC
     Date   : now
     Util   : string · bool · uuid · json · parseJSON
     Table  : sheet · cell · cellAt · row · col · range · dataRows
+    Vault  : vault — đọc credential từ Vault (chỉ trong runtime SW)
 
   VÍ DỤ BẢNG TÍNH
     {{ cell(tbl, 'Sheet1!A1') }}
@@ -854,6 +855,16 @@ MỤC LỤC
   ERROR CODES
     VAULT_LOCKED   — chưa unlock (bình thường)
     VAULT_BAD_PASS — passphrase sai
+
+  RUNTIME INTEGRATION (v3.99.0)
+    · Biểu thức: {{ vault("tên") }} trả object credential; ví dụ
+      {{ vault("db").password }}. Chỉ hoạt động khi flow chạy trong
+      runtime (service worker) — ngoài runtime sẽ ném lỗi "chưa có provider".
+    · Bí mật được đánh dấu nhạy cảm (SensitiveValue / Proxy): giá trị
+      vẫn dùng được bình thường trong flow (String(), phép toán, truyền
+      vào step), nhưng mọi event step.end đều REDACT thành "***" —
+      log, Designer Live Mode, history không bao giờ thấy giá trị thật.
+    · Checkpoint (scope snapshot partial) cũng redact bí mật.
 
 ================================================================================
 13. FILE STORAGE
@@ -1205,6 +1216,21 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.99.0] — Vault ↔ runtime: scenario đọc credential qua {{ vault() }}
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: whitelist fn **vault()** trong biểu thức — `{{ vault("db").password }}`
+      đọc credential ngay trong flow (provider gắn ở SW + rehydrate warm-up
+      khi SW khởi động; ngoài runtime ném lỗi rõ ràng).
+    · SECURITY: `shared/sensitive.js` — giá trị vault được đánh dấu nhạy
+      cảm; flow dùng bình thường nhưng **step.end/checkpoint/JSON đều
+      redact "***"** → log/Designer/history không rò rỉ. `Vault.getSync()`
+      cho evaluator.
+    · +test `sensitive` + `vault.sync` + vault() cases + VM redaction.
+      check-all PASS · eslint 0 · check-types OK (0) · coverage OK ·
+      1186/1186 test.
+
+  ────────────────────────────────────────────────────────────────────
   [3.98.2] — Tooling: coverage ratchet + smoke-chrome trong CI
   ────────────────────────────────────────────────────────────────────
 
@@ -1227,20 +1253,7 @@ MỤC LỤC
     · Không đổi tính năng IDE/screenshot. check-all PASS · eslint 0 ·
       check-types OK (0) · 1165/1165 · shots 17/17.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.98.0] — Excel 2021 AutoFilter trên ô/vùng bất kỳ + status bar gọn
-  ────────────────────────────────────────────────────────────────────
-
-    · FEATURE: Lọc theo ô/range/hàng/cột; 1 ô → Current Region; hàng 1 làm
-      header. Chỉ ẩn hàng trong range; bật lại range mới reset filter; tắt
-      bằng nút Lọc. Funnel nằm trong ô header, dropdown Excel 2021 (sort,
-      clear, text/number filter, search, select all, blank, OK/Cancel).
-    · Sort trong vùng lọc; lưu `filterRange`/`autoFilter`; normalize + tương
-      thích filter cũ; status bar chỉ còn **“Sẵn sàng”**.
-    · +test `sheet.filter` (8) + ảnh `filter`; check-all PASS · eslint 0 ·
-      check-types OK (0) · 1165/1165 · shots 17/17.
-
-  Các phiên bản cũ hơn (≤ v3.97.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.98.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

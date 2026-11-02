@@ -217,6 +217,22 @@ export class Vault {
   }
 
   /**
+   * ⭐ v3.99.0 — Đọc credential ĐỒNG BỘ từ cache.
+   * Dùng cho expression `{{ vault('key') }}` trong runtime VM
+   * (evaluator là sync). Cache phải ấm: background gọi rehydrate()
+   * khi SW khởi động; nếu chưa → ném VAULT_LOCKED.
+   * @param {string} name
+   * @returns {any|null}
+   * @throws {Error} code "VAULT_LOCKED" nếu cache chưa sẵn sàng
+   */
+  getSync(name) {
+    if (this._cache == null) {
+      throw makeVaultError("Vault chưa unlock", VAULT_ERR.LOCKED);
+    }
+    return (name in this._cache) ? this._cache[name] : null;
+  }
+
+  /**
    * Xoá 1 credential.
    */
   async remove(name) {

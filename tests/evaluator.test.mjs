@@ -1,7 +1,7 @@
 // expression evaluator — {{ }} an toàn, không eval().
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { evaluate, compileExpr, clearExprCache, getExprStats } from '../src/core/expression/evaluator.js';
+import { evaluate, compileExpr, clearExprCache, getExprStats, setVaultProvider } from '../src/core/expression/evaluator.js';
 
 const CTX = { a: 1, b: 2, name: 'An', user: { age: 30 }, items: [10, 20], flag: true };
 
@@ -50,6 +50,38 @@ describe('bảo mật + cache', () => {
     const s = getExprStats();
     assert.equal(s.astMax, 2000);
     assert.equal(s.pathMax, 1000);
+  });
+});
+
+describe('vault() (v3.99.0)', () => {
+  it('không có provider → throw rõ ràng', () => {
+    assert.throws(() => evaluate('{{ vault("db") }}', CTX), /provider/);
+  });
+  it('provider trả giá trị (kể cả null khi miss)', () => {
+    setVaultProvider((name) => (name === 'db' ? 'sekret' : null));
+    try {
+      assert.equal(evaluate('{{ vault("db") }}', CTX), 'sekret');
+      assert.equal(evaluate('{{ vault("miss") }}', CTX), null);
+    } finally {
+      setVaultProvider(null);
+    }
+  });
+  it('provider ném lỗi → lỗi lan truyền nguyên văn', () => {
+    setVaultProvider(() => { throw new Error('vault boom'); });
+    try {
+      assert.throws(() => evaluate('{{ vault("db") }}', CTX), /vault boom/);
+    } finally {
+      setVaultProvider(null);
+    }
+  });
+  it('kết quả vault() dùng được trong biểu thức', () => {
+    setVaultProvider(() => ({ pass: 'abc123' }));
+    try {
+      assert.equal(evaluate('{{ vault("db").pass }}', CTX), 'abc123');
+      assert.equal(evaluate('{{ len(vault("db").pass) }}', CTX), 6);
+    } finally {
+      setVaultProvider(null);
+    }
   });
 });
 

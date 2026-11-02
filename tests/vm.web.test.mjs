@@ -8,6 +8,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { VM } from '../src/core/vm/vm.js';
+import { setVaultProvider } from '../src/core/expression/evaluator.js';
+import { markSensitive } from '../src/shared/sensitive.js';
 
 const WEB_METHODS = [
   'navigate', 'click', 'input', 'select', 'check', 'hover', 'scroll', 'upload',
@@ -411,5 +413,33 @@ describe('VM · abort', () => {
     vm.register({ id: 'main', inputs: {}, steps: [{ type: 'log', mode: 'message', message: { text: 'x' } }] });
     vm.abort();
     await assert.rejects(() => vm.run('main', {}), /abort/i);
+  });
+});
+
+// ─────────────── Vault ↔ runtime: redaction (v3.99.0) ───────────────
+describe('VM · vault redaction', () => {
+  it('step.end redact bí mật nhưng flow result vẫn dùng được', async () => {
+    setVaultProvider((name) => markSensitive({ password: 'secret', host: 'db.local' }));
+    try {
+      const { result, events } = await run([
+        { type: 'set', mode: 'value', valueType: 'string', value: '{{ vault("db").password }}', var: 'pw' },
+        retVar('pw'),
+      ]);
+      assert.equal(String(result), 'secret', 'flow result phải giữ giá trị thật để flow dùng tiếp');
+      const endSet = events.find((e) => e.type === 'step.end' && e.step.var === 'pw');
+      assert.ok(endSet, 'phải có step.end cho set/pw');
+      assert.equal(endSet.result, '***', 'event step.end phải redact');
+    } finally {
+      setVaultProvider(null);
+    }
+  });
+
+  it('không có provider → vault() ném lỗi rõ ràng', async () => {
+    await assert.rejects(
+      () => run([
+        { type: 'set', mode: 'value', valueType: 'string', value: '{{ vault("x").password }}', var: 'pw' },
+      ]),
+      /provider/
+    );
   });
 });

@@ -22,6 +22,8 @@ import { bindUIHandlers } from "./platform/chrome/bridge.js";
 import { downloadBase64, downloadText } from "./platform/chrome/Downloader.js";
 import { Vault, VAULT_ERR } from "./shared/vault.js";
 import { MSG, k, LIMITS } from "./shared/constants.js";
+import { setVaultProvider } from "./core/expression/evaluator.js";
+import { markSensitive } from "./shared/sensitive.js";
 
 // ============================================================
 // KHỞI TẠO
@@ -30,6 +32,14 @@ const logger = new Logger("debug");
 const storage = new ChromeStorage({ logger });
 const net = new ChromeNet({ logger });
 const vault = new Vault(storage);
+
+// ⭐ v3.99.0 — Vault ↔ runtime: expression `{{ vault('key') }}`
+//   đọc credential đồng bộ qua provider; giá trị trả về được
+//   đánh dấu nhạy cảm → redact ở checkpoint/event (không log secret).
+//   Warm-up cache khi SW khởi động: nếu session passphrase còn
+//   (SW restart giữa phiên), flow chạy được ngay không cần re-unlock.
+setVaultProvider((name) => markSensitive(vault.getSync(name)));
+vault.rehydrate().catch(() => {});
 
 // ============================================================
 // ACTION CLICK — mở Designer

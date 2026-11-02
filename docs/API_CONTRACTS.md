@@ -63,3 +63,9 @@
   ## 7. Adapter fallback rule
     CDP disabled → E_USER, gợi ý bật trusted
     Mode không hỗ trợ ở DOM → throw E_USER để WebRouter fallback CDP
+
+  ## 8. VM event redaction (v3.99.0)
+    onEvent step.end: `result` đi qua redact() — giá trị nhạy cảm
+    (vault/SensitiveValue) → "***". Designer/Live Mode/history chỉ
+    đọc event → luôn thấy "***".
+    VM.run() flow result KHÔNG redact — flow vẫn dùng giá trị thật.

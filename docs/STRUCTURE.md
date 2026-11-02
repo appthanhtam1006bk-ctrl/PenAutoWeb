@@ -58,6 +58,7 @@
       crypto.js            ❄ Stable   AES-GCM + PBKDF2
       logger.js            ❄ Stable   Buffer + logStructured/logTable
       notify.js            ❄ Stable   Toast / Banner / Progress
+      sensitive.js         ❄ Stable   SensitiveValue + markSensitive/redact
       vault.js             ❄ Stable   Credential manager
 
     ui/

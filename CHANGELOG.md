@@ -8,6 +8,33 @@ Ghi chú:
     nếu cần chi tiết.
 
 ================================================================================
+[3.99.0] — Vault ↔ runtime: scenario đọc credential qua {{ vault() }}
+================================================================================
+
+FEATURE · Vault runtime integration
+  · Expression evaluator thêm whitelist fn **vault()**: `{{ vault("db").password }}`
+    đọc credential trực tiếp trong flow. Provider chỉ gắn ở runtime service
+    worker (background.js: setVaultProvider + rehydrate warm-up lúc SW khởi
+    động → vault() dùng được ngay cả sau SW restart); ngoài runtime ném lỗi
+    rõ ràng "chưa có provider".
+  · `shared/sensitive.js` (mới): SensitiveValue + markSensitive/redact — giá
+    trị vault được đánh dấu nhạy cảm. Flow vẫn dùng bình thường (String(),
+    phép toán, truyền vào step) nhưng **mọi event step.end redact thành
+    "***"** → Designer Live Mode / log / history không rò rỉ bí mật.
+  · Checkpoint (scope snapshot partial) cũng redact; snapshot full giữ ref
+    thô (không serialize, backward-compat).
+  · `Vault.getSync()` — đọc cache đồng bộ cho evaluator (provider).
+SECURITY
+  · Bí mật không bao giờ xuất hiện trong: event step.end, checkpoint,
+    JSON.stringify (SensitiveValue.toJSON → "***"), log.
+TEST
+  · `tests/sensitive.test.mjs` (mới) · `tests/vault.sync.test.mjs` (mới) ·
+    vault() cases trong evaluator test · VM vault redaction trong
+    vm.web.test.mjs.
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 · check-types OK (0) ·
+coverage OK (74.06/62.53/60.52) · **1186/1186 test**.
+
+================================================================================
 [3.98.2] — Tooling: coverage ratchet + smoke-chrome trong CI
 ================================================================================
 
@@ -40,34 +67,6 @@ BUGFIX · Version tooling
   · Không thay đổi tính năng IDE bảng tính; không đổi screenshot.
 XÁC MINH: `version check` OK (6 nơi + lock) · check-all PASS · smoke-ui PASS ·
 eslint 0 · check-types OK (0) · **1165/1165 test** · shots 17/17.
-
-================================================================================
-[3.98.0] — Excel 2021 AutoFilter trên ô/vùng bất kỳ + status bar gọn
-================================================================================
-
-FEATURE · AutoFilter (Data ▸ Lọc / Ctrl+Shift+L)
-  · Lọc được **ô hoặc vùng bất kỳ**: chọn range → lọc đúng range đó; chọn 1 ô
-    → tự lấy **Current Region** liền kề; chọn cả hàng (vd hàng 1) → header là
-    hàng đó, cột theo vùng dữ liệu; chọn cả cột cũng được.
-  · Một AutoFilter/sheet: bật lại ở vùng mới sẽ reset điều kiện cũ; bấm Lọc
-    lần nữa để tắt (xóa arrows + filter). Chỉ hàng nằm trong range bị ẩn;
-    hàng ngoài range giữ nguyên.
-  · Nút funnel nằm **trong ô header** (không còn trên chữ cột), active màu
-    xanh; dropdown Excel 2021: header tên cột, Sắp xếp A→Z/Z→A, Xóa bộ lọc
-    khỏi cột, Bộ lọc văn bản/số, tìm giá trị, (Chọn tất cả), (trống),
-    Hủy/OK. Sort trong dropdown chỉ sort trong vùng lọc.
-  · Menu Lọc (Data) có thêm **Lọc theo giá trị ô đang chọn**; nút Lọc trên
-    ribbon active khi AutoFilter đang bật.
-  · Lưu `sheet.filterRange {r1,c1,r2,c2}` + `autoFilter`; normalize clamp,
-    tương thích filters cũ (tự suy ra range). Context menu “Lọc theo giá trị ô”
-    cũng tự bật AutoFilter nếu chưa bật.
-  · **Status bar**: `SHEET_READY_TEXT = "Sẵn sàng"` (bỏ dòng “— paste từ
-    Excel (Ctrl+V)…”).
-TEST
-  · `tests/sheet.filter.test.mjs` (8) + scenario screenshot `filter`
-    (17 ảnh baseline).
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 (0 warning) · check-types OK
-(0) · **1165/1165 test** · shots 17/17 OK (0.00%).
 
 ================================================================================
 END OF CHANGELOG

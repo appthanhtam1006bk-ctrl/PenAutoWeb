@@ -60,6 +60,7 @@ import {
 } from "../table/lookup.js";
 import { VMWeb } from "./vm.web.js";
 import { sleep, ensureWrapped } from "./vm.helpers.js";
+import { redact } from "../../shared/sensitive.js";
 
 
 // ============================================================
@@ -374,7 +375,7 @@ export class VM extends VMWeb {
         last = await this.runStepWithAdvanced(step, scope);
 
         this.onEvent({
-          type: "step.end", index: i, step, result: last,
+          type: "step.end", index: i, step, result: redact(last),
           flowId: this.flowId, key: stepKey
         });
 

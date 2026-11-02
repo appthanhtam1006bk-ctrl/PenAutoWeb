@@ -9,6 +9,8 @@
 //   · Giữ 100%: get/set/setClimbing/setGlobal/has/_internal
 // ============================================================
 
+import { isSensitive, SENSITIVE_REDACTED } from "../../shared/sensitive.js";
+
 const SKIP = Symbol("paw.skip");
 
 // ============================================================
@@ -16,6 +18,10 @@ const SKIP = Symbol("paw.skip");
 // ============================================================
 function safeClone(v, partial) {
   if (v === null || v === undefined) return v;
+  // ⭐ v3.99.0 — giá trị nhạy cảm (Vault) luôn redact trong
+  // mọi bản clone serialize (partial/lazy); snapshot full giữ
+  // nguyên ref (không serialize — backward-compat)
+  if (isSensitive(v)) return SENSITIVE_REDACTED;
   const t = typeof v;
   if (t === "string" || t === "number" || t === "boolean" || t === "bigint") return v;
   if (t === "function" || t === "symbol") return partial ? SKIP : v;

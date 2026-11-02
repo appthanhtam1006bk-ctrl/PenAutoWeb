@@ -54,7 +54,8 @@ const WHITELIST_FN = new Set([
   "len","upper","lower","trim","split","join","contains","startsWith","endsWith",
   "number","string","bool","round","abs","min","max","now","uuid","json","parseJSON",
   "replace","substr","indexOf",
-  "sheet","cell","cellAt","row","col","range","dataRows"
+  "sheet","cell","cellAt","row","col","range","dataRows",
+  "vault"
 ]);
 
 const METHOD_BLACKLIST = new Set([
@@ -354,7 +355,25 @@ function callFn(name, args){
     case "col":      return lookupCol(args[0], args[1]);
     case "range":    return lookupRange(args[0], args[1]);
     case "dataRows": return lookupDataRows(args[0], args[1]);
+    case "vault": {
+      if (!_vaultProvider) {
+        throw new Error("Expr: vault() chưa có provider (chỉ chạy trong runtime SW)");
+      }
+      return _vaultProvider(String(args[0] ?? ""));
+    }
   }
+}
+
+// ============================================================
+// VAULT PROVIDER (⭐ v3.99.0)
+// Provider do background SW cài — trả về giá trị đã đánh dấu
+// nhạy cảm (xem shared/sensitive.js) để redact khi serialize.
+// ============================================================
+let _vaultProvider = null;
+
+/** @param {(name: string) => any} fn */
+export function setVaultProvider(fn) {
+  _vaultProvider = typeof fn === "function" ? fn : null;
 }
 
 // ============================================================
