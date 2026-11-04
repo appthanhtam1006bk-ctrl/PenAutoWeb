@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.102.1
+Phiên bản: 3.103.0
 ================================================================================
 
 MỤC LỤC
@@ -179,6 +179,10 @@ MỤC LỤC
         xlsx.js           ❄ Custom xlsx reader/writer
       vm/
         vm.js             🔥 Interpreter + dispatcher (WeakMap meta)
+        vm.control.js     ❄ 9 master Control+Exception — VMControl — v3.103.0
+        vm.table.js       ❄ Table step + read/write binding — VMTable — v3.103.0
+        vm.web.js         ❄ Web-action masters — VMWeb
+        vm.helpers.js     ❄ Helper module-level dùng chung cả 4 lớp VM
         scope.js          ❄ Scope chain + partial/lazy snapshot
         transforms.js     ❄ Transform chain + regex cache
 
@@ -1233,6 +1237,24 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.103.0] — REFACTOR: tách god-file core/vm/vm.js (2.238 → 649 dòng)
+  ────────────────────────────────────────────────────────────────────
+
+    · REFACTOR (TECH_DEBT §1, không đổi hành vi): `vm.control.js` (mới) giữ
+      9 master Control + Exception; `vm.table.js` (mới) giữ table step +
+      read/write binding; helper module-level (WeakMap step-meta, throw
+      preset, table helpers) về `vm.helpers.js`. `vm.js` còn lớp lõi:
+      run/runSteps/dispatch/ctx/checkpoint.
+    · Chuỗi kế thừa `VMWeb ← VMControl ← VMTable ← VM` — tiếp tiền lệ
+      `VM extends VMWeb`, không vòng import, không đổi MSG/schema/API.
+    · +test `vm.split` (18) — chuỗi prototype, method nằm đúng lớp và không
+      bị sao chép, helper thuần sau khi tách, dispatch xuyên module bằng
+      scenario thật (forEach→table, try/catch, retry, call).
+    · Kiểm chứng: 1.717/1.717 dòng thân method + 149/149 dòng helper nguyên
+      văn so với bản cũ · check-all PASS · eslint 0 · check-types OK (0) ·
+      coverage 74.15/63.69/60.72 · 1321/1321 test · smoke-chrome PASS (core).
+
+  ────────────────────────────────────────────────────────────────────
   [3.102.1] — FIX: panel Designer vỡ HTML vì emoji→SVG lọt vào attribute
   ────────────────────────────────────────────────────────────────────
 
@@ -1268,21 +1290,7 @@ MỤC LỤC
       test trong Node + UI wiring regex.
 
   ────────────────────────────────────────────────────────────────────
-  [3.101.0] — Recorder: ghi thao tác người dùng thành kịch bản
-  ────────────────────────────────────────────────────────────────────
-
-    · FEATURE: nhóm ribbon **Ghi thao tác** trong Designer — bấm Ghi,
-      thao tác trên tab đích (click · gõ · chọn · tick · navigate),
-      bấm Dừng → steps chèn vào kịch bản (undo được). Phiên ghi lưu
-      storage.session → sống sót SW restart; tab đóng → tự kết thúc.
-    · `core/recorder/convert.js` (pure) — fingerprint → selector
-      (id → aria= → text= → cssPath) + events → steps schema-valid;
-      `content/recorder.js` bắt sự kiện, password ghi "***" (không
-      plaintext). MSG mới REC_START/STOP/STATE/CLEAR/EVENT.
-    · +test `recorder.convert` (24) + smoke-chrome REC round-trip thật
-      (start → click+input → stop → verify) vào core gate.
-
-  Các phiên bản cũ hơn (≤ v3.100.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.101.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

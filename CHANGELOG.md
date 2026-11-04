@@ -4,8 +4,56 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.100.0) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.101.0) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.103.0] — REFACTOR: tách god-file `core/vm/vm.js` (2.238 → 649 dòng)
+================================================================================
+
+REFACTOR · `core/vm/` (TECH_DEBT §1 — hành vi KHÔNG đổi)
+  · `vm.control.js` (mới, 1.075 dòng) — `export class VMControl extends VMWeb`:
+    9 master Control + Exception (forEach · while · break · continue · call ·
+    return · throw · try · retry · if), nguyên văn từ vm.js.
+  · `vm.table.js` (mới, 361 dòng) — `export class VMTable extends VMControl`:
+    `_runTableStep` + `_applyReadBinding`/`_applyWriteBinding`.
+  · `vm.js` (649 dòng) — chỉ còn lớp lõi: constructor · `run` · `runSteps` ·
+    `runStepWithAdvanced` · dispatch theo `step.type` · `ctx` · `snapshot`/
+    checkpoint · `withRetry`/`applyTransforms`. `export class VM extends VMTable`.
+  · `vm.helpers.js` (130 → 325 dòng) — nhận phần helper module-level của vm.js:
+    WeakMap step-meta (`_setStepMeta`/`_getStepMeta`), `looksWrapped`,
+    `THROW_PRESET_CODES`/`_MESSAGES`, `makeRowCtx`, `compareValues`, `getSortKey`,
+    `splitAddrs`, `coerceForCell`, `normalizeWritePayload`, `makeEmptyWorkbook`,
+    `findNextRow`. Đặt ở helpers (KHÔNG import vm.js/vm.web.js) → một bản thể
+    WeakMap duy nhất cho cả 3 module, `check-cycles` vẫn 0 vòng.
+  · Chuỗi kế thừa `VMWeb ← VMControl ← VMTable ← VM` nối tiếp tiền lệ
+    `VM extends VMWeb` (v3.40.0) → mọi `this.*` dispatch y như cũ; không đổi
+    MSG/schema/storage format, không đổi public API (`new VM(...)`, `vm.run()`).
+  -  JSDoc `@this {any}` trên 26 method tham chiếu `ctx/runSteps/run/scenarios/
+    onEvent/_resolveSetValue` của lớp dưới → `check-types` giữ baseline 0.
+
+TEST · `tests/vm.split.test.mjs` (mới, 18 test)
+  · Cấu trúc: chuỗi prototype đúng; method nằm ĐÚNG lớp và KHÔNG bị sao chép
+    (duyệt own-property 4 prototype, trùng tên → fail); vm.js < 700 dòng và
+    không còn định nghĩa `_runForEachStep`/`_runTableStep`; `vm.helpers.js`
+    không import module VM (chống vòng import).
+  · Helper thuần vừa tách nên được test trực tiếp: `normalizeWritePayload`
+    (scalar/cell=/range=/JSON), `coerceForCell` (số/bool/const/chuỗi >500),
+    `compareValues` (rỗng xuống cuối, so số), `getSortKey` (object + mảng),
+    `splitAddrs`, `makeEmptyWorkbook`/`findNextRow`, `makeRowCtx` (row + `nr`
+    + biến scope), step-meta WeakMap.
+  · Dispatch xuyên module bằng scenario thật (adapters rỗng): forEach ghi bảng
+    tính · try/catch bắt RpaError strictWrite của table · retry chạy lại table
+    · call scenario con có table · step.end vẫn sinh key `s:<flowId>:<seq>`
+    unique (WeakMap dùng chung qua 2 module).
+  · Xác minh cơ khí trước khi commit: 1.717/1.717 dòng thân method và
+    149/149 dòng helper của vm.js cũ xuất hiện nguyên văn trong module mới
+    (so multiset dòng với `git show HEAD:src/core/vm/vm.js`).
+DOCS · TECH_DEBT §1 (vm.js còn 650 dòng; ứng viên kế: vm.control.js theo master,
+  designer.core decompile*, sheet.interaction/actions/CDPWeb) · STRUCTURE §vm/.
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 · check-types OK (0) ·
+coverage OK (74.15/63.69/60.72, baseline 73.98/62.30/60.48) · **1321/1321 test** ·
+smoke-chrome PASS (core).
 
 ================================================================================
 [3.102.1] — FIX: panel Designer vỡ HTML vì emoji→SVG lọt vào attribute
@@ -91,40 +139,6 @@ TEST
     (10) — pure helpers + UI wiring regex; normalize split/dx/dy/naturalW/H.
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 · check-types OK (0) ·
 coverage OK · test PASS · smoke-chrome PASS (core).
-
-================================================================================
-[3.101.0] — Recorder: ghi thao tác người dùng thành kịch bản
-================================================================================
-
-FEATURE · Recorder
-  · `core/recorder/convert.js` (mới, pure — test trong Node):
-    **fingerprintToSelector** (id → aria= → text= → cssPath nth-of-type) +
-    **eventsToSteps** — sự kiện ghi được → steps nested schema-valid
-    (click/input/select/check/navigate); gộp input liên tiếp cùng selector,
-    dedup navigate trùng, cap 500 sự kiện (LIMITS.REC_MAX_EVENTS).
-  · `content/recorder.js` (mới): bắt click/dblclick/contextmenu/input
-    (debounce 200ms)/change/keydown Enter bằng capture listener; element →
-    fingerprint thô (KHÔNG build selector — conversion tập trung 1 nơi);
-    **input type=password ghi "***" + extra.sensitive** — không ghi plaintext.
-  · SW: phiên ghi `{tabId, events}` lưu **storage.session** (sống sót SW
-    restart, debounce 400ms); REC_EVENT nối sự kiện; navigation bắt qua
-    CS_READY (page mới load → navigate event + tự re-arm); tab đóng →
-    endedAt (designer tự kết thúc + chèn); REC_START tự inject content files
-    nếu tab chưa có (scripting.executeScript fallback).
-  · MSG mới (đã ghi API_CONTRACTS): REC_START/STOP/STATE/CLEAR/EVENT +
-    CS_ACTION cmd `rec.start`/`rec.stop`/`rec.state`.
-  · Designer: nhóm ribbon **Ghi thao tác** (Ghi/Dừng có đếm sự kiện + nút
-    Hủy); poll REC_STATE 1s; Dừng → eventsToSteps → decompileList → chèn
-    blocks vào vị trí chọn (undo được); khôi phục phiên ghi dang dở khi mở
-    lại Designer.
-TEST
-  · `tests/recorder.convert.test.mjs` (24) — cssEscape, fingerprintToSelector,
-    eventsToSteps (mọi kind, dedup, cap, schema-valid đầu ra).
-  · `tools/smoke-chrome.mjs`: check content recorder + **REC round-trip thật**
-    (start → click+input trên page → state → stop → verify events) vào core
-    gate; executeScript files thêm recorder.js.
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 · check-types OK (0) ·
-coverage OK · **1236/1236 test** · smoke-chrome PASS (core).
 
 ================================================================================
 END OF CHANGELOG

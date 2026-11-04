@@ -3,14 +3,16 @@
 > Danh sách **có chủ đích** các mục chưa xử lý (không chặn phát hành). Cập nhật
 > khi giải quyết/ thêm mới. Không phải checklist bắt buộc.
 
-Cập nhật: v3.60.0.
+Cập nhật: v3.103.0.
 
 ## 1. File lớn (god-file) — ứng viên tách module
 | File | Dòng | Ghi chú |
 |---|---|---|
-| `src/core/vm/vm.js` | ~2.240 | interpreter + dispatcher + control/exception/table |
+| `src/core/vm/vm.control.js` | ~1.080 | 9 master Control + Exception (VMControl) — **mới tách v3.103.0** |
 | `src/core/vm/vm.web.js` | ~1.650 | web-action + click/input + wait/extract/sleep/log/dialog (VMWeb) |
-| `src/core/vm/vm.helpers.js` | ~130 | helper dùng chung (sleep/modifiers/shape/ensureWrapped/dialog consts) |
+| `src/core/vm/vm.js` | ~650 | interpreter + dispatcher + scope/checkpoint (VM) |
+| `src/core/vm/vm.table.js` | ~365 | table step + read/write binding (VMTable) — **mới tách v3.103.0** |
+| `src/core/vm/vm.helpers.js` | ~325 | helper dùng chung (sleep/modifiers/shape/ensureWrapped/dialog consts + step-meta + table helpers) |
 | `src/ui/sheet.interaction.js` | ~2.200 | mouse/fill/context-menu |
 | `src/content/actions.js` | ~2.270 | mode-aware DOM handlers |
 | `src/adapters/chrome/CDPWeb.js` | ~1.690 | CDP adapter |
@@ -23,11 +25,14 @@ Cập nhật: v3.60.0.
 > `vm.web.js` (v3.40.0) · helper + click/input (v3.41.0) · wait/extract/sleep/log/
 > dialog (v3.42.0) · `schema.js` actions (v3.43.0) · control/exception (v3.44.0) ·
 > dialog + extract/if/wait (v3.45.0) · input/click/set/math (v3.46.0) ·
-> `designer.analyze` (v3.47.0). Kết quả: `vm.js` 3.969→**2.238** (−44%),
+> `designer.analyze` (v3.47.0) · **`vm.js` control/exception + table → `vm.control.js`
+> / `vm.table.js` + helper module-level → `vm.helpers.js` (v3.103.0)**.
+> Kết quả: `vm.js` 3.969→**2.238**→**650** (−84% tổng),
 > `schema.js` 3.671→**361** (−90%), `designer.core.js` 1.845→**1.463**.
-> **Tiếp theo (kế hoạch)**: `vm.js` control/exception (coupling core cao) ·
-> `designer.core.js` decompile* (vướng `branchId`/`uid`/`decompileList` → cần
-> module shared) · `sheet.interaction.js`/`actions.js`/`CDPWeb.js`.
+> **Tiếp theo (kế hoạch)**: `vm.control.js` tách theo master (foreach/loop · call ·
+> error-flow) nếu cần · `designer.core.js` decompile* (vướng `branchId`/`uid`/
+> `decompileList` → cần module shared) · `sheet.interaction.js`/`actions.js`/`CDPWeb.js`
+> (`actions.js` là content-script kinh điển → tách phải sửa `manifest.json` content_scripts).
 
 ## 2. Type-check (ratchet)
 - `npm run typecheck` (`tools/check-types.mjs`) = **ratchet gate**: chạy

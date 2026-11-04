@@ -40,9 +40,11 @@
         convert.js         ❄ Stable   fingerprint → selector + events → steps — v3.101.0
       table/               ❄ Stable   Sheet engine (formula, xlsx, ...)
       vm/
-        vm.js              🔥 Hot      Interpreter + dispatcher
+        vm.js              🔥 Hot      Interpreter + dispatcher + scope/checkpoint (VM)
+        vm.control.js      ❄ Stable   9 master Control + Exception (VMControl) — v3.103.0
+        vm.table.js        ❄ Stable   Table step + read/write binding (VMTable) — v3.103.0
         vm.web.js          ❄ Stable   Web-action + click/input + wait/extract/sleep/log/dialog
-        vm.helpers.js      ❄ Stable   Helper dùng chung (sleep/modifiers/shape/ensureWrapped)
+        vm.helpers.js      ❄ Stable   Helper dùng chung (sleep/shape/step-meta/table helpers)
         scope.js           ❄ Stable   Scope chain
         transforms.js      ❄ Stable   Transform chain
 
