@@ -88,6 +88,7 @@ import {
   beginEdit,
   commitEdit,
   editingInputEl,
+  isCrossSheetPick,
   isFormulaLike,
   paintPickPreview,
   pickInsertRef
@@ -208,7 +209,7 @@ gridScroll.addEventListener("mousedown", (e) => {
     // ⭐ Formula point-mode (Excel): đang gõ "=" → click/kéo ô chèn tham chiếu, không commit
     if (state.editing && isFormulaLike(state.editing.value) && e.button === 0
         && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
-        const inp = editingInputEl();
+        const inp = editingInputEl() || (isCrossSheetPick() ? fbValue : null);
         if (inp) {
             e.preventDefault();
             e.stopPropagation();

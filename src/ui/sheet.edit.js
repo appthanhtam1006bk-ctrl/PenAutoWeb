@@ -2,7 +2,7 @@
 // PenAutoWeb Sheet IDE — Edit / formula (edit · autocomplete · formula tip · formula bar) (v3.20.5 · P4)
 // ============================================================
 
-import { getActiveSheet, findMergeAt
+import { getActiveSheet, findMergeAt, findSheet, setActiveSheet
 } from "../core/table/workbook.js";
 import {
     getCellAt, setCellAt
@@ -47,21 +47,41 @@ function beginEdit(r, c, seedValue = null) {
     }
     const current = getCellAt(s.cells, r, c);
     const value = seedValue != null ? seedValue : (current == null ? "" : String(current));
-    state.editing = { r, c, value };
+    // ⭐ v3.104.0 — lưu sheet chứa ô đang sửa: cho phép bấm tab khác để
+    //   chèn tham chiếu chéo (Sheet2!A1) mà không làm mất/nhầm chỗ ghi.
+    state.editing = { r, c, sheet: s.name, value };
     hideAutocomplete();
     render();
+}
+/** Sheet gốc của ô đang sửa (fallback: sheet đang active). */
+function editingSheet() {
+    const ed = state.editing;
+    if (!ed) return getActiveSheet(state.workbook);
+    return findSheet(state.workbook, ed.sheet) || getActiveSheet(state.workbook);
+}
+/** true khi vùng nhìn hiện tại KHÁC sheet đang sửa → đang "pick" chéo sheet. */
+function isCrossSheetPick() {
+    const ed = state.editing;
+    return !!(ed && ed.sheet && state.workbook.activeSheet !== ed.sheet);
 }
 function commitEdit() {
     if (!state.editing) return;
     const { r, c, value } = state.editing;
-    const s = getActiveSheet(state.workbook);
+    const s = editingSheet();
     if (!s) { state.editing = null; return; }
     const cur = getCellAt(s.cells, r, c);
     const curStr = cur == null ? "" : String(cur);
+    const backSheet = s.name;
     state.editing = null;
     hideAutocomplete();
     hideFormulaTip();
     clearFxRefs();
+    // Quay về sheet chứa ô được sửa (Excel làm vậy sau khi pick tham chiếu).
+    if (state.workbook.activeSheet !== backSheet) {
+        setActiveSheet(state.workbook, backSheet);
+        state.selection.anchor = { r, c };
+        state.selection.focus = { r, c };
+    }
     if (curStr === value) { render(); return; }
     pushHistory(`Sửa ${makeAddr(r, c)}`);
     setCellAt(s.cells, r, c, coerce(value));
@@ -71,10 +91,16 @@ function commitEdit() {
     render();
 }
 function cancelEdit() {
+    const ed = state.editing;
     state.editing = null;
     hideAutocomplete();
     hideFormulaTip();
     clearFxRefs();
+    if (ed && ed.sheet && state.workbook.activeSheet !== ed.sheet) {
+        setActiveSheet(state.workbook, ed.sheet);
+        state.selection.anchor = { r: ed.r, c: ed.c };
+        state.selection.focus = { r: ed.r, c: ed.c };
+    }
     render();
 }
 function onEditKey(e) {
@@ -154,6 +180,7 @@ let _faVisible = false;
 let _faItems = [];
 let _faActiveIdx = 0;
 let _faEl = null;
+let _faSheets = new Set();   // ⭐ v3.104.0 — tên sheet đang hiển thị trong danh sách gợi ý
 
 function ensureAutocompleteEl() {
     if (_faEl) return _faEl;
@@ -163,19 +190,31 @@ function ensureAutocompleteEl() {
     document.body.appendChild(_faEl);
     return _faEl;
 }
-function showAutocomplete(prefix, anchorEl) {
+function showAutocomplete(prefix, anchorEl, includeSheets = true) {
     const el = ensureAutocompleteEl();
     const upper = prefix.toUpperCase();
-    const fns = listFunctions().filter(f => f.startsWith(upper));
-    if (!fns.length || prefix.length === 0) { hideAutocomplete(); return; }
-    _faItems = fns.slice(0, 12);
+    // ⭐ v3.104.0 — tham chiếu chéo sheet: gợi ý TÊN SHEET trước, rồi tới hàm.
+    //   Người dùng gõ "Sheet2" / "Bán" thường đang muốn chèn `Sheet!` hơn là gọi hàm.
+    const sheets = includeSheets
+        ? state.workbook.sheets
+            .filter(s => !s.hidden && !s.isDoc && s.name !== state.workbook.activeSheet
+                && String(s.name).toUpperCase().startsWith(upper))
+            .map(s => s.name).slice(0, 6)
+        : [];
+    const fns = listFunctions().filter(f => f.startsWith(upper)).slice(0, 12);
+    const items = [...sheets, ...fns];
+    if (!items.length || prefix.length === 0) { hideAutocomplete(); return; }
+    _faItems = items;
+    _faSheets = new Set(sheets);
     _faActiveIdx = 0;
-    el.innerHTML = _faItems.map((f, i) => `
-        <div class="fa-item${i === 0 ? " active" : ""}" data-fn="${f}">
-            <span class="fa-name">${f}</span>
-            <span class="fa-desc">${esc(FN_DESCRIPTIONS[f] || "")}</span>
-        </div>
-    `).join("");
+    el.innerHTML = items.map((f, i) => {
+        const isSheet = _faSheets.has(f);
+        return `
+        <div class="fa-item${i === 0 ? " active" : ""}${isSheet ? " fa-sheet" : ""}" data-fn="${esc(f)}">
+            <span class="fa-name">${esc(isSheet ? f + "!" : f)}</span>
+            <span class="fa-desc">${esc(isSheet ? "Sheet — chèn tham chiếu chéo" : (FN_DESCRIPTIONS[f] || ""))}</span>
+        </div>`;
+    }).join("");
     el.hidden = false;
     _faVisible = true;
     const rect = anchorEl.getBoundingClientRect();
@@ -192,21 +231,31 @@ function hideAutocomplete() {
     if (_faEl) _faEl.hidden = true;
     _faVisible = false;
     _faItems = [];
+    _faSheets = new Set();
+}
+/**
+ * Token đang gõ ngay trước con trỏ. Phải tính cả tên sheet tiếng Việt có dấu
+ * và có khoảng trắng ("Bán hàng"), nên không dùng [A-Za-z_].
+ * @param {string} before
+ * @returns {{ text: string, start: number }}
+ */
+function typingToken(before) {
+    const m = before.match(/([\p{L}\p{N}_.][\p{L}\p{N}_. ]*[\p{L}\p{N}_.]|[\p{L}\p{N}_.])$/u);
+    return m ? { text: m[1], start: before.length - m[1].length } : { text: "", start: before.length };
 }
 function applyAutocomplete(fnName) {
     const input = document.activeElement;
     if (!input || !input.matches("input")) { hideAutocomplete(); return; }
     const val = input.value;
     const cursor = input.selectionStart;
-    const before = val.slice(0, cursor);
-    const match = before.match(/([A-Za-z_]*)$/);
-    if (!match) { hideAutocomplete(); return; }
-    const prefix = match[1];
-    const newVal = val.slice(0, cursor - prefix.length) + fnName + "(" + val.slice(cursor);
+    const tok = typingToken(val.slice(0, cursor));
+    const isSheet = _faSheets.has(fnName);
+    const insert = isSheet ? sheetRefToken(fnName) + "!" : fnName + "(";
+    const newVal = val.slice(0, tok.start) + insert + val.slice(cursor);
     input.value = newVal;
-    const newPos = cursor - prefix.length + fnName.length + 1;
+    const newPos = tok.start + insert.length;
     input.setSelectionRange(newPos, newPos);
-    if (state.editing && input !== fbValue) state.editing.value = input.value;
+    if (state.editing) state.editing.value = input.value;
     hideAutocomplete();
     updateFormulaTip(input);
     input.focus();
@@ -216,9 +265,11 @@ function updateAutocompleteFromInput(input) {
     const cursor = input.selectionStart;
     const before = val.slice(0, cursor);
     if (!before.startsWith("=")) { hideAutocomplete(); return; }
-    const match = before.match(/([A-Za-z_]+)$/);
-    if (match) showAutocomplete(match[1], input);
-    else hideAutocomplete();
+    const tok = typingToken(before);
+    if (!tok.text) { hideAutocomplete(); return; }
+    // Sau dấu `!` thì chuỗi đang là địa chỉ ô, không phải tên sheet nữa.
+    const afterBang = before.slice(0, tok.start).endsWith("!");
+    showAutocomplete(tok.text, input, !afterBang);
 }
 function refreshAutocompleteHighlight() {
     if (!_faEl) return;
@@ -306,17 +357,19 @@ function extractFormulaRefs(text) {
     const out = [];
     if (!isFormulaLike(text)) return out;
     const stripped = text.replace(/"[^"]*"/g, '""');
-    const re = /(?:^|[^A-Za-z0-9_.$])(?:([A-Za-z_][\w]*)!)?(\$?[A-Za-z]{1,3}\$?\d+)(?::(\$?[A-Za-z]{1,3}\$?\d+))?/g;
+    const re = /(?:^|[^A-Za-z0-9_.$])(?:(?:'((?:[^']|'')*)'|([A-Za-z_]\w*))!)?(\$?[A-Za-z]{1,3}\$?\d+)(?::(\$?[A-Za-z]{1,3}\$?\d+))?/g;
     let m;
     while ((m = re.exec(stripped)) && out.length < 8) {
         try {
-            const a = m[2].replace(/\$/g, "");
-            if (m[3]) {
-                const p = parseRange(a + ":" + m[3].replace(/\$/g, ""));
-                out.push({ r1: p.r1, c1: p.c1, r2: p.r2, c2: p.c2 });
+            const a = m[3].replace(/\$/g, "");
+            // v3.104.0 — ghi lại tên sheet (kể cả dạng 'Có dấu cách') để tô đúng sheet
+            const sheet = m[1] ? m[1].replace(/''/g, "'") : (m[2] || null);
+            if (m[4]) {
+                const p = parseRange(a + ":" + m[4].replace(/\$/g, ""));
+                out.push({ sheet, r1: p.r1, c1: p.c1, r2: p.r2, c2: p.c2 });
             } else {
                 const p = parseAddr(a);
-                out.push({ r1: p.row, c1: p.col, r2: p.row, c2: p.col });
+                out.push({ sheet, r1: p.row, c1: p.col, r2: p.row, c2: p.col });
             }
         } catch {}
     }
@@ -363,8 +416,10 @@ const FX_COLORS = ["ref-highlight-a", "ref-highlight-b", "ref-highlight-c", "ref
 function fxClassFor(r, c) {
     const refs = state.fxRefs;
     if (!refs?.length) return "";
+    const active = state.workbook?.activeSheet || null;
     for (let i = 0; i < refs.length; i++) {
         const t = refs[i];
+        if (t.sheet && t.sheet !== active) continue;   // tham chiếu ở sheet khác
         if (r >= t.r1 && r <= t.r2 && c >= t.c1 && c <= t.c2) return FX_COLORS[i % 4];
     }
     return "";
@@ -433,10 +488,17 @@ function paintPickPreview() {
         if (r >= r1 && r <= r2 && c >= c1 && c <= c2) el.classList.add("pick-preview");
     });
 }
+/** Tên sheet an toàn trong công thức: bọc nháy đơn khi cần (Excel 2021). */
+function sheetRefToken(name) {
+    const s = String(name ?? "");
+    return /^[A-Za-z_][A-Za-z0-9_.]*$/.test(s) ? s : `'${s.replace(/'/g, "''")}'`;
+}
 function refLabel(r1, c1, r2, c2) {
     const a = makeAddr(r1, c1);
-    if (r1 === r2 && c1 === c2) return a;
-    return `${a}:${makeAddr(r2, c2)}`;
+    const base = (r1 === r2 && c1 === c2) ? a : `${a}:${makeAddr(r2, c2)}`;
+    // ⭐ v3.104.0 — pick ở sheet khác ô đang sửa → tham chiếu phải mang tên sheet
+    if (isCrossSheetPick()) return `${sheetRefToken(state.workbook.activeSheet)}!${base}`;
+    return base;
 }
 // Chèn/thay tham chiếu tại con trỏ (Excel point-mode): kéo để mở rộng vùng.
 function pickInsertRef(input, kind, r1, c1, r2, c2) {
@@ -451,7 +513,7 @@ function pickInsertRef(input, kind, r1, c1, r2, c2) {
     } else {
         const pos = input.selectionStart ?? val.length;
         const before = val.slice(0, pos);
-        const m = before.match(/(\$?[A-Za-z]{1,3}\$?\d+(?::\$?[A-Za-z]{1,3}\$?\d+)?|[A-Za-z_][\w]*![^(),\s]*)$/);
+        const m = before.match(/(\$?[A-Za-z]{1,3}\$?\d+(?::\$?[A-Za-z]{1,3}\$?\d+)?|(?:'[^']*'|[A-Za-z_][\w]*)![^(),\s]*)$/);
         if (m && /[$\d:!:]/.test(m[1])) {
             const start = pos - m[1].length;
             input.value = val.slice(0, start) + label + val.slice(pos);
@@ -484,8 +546,16 @@ function renderFormulaBar() {
     // ⭐ Không ghi đè khi người dùng đang gõ ở Name Box / thanh công thức.
     const active = typeof document !== "undefined" ? document.activeElement : null;
     if (active !== fbAddr) fbAddr.value = makeAddr(focus.r, focus.c);
-    const v = getCellAt(s.cells, focus.r, focus.c);
-    if (active !== fbValue) fbValue.value = v == null ? "" : String(v);
+    if (state.editing) {
+        // ⭐ v3.104.0 — đang sửa (kể cả khi vùng nhìn ở sheet khác để pick
+        //   tham chiếu chéo) thì thanh công thức hiển thị nháp, không phải ô dưới con trỏ.
+        if (active !== fbValue && active !== editingInputEl()) {
+            fbValue.value = String(state.editing.value ?? "");
+        }
+    } else {
+        const v = getCellAt(s.cells, focus.r, focus.c);
+        if (active !== fbValue) fbValue.value = v == null ? "" : String(v);
+    }
     fbValue.disabled = !!s.isDoc;
     if (s.isDoc) showFormulaBarActions(false);
 }
@@ -499,6 +569,10 @@ function showFormulaBarActions(on) {
 }
 
 function commitFormulaBar() {
+    // ⭐ v3.104.0 — khi nháp công thức đang mở ở ô thuộc sheet khác (đang
+    //   pick tham chiếu chéo), nút Enter phải ghi về Ô GỐC, không phải ô
+    //   đang trỏ trên sheet hiện tại.
+    if (state.editing) { commitEdit(); return; }
     const { focus } = state.selection;
     const s = getActiveSheet(state.workbook);
     if (!s || s.isDoc) return;
@@ -520,6 +594,7 @@ function commitFormulaBar() {
 }
 
 function cancelFormulaBar() {
+    if (state.editing) { cancelEdit(); return; }   // v3.104.0 — hủy nháp đa sheet
     hideFormulaTip();
     hideAutocomplete();
     clearFxRefs();
@@ -531,6 +606,9 @@ fbValue.addEventListener("focus", () => {
     if (s && !s.isDoc) showFormulaBarActions(true);
 });
 fbValue.addEventListener("input", () => {
+    // ⭐ v3.104.0 — khi nháp công thức mở (đang pick ô ở sheet khác, bàn phím
+    //   nằm ở thanh công thức), bản sao nháp phải theo dõi input.
+    if (state.editing) state.editing.value = fbValue.value;
     updateAutocompleteFromInput(fbValue);
     updateFormulaTip(fbValue);
 });
@@ -575,6 +653,9 @@ fbValue.addEventListener("keydown", (e) => {
 fbValue.addEventListener("blur", () => {
     showFormulaBarActions(false);
     hideFormulaTip();
+    // ⭐ v3.104.0 — đang pick ô ở sheet khác: nháp thuộc Ô GỐC (state.editing),
+    //   tuyệt đối không ghi xuống ô đang trỏ trên sheet hiện tại.
+    if (state.editing) return;
     const { focus } = state.selection;
     const s = getActiveSheet(state.workbook);
     if (!s || s.isDoc) return;
@@ -616,6 +697,7 @@ export {
   coerce,
   _faVisible,
   _faItems,
+  _faSheets,
   _faActiveIdx,
   _faEl,
   ensureAutocompleteEl,
@@ -637,6 +719,8 @@ export {
   hideFormulaTip,
   clearFxRefs,
   editingInputEl,
+  isCrossSheetPick,
+  sheetRefToken,
   updateFormulaTip,
   paintFxRefs,
   paintPickPreview,

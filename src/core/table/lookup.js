@@ -131,7 +131,9 @@ export function resolveCellValue(wb, sheetName, row, col, _cache) {
     const ctx = {
       currentSheet: sheetName || s.name,
       getCell: (r, c, sheet) => resolveCellValue(wb, sheet || sheetName, r, c, cache),
-      getNamedRange: (name) => getNamedRangeValue(wb, name)
+      getNamedRange: (name) => getNamedRangeValue(wb, name),
+      // ⭐ v3.104.0 — tham chiếu 3-D (Sheet1:Sheet3!A1) cần thứ tự sheet
+      getSheetNames: () => (Array.isArray(wb?.sheets) ? wb.sheets.map(x => x.name) : [])
     };
     result = evaluateFormula(raw.slice(1), ctx);
   } catch (e) {

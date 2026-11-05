@@ -43,6 +43,22 @@ function parseCellKey(key) {
 }
 
 // ============================================================
+// ⭐ v3.104.0 — SHEET BLOCK cho tham chiếu 3-D (Sheet1:Sheet3!A1)
+// ============================================================
+/** Thứ tự sheet trong workbook → mảng tên từ `from` đến `to` (kể hai biên). */
+export function sheetBlockNames(wb, fromSheet, toSheet) {
+  const names = Array.isArray(wb?.sheets)
+    ? wb.sheets.filter(s => s && !s.isDoc).map(s => s.name)
+    : [];
+  const upper = names.map(n => String(n).toUpperCase());
+  let i = upper.indexOf(String(fromSheet).toUpperCase());
+  let j = upper.indexOf(String(toSheet).toUpperCase());
+  if (i < 0 || j < 0) return [];
+  if (i > j) { const t = i; i = j; j = t; }
+  return names.slice(i, j + 1);
+}
+
+// ============================================================
 // DEP GRAPH CLASS
 // ============================================================
 export class DepGraph {
@@ -229,30 +245,15 @@ export class DepGraph {
     // 2. Range refs — split theo threshold
     for (const range of deps.ranges) {
       const depSheet = range.sheet || sheetName;
-      const cellCount = (range.r2 - range.r1 + 1) * (range.c2 - range.c1 + 1);
+      this._addRangeDeps(depSheet, range.r1, range.c1, range.r2, range.c2,
+        key, depSet, rangeKeySet);
+    }
 
-      if (cellCount <= LIMITS.DEP_RANGE_THRESHOLD) {
-        // Expand bình thường
-        for (let r = range.r1; r <= range.r2; r++) {
-          for (let c = range.c1; c <= range.c2; c++) {
-            depSet.add(depSheet + "!" + makeAddr(r, c));
-          }
-        }
-      } else {
-        // ⭐ v3.18.0 — Range-level
-        const rk = makeRangeKey(depSheet, range.r1, range.c1, range.r2, range.c2);
-        rangeKeySet.add(rk);
-        this._ensureRangeIndex(depSheet, range.r1, range.c1, range.r2, range.c2, rk);
-        let entry = this._rangeTargets.get(rk);
-        if (!entry) {
-          entry = {
-            sheet: depSheet,
-            r1: range.r1, c1: range.c1, r2: range.r2, c2: range.c2,
-            users: new Set()
-          };
-          this._rangeTargets.set(rk, entry);
-        }
-        entry.users.add(key);
+    // 2b. ⭐ v3.104.0 — khối 3-D (Sheet1:Sheet3!A1:A2) → theo THỨ TỰ sheet thật
+    for (const block of deps.threeD || []) {
+      for (const depSheet of sheetBlockNames(wb, block.fromSheet, block.toSheet)) {
+        this._addRangeDeps(depSheet, block.r1, block.c1, block.r2, block.c2,
+          key, depSet, rangeKeySet);
       }
     }
 
@@ -275,6 +276,31 @@ export class DepGraph {
 
     // Reverse range deps
     if (rangeKeySet.size > 0) this._formulaRanges.set(key, rangeKeySet);
+  }
+
+  /**
+   * ⭐ v3.104.0 — ghi deps của một vùng: nở theo ô nếu nhỏ, ngược lại dùng range-level.
+   * Dùng chung cho ref thường và từng sheet trong khối 3-D.
+   */
+  _addRangeDeps(depSheet, r1, c1, r2, c2, key, depSet, rangeKeySet) {
+    const cellCount = (r2 - r1 + 1) * (c2 - c1 + 1);
+    if (cellCount <= LIMITS.DEP_RANGE_THRESHOLD) {
+      for (let r = r1; r <= r2; r++) {
+        for (let c = c1; c <= c2; c++) {
+          depSet.add(depSheet + "!" + makeAddr(r, c));
+        }
+      }
+      return;
+    }
+    const rk = makeRangeKey(depSheet, r1, c1, r2, c2);
+    rangeKeySet.add(rk);
+    this._ensureRangeIndex(depSheet, r1, c1, r2, c2, rk);
+    let entry = this._rangeTargets.get(rk);
+    if (!entry) {
+      entry = { sheet: depSheet, r1, c1, r2, c2, users: new Set() };
+      this._rangeTargets.set(rk, entry);
+    }
+    entry.users.add(key);
   }
 
   _ensureRangeIndex(sheet, r1, c1, r2, c2, rk) {

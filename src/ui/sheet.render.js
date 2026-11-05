@@ -422,7 +422,7 @@ function renderCells(s, colOffsets, rowOffsets, opts = null) {
         gridSpacer.insertAdjacentHTML("beforeend",
             `<div class="ants-overlay ${kind}" style="left:${mx}px;top:${my}px;width:${mw}px;height:${mh}px"></div>`);
     }
-    if (state.editing) {
+    if (state.editing && state.workbook.activeSheet === state.editing.sheet) {
         const { r, c, value } = state.editing;
         const existing = gridSpacer.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);
         if (existing) {

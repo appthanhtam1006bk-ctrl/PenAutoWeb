@@ -73,6 +73,7 @@ const T = {
   NUM:    "num",
   STR:    "str",
   IDENT:  "ident",
+  QIDENT: "qident",   // 'My Sheet' — tên sheet có khoảng trắng/ký tự đặc biệt
   REF:    "ref",
   OP:     "op",
   LP:     "(",
@@ -102,6 +103,17 @@ function tokenize(expr) {
         while (j < n && expr[j] >= "0" && expr[j] <= "9") j++;
       }
       out.push({ type: T.NUM, value: Number(expr.slice(i, j)) });
+      i = j; continue;
+    }
+    if (ch === "'") {
+      // ⭐ v3.104.0 — tên sheet bọc nháy đơn: 'Bán hàng'!A1 ('' = nháy lồng)
+      let j = i + 1, s = "";
+      while (j < n) {
+        if (expr[j] === "'" && expr[j+1] === "'") { s += "'"; j += 2; continue; }
+        if (expr[j] === "'") { j++; break; }
+        s += expr[j++];
+      }
+      out.push({ type: T.QIDENT, value: s, at: i });
       i = j; continue;
     }
     if (ch === "\"") {
@@ -141,11 +153,12 @@ function tokenize(expr) {
           type: T.REF,
           value: raw,
           absCol: refMatch[1] === "$",
-          absRow: refMatch[3] === "$"
+          absRow: refMatch[3] === "$",
+          at: i
         });
         i = j; continue;
       }
-      out.push({ type: T.IDENT, value: raw });
+      out.push({ type: T.IDENT, value: raw, at: i });
       i = j; continue;
     }
     throw new Error(FERR.PARSE + " at " + i);
@@ -184,6 +197,50 @@ function parse(expr) {
       const arg = parsePrefix();
       return { type: "un", op: t.value, arg };
     }
+    const base = parsePrimary();
+    // ⭐ v3.104.0 — `!` nối tiếp BIẾN CẾ bất kỳ đều là tên sheet:
+    //   Sheet2!A1 · 'Bán hàng'!A1 · S2!A1 (S2 vốn bị tokenize thành REF).
+    if (peek().type === T.BANG) return parseSheetQualified(base);
+    return base;
+  }
+
+  /** @param {{type:string, value:string}} base tên sheet (ref/ident đã parse) */
+  function parseSheetQualified(base) {
+    if (base.type !== "ref" && base.type !== "ident") {
+      throw new Error(FERR.PARSE + ": expected sheet name before !");
+    }
+    eat(); // BANG
+    const name = base.value;
+    const next = peek();
+    if (next.type === T.REF) {
+      eat();
+      return {
+        type: "ref",
+        value: next.value,
+        sheet: name,
+        absCol: next.absCol,
+        absRow: next.absRow
+      };
+    }
+    if (next.type === T.IDENT || next.type === T.QIDENT) {
+      eat();
+      const refMatch = next.value.match(/^(\$?)([A-Za-z]{1,3})(\$?)(\d+)$/);
+      if (refMatch) {
+        return {
+          type: "ref",
+          value: next.value,
+          sheet: name,
+          absCol: refMatch[1] === "$",
+          absRow: refMatch[3] === "$"
+        };
+      }
+      return { type: "ident", value: next.value, sheet: name };
+    }
+    throw new Error(FERR.PARSE + ": expected ref after !");
+  }
+
+  function parsePrimary() {
+    const t = peek();
     if (t.type === T.LP) {
       eat();
       const e = parseExpr(0);
@@ -220,6 +277,12 @@ function parse(expr) {
         absRow: t.absRow
       };
     }
+    if (t.type === T.QIDENT) {
+      // tên sheet có khoảng trắng → dùng làm định danh (parsePrefix sẽ
+      // gặp `!` ngay sau đó và chuyển thành ref qualified)
+      eat();
+      return { type: "ident", value: t.value, sheet: null, quoted: true };
+    }
     if (t.type === T.IDENT) {
       eat();
       const name = t.value;
@@ -239,35 +302,6 @@ function parse(expr) {
         expect(T.RP);
         return { type: "call", name: name.toUpperCase(), args };
       }
-      if (peek().type === T.BANG) {
-        eat();
-        const next = peek();
-        if (next.type === T.REF) {
-          eat();
-          return {
-            type: "ref",
-            value: next.value,
-            sheet: name,
-            absCol: next.absCol,
-            absRow: next.absRow
-          };
-        }
-        if (next.type === T.IDENT) {
-          eat();
-          const refMatch = next.value.match(/^(\$?)([A-Za-z]{1,3})(\$?)(\d+)$/);
-          if (refMatch) {
-            return {
-              type: "ref",
-              value: next.value,
-              sheet: name,
-              absCol: refMatch[1] === "$",
-              absRow: refMatch[3] === "$"
-            };
-          }
-          return { type: "ident", value: next.value, sheet: name };
-        }
-        throw new Error(FERR.PARSE + ": expected ref after !");
-      }
       return { type: "ident", value: name, sheet: null };
     }
     throw new Error(FERR.PARSE + ": unexpected " + t.type);
@@ -280,6 +314,27 @@ function parse(expr) {
         if (50 < minBP) break;
         eat();
         const right = parsePrefix();
+        // ⭐ v3.104.0 — tham chiếu 3-D của Excel: Sheet1:Sheet3!A1 (:A2)
+        if (right.type === "ref" && right.sheet &&
+            left.type === "ident" && !left.sheet) {
+          left = {
+            type: "range3d",
+            fromSheet: left.value, toSheet: right.sheet,
+            addr: right.value, addr2: null,
+            absCol: right.absCol, absRow: right.absRow
+          };
+          continue;
+        }
+        if (left.type === "range3d" && !left.addr2 &&
+            right.type === "ref" && !right.sheet) {
+          left = {
+            type: "range3d",
+            fromSheet: left.fromSheet, toSheet: left.toSheet,
+            addr: left.addr, addr2: right.value,
+            absCol: left.absCol, absRow: left.absRow
+          };
+          continue;
+        }
         left = { type: "range", from: left, to: right };
         continue;
       }
@@ -402,7 +457,12 @@ function evalNode(node, ctx) {
     case "range": {
       const a = node.from, b = node.to;
       if (a.type !== "ref" || b.type !== "ref") return FERR.VALUE;
-      if (a.sheet !== b.sheet) return FERR.REF;
+      // Sheet chỉ ghi ở vế TRÁI là đủ: Sheet2!A1:A2 = cả hai ô bên Sheet2
+      // (Excel 2021). Hai vế khác sheet nhau → khối 3-D qua các sheet.
+      if (a.sheet && b.sheet && a.sheet !== b.sheet) {
+        return evalRange3d(a.sheet, b.sheet, a.value, b.value, ctx);
+      }
+      const sheet = a.sheet || b.sheet || null;
       const fa = parseRefInternal(a.value);
       const fb = parseRefInternal(b.value);
       if (!fa || !fb) return FERR.REF;
@@ -410,8 +470,10 @@ function evalNode(node, ctx) {
       const r2 = Math.max(fa.row, fb.row);
       const c1 = Math.min(fa.col, fb.col);
       const c2 = Math.max(fa.col, fb.col);
-      return { __range: true, sheet: a.sheet, r1, c1, r2, c2 };
+      return { __range: true, sheet, r1, c1, r2, c2 };
     }
+    case "range3d":
+      return evalRange3d(node.fromSheet, node.toSheet, node.addr, node.addr2 || node.addr, ctx);
     case "ref": {
       const p = parseRefInternal(node.value);
       if (!p) return FERR.REF;
@@ -476,6 +538,49 @@ function eq(a, b) {
 function lt(a, b) {
   if (typeof a === "number" && typeof b === "number") return a < b;
   return toStr(a).toLowerCase() < toStr(b).toLowerCase();
+}
+
+// ============================================================
+// 3-D REFERENCE — Excel: SUM(Sheet1:Sheet3!A1:A2)
+// ============================================================
+/** Danh sách sheet từ → to theo thứ tự workbook (rỗng nếu không có metadata). */
+function sheetBlockNames(ctx, fromSheet, toSheet) {
+  const names = typeof ctx.getSheetNames === "function" ? ctx.getSheetNames() : null;
+  if (!Array.isArray(names) || names.length === 0) return null;
+  const upper = names.map(n => String(n).toUpperCase());
+  let i = upper.indexOf(String(fromSheet).toUpperCase());
+  let j = upper.indexOf(String(toSheet).toUpperCase());
+  if (i < 0 || j < 0) return null;
+  if (i > j) { const t = i; i = j; j = t; }
+  return names.slice(i, j + 1);
+}
+
+function evalRange3d(fromSheet, toSheet, addrA, addrB, ctx) {
+  const names = sheetBlockNames(ctx, fromSheet, toSheet);
+  if (!names) return FERR.REF;
+  const fa = parseRefInternal(addrA);
+  const fb = parseRefInternal(addrB || addrA);
+  if (!fa || !fb) return FERR.REF;
+  const r1 = Math.min(fa.row, fb.row), r2 = Math.max(fa.row, fb.row);
+  const c1 = Math.min(fa.col, fb.col), c2 = Math.max(fa.col, fb.col);
+  const data = [];
+  for (const nm of names) {
+    for (let i = r1; i <= r2; i++) {
+      const row = [];
+      for (let j = c1; j <= c2; j++) row.push(ctx.getCell(i, j, nm));
+      data.push(row);
+    }
+  }
+  // Dùng như MỘT giá trị (=S1:S3!A1): Excel trả ô tương ứng trên sheet CUỐI khối.
+  const scalar = data.length ? data[data.length - 1][0] : "";
+  const out = {
+    __range: true, __range3d: true, sheets: names, sheet: null, r1, c1, r2, c2,
+    __data: data
+  };
+  Object.defineProperty(out, "valueOf", { value: () => scalar, enumerable: false });
+  // "&" và các ép kiểu chuỗi dùng String() → phải ra giá trị, không "[object Object]"
+  Object.defineProperty(out, "toString", { value: () => String(scalar), enumerable: false });
+  return out;
 }
 
 // ============================================================
@@ -1097,10 +1202,71 @@ export function listFunctions() {
 }
 
 // ============================================================
+// ĐỔI TÊN SHEET TRONG CÔNG THỨC (v3.104.0)
+//   Sheet2!A1 · 'Bán hàng'!A1 · S2!A1 · Sheet1:Sheet3!A1:B2
+// ============================================================
+
+/** Tên sheet an toàn khi ghi lại vào công thức (bọc nháy đơn nếu cần). */
+export function sheetTokenText(name) {
+  const s = String(name ?? "");
+  return /^[A-Za-z_][A-Za-z0-9_.]*$/.test(s) ? s : `'${s.replace(/'/g, "''")}'`;
+}
+
+/** Độ dài chuỗi nguồn của một token tên (QIDENT tính cả nháy, REF/IDENT thô). */
+function tokenSourceLen(expr, at, type) {
+  if (type === T.QIDENT) {
+    let j = at + 1;
+    while (j < expr.length) {
+      if (expr[j] === "'" && expr[j + 1] === "'") { j += 2; continue; }
+      if (expr[j] === "'") return j + 1 - at;
+      j++;
+    }
+    return expr.length - at;
+  }
+  const m = /^[A-Za-z0-9_$\u00C0-\u024F.]+/.exec(expr.slice(at));
+  return m ? m[0].length : 0;
+}
+
+/**
+ * Thay mọi tham chiếu tới sheet `oldName` bằng `newName` trong MỘT công thức.
+ * Chỉ sửa vị trí tên sheet (liền sau là `!`, hoặc là biên đầu của khối 3-D
+ * `Old:Other!A1`); không đụng chuỗi "…" trong ngoặc kép hay tên hàm.
+ * @param {string} expr
+ * @param {string} oldName
+ * @param {string} newName
+ * @returns {string}
+ */
+export function renameSheetRefs(expr, oldName, newName) {
+  if (typeof expr !== "string" || !expr.startsWith("=")) return expr;
+  if (!oldName || oldName === newName) return expr;
+  let toks;
+  try { toks = tokenize(expr); } catch { return expr; }
+  const isNameType = (t) => t && (t.type === T.IDENT || t.type === T.QIDENT || t.type === T.REF);
+  const sameOld = (t) => isNameType(t) && String(t.value).toLowerCase() === String(oldName).toLowerCase();
+  const edits = [];
+  for (let i = 0; i < toks.length; i++) {
+    const t = toks[i];
+    if (!sameOld(t)) continue;
+    const nx = toks[i + 1];
+    if (!nx || typeof t.at !== "number") continue;
+    const isSheet = nx.type === T.BANG ||
+      (nx.type === T.COLON && isNameType(toks[i + 2]) && toks[i + 3] && toks[i + 3].type === T.BANG);
+    if (!isSheet) continue;
+    edits.push({ at: t.at, len: tokenSourceLen(expr, t.at, t.type), text: sheetTokenText(newName) });
+  }
+  if (!edits.length) return expr;
+  let out = expr;
+  for (const e of edits.reverse()) {
+    out = out.slice(0, e.at) + e.text + out.slice(e.at + e.len);
+  }
+  return out;
+}
+
+// ============================================================
 // EXTRACT DEPENDENCIES (dùng parseCached — shared với evaluateFormula)
 // ============================================================
 export function extractDependencies(expr) {
-  const result = { cells: [], ranges: [], named: [], calls: [] };
+  const result = { cells: [], ranges: [], named: [], calls: [], threeD: [] };
   if (typeof expr !== "string" || !expr) return result;
 
   let ast;
@@ -1110,6 +1276,15 @@ export function extractDependencies(expr) {
   const seenCells = new Set();
   const seenRanges = new Set();
   const seenNamed = new Set();
+  const seen3D = new Set();
+
+  /** Khối sheet 3-D (Sheet1:Sheet3) — depgraph mới biết thứ tự sheet. */
+  const push3D = (fromSheet, toSheet, rect, ref) => {
+    const key = `${fromSheet}:${toSheet}!${rect.r1}:${rect.c1}:${rect.r2}:${rect.c2}`;
+    if (seen3D.has(key)) return;
+    seen3D.add(key);
+    result.threeD.push({ fromSheet, toSheet, ...rect, ref });
+  };
 
   const walk = (node) => {
     if (!node || typeof node !== "object") return;
@@ -1146,21 +1321,42 @@ export function extractDependencies(expr) {
         if (node.from?.type === "ref" && node.to?.type === "ref") {
           const fa = parseRefInternal(node.from.value);
           const fb = parseRefInternal(node.to.value);
-          if (fa && fb && node.from.sheet === node.to.sheet) {
+          const shA = node.from.sheet || null;
+          const shB = node.to.sheet || null;
+          if (fa && fb && shA && shB && shA !== shB) {
+            // 3-D viết kiểu Sheet1!A1:Sheet2!A1
+            push3D(shA, shB, {
+              r1: Math.min(fa.row, fb.row), c1: Math.min(fa.col, fb.col),
+              r2: Math.max(fa.row, fb.row), c2: Math.max(fa.col, fb.col)
+            }, `${node.from.value}:${node.to.value}`.toUpperCase());
+          } else if (fa && fb) {
             const r1 = Math.min(fa.row, fb.row);
             const r2 = Math.max(fa.row, fb.row);
             const c1 = Math.min(fa.col, fb.col);
             const c2 = Math.max(fa.col, fb.col);
-            const key = `${node.from.sheet || ""}!${r1}:${c1}:${r2}:${c2}`;
+            // Sheet chỉ ghi một vế (Sheet2!A1:A2) → cả vùng thuộc Sheet2.
+            const sheet = shA || shB;
+            const key = `${sheet || ""}!${r1}:${c1}:${r2}:${c2}`;
             if (!seenRanges.has(key)) {
               seenRanges.add(key);
               result.ranges.push({
-                sheet: node.from.sheet || null,
+                sheet,
                 r1, c1, r2, c2,
                 ref: `${node.from.value}:${node.to.value}`.toUpperCase()
               });
             }
           }
+        }
+        return;
+      }
+      case "range3d": {
+        const fa = parseRefInternal(node.addr);
+        const fb = parseRefInternal(node.addr2 || node.addr);
+        if (fa && fb) {
+          push3D(node.fromSheet, node.toSheet, {
+            r1: Math.min(fa.row, fb.row), c1: Math.min(fa.col, fb.col),
+            r2: Math.max(fa.row, fb.row), c2: Math.max(fa.col, fb.col)
+          }, `${node.fromSheet}:${node.toSheet}!${node.addr}${node.addr2 ? ":" + node.addr2 : ""}`.toUpperCase());
         }
         return;
       }

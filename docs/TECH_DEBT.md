@@ -182,7 +182,8 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
   Home Font (phông/cỡ/tăng-giảm, AutoFit hàng) ✅ 3.96;
   AutoFilter ô/vùng/hàng bất kỳ (Excel 2021) ✅ 3.98; còn gallery/dropdown
   cho Review/View.
-  Chart/ảnh hiện chưa kéo-thả/resize/đổi vùng dữ liệu sau khi chèn.
+  Chart/ảnh: kéo-thả + resize 8 tay cầm + đổi vùng dữ liệu + tab ngữ cảnh
+  (Chart/Picture Tools) + split view 4 pane + gallery ✅ 3.102.
 - **P3 — Formula bar**: Name Box dropdown, nút ✕/✓, fx → Insert Function dialog
   thật, chevron, autocomplete/tooltip. `[x]` 3.63 — Name Box (địa chỉ/vùng/tên/
   sheet + dropdown), ✕/✓, dialog chèn hàm (9 nhóm, tìm kiếm, tự điền vùng),
@@ -206,6 +207,20 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
   3.79 **0 emoji** + icon SVG dùng chung. 3.87 screenshot-diff tự động
   (CDP, 16 baseline; `npm run shots`).
 - **Bổ sung Help**: ✅ 3.60 — bỏ doc-sheet, Help dialog + F1 (thay vì worksheet).
+- **P9 — Formula engine đa sheet**: ✅ 3.104.0 — `Sheet2!A1` · `'Bán hàng'!A1` ·
+  `S2!A1` (tên dạng địa chỉ) · `Sheet2!$A$1` · `Sheet2!A1:A2` (vế phải kế thừa
+  sheet) · 3-D `Sheet1:Sheet3!A1:A9` / `Sheet1!A1:Sheet3!A1` (nở theo THỨ TỰ
+  sheet thật; dùng một giá trị → ô trên sheet cuối khối). DepGraph nhận `threeD[]`.
+  UI: pick ô ở tab khác khi đang nhập công thức, autocomplete tên sheet.
+  `renameSheet` nay viết lại mọi công thức chéo sheet (`renameSheetRefs` —
+  ref thường, tên bọc nháy, cả hai biên khối 3-D).
+  Còn: chưa có `INDIRECT("Sheet2!A1")` đa sheet; xóa sheet mà công thức khác
+  còn trỏ tới → `#REF!` (chưa "vá" tên sheet bị xóa như Excel).
+- **P10 — Conditional Formatting (còn thiếu so với Excel 2021)**: dialog hiện tại
+  (`ui/sheet.cells.js` → `openConditionalFormatDialog`) chỉ có `cellIs` /
+  `contains` / custom formula. Chưa làm: **Data Bars**, **Color Scales**,
+  **Icon Sets**, Top/Bottom 10, Above/Below Average, Duplicate/Unique, và
+  **Manage Rules** (độ ưu tiên + `stopIfTrue` + áp dụng cho nhiều vùng).
 - Trạng thái: `[ ]` chưa · `[~]` một phần · `[x]` xong. Mỗi bước verify xanh.
 
 

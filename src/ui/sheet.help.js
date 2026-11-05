@@ -61,6 +61,9 @@ export const HELP_SECTIONS = [
           Lookup (VLOOKUP/HLOOKUP/INDEX/MATCH…), Text (LEFT/RIGHT/MID/UPPER/TRIM…), Date (TODAY/NOW…).</li>
         <li><b>fx</b> hoặc <kbd>Shift</kbd>+<kbd>F3</kbd>: xem danh sách hàm và chèn nhanh.</li>
         <li>Tham chiếu vùng <code>A1:C10</code>, sheet khác <code>Sheet2!A1</code>; tuyệt đối <code>$A$1</code>.</li>
+        <li>Tên sheet có khoảng dấu cách thì bọc nháy đơn: <code>'Bán hàng'!A1</code>.</li>
+        <li>Vùng 3-D qua nhiều sheet: <code>=SUM(Thang1:Thang3!A1:A9)</code> hoặc <code>=SUM(Sheet1!A1:Sheet3!A1)</code>.</li>
+        <li>Đang nhập công thức mà click tab khác rồi chọn ô → tham chiếu chéo sheet được chèn vào; <kbd>Enter</kbd> chốt và quay lại sheet gốc.</li>
         <li>Lỗi hiển thị dạng <code>#DIV/0!</code>, <code>#REF!</code>, <code>#VALUE!</code>, <code>#NAME?</code>,
           <code>#N/A</code>, <code>#CIRCULAR!</code>.</li>
       </ul>`,

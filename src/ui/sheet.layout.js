@@ -25,6 +25,7 @@ import {
   colHeadScroll,
   computeCell,
   esc,
+  fbValue,
   getColWidth,
   getFormat,
   getRowHeight,
@@ -45,7 +46,8 @@ import {
 } from "./sheet.history.js";
 import { syncProtectUI } from "./sheet.protect.js";
 import {
-  commitEdit
+  commitEdit,
+  isFormulaLike
 } from "./sheet.edit.js";
 import {
   clearGroup,
@@ -305,6 +307,9 @@ tabListEl.addEventListener("scroll", updateTabNavButtons);
         const tab = e.target.closest(".sheet-tab");
         if (!tab || e.target.closest(".close")) return;
         if (e.button !== 0) return;
+        // ⭐ v3.104.0 — đang nhập công thức: chặn default để input không blur
+        //   (blur sẽ commitEdit và mất chế độ pick chéo sheet).
+        if (state.editing && isFormulaLike(state.editing.value)) e.preventDefault();
         drag = { name: tab.dataset.sheet, startX: e.clientX, active: false };
     });
     document.addEventListener("mousemove", (e) => {
@@ -341,14 +346,26 @@ function switchSheet(name) {
     const target = findSheet(state.workbook, name);
     if (!target || target.hidden) return;
     if (name === state.workbook.activeSheet) return;
-    if (state.editing) commitEdit();
+    // ⭐ v3.104.0 — Excel 2021: đang gõ công thức ("=...") mà bấm tab khác
+    //   thì KHÔNG chốt ô; chuyển vùng nhìn để chọn tham chiếu chéo sheet
+    //   (Sheet2!A1:B2). commitEdit/cancelEdit sẽ tự quay về sheet gốc.
+    const picking = !!(state.editing && isFormulaLike(state.editing.value));
+    if (state.editing && !picking) commitEdit();
     setActiveSheet(state.workbook, name);
     state.selection.anchor = { r: 0, c: 0 };
     state.selection.focus = { r: 0, c: 0 };
-    state.editing = null;
+    if (!picking) state.editing = null;
+    state.pick = null;
     gridScroll.scrollTop = 0;
     gridScroll.scrollLeft = 0;
     render();
+    if (picking) {
+        fbValue.value = String(state.editing?.value ?? "");
+        fbValue.focus({ preventScroll: true });
+        notify.toast("info", "Chọn tham chiếu chéo sheet",
+            `Click/kéo ô trên “${name}” để chèn vào công thức · Enter để chốt`,
+            { id: "sheet-xpick", duration: 3500 });
+    }
 }
 $("tabNavLeft").onclick = () => { tabListEl.scrollLeft -= 120; setTimeout(updateTabNavButtons, 100); };
 $("tabNavRight").onclick = () => { tabListEl.scrollLeft += 120; setTimeout(updateTabNavButtons, 100); };

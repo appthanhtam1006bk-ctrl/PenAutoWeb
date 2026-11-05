@@ -3,6 +3,7 @@
 // ============================================================
 import { numToCol, makeAddr, parseRange } from "./addr.js";
 import { getRowValues } from "./sparse.js";
+import { renameSheetRefs } from "./formula.js";
 
 export const SOFT_CAPS = {
     sheets: 255,
@@ -328,6 +329,18 @@ export function renameSheet(wb, oldName, newName) {
     // ⭐ Cập nhật named ranges trỏ tới sheet này
     for (const nr of Object.values(wb.namedRanges || {})) {
         if (nr && nr.sheet === oldName) nr.sheet = newName;
+    }
+    // ⭐ v3.104.0 — công thức tham chiếu chéo sheet phải theo tên mới
+    //   (Sheet2!A1 · 'Bán hàng'!A1 · khối 3-D Sheet1:Sheet3!A1).
+    if (oldName !== newName) {
+        for (const sh of wb.sheets || []) {
+            if (!sh || sh.isDoc || !sh.cells) continue;
+            for (const [key, v] of Object.entries(sh.cells)) {
+                if (typeof v !== "string" || !v.startsWith("=")) continue;
+                const nv = renameSheetRefs(v, oldName, newName);
+                if (nv !== v) sh.cells[key] = nv;
+            }
+        }
     }
 }
 

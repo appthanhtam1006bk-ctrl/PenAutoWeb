@@ -4,8 +4,81 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.101.0) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.102.0) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.104.0] — Excel 2021: tham chiếu ĐA SHEET (sửa engine) + chọn ô qua tab khác
+================================================================================
+
+FIX · `core/table/formula.js` — "bảng tính không tác động được qua 2 sheet"
+  4 nhóm cú pháp trước đây đều sai (tái hiện bằng test trước khi sửa):
+  · `S2!A1` (tên sheet trùng dạng địa chỉ ô) → `#PARSE!: trailing token`
+  · `'Bán hàng'!A1` (tên có khoảng trắng/ký tự đặc biệt) → `#PARSE! at 0`
+  · `SUM(Sheet2!A1:A2)` (vế phải kế thừa sheet) → `#REF!`
+  · `SUM(Sheet1:Sheet3!A1)` (tham chiếu 3-D) → `#VALUE!`
+  · Tokenizer: thêm token `QIDENT` + nhánh nháy đơn (`''` = một dấu nháy lồng).
+  · Parser: `parsePrefix` gọi `parsePrimary` rồi `parseSheetQualified` — dấu `!`
+    nối tiếp BIẾN CẾ bất kỳ, nên tên sheet dạng `S2` hay có dấu cách đều hợp lệ.
+  · `parseInfix` (COLON) nhận diện 3-D ở cả hai dạng `Sheet1:Sheet3!A1` và
+    `Sheet1!A1:Sheet3!A1`; `evalNode` "range" kế thừa sheet từ vế trái/phải.
+  · `sheetBlockNames` + `evalRange3d`: nở khối theo THỨ TỰ sheet thật trong
+    workbook (biên đảo được, không phân biệt hoa/thường), trả đối tượng range
+    có `__data` + `valueOf`/`toString` → dùng trong SUM thì cộng dồn mọi sheet,
+    dùng như MỘT giá trị thì lấy ô trên sheet CUỐI khối (đúng Excel).
+  · `extractDependencies`: thêm mảng `threeD[]` (kết quả trả về đổi shape), sửa
+    guard để `Sheet2!A1:A2` sinh range đúng sheet.
+  · ctx mới `getSheetNames()` cấp ở `core/table/lookup.js` +
+    `ui/sheet.core.js` (computeCell); caller cũ không có → `#REF!`, không nổ.
+  · `core/table/depgraph.js`: export `sheetBlockNames(wb, a, b)` (bỏ sheet chỉ
+    đọc); `_addFormula` nở khối 3-D theo thứ tự workbook qua `_addRangeDeps`
+    mới — giữ nguyên ngưỡng `DEP_RANGE_THRESHOLD` (sửa ô trên sheet giữa khối
+    → formula 3-D được đánh dấu bị ảnh hưởng).
+  · `renameSheetRefs(expr, old, new)` (export mới) + `sheetTokenText`: đổi tên
+    sheet giờ viết lại MỌI công thức chéo sheet (`renameSheet` trong
+    `core/table/workbook.js`) — ref thường, tên bọc nháy, tên dạng địa chỉ
+    (`S2`), và cả hai biên khối 3-D; không đụng chuỗi `"…"`, tên hàm, ô cùng
+    hình dạng. Bọc/bỏ nháy đơn tự động theo tên mới.
+
+FEATURE · `ui/` — chọn ô ở SHEET KHÁC khi đang nhập công thức (point mode)
+  · `state.editing` mang thêm `sheet` (sheet gốc của ô đang sửa):
+    `editingSheet()` + `commitEdit`/`cancelEdit` luôn ghi đúng Ô GỐC rồi quay về
+    sheet đó — không bao giờ viết nhầm nháp xuống sheet đang xem.
+  · `sheet.layout.switchSheet`: nháp là công thức (`isFormulaLike`) thì KHÔNG
+    commit, giữ nháp + focus thanh công thức + toast hướng dẫn; giá trị thường
+    vẫn commit như cũ. `mousedown` trên tab `preventDefault` khi đang soạn để
+    không blur mất nháp.
+  · `sheet.render` không hiện ô soạn thảo trên sheet lạ; `sheet.interaction`
+    dùng `fbValue` khi `isCrossSheetPick()` nên click/kéo ô trên sheet khác chèn
+    được tham chiếu (kể cả kéo mở rộng thành `Sheet2!A1:A9`).
+  · `sheetRefToken` bọc nháy đơn khi tên không phải định danh; `refLabel`,
+    `pickInsertRef`, `extractFormulaRefs`, `fxClassFor` hiểu tham chiếu chéo
+    sheet (highlight chỉ khi ref thuộc sheet đang nhìn); thanh công thức hiển
+    thị NHÁP khi đổi tab.
+  · Autocomplete: gợi ý TÊN SHEET trước hàm (loại sheet đang active/ẩn/chỉ
+    đọc), chèn `Sheet2!` hoặc `'Bán hàng'!`; `typingToken` Unicode-aware nên tên
+    tiếng Việt có dấu hoạt động; sau dấu `!` chỉ còn gợi ý hàm; đồng bộ
+    `state.editing.value` khi gõ/chèn từ thanh công thức.
+  · Trợ giúp F1 ▸ "Công thức & hàm": thêm `'Bán hàng'!A1`, vùng 3-D, cách pick
+    chéo sheet.
+
+TEST · `tests/table.formula.multisheet.test.mjs` (mới, 33) +
+       `tests/sheet.multisheet.ui.test.mjs` (mới, 16)
+  · Engine: tokenizer/parser, vùng kế thừa sheet, 3-D (SUM/scalar/ctx cũ/cả
+    sheet không tồn tại), `extractDependencies` (cells/ranges/threeD), depgraph
+    nở khối Jan:Mar (Feb ảnh hưởng `Total!B1`, Apr thì không), đường UI thật qua
+    `resolveCellValue` với workbook nhiều sheet.
+  · UI: `sheetRefToken`/`refLabel`/`isCrossSheetPick`, thứ tự gợi ý sheet-trước-
+    hàm + lọc sheet ẩn/chỉ đọc, `applyAutocomplete` chèn `Sheet2!` / `'Bán
+    hàng'!` / `SUM(`, đồng bộ nháp khi pick, dây chuyền chuyển tab (giữ nháp,
+    không blur, không hiện editor ở sheet lạ).
+  · Hồi quy: `extractFormulaRefs`/`formulaCtxAt`/`cycleRefInInput` giữ tên sheet
+    khi sửa tham chiếu; F4 không cắt tên `'My Sheet'!A1` tại `A1`; `&""` trên
+    range 3-D không trả `[object Object]`.
+DOCS · TECH_DEBT §10 (đa sheet đã xong; gỡ dòng cũ nói chart/ảnh "chưa kéo-thả"
+  — đã làm ở v3.102.0) · README v3.104.0 · CHANGELOG giữ 3 bản gần nhất.
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 · check-types OK (0) ·
+coverage OK · **1370/1370 test** · smoke-chrome PASS (core).
 
 ================================================================================
 [3.103.0] — REFACTOR: tách god-file `core/vm/vm.js` (2.238 → 649 dòng)
@@ -87,58 +160,6 @@ TEST · `tests/designer.icons.attrs.test.mjs` (mới, 12 test)
     SVG đơn sắc, 0 node rò rỉ markup.
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 · check-types OK (0) ·
 coverage OK · **1303/1303 test**.
-
-================================================================================
-[3.102.0] — Excel 2021: chỉnh biểu đồ/ảnh, tab ngữ cảnh, split view, gallery
-================================================================================
-
-FEATURE · Đối tượng nổi (chart/picture) — kéo thả + resize
-  · `ui/sheet.floating.js` (mới, pure — test trong Node):
-    **applyDragDelta/applyResizeDelta** chuẩn hóa zoom (dx/dy lưu px tại
-    zoom 1); 8 tay cầm nw/n/ne/e/se/s/sw/w — mép tây/bắc dịch dx/dy để mép
-    đối diện đứng yên, min-clamp giữ mép khớp chuột; **wireFloating**:
-    ngưỡng 3px trước khi pushHistory (snapshot TRƯỚC đột biến),
-    blockIfProtected guard, rerender mỗi mousemove.
-  · insertChart/addPicture khởi tạo `dx: 0, dy: 0` (+ naturalW/H cho ảnh);
-    chọn đối tượng → hiện 8 handle + tab ngữ cảnh tương ứng.
-
-FEATURE · Contextual tabs (Chart Tools / Picture Tools)
-  · `ui/sheet.contextual.js` (mới): 2 tab ẩn mặc định (`ribbon-tab-ctx` —
-    không phá đếm 8 tab thường), hiện theo đối tượng chọn, loại trừ cặp
-    (charttools ↔ picturetools), quay về Home khi ẩn tab đang active;
-    **activateRibbonTab** chặn tab ẩn (return false).
-  · Chart Tools: đổi loại biểu đồ (4 loại, buildChartModel validate),
-    dialog đổi vùng dữ liệu (parseRange + bounds check), xóa.
-  · Picture Tools: đổi ảnh (file mới → naturalW/H), khôi phục kích thước
-    gốc, xóa.
-
-FEATURE · Split view 4 pane
-  · `ui/sheet.split.js` (mới): **computeSplit** thuần (snap biên ô, clamp
-    MIN_SPLIT 40px, chuẩn hóa zoom, splitCol/splitRow trong [1, n-1]);
-    BR pane = #gridScroll margin-left/top (math tương tác cũ giữ nguyên vì
-    offsetX tính từ mép padding); TL/TR/BL = 3 pane hiển thị + click chọn
-    ô/đối tượng; header dùng freeze ảo; thanh chia kéo được, dblclick bỏ;
-    **split ↔ freeze loại trừ nhau** (setFreeze xóa split, setSplit xóa
-    freeze).
-  · Bản sao chart/picture không tương tác trong các pane
-    (renderPaneCharts/renderPanePictures); vẽ lại qua H.renderAll —
-    split.js KHÔNG import render.js (không circular).
-  · Model: `sheet.split = {x, y}` (px tại zoom 1) — normalizeWorkbook +
-    createSheet khởi tạo, ưu tiên freeze khi cả hai cùng có.
-
-FEATURE · Galleries Review/View
-  · Review ▸ Trước/Sau: điều hướng chú thích — **nextCommentIndex** thuần
-    (r-major, quay vòng), nhảy tới ô + toast khi sheet không có chú thích.
-  · View ▸ Views: gallery chế độ xem (Normal / Page Break Preview /
-    Page Layout) — mở/đóng toggle, click ngoài đóng, đánh dấu chế độ
-    active, keytips mới (Views V · Trước P · Sau N).
-
-TEST
-  · `tests/sheet.floating.test.mjs` (13), `tests/sheet.contextual.test.mjs`
-    (13), `tests/sheet.split.test.mjs` (19), `tests/sheet.galleries.test.mjs`
-    (10) — pure helpers + UI wiring regex; normalize split/dx/dy/naturalW/H.
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 · check-types OK (0) ·
-coverage OK · test PASS · smoke-chrome PASS (core).
 
 ================================================================================
 END OF CHANGELOG

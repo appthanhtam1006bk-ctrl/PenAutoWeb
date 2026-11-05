@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.103.0
+Phiên bản: 3.104.0
 ================================================================================
 
 MỤC LỤC
@@ -1237,6 +1237,29 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.104.0] — Excel 2021: tham chiếu ĐA SHEET + chọn ô qua tab khác
+  ────────────────────────────────────────────────────────────────────
+
+    · FIX (lỗi người dùng báo: "bảng tính không tác động được qua 2 sheet"):
+      engine công thức sai ở 4 nhóm cú pháp chéo sheet — `S2!A1` → `#PARSE!`,
+      `'Bán hàng'!A1` → `#PARSE!`, `SUM(Sheet2!A1:A2)` → `#REF!`,
+      `SUM(Sheet1:Sheet3!A1)` (3-D) → `#VALUE!`.
+    · Tokenizer thêm token nháy đơn; parser nối `!` sau MỌI biến thế nên tên
+      sheet dạng địa chỉ (`S2`) hay có khoảng trắng đều hợp lệ; range kế thừa
+      sheet từ vế trái; tham chiếu 3-D nở theo THỨ TỰ sheet thật trong workbook
+      (dùng một giá trị → ô trên sheet cuối khối, giống Excel).
+    · `extractDependencies` + depgraph nhận khối 3-D (`threeD[]`) → sửa ô trên
+      sheet giữa khối mới kích hoạt tính lại; ctx mới `getSheetNames()` cấp ở
+      lookup.js và sheet.core.js, caller cũ không có thì `#REF!` chứ không nổ.
+    · FEATURE: đang nhập công thức, bấm tab khác rồi click/kéo ô → chèn
+      `Sheet2!A1:A9` vào công thức; nháp gắn với Ô GỐC nên Enter/Escape luôn
+      ghi đúng chỗ và quay về sheet đó; autocomplete gợi ý TÊN SHEET trước hàm
+      (Unicode-aware, tên tiếng Việt có dấu hoạt động).
+    · +test multisheet (33) + multisheet UI (16) — parser/eval/depgraph/UI.
+      check-all PASS · eslint 0 · check-types OK (0) · coverage OK ·
+      1370/1370 test · smoke-chrome PASS (core).
+
+  ────────────────────────────────────────────────────────────────────
   [3.103.0] — REFACTOR: tách god-file core/vm/vm.js (2.238 → 649 dòng)
   ────────────────────────────────────────────────────────────────────
 
@@ -1272,25 +1295,7 @@ MỤC LỤC
       1303/1303 test.
 
   ────────────────────────────────────────────────────────────────────
-  [3.102.0] — Excel 2021: chỉnh biểu đồ/ảnh, tab ngữ cảnh, split view, gallery
-  ────────────────────────────────────────────────────────────────────
-
-    · FEATURE: kéo/thả + resize 8 tay cầm cho biểu đồ/ảnh
-      (`ui/sheet.floating.js` — dx/dy chuẩn hóa zoom, min-clamp giữ mép
-      khớp chuột, history snapshot trước đột biến).
-    · FEATURE: tab ngữ cảnh Chart Tools / Picture Tools — đổi loại biểu
-      đồ, đổi vùng dữ liệu, đổi ảnh + khôi phục kích thước gốc; tab ẩn
-      mặc định, loại trừ cặp, quay về Home khi ẩn.
-    · FEATURE: Split view 4 pane (`ui/sheet.split.js`) — BR pane tái dùng
-      #gridScroll, 3 pane hiển thị + click chọn ô, thanh chia kéo được,
-      dblclick bỏ; split ↔ freeze loại trừ nhau; model `sheet.split`.
-    · FEATURE: gallery Review ▸ Trước/Sau (nhảy tới ô chú thích, quay
-      vòng) + View ▸ Views (Normal / Page Break Preview / Page Layout).
-    · +test floating/contextual/split/galleries (55) — tất cả pure helper
-      test trong Node + UI wiring regex.
-
-  ────────────────────────────────────────────────────────────────────
-  Các phiên bản cũ hơn (≤ v3.101.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.102.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

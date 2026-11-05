@@ -362,8 +362,9 @@ describe('Lỗi · parse · cache · introspection', () => {
     assert.ok(cellAddrs.includes('D4'));
   });
   it('extractDependencies expr rỗng/sai → rỗng', () => {
-    assert.deepEqual(extractDependencies(''), { cells: [], ranges: [], named: [], calls: [] });
-    assert.deepEqual(extractDependencies('1 +'), { cells: [], ranges: [], named: [], calls: [] });
+    const empty = { cells: [], ranges: [], named: [], calls: [], threeD: [] };
+    assert.deepEqual(extractDependencies(''), empty);
+    assert.deepEqual(extractDependencies('1 +'), empty);
   });
   it('isErrTolerant', () => {
     assert.equal(isErrTolerant('iferror'), true);

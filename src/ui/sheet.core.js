@@ -310,7 +310,9 @@ function computeCell(sheetName, row, col) {
         const ctx = {
             currentSheet: sheetName,
             getCell: (r, c, sheet) => computeCell(sheet || sheetName, r, c),
-            getNamedRange: (name) => resolveNamedRange(state.workbook, name)
+            getNamedRange: (name) => resolveNamedRange(state.workbook, name),
+            // ⭐ v3.104.0 — tham chiếu 3-D (Sheet1:Sheet3!A1) cần thứ tự sheet
+            getSheetNames: () => (Array.isArray(state.workbook?.sheets) ? state.workbook.sheets.map(x => x.name) : [])
         };
         result = evaluateFormula(raw.slice(1), ctx);
     } catch {
