@@ -102,7 +102,9 @@
       sheet.filtersort.js  ❄ Stable   Sheet IDE — Filter dropdown + Sort
       sheet.layout.js      🔥 Hot      Sheet IDE — Layout (tabs/resize/…)
       sheet.cells.js       🔥 Hot      Sheet IDE — cells (validation/Excel B/
-                                        info/merge/CF)
+                                        info/merge)
+      sheet.condformat.js  ❄ Stable  Sheet IDE — Conditional Formatting
+                                        (9 kiểu + Manage Rules) — v3.105.0
       sheet.datatools.js   🔥 Hot      Sheet IDE — data tools (format/dup/
                                         text-to-cols/print/find/named range)
       sheet.xlsio.js       ❄ Stable   Sheet IDE — xlsx/csv import+export
@@ -220,7 +222,7 @@ screenshots.mjs        screenshot + pixel-diff 17 màn hình Sheet IDE (CDP, zer
         ├── sheet.layout.js      → sheet.edit.js
         ├── sheet.filtersort.js  → sheet.borders.js
         ├── sheet.borders.js     → { sheet.clipboard.js, sheet.edit.js }
-        ├── sheet.cells.js · sheet.datatools.js · sheet.xlsio.js
+        ├── sheet.cells.js · sheet.condformat.js · sheet.datatools.js · sheet.xlsio.js
         ├── sheet.runtime.js · sheet.statusbar.js · sheet.undobtn.js
         ├── sheet.clipboard.js · sheet.edit.js
         ├── sheet.history.js     UNDO/REDO + SAVE/REVERT

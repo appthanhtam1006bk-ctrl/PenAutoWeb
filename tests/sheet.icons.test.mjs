@@ -18,13 +18,14 @@ const borders = read('sheet.borders.js');
 const interaction = read('sheet.interaction.js');
 const filtersort = read('sheet.filtersort.js');
 const cells = read('sheet.cells.js');
+const condformat = read('sheet.condformat.js');
 
 describe('P8 · icon SVG dùng chung', () => {
   it('sheet.icons.js export SICON/sIcon, SVG currentColor', () => {
     assert.match(icons, /const SICON = \{/);
     assert.match(icons, /currentColor/);
     assert.match(icons, /function sIcon/);
-    assert.match(icons, /export \{ SICON, sIcon \}/);
+    assert.match(icons, /export \{ SICON, sIcon, cfIconSvg, cfIconSetPreview/);
     assert.doesNotMatch(icons, EMOJI);
     for (const k of ['palette', 'pencil', 'grid', 'eraser', 'gear', 'search', 'bookmark', 'clock', 'broom', 'scissors', 'refresh', 'eye', 'bolt', 'hash', 'close', 'paintbrush']) {
       assert.ok(icons.includes(k + ":"), 'thiếu icon ' + k);
@@ -53,6 +54,6 @@ describe('P8 · icon SVG dùng chung', () => {
     assert.match(interaction, /SICON\.bolt/);
     assert.match(filtersort, /SICON\.hash/);
     assert.match(cells, /SICON\.search/);
-    assert.match(cells, /SICON\.palette/);
+    assert.match(condformat, /SICON\.palette/);
   });
 });

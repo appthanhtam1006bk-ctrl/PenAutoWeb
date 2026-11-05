@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.104.0
+Phiên bản: 3.105.0
 ================================================================================
 
 MỤC LỤC
@@ -176,6 +176,8 @@ MỤC LỤC
         lookup.js         🔥 Cell resolution + LRU value cache
         workbook.js       ❄ Workbook DTO + normalize + named ranges
         addr.js · sparse.js · clipboard.js · index.js  ❄ Helpers
+        condformat.js     ❄ Conditional Formatting thuần (9 kiểu, stats,
+                              ngưỡng cfvo, icon set, dịch ref công thức)
         xlsx.js           ❄ Custom xlsx reader/writer
       vm/
         vm.js             🔥 Interpreter + dispatcher (WeakMap meta)
@@ -240,7 +242,9 @@ MỤC LỤC
       sheet.layout.js     🔥 Sheet IDE — Layout (resize · insert/delete ·
                               hide/unhide · freeze · tabs · rename · size)
       sheet.cells.js      🔥 Sheet IDE — cells (validation · Excel B ·
-                              cell info · merge/comment/validation/CF)
+                              cell info · merge/comment/validation)
+      sheet.condformat.js ❄ Sheet IDE — Conditional Formatting (9 kiểu +
+                              Manage Rules) — v3.105.0
       sheet.datatools.js  🔥 Sheet IDE — data tools (format · remove dup ·
                               text-to-cols · print · find/replace · named range)
       sheet.xlsio.js      ❄ Sheet IDE — xlsx/csv import + export
@@ -488,7 +492,9 @@ MỤC LỤC
     · formats    : { "A1": { bold, italic, color, bg, align, wrap } }
     · comments   : { "A1": { text, author, ts } }
     · validations: { "A1": { type, ... } }
-    · conditionalFormats: [ { range, cond, style } ]
+    · conditionalFormats: [ { id, range, cond, style, stopIfTrue } ]
+        cond: { type: cellIs|contains|custom|top10|average|duplicate|
+              dataBar|colorScale|iconSet, ... } — thứ tự mảng = độ ưu tiên
     · borders    : { "A1": { top, right, bottom, left } }
     · mergeCells : [ "A1:C1" ]
     · hiddenRows / hiddenCols : [ 0-based indices ]
@@ -1237,6 +1243,31 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.105.0] — Excel 2021: Conditional Formatting ĐẦY ĐỦ (9 kiểu + Manage Rules)
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: đủ 9 kiểu rule Excel 2021 — so sánh giá trị (13 toán tử), chứa
+      chuỗi, công thức, Top/Bottom N, trên/dưới trung bình (theo σ), trùng/duy
+      nhất, THANH DỮ LIỆU, THANG MÀU, BỘ BIỂU TƯỢNG (18 bộ icon OOXML). Logic
+      thuần ở `core/table/condformat.js` (stats/percentile/ngưỡng/trục 0),
+      CRUD + đánh giá ở `workbook.js`, vẽ lên ô ở `sheet.core.js`/`sheet.render.js`.
+    · FEATURE: hộp "Quản lý định dạng có điều kiện" (`sheet.condformat.js`, tách
+      từ `sheet.cells.js`) — danh sách theo độ ưu tiên, Lên/Xuống/Sửa/Xoá,
+      "Dừng nếu đúng", thống kê vùng live; rule mới luôn trên cùng; ưu tiên cao
+      nhất thắng khi trùng tính chất (đúng Excel).
+    · FEATURE: rule "custom" viết công thức neo theo ô ĐẦU TIÊN của vùng
+      (`{{ MOD(A1,2)=0 }}`) — tham chiếu tương đối tự dịch cho từng ô, $ giữ
+      nguyên (`shiftFormulaRefs`); kiểu cũ `{{ value > 3 }}` vẫn chạy.
+    · FEATURE: `.xlsx` round-trip đủ 9 kiểu (cfRule/cfvo/dxf/priority/stopIfTrue).
+    · FIX: thanh dữ liệu vẽ hẹp gấp 10 lần (bo tròn `/100` → `/10`).
+    · TOOLING: kịch bản screenshot `condformat` + baseline mới; smoke-chrome mở
+      `sheet.html` thật và kiểm DOM (gradient + `.cf-icon svg`); sửa recRoundtrip
+      flaky (timer của tab ẩn bị Chrome giãn nhịp).
+    · +110 test (condformat core 64 · CF UI 33 · xlsx round-trip 13) —
+      check-all PASS · eslint 0 · check-types OK (0) · coverage 75.59/64.53/62.65 ·
+      1480/1480 test · smoke-chrome PASS (core).
+
+  ────────────────────────────────────────────────────────────────────
   [3.104.0] — Excel 2021: tham chiếu ĐA SHEET + chọn ô qua tab khác
   ────────────────────────────────────────────────────────────────────
 
@@ -1278,24 +1309,7 @@ MỤC LỤC
       coverage 74.15/63.69/60.72 · 1321/1321 test · smoke-chrome PASS (core).
 
   ────────────────────────────────────────────────────────────────────
-  [3.102.1] — FIX: panel Designer vỡ HTML vì emoji→SVG lọt vào attribute
-  ────────────────────────────────────────────────────────────────────
-
-    · BUG: `emojisToSvg()` thay emoji bằng `<svg viewBox="0 0 16 16" …>` ở
-      MỌI vị trí, kể cả trong attribute value. Panel "Chụp ảnh" có
-      `title="⚠ Mode này cần CDP…"` → dấu `"` của `viewBox="` cắt cụt
-      attribute, phần còn lại bị parser thành text node → nhiều bản tooltip
-      chồng lấn, mode-grid vỡ layout (SVG trong map đều có viewBox/size).
-    · FIX: chỉ thay emoji trong TEXT NODE (quét tag theo dấu nháy, an toàn
-      cả khi attribute chứa `>`); mở rộng vùng bảo vệ sang `<textarea>`,
-      `<style>`, `<script>` ngoài `<option>`. Áp dụng cho 27 panel.
-    · +test `designer.icons.attrs` (12) — markup lành cho cả 5 mode
-      screenshot, không residue SVG trong text node.
-      check-all PASS · eslint 0 · check-types OK (0) · coverage OK ·
-      1303/1303 test.
-
-  ────────────────────────────────────────────────────────────────────
-  Các phiên bản cũ hơn (≤ v3.102.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.102.1) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

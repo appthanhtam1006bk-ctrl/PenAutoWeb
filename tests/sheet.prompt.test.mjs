@@ -55,7 +55,7 @@ describe('P7h · dialog thay prompt', () => {
     assert.match(read('sheet.clipboard.js'), /askChoice\("Dán đặc biệt"/);
     assert.match(read('sheet.datatools.js'), /askChoice\("Quản lý tên vùng"/);
     assert.match(read('sheet.cells.js'), /showPrompt\(\{[\s\S]{0,120}multiline: true/);
-    assert.match(read('sheet.cells.js'), /askChoice\("Định dạng có điều kiện"/);
+    assert.match(read('sheet.condformat.js'), /Quản lý định dạng có điều kiện/);
     assert.match(read('sheet.interaction.js'), /askChoice\(`Lỗi \$\{addr\}/);
     assert.match(read('sheet.interaction.js'), /openSeriesDialog[\s\S]{0,220}askChoice\("Chuỗi số \(Series\)"/);
     assert.match(read('sheet.interaction.js'), /askChoice\("Tùy chọn Auto-Fill"/);

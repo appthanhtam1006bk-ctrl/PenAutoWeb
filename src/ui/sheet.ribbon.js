@@ -39,9 +39,9 @@ import {
   clearTrace,
   openCommentDialog,
   openValidationDialog,
-  openConditionalFormatDialog,
   mergeSelection
 } from "./sheet.cells.js";
+import { openConditionalFormatDialog } from "./sheet.condformat.js";
 import {
   errorCheckMenu,
   bumpDecimals

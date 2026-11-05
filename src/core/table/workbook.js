@@ -4,6 +4,7 @@
 import { numToCol, makeAddr, parseRange } from "./addr.js";
 import { getRowValues } from "./sparse.js";
 import { renameSheetRefs } from "./formula.js";
+import { cellMatches, cfKind, needsStats, cfRangeParts } from "./condformat.js";
 
 export const SOFT_CAPS = {
     sheets: 255,
@@ -638,13 +639,15 @@ export function validateValue(sheet, addr, value) {
 }
 
 // ============================================================
-// ⭐ v3.6 — CONDITIONAL FORMAT
+// ⭐ v3.6 — CONDITIONAL FORMAT · v3.105 — đầy đủ kiểu Excel 2021
 // ============================================================
-export function addConditionalFormat(sheet, fmt) {
+export function addConditionalFormat(sheet, fmt, opts = {}) {
     if (!sheet) return;
     if (!Array.isArray(sheet.conditionalFormats)) sheet.conditionalFormats = [];
     const id = "cf-" + Math.random().toString(36).slice(2, 10);
-    sheet.conditionalFormats.push({ id, ...fmt });
+    // Excel: rule mới thêm nhận ưu tiên cao nhất (đầu danh sách).
+    if (opts.atTop) sheet.conditionalFormats.unshift({ id, ...fmt });
+    else sheet.conditionalFormats.push({ id, ...fmt });
     return id;
 }
 
@@ -653,56 +656,56 @@ export function removeConditionalFormat(sheet, id) {
     sheet.conditionalFormats = sheet.conditionalFormats.filter(f => f.id !== id);
 }
 
-export function matchConditionalFormat(fmt, value) {
-    const c = fmt.cond || {};
-    switch (c.type) {
-        case "cell":
-        case "cellIs": {
-            const op = c.op;
-            const v1 = c.value;
-            const v2 = c.value2;
-            const n = typeof value === "number" ? value : Number(value);
-            const n1 = typeof v1 === "number" ? v1 : Number(v1);
-            const n2 = typeof v2 === "number" ? v2 : Number(v2);
-            const numeric = Number.isFinite(n) && Number.isFinite(n1);
-            switch (op) {
-                case ">":  return numeric ? n > n1 : String(value) > String(v1);
-                case "<":  return numeric ? n < n1 : String(value) < String(v1);
-                case ">=": return numeric ? n >= n1 : String(value) >= String(v1);
-                case "<=": return numeric ? n <= n1 : String(value) <= String(v1);
-                case "==": return String(value) === String(v1);
-                case "!=": return String(value) !== String(v1);
-                case "between":
-                    return numeric && Number.isFinite(n2) && n >= Math.min(n1, n2) && n <= Math.max(n1, n2);
-                case "contains":
-                    return String(value ?? "").toLowerCase().includes(String(v1 ?? "").toLowerCase());
-                case "empty":    return value == null || value === "";
-                case "notEmpty": return value != null && value !== "";
-            }
-            return false;
-        }
-        case "contains":
-            return String(value ?? "").toLowerCase().includes(String(c.value ?? "").toLowerCase());
-        case "custom":
-            return { custom: true, expr: c.expr };
-        default:
-            return false;
-    }
+export function updateConditionalFormat(sheet, id, patch) {
+    if (!sheet || !Array.isArray(sheet.conditionalFormats)) return false;
+    const i = sheet.conditionalFormats.findIndex(f => f.id === id);
+    if (i < 0) return false;
+    sheet.conditionalFormats[i] = { ...sheet.conditionalFormats[i], ...patch };
+    return true;
 }
 
-export function getFormatsForCell(sheet, row, col, value, evaluateFn) {
+// Độ ưu tiên = thứ tự mảng (mục đầu = ưu tiên cao nhất, khớp ngăn xếp OOXML).
+export function moveConditionalFormat(sheet, id, delta) {
+    if (!sheet || !Array.isArray(sheet.conditionalFormats)) return false;
+    const from = sheet.conditionalFormats.findIndex(f => f.id === id);
+    if (from < 0) return false;
+    const to = Math.min(sheet.conditionalFormats.length - 1, Math.max(0, from + delta));
+    if (to === from) return false;
+    const [rule] = sheet.conditionalFormats.splice(from, 1);
+    sheet.conditionalFormats.splice(to, 0, rule);
+    return true;
+}
+
+export function matchConditionalFormat(fmt, value, stats, hooks) {
+    const c = (fmt && fmt.cond) || {};
+    if (cfKind(c) === "custom") return { custom: true, expr: c.expr };
+    if (needsStats(c) && !stats) return false;   // chưa có số liệu vùng -> chưa đánh giá được
+    return cellMatches(c, value, stats, hooks);
+}
+
+// cf (tùy chọn): { statsFor(fmt) -> stats, evalFormula(expr) -> value }
+export function getFormatsForCell(sheet, row, col, value, evaluateFn, cf) {
     if (!sheet || !Array.isArray(sheet.conditionalFormats)) return [];
     const out = [];
     for (const fmt of sheet.conditionalFormats) {
-        let p;
-        try { p = parseRange(fmt.range); } catch { continue; }
+        const p = cfRangeParts(fmt.range);
+        if (!p) continue;
         if (row < p.r1 || row > p.r2 || col < p.c1 || col > p.c2) continue;
-        const m = matchConditionalFormat(fmt, value);
-        if (m === true) { out.push(fmt); continue; }
+        const c = fmt.cond || {};
+        const stats = needsStats(c) ? (cf && cf.statsFor ? cf.statsFor(fmt) : null) : null;
+        const hooks = cf ? { evalFormula: cf.evalFormula } : undefined;
+        const m = matchConditionalFormat(fmt, value, stats, hooks);
+        if (m === true) {
+            out.push(fmt);
+            if (fmt.stopIfTrue) break;             // Excel: chặn rule ưu tiên thấp hơn
+            continue;
+        }
         if (m && m.custom && evaluateFn) {
             try {
-                const result = evaluateFn(m.expr, { value });
-                if (result) out.push(fmt);
+                if (evaluateFn(m.expr, { value, row, col, range: fmt.range })) {
+                    out.push(fmt);
+                    if (fmt.stopIfTrue) break;
+                }
             } catch { /* ignore */ }
         }
     }

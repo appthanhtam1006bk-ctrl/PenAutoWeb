@@ -4,9 +4,9 @@
 // ============================================================
 
 import {
-  openConditionalFormatDialog,
   openFormatCellsDialog
 } from "./sheet.cells.js";
+import { openConditionalFormatDialog } from "./sheet.condformat.js";
 import { openFindReplace } from "./sheet.datatools.js";
 import { openPasteSpecialDialog } from "./sheet.clipboard.js";
 import { openInsertFunctionDialog } from "./sheet.functions.js";

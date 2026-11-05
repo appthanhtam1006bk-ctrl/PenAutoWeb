@@ -48,7 +48,7 @@ export const HELP_SECTIONS = [
         <li><b>Number</b>: định dạng số, %, tiền tệ, tăng/giảm số thập phân.</li>
         <li><b>Borders</b>: chọn nét/màu, preset, hoặc kéo vẽ viền (Draw Border).</li>
         <li><b>Format Painter</b>: click 1 lần để dùng 1 lần, nháy đúp để giữ chế độ.</li>
-        <li>Định dạng có điều kiện: Home → Conditional Formatting.</li>
+        <li>Định dạng có điều kiện: Home → Conditional Formatting — 9 kiểu (so sánh, chứa chuỗi, công thức, Top/Bottom, trên/dưới trung bình, trùng/duy nhất, <b>thanh dữ liệu</b>, <b>thang màu</b>, <b>bộ biểu tượng</b>). Chọn <b>Manage Rules</b> để xem/sửa/đổi thứ tự ưu tiên và <b>Dừng nếu đúng</b>.</li>
       </ul>`,
   },
   {
@@ -75,7 +75,7 @@ export const HELP_SECTIONS = [
       <ul>
         <li><b>Sort / Filter</b>: Data → Sort, hoặc mũi tên trên tiêu đề cột.</li>
         <li><b>Validation</b>: giới hạn giá trị ô (danh sách, số, ngày…).</li>
-        <li><b>Conditional Formatting</b>: tô màu theo điều kiện.</li>
+        <li><b>Conditional Formatting</b>: tô màu, thanh dữ liệu, thang màu, bộ biểu tượng theo điều kiện; rule mới luôn nhận ưu tiên cao nhất.</li>
         <li><b>Remove Duplicates</b>, <b>Text to Columns</b>, <b>Flash Fill</b> (<kbd>Ctrl</kbd>+<kbd>E</kbd>).</li>
         <li><b>Freeze Panes</b>: giữ tiêu đề khi cuộn.</li>
         <li><b>Merge</b>: gộp ô; bỏ gộp bằng lệnh tương ứng.</li>

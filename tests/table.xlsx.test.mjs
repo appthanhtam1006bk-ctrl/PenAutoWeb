@@ -223,3 +223,170 @@ describe('XLSX — lưới lớn + progress + cap', () => {
     await assert.rejects(() => readXLSX(buf, { maxUncompressed: 10 }), /cap|vượt|E_RESOURCE/i);
   });
 });
+
+
+// ============================================================
+// v3.105 — Conditional Formatting round-trip (đủ 9 kiểu Excel 2021)
+// ============================================================
+const cf = (range, cond, style = {}, extra = {}) => ({ id: 'cf-' + range, range, cond, style, ...extra });
+const cfs = (wb) => wb.sheets[0].conditionalFormats;
+const fmtOf = (wb, i) => cfs(wb)[i] || {};
+const up = (s) => String(s == null ? '' : s).toUpperCase();
+
+describe('XLSX — round-trip Conditional Formatting', () => {
+  it('cellIs ">" + màu chữ/nền', async () => {
+    const wb = await roundTrip({ sheets: [sheet({ cells: { A1: 5 }, conditionalFormats: [
+      cf('A1:A10', { type: 'cellIs', op: '>', value: 3 }, { color: '#FF0000', bold: true })
+    ] })] });
+    const f = fmtOf(wb, 0);
+    assert.equal(f.range, 'A1:A10');
+    assert.equal(f.cond.type, 'cellIs');
+    assert.equal(f.cond.op, '>');
+    assert.equal(String(f.cond.value), '3');
+    assert.equal(up(f.style.color), '#FF0000');
+    assert.equal(f.style.bold, true);
+  });
+
+  it('between giữ value2, notBetween đọc lại đúng', async () => {
+    const wb = await roundTrip({ sheets: [sheet({ conditionalFormats: [
+      cf('B2:B9', { type: 'cellIs', op: 'between', value: 1, value2: 10 }),
+      cf('C2:C9', { type: 'cellIs', op: 'notBetween', value: 2, value2: 8 })
+    ] })] });
+    assert.equal(fmtOf(wb, 0).cond.op, 'between');
+    assert.equal(String(fmtOf(wb, 0).cond.value2), '10');
+    assert.equal(fmtOf(wb, 1).cond.op, 'notBetween');
+    assert.equal(String(fmtOf(wb, 1).cond.value2), '8');
+  });
+
+  it('chứa / bắt đầu bằng / kết thúc bằng', async () => {
+    const wb = await roundTrip({ sheets: [sheet({ conditionalFormats: [
+      cf('A1:A5', { type: 'contains', value: 'abc' }, { bg: '#FFFF00' }),
+      cf('B1:B5', { type: 'cellIs', op: 'beginsWith', value: 'Xy' }),
+      cf('C1:C5', { type: 'cellIs', op: 'endsWith', value: 'Zz' })
+    ] })] });
+    assert.equal(fmtOf(wb, 0).cond.type, 'contains');
+    assert.equal(fmtOf(wb, 0).cond.value, 'abc');
+    assert.equal(up(fmtOf(wb, 0).style.bg), '#FFFF00');
+    assert.equal(fmtOf(wb, 1).cond.op, 'beginsWith');
+    assert.equal(fmtOf(wb, 1).cond.value, 'Xy');
+    assert.equal(fmtOf(wb, 2).cond.op, 'endsWith');
+    assert.equal(fmtOf(wb, 2).cond.value, 'Zz');
+  });
+
+  it('custom (expression)', async () => {
+    const wb = await roundTrip({ sheets: [sheet({ conditionalFormats: [
+      cf('A1:A4', { type: 'custom', expr: '{{ MOD(A1,2)=0 }}' })
+    ] })] });
+    assert.equal(fmtOf(wb, 0).cond.type, 'custom');
+    assert.match(fmtOf(wb, 0).cond.expr, /MOD\(A1,2\)=0/);
+  });
+
+  it('top10 (rank, %, bottom)', async () => {
+    const wb = await roundTrip({ sheets: [sheet({ conditionalFormats: [
+      cf('A1:A20', { type: 'top10', dir: 'top', val: 5 }, { color: '#00FF00' }),
+      cf('B1:B20', { type: 'top10', dir: 'bottom', percent: true, val: 25 })
+    ] })] });
+    assert.equal(fmtOf(wb, 0).cond.type, 'top10');
+    assert.equal(fmtOf(wb, 0).cond.val, 5);
+    assert.equal(fmtOf(wb, 0).cond.dir, 'top');
+    assert.equal(fmtOf(wb, 1).cond.dir, 'bottom');
+    assert.equal(fmtOf(wb, 1).cond.percent, true);
+    assert.equal(fmtOf(wb, 1).cond.val, 25);
+  });
+
+  it('aboveAverage (trên/dưới, theo stdDev)', async () => {
+    const wb = await roundTrip({ sheets: [sheet({ conditionalFormats: [
+      cf('A1:A9', { type: 'average', dir: 'above' }),
+      cf('B1:B9', { type: 'average', dir: 'below', stdevs: 2, inclusive: true })
+    ] })] });
+    assert.equal(fmtOf(wb, 0).cond.type, 'average');
+    assert.equal(fmtOf(wb, 0).cond.dir, 'above');
+    assert.equal(fmtOf(wb, 1).cond.dir, 'below');
+    assert.equal(fmtOf(wb, 1).cond.stdevs, 2);
+    assert.equal(fmtOf(wb, 1).cond.inclusive, true);
+  });
+
+  it('duplicate + unique', async () => {
+    const wb = await roundTrip({ sheets: [sheet({ conditionalFormats: [
+      cf('A1:A9', { type: 'duplicate', mode: 'duplicate' }),
+      cf('B1:B9', { type: 'duplicate', mode: 'unique' })
+    ] })] });
+    assert.equal(fmtOf(wb, 0).cond.mode, 'duplicate');
+    assert.equal(fmtOf(wb, 1).cond.mode, 'unique');
+  });
+
+  it('dataBar (cfvo min/max + màu)', async () => {
+    const wb = await roundTrip({ sheets: [sheet({ conditionalFormats: [
+      cf('A1:A8', { type: 'dataBar', min: { type: 'num', val: 0 }, max: { type: 'max' }, color: '#638EC6' })
+    ] })] });
+    const c = fmtOf(wb, 0).cond;
+    assert.equal(c.type, 'dataBar');
+    assert.equal(c.min.type, 'num');
+    assert.equal(c.min.val, 0);
+    assert.equal(c.max.type, 'max');
+    assert.equal(up(c.color), '#638EC6');
+  });
+
+  it('colorScale 3 điểm', async () => {
+    const wb = await roundTrip({ sheets: [sheet({ conditionalFormats: [
+      cf('A1:A8', { type: 'colorScale', stops: [
+        { type: 'min', color: '#F8696B' },
+        { type: 'percentile', val: 50, color: '#FFEB84' },
+        { type: 'max', color: '#63BE7B' }
+      ] })
+    ] })] });
+    const c = fmtOf(wb, 0).cond;
+    assert.equal(c.type, 'colorScale');
+    assert.equal(c.stops.length, 3);
+    assert.deepEqual(c.stops.map(s => s.type), ['min', 'percentile', 'max']);
+    assert.equal(c.stops[1].val, 50);
+    assert.deepEqual(c.stops.map(s => up(s.color)), ['#F8696B', '#FFEB84', '#63BE7B']);
+  });
+
+  it('iconSet (tên bộ + ngưỡng + showValue/reverse)', async () => {
+    const wb = await roundTrip({ sheets: [sheet({ conditionalFormats: [
+      cf('A1:A9', { type: 'iconSet', set: '3TrafficLights1', showValue: false, thresholds: [
+        { type: 'percent', val: 0 }, { type: 'percent', val: 33 }, { type: 'percent', val: 67 }
+      ] }),
+      cf('B1:B9', { type: 'iconSet', set: '5Arrows', reverse: true })
+    ] })] });
+    const a = fmtOf(wb, 0).cond;
+    assert.equal(a.set, '3TrafficLights1');
+    assert.equal(a.showValue, false);
+    assert.deepEqual(a.thresholds.map(t => t.val), [0, 33, 67]);
+    const b = fmtOf(wb, 1).cond;
+    assert.equal(b.set, '5Arrows');
+    assert.equal(b.reverse, true);
+    assert.equal(b.thresholds.length, 5);
+  });
+
+  it('stopIfTrue + thứ tự ưu tiên (priority) được giữ', async () => {
+    const wb = await roundTrip({ sheets: [sheet({ conditionalFormats: [
+      cf('A1:A9', { type: 'cellIs', op: '>', value: 9 }, { color: '#FF0000' }, { stopIfTrue: true }),
+      cf('A1:A9', { type: 'cellIs', op: '>', value: 5 }, { color: '#0000FF' })
+    ] })] });
+    assert.equal(fmtOf(wb, 0).stopIfTrue, true);
+    assert.equal(fmtOf(wb, 1).stopIfTrue, false);
+    assert.equal(up(fmtOf(wb, 0).style.color), '#FF0000');
+    assert.equal(up(fmtOf(wb, 1).style.color), '#0000FF');
+  });
+
+  it('rule hình ảnh thuần (không style) vẫn xuất được và đọc lại', async () => {
+    const wb = await roundTrip({ sheets: [sheet({ conditionalFormats: [
+      cf('A1:A5', { type: 'dataBar', color: '#638EC6' })
+    ] })] });
+    const c = fmtOf(wb, 0).cond;
+    assert.equal(c.type, 'dataBar');
+    assert.equal(c.min.type, 'min');
+    assert.equal(c.max.type, 'max');
+  });
+
+  it('hai rule trùng style -> dùng lại cùng dxf', async () => {
+    const wb = await roundTrip({ sheets: [sheet({ conditionalFormats: [
+      cf('A1:A5', { type: 'cellIs', op: '>', value: 1 }, { bg: '#FF0000' }),
+      cf('B1:B5', { type: 'cellIs', op: '<', value: 9 }, { bg: '#FF0000' })
+    ] })] });
+    assert.equal(up(fmtOf(wb, 0).style.bg), '#FF0000');
+    assert.equal(up(fmtOf(wb, 1).style.bg), '#FF0000');
+  });
+});

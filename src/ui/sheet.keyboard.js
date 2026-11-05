@@ -60,10 +60,10 @@ import {
   clearTrace,
   mergeSelection,
   openCommentDialog,
-  openConditionalFormatDialog,
   openValidationDialog,
   unmergeAtCursor
 } from "./sheet.cells.js";
+import { openConditionalFormatDialog } from "./sheet.condformat.js";
 import {
   doFlashFill,
   fillSelectionFromLeft,

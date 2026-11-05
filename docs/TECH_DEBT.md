@@ -112,15 +112,27 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
   (phát hiện `global` & `local` cùng tên). **Giữ nguyên shape `declared`** (last-wins)
   → không đổi consumer. Test cập nhật khẳng định phát hiện được.
 
-## 5. Vùng chưa được test tự động (rủi ro cao nhất)
-- Đã có **smoke trên Chrome thật** (`npm run smoke:chrome`, zero-dep qua CDP):
+## 4e. Ghi chú tìm ra khi làm v3.105 (chưa xử lý)
+- **Recorder mất nhịp gõ cuối**: `content/recorder.js` gộp sự kiện `input` bằng
+  debounce 200ms, còn `background.js` (REC_STOP) đóng `recSession` **trước** khi
+  báo tab dừng → nếu bấm "Dừng ghi" ngay sau khi gõ, sự kiện input cuối bị bỏ.
+  Hướng sửa: flush `pendingValues` khi nhận `rec.stop` và để SW nhận thêm sự kiện
+  trong một cửa sổ ngắn sau `endedAt`.
+- **Baseline screenshot lệch 4 màn** (`review` 0.45% · `zoom` 0.37% ·
+  `comments` 0.29% · `wbstat` 0.18%): lệch nằm ở ribbon icon + status bar, tồn tại
+  từ trước v3.105 (đã đối chiếu bằng worktree HEAD). `shots --check` không nằm
+  trong `npm run verify`, cần chạy `npm run shots:update` sau mỗi lần đổi UI có chủ đích.
+
+## 5. Vùng chưa được test tự động (rủi ro cao nhất)- Đã có **smoke trên Chrome thật** (`npm run smoke:chrome`, zero-dep qua CDP):
   extension load · content script inject · trang Designer nạp · executeScript ·
   **chrome.debugger attach/sendCommand (CDP)** · **offscreen** · **webRequest** ·
-  **alarms/keep-alive** · **SW restart**.
+  **alarms/keep-alive** · **SW restart** · **Sheet IDE vẽ Conditional Formatting**
+  (`sheet.html` nạp thật → kiểm DOM có `linear-gradient` cho data bar và
+  `.cf-icon svg` cho icon set).
 - Còn **thủ công**: quota storage thật · Vault (passphrase) · vài flow E2E
   nhiều bước trên tab thật → xem `docs/RELEASE_CHECKLIST.md`.
 - Giao diện: **screenshot + pixel-diff tự động** (`npm run shots`,
-  `docs/SCREENSHOTS.md`) — 17 màn hình baseline, zero-dep qua CDP.
+  `docs/SCREENSHOTS.md`) — 18 màn hình baseline, zero-dep qua CDP.
 
 ## 6. `web_accessible_resources` — đã TRIM về 0 (rỗng)
 - Xác nhận bằng Chromium thật (`smoke-chrome`): content script khai báo,
@@ -216,11 +228,22 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
   ref thường, tên bọc nháy, cả hai biên khối 3-D).
   Còn: chưa có `INDIRECT("Sheet2!A1")` đa sheet; xóa sheet mà công thức khác
   còn trỏ tới → `#REF!` (chưa "vá" tên sheet bị xóa như Excel).
-- **P10 — Conditional Formatting (còn thiếu so với Excel 2021)**: dialog hiện tại
-  (`ui/sheet.cells.js` → `openConditionalFormatDialog`) chỉ có `cellIs` /
-  `contains` / custom formula. Chưa làm: **Data Bars**, **Color Scales**,
-  **Icon Sets**, Top/Bottom 10, Above/Below Average, Duplicate/Unique, và
-  **Manage Rules** (độ ưu tiên + `stopIfTrue` + áp dụng cho nhiều vùng).
+- **P10 — Conditional Formatting (Excel 2021)**: ✅ 3.105.0 — module riêng
+  `ui/sheet.condformat.js` (tách khỏi `sheet.cells.js`) + nhân logic thuần
+  `core/table/condformat.js`. Đủ **9 kiểu**: `cellIs` (13 toán tử) · `contains` ·
+  `custom` · `top10` · `average` (trên/dưới, theo độ lệch chuẩn) · `duplicate` ·
+  **Data Bars** (gradient theo min/max, trục 0 khi có số âm) · **Color Scales**
+  (2–3 điểm, min/max/num/percent/percentile/formula) · **Icon Sets** (18 bộ OOXML,
+  ngưỡng mặc định 0/33/67…, `reverse`, `showValue`) — và **Manage Rules**
+  (danh sách, đổi thứ tự ưu tiên, sửa/xoá, `stopIfTrue`). Rule `custom` viết
+  công thức neo theo ô ĐẦU TIÊN của vùng, tham chiếu tương đối tự dịch
+  (`shiftFormulaRefs`), `$` giữ nguyên; kiểu cũ `{{ value > 3 }}` vẫn chạy.
+  Round-trip `.xlsx` cả 9 kiểu (dxf + priority + cfvo). Thống kê vùng nhớ theo
+  lượt vẽ (`beginCfPass`). Test: 64 core + 33 UI + 13 xlsx + baseline ảnh
+  `condformat` + smoke DOM.
+  Còn: một rule chưa áp được **nhiều vùng** ("Applies to" nhiều ô như Excel);
+  Data Bar mới có gradient (chưa solid fill / màu giá trị âm / tuỳ chọn trục);
+  chưa có quick-menu "Highlight Cells Rules" kiểu Excel (đã có đủ trong dialog).
 - Trạng thái: `[ ]` chưa · `[~]` một phần · `[x]` xong. Mỗi bước verify xanh.
 
 

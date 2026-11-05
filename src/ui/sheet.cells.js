@@ -6,7 +6,7 @@ import { getActiveSheet,
     addMerge, removeMerge, findMergeAt,
     setComment, removeComment, getComment,
     setValidation, removeValidation, getValidation,
-    addConditionalFormat, removeConditionalFormat, getFormatsForCell, getBorder,
+    getFormatsForCell, getBorder,
     setFreeze
 } from "../core/table/workbook.js";
 import {
@@ -15,7 +15,7 @@ import {
 import { makeAddr, parseAddr, numToCol } from "../core/table/addr.js";
 import { isFormula } from "../core/table/formula.js";
 import { notify } from "../shared/notify.js";
-import { askChoice, showPrompt } from "./sheet.prompt.js";
+import { showPrompt } from "./sheet.prompt.js";
 import { getGroupSheets } from "./sheet.groups.js";
 import { blockIfProtected } from "./sheet.protect.js";
 import { SICON } from "./sheet.icons.js";
@@ -521,118 +521,6 @@ function openValidationDialog() {
         close();
     };
 }
-function openConditionalFormatDialog() {
-    const s = getActiveSheet(state.workbook);
-    if (!s || s.isDoc) return;
-    const { r1, r2, c1, c2 } = getSelectionRange();
-    const range = `${makeAddr(r1, c1)}:${makeAddr(r2, c2)}`;
-    const dlg = document.createElement("div");
-    dlg.className = "dialog";
-    dlg.innerHTML = `
-        <div class="dialog-card">
-            <div class="dialog-title">${SICON.palette} Định dạng có điều kiện</div>
-            <div class="dialog-row"><label>Vùng:</label><span style="font-family:ui-monospace,monospace;color:var(--accent-blue);font-weight:600">${esc(range)}</span></div>
-            <div class="dialog-row"><label>Kiểu điều kiện:</label>
-                <select id="cfType">
-                    <option value="cellIs">So sánh ô với giá trị</option>
-                    <option value="contains">Chứa chuỗi</option>
-                    <option value="custom">Công thức tùy chỉnh</option>
-                </select>
-            </div>
-            <div id="cfCellIsRows">
-                <div class="dialog-row"><label>Toán tử:</label><select id="cfOp"><option value=">">Lớn hơn (&gt;)</option><option value="<">Nhỏ hơn (&lt;)</option><option value=">=">≥</option><option value="<=">≤</option><option value="==">Bằng (==)</option><option value="!=">Khác (!=)</option><option value="between">Giữa</option></select></div>
-                <div class="dialog-row"><label>Giá trị:</label><input type="text" id="cfVal1" value="0"></div>
-                <div class="dialog-row" id="cfVal2Row" style="display:none"><label>Giá trị 2:</label><input type="text" id="cfVal2" value=""></div>
-            </div>
-            <div id="cfContainsRow" class="dialog-row" style="display:none"><label>Chuỗi chứa:</label><input type="text" id="cfContainsVal" placeholder="abc"></div>
-            <div id="cfCustomRow" class="dialog-row" style="display:none"><label>Công thức:</label><input type="text" id="cfCustomExpr" placeholder="{{ value > 100 }}"></div>
-            <div class="dialog-row"><label>Màu nền:</label><input type="color" id="cfBg" value="#7f1d1d"></div>
-            <div class="dialog-row"><label>Màu chữ:</label><input type="color" id="cfColor" value="#fecaca"></div>
-            <div style="margin:8px 0"><span class="cf-preview-cell" id="cfPreview" style="background:#7f1d1d;color:#fecaca">Preview</span></div>
-            <div class="dialog-actions">
-                <button class="tb-btn" id="cfCancel">Hủy</button>
-                <button class="tb-btn primary" id="cfApply">Áp dụng</button>
-            </div>
-        </div>`;
-    document.body.appendChild(dlg);
-    const typeSel = dlg.querySelector("#cfType");
-    const cellIsRows = dlg.querySelector("#cfCellIsRows");
-    const containsRow = dlg.querySelector("#cfContainsRow");
-    const customRow = dlg.querySelector("#cfCustomRow");
-    const opSel = dlg.querySelector("#cfOp");
-    const val2Row = dlg.querySelector("#cfVal2Row");
-    function syncRows() {
-        const t = typeSel.value;
-        cellIsRows.style.display = t === "cellIs" ? "" : "none";
-        containsRow.style.display = t === "contains" ? "" : "none";
-        customRow.style.display = t === "custom" ? "" : "none";
-        val2Row.style.display = opSel.value === "between" ? "" : "none";
-    }
-    function updatePreview() {
-        const bg = dlg.querySelector("#cfBg").value;
-        const color = dlg.querySelector("#cfColor").value;
-        const prev = dlg.querySelector("#cfPreview");
-        if (prev) { prev.style.background = bg; prev.style.color = color; }
-    }
-    typeSel.addEventListener("change", syncRows);
-    opSel.addEventListener("change", syncRows);
-    dlg.querySelector("#cfBg").addEventListener("input", updatePreview);
-    dlg.querySelector("#cfColor").addEventListener("input", updatePreview);
-    syncRows();
-    const close = () => dlg.remove();
-    dlg.querySelector("#cfCancel").onclick = close;
-    dlg.addEventListener("click", (e) => { if (e.target === dlg) close(); });
-    dlg.querySelector("#cfApply").onclick = () => {
-        const type = typeSel.value;
-        let cond = null;
-        if (type === "cellIs") {
-            const op = opSel.value;
-            const v1 = dlg.querySelector("#cfVal1").value;
-            cond = { type: "cellIs", op, value: isNaN(Number(v1)) ? v1 : Number(v1) };
-            if (op === "between") { const v2 = dlg.querySelector("#cfVal2").value; cond.value2 = isNaN(Number(v2)) ? v2 : Number(v2); }
-        } else if (type === "contains") cond = { type: "contains", value: dlg.querySelector("#cfContainsVal").value };
-        else if (type === "custom") cond = { type: "custom", expr: dlg.querySelector("#cfCustomExpr").value };
-        if (!cond) return;
-        pushHistory(`Conditional format ${range}`);
-        addConditionalFormat(s, { range, cond, style: { bg: dlg.querySelector("#cfBg").value, color: dlg.querySelector("#cfColor").value } });
-        markDirty();
-        render();
-        notify.toast("ok", "Đã thêm định dạng", range, { id: "sheet-cf", duration: 2500 });
-        close();
-    };
-}
-function listConditionalFormats() {
-    const s = getActiveSheet(state.workbook);
-    if (!s) return;
-    const list = s.conditionalFormats || [];
-    if (!list.length) {
-        notify.toast("info", "Chưa có định dạng", "Sheet này chưa có conditional format nào", { id: "sheet-cf-list" });
-        return;
-    }
-    const options = [{ value: "", label: "— Đóng —" }].concat(
-        list.map((f) => ({
-            value: String(f.id),
-            label: `${f.range}  [${f.cond.type}]  ${JSON.stringify(f.cond).slice(0, 50)}`
-        }))
-    );
-    askChoice("Định dạng có điều kiện", `Có ${list.length} định dạng. Chọn một định dạng để XÓA:`, options, "")
-        .then((id) => {
-            if (!id) return;
-            const f = list.find((x) => String(x.id) === id);
-            if (!f) return;
-            pushHistory("Xóa CF");
-            removeConditionalFormat(s, f.id);
-            markDirty();
-            render();
-            notify.toast("ok", "Đã xóa CF", f.range, { id: "sheet-cf-list", duration: 2000 });
-        });
-}
-
-
-
-
-
-
 // ============================================================
 // FORMAT CELLS DIALOG (Excel — Ctrl+1)
 // ============================================================
@@ -740,8 +628,6 @@ export {
   unmergeAtCursor,
   openCommentDialog,
   openValidationDialog,
-  openConditionalFormatDialog,
-  listConditionalFormats,
   openFormatCellsDialog,
   bindFormatCellsDialog
 };

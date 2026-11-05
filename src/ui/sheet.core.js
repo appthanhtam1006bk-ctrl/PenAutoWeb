@@ -14,8 +14,12 @@ import {
 import {
     getCellAt
 } from "../core/table/sparse.js";
-import { makeAddr, numToCol, colToNum } from "../core/table/addr.js";
+import { makeAddr, numToCol, colToNum, parseAddr } from "../core/table/addr.js";
 import { isFormula, evaluateFormula, FERR } from "../core/table/formula.js";
+import {
+    cfRangeParts, rangeStats, cfKind, barCss, barSpan,
+    scaleColorFor, iconIndexFor, iconCount, shiftFormulaRefs
+} from "../core/table/condformat.js";
 
 // ============================================================
 // CLIPBOARD HELPERS — tương thích Chrome extension
@@ -409,31 +413,117 @@ function applyNumberFormat(v, fmt) {
 
 
 // ============================================================
-// CONDITIONAL FORMAT
+// CONDITIONAL FORMAT — v3.105 (Excel 2021)
+// Một lượt render dùng chung bảng thống kê vùng (memo) để rule
+// top/average/duplicate/dataBar/colorScale/iconSet không tính lại từng ô.
+// Trả về mô tả { css, icon, hideValue } — sheet.render quyết định chỗ vẽ.
 // ============================================================
-function conditionalStyleForCell(sheet, r, c, value) {
+let _cfStatsCache = new Map();
+function beginCfPass() { _cfStatsCache = new Map(); }
+
+function cfRangeValues(sheet, range) {
+    const p = cfRangeParts(range);
+    if (!p) return [];
+    const out = [];
+    const cells = sheet.cells || {};
+    for (const key of Object.keys(cells)) {
+        let a;
+        try { a = parseAddr(key); } catch { continue; }
+        if (a.row < p.r1 || a.row > p.r2 || a.col < p.c1 || a.col > p.c2) continue;
+        const raw = cells[key];
+        out.push(isFormula(raw) ? computeCell(sheet.name, a.row, a.col) : raw);
+    }
+    return out;
+}
+function cfStatsFor(sheet, fmt) {
+    const key = (fmt.id || "?") + "|" + (fmt.range || "");
+    if (_cfStatsCache.has(key)) return _cfStatsCache.get(key);
+    const st = rangeStats(cfRangeValues(sheet, fmt.range));
+    _cfStatsCache.set(key, st);
+    return st;
+}
+function evalCfFormula(sheet, expr) {
+    const s = String(expr || "").replace(/^\s*=/, "");
+    if (!s) return null;
+    const ctx = {
+        currentSheet: sheet.name,
+        getCell: (r, c, sh) => computeCell(sh || sheet.name, r, c),
+        getNamedRange: (name) => resolveNamedRange(state.workbook, name),
+        getSheetNames: () => (Array.isArray(state.workbook?.sheets) ? state.workbook.sheets.map(x => x.name) : [])
+    };
+    return evaluateFormula(s, ctx);
+}
+// Rule "custom": Excel neo công thức theo ô gốc của phạm vi rồi dịch tham
+// chiếu tương đối cho từng ô đang xét ($ = tuyệt đối, giữ nguyên).
+function evalCfCellFormula(sheet, body, ctx) {
+    const clean = String(body || "").replace(/^\s*=/, "");
+    const p = ctx && ctx.range ? cfRangeParts(ctx.range) : null;
+    const expr = p ? shiftFormulaRefs(clean, (ctx.row ?? p.r1) - p.r1, (ctx.col ?? p.c1) - p.c1) : clean;
+    if (expr.includes("#REF!")) return false;
+    const v = evalCfFormula(sheet, expr);
+    if (typeof v === "boolean") return v;
+    if (typeof v === "number") return v !== 0;
+    const s = String(v ?? "").trim().toUpperCase();
+    return s === "TRUE" || s === "1";
+}
+function conditionalDecorForCell(sheet, r, c, value) {
+    const dec = { css: "", icon: null, hideValue: false };
     try {
-        const formats = getFormatsForCell(sheet, r, c, value, (expr, ctxProxy) => {
+        const cf = {
+            statsFor: (fmt) => cfStatsFor(sheet, fmt),
+            evalFormula: (expr) => evalCfFormula(sheet, expr)
+        };
+        const formats = getFormatsForCell(sheet, r, c, value, (expr, ctx) => {
             try {
                 const m = String(expr || "").match(/^\s*\{\{([\s\S]+)\}\}\s*$/);
                 if (!m) return false;
-                return !!evalCustomCondition(m[1], ctxProxy);
+                const body = m[1].trim();
+                if (/^(value|contains)\b/i.test(body)) return !!evalCustomCondition(body, ctx);
+                return !!evalCfCellFormula(sheet, body, ctx);
             } catch { return false; }
-        });
-        if (!formats.length) return "";
-        const css = [];
+        }, cf);
+        if (!formats.length) return dec;
+        const parts = [];
         for (const f of formats) {
-            const st = f.style || {};
-            if (st.bold) css.push("font-weight:700");
-            if (st.italic) css.push("font-style:italic");
-            if (st.underline) css.push("text-decoration:underline");
-            if (st.color) css.push("color:" + st.color);
-            if (st.bg) css.push("background:" + st.bg);
+            const css = cfStyleCss(f.style || {});
+            const cond = f.cond || {};
+            const kind = cfKind(cond);
+            const stats = cf.statsFor(f);
+            if (kind === "dataBar") {
+                const s = barCss(barSpan(value, cond, stats, cf), cond.color);
+                if (s) css.push(s);
+                if (cond.showValue === false && !dec.hideValue) { dec.hideValue = true; }
+            } else if (kind === "colorScale") {
+                const col = scaleColorFor(value, cond, stats, cf);
+                if (col) css.push("background:" + col);
+            } else if (kind === "iconSet" && !dec.icon) {
+                const idx = iconIndexFor(value, cond, stats, cf);
+                if (idx != null) {
+                    dec.icon = { set: cond.set || "3Arrows", idx, count: iconCount(cond.set) };
+                    if (cond.showValue === false) dec.hideValue = true;
+                }
+            }
+            if (css.length) parts.push(css.join(";"));
         }
-        return css.join(";");
+        // parts theo thứ tự ưu tiên giảm dần; đảo ngược để rule ưu tiên cao nhất
+        // ghi CUỐI chuỗi inline -> trình duyệt cho nó thắng khi trùng tính chất.
+        dec.css = parts.reverse().join(";");
     } catch {
-        return "";
+        dec.css = "";
     }
+    return dec;
+}
+function cfStyleCss(st) {
+    const css = [];
+    const deco = [];
+    if (st.underline) deco.push("underline");
+    if (st.strike) deco.push("line-through");
+    if (deco.length) css.push("text-decoration:" + deco.join(" "));
+    if (st.bold) css.push("font-weight:700");
+    if (st.italic) css.push("font-style:italic");
+    if (st.color) css.push("color:" + st.color);
+    if (st.bg) css.push("background:" + st.bg);
+    return css;
 }
 function evalCustomCondition(expr, ctxProxy) {
     const s = expr.trim();
@@ -623,7 +713,8 @@ export {
   setFormat,
   formatStyle,
   applyNumberFormat,
-  conditionalStyleForCell,
+  conditionalDecorForCell,
+  beginCfPass,
   evalCustomCondition,
   FILTER_OPS,
   matchFilterCond,

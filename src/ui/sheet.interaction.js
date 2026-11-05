@@ -141,14 +141,12 @@ import {
   filterBySelectedCell,
   freezeAtSelection,
   insertCellsShift,
-  listConditionalFormats,
   mergeSelection,
   mergeAcrossSelection,
   unmergeSelection,
   openCellInfo,
   openCommentDialog,
   openFormatCellsDialog,
-  openConditionalFormatDialog,
   openValidationDialog,
   showDependents,
   showPrecedents,
@@ -156,6 +154,7 @@ import {
   startPaintFormat,
   unmergeAtCursor
 } from "./sheet.cells.js";
+import { openConditionalFormatDialog, listConditionalFormats } from "./sheet.condformat.js";
 import {
   applyFormat,
   doPrint,

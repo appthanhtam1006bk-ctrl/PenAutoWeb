@@ -4,8 +4,95 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.102.0) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.102.1) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.105.0] — Excel 2021: Conditional Formatting ĐẦY ĐỦ (9 kiểu + Manage Rules + .xlsx)
+================================================================================
+
+FEATURE · `core/table/condformat.js` — nhân logic thuần, không DOM
+  · Đủ 9 kiểu theo OOXML `ST_CfType`: `cellIs` (13 toán tử, gồm between/notBetween/
+    contains/beginsWith/endsWith/empty/notEmpty) · `contains` · `custom` · `top10`
+    (rank/percent/bottom) · `average` (trên/dưới, theo σ population, equalAverage) ·
+    `duplicate`/`unique` · `dataBar` · `colorScale` · `iconSet`.
+  · `rangeStats` (min/max/avg/sd + mảng đã sắp xếp, bỏ ô trống và lỗi `#…`),
+    `percentile` (PERCENTILE.INC), `resolveThreshold` (auto/min/max/num/percent/
+    percentile/formula qua hooks), `barSpan` (trục 0 khi dải có số âm),
+    `scaleColorFor`, `iconIndexFor` (`gte:false`, `reverse`), `describeCond`.
+  · 18 bộ `ST_IconSetType` + ngưỡng mặc định Excel (0/33/67 · 0/25/50/75 ·
+    0/20/40/60/80).
+  · `shiftFormulaRefs(expr, dRow, dCol)`: Excel neo công thức rule "custom" theo ô
+    ĐẦU TIÊN của vùng rồi dịch tham chiếu tương đối cho từng ô đang xét; `$` giữ
+    nguyên; không đụng chuỗi `"…"`, tên hàm (`LOG10(`), số (`1E1`); dịch vượt biên
+    → `#REF!`.
+
+FEATURE · `ui/sheet.condformat.js` (tách từ `sheet.cells.js`) — dialog Excel
+  · "Quản lý định dạng có điều kiện": danh sách rule (số thứ tự ưu tiên, preview
+    chip/thanh/thang/icon, phạm vi, mô tả), Lên/Xuống/Sửa/Xoá, checkbox
+    "Dừng nếu đúng"; rule mới luôn đặt trên cùng.
+  · Bộ soạn rule theo từng kiểu: toán tử + 2 giá trị (between), chuỗi, công thức,
+    Top/Bottom + %, trên/dưới trung bình + σ, trùng/duy nhất, màu thanh + cfvo
+    min/max, thang 2–3 điểm + preset, bộ icon + ngưỡng từng bậc + preview, hộp
+    định dạng (B/I/U/S, màu chữ, màu nền, "Không nền" — chọn màu nền lại thì bỏ).
+  · Thống kê vùng chạy live khi soạn (số · min · max · TB).
+
+FEATURE · `ui/sheet.core.js` + `ui/sheet.render.js` — vẽ thật lên ô
+  · `conditionalDecorForCell` trả `css` (gradient data bar, nội suy màu color
+    scale, màu/đậm rule kiểu cũ) + `icon` (bậc + bộ) + `hideValue`.
+  · Ưu tiên = thứ tự mảng: rule đầu ghi declaration CUỐI trong style inline nên
+    thắng; `stopIfTrue` dừng xét rule bên dưới (đúng Excel).
+  · `beginCfPass()` + cache thống kê theo `rule.id|range` → mỗi lượt vẽ chỉ tính
+    dải một lần.
+  · Icon set vẽ bằng `<span class="cf-icon">` + SVG màu hoá (không emoji).
+
+FEATURE · `core/table/xlsx.js` — round-trip `.xlsx`
+  · Đọc `<conditionalFormatting>` đủ 9 kiểu: `priority` → thứ tự mảng, `dxf` →
+    style (font/fill/color), `cfvo` (kèm `gte="0"`), `text=` cho containsText/
+    beginsWith/endsWith, top10, aboveAverage (stdDev/equalAverage), duplicate/
+    unique, dataBar/colorScale/iconSet.
+  · Ghi ra `<cfRule>` đúng loại + `formula` (SEARCH/LEFT/RIGHT cho rule chuỗi),
+    dxf dedupe, giữ `priority`/`stopIfTrue`.
+
+FIX · `barCss` — thanh dữ liệu hẹp gấp 10 lần (bo tròn `/100` thay vì `/10`);
+  test hồi quy bám số % cụ thể.
+FIX · `workbook.js` — rule custom nhận `(expr, ctx)` với `ctx.range` để lớp UI dịch
+  tham chiếu; caller cũ kiểu 5 tham số của `getFormatsForCell` vẫn chạy.
+
+TEST · 110 test mới
+  · `tests/table.condformat.test.mjs` (mới, 64): phạm vi 0-based, kind map,
+    numberize, rangeStats/percentile, resolveThreshold, compareCell, top/bottom,
+    vs-average (2σ), duplicate, barSpan (trục 0), barCss, scaleColorFor,
+    iconIndexFor, shiftFormulaRefs, CRUD workbook, getFormatsForCell (priority,
+    stopIfTrue, statsFor, custom).
+  · `tests/sheet.condformat.ui.test.mjs` (mới, 33): cầu nối vẽ (gradient 50%/100%,
+    nội suy #000/#808080/#fff, icon bậc 0/2, rule `type:"cell"` cũ, ưu tiên trùng
+    tính chất, stopIfTrue, DSL `{{ value > 3 }}`, `MOD(A1,2)=0` tự dịch, `$A$1>A1`,
+    vùng sai cú pháp, `beginCfPass` đổi stats) + 18 bộ icon SVG + hộp Manage Rules
+    chạy bằng DOM giả (thêm/sửa/xoá/lên/xuống/dừng) + assert wiring mã nguồn.
+  · `tests/table.xlsx.test.mjs` +13 round-trip; `sheet.icons.test.mjs` và
+    `sheet.prompt.test.mjs` trỏ lại assertion sang module CF mới (export SICON mở
+    rộng, call site dialog CF).
+
+TOOLING · Chrome thật
+  · `tools/screenshots.mjs`: kịch bản `condformat` (4 rule cùng lúc trên 5 hàng) +
+    baseline `screenshots/baseline/condformat.png` (đã xem ảnh: ô −5 đỏ đậm, thanh
+    dữ liệu theo tỉ lệ, thang đỏ→xanh, 3 mũi tên đúng bậc).
+  · `tools/smoke-chrome.mjs`: mở `src/ui/sheet.html` thật, nạp workbook + 2 rule,
+    kiểm DOM có `linear-gradient` và `.cell .cf-icon svg` (gate core).
+  · `smoke-chrome` recRoundtrip hết flaky: tab page bị ẩn nên timer debounce của
+    content script bị Chrome giãn nhịp → chờ 2s + 250ms sau `rec.start`.
+
+DOCS · README · CHANGELOG (rời 3.102.1) · `docs/TECH_DEBT.md` §10 P10 → ✅ (kèm
+  phần còn thiếu: rule đa vùng, solid data bar/trục tuỳ chọn, quick-menu
+  Highlight Cells) + §4e hai phát hiện mới (recorder mất input cuối khi dừng ghi,
+  4 baseline lệch sẵn từ trước) · §5 smoke DOM CF · `docs/SCREENSHOTS.md` kịch bản
+  mới + đếm baseline 18 · `sheet.help.js` bullet Home/Data.
+
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 · check-types OK (0) ·
+coverage OK (75.59/64.53/62.65, baseline 73.98/62.30/60.48) · **1480/1480 test** ·
+smoke-chrome PASS (core) 3/3 lần · screenshots: condformat 0.00% diff.
+================================================================================
 
 ================================================================================
 [3.104.0] — Excel 2021: tham chiếu ĐA SHEET (sửa engine) + chọn ô qua tab khác
@@ -127,39 +214,6 @@ DOCS · TECH_DEBT §1 (vm.js còn 650 dòng; ứng viên kế: vm.control.js the
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 · check-types OK (0) ·
 coverage OK (74.15/63.69/60.72, baseline 73.98/62.30/60.48) · **1321/1321 test** ·
 smoke-chrome PASS (core).
-
-================================================================================
-[3.102.1] — FIX: panel Designer vỡ HTML vì emoji→SVG lọt vào attribute
-================================================================================
-
-FIX · `ui/designer.icons.js` — `emojisToSvg()`
-  · Nguyên nhân: hàm thay emoji bằng chuỗi `<svg viewBox="0 0 16 16" …>` ở MỌI
-    vị trí, kể cả trong attribute value. Panel "Chụp ảnh" có
-    `title="⚠ Mode này cần CDP (chrome.debugger)…"` → dấu `"` đầu tiên của
-    `viewBox="0 0 16 16"` CẮT CỤT attribute, parser coi phần còn lại của SVG +
-    text tooltip là text node → 4–5 bản tooltip chồng lấn khắp panel, layout
-    mode-grid bị phá (không phải lỗi thiếu viewBox — mọi SVG trong map đều có
-    viewBox/width/height/currentColor).
-  · Sửa: chỉ thay emoji trong TEXT NODE. Thêm `replaceInTextNodes()` quét tag
-    theo dấu nháy (nên attribute value chứa `>` vẫn an toàn); tag/attribute giữ
-    nguyên emoji → tooltip native (`title`) và tooltip CSS (`content:
-    attr(data-tip)`) hiển thị đúng.
-  · Mở rộng vùng bảo vệ: ngoài `<option>` (đã có) nay thêm `<textarea>`,
-    `<style>`, `<script>` — nội dung text thô không bị SVG hóa.
-  · Ảnh hưởng toàn bộ 27 panel + palette/step/log (mọi nơi dùng emojisToSvg).
-
-TEST · `tests/designer.icons.attrs.test.mjs` (mới, 12 test)
-  · Tokenizer đối chiếu: không tag nào chứa `<svg` sau ký tự đầu, không
-    attribute cắt tại SVG, mọi `<svg>` sinh ra có viewBox + 16×16.
-  · `title=`/`data-tip=` giữ emoji; attribute chứa `>`; textarea/style/option
-    nguyên vẹn; emoji chưa map không crash.
-  · Panel "Chụp ảnh" qua đúng pipeline `getPanel().render()` + `emojisToSvg()`:
-    cả 5 mode (viewport/fullpage/element/region/sequence) markup lành, text
-    node không còn residue `viewBox=` / `0 0 16 16`.
-  · Đã xác nhận bằng Chrome thật (harness tạm): panel hiển thị đúng, 20 icon
-    SVG đơn sắc, 0 node rò rỉ markup.
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 · check-types OK (0) ·
-coverage OK · **1303/1303 test**.
 
 ================================================================================
 END OF CHANGELOG

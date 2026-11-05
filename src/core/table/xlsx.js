@@ -541,7 +541,7 @@ function parseBorderElement(el) {
 // ═══════════════════════════════════════════════════════════
 function parseStylesXml(stylesFile) {
   const result = {
-    fonts: [], fills: [], borders: [], cellXfs: [],
+    fonts: [], fills: [], borders: [], cellXfs: [], dxfs: [],
     customNumFmts: new Map()
   };
   if (!stylesFile) return result;
@@ -582,7 +582,30 @@ function parseStylesXml(stylesFile) {
       });
     }
   }
+  const dxfsEl = firstChild(root, "dxfs");
+  if (dxfsEl) for (const d of children(dxfsEl, "dxf")) result.dxfs.push(parseDxfElement(d));
   return result;
+}
+
+// <dxf> — định dạng riêng cho Conditional Formatting (font/fill dạng gọn)
+function parseDxfElement(dxfEl) {
+  const st = {};
+  const fontEl = firstChild(dxfEl, "font");
+  if (fontEl) {
+    if (firstChild(fontEl, "b")) st.bold = true;
+    if (firstChild(fontEl, "i")) st.italic = true;
+    if (firstChild(fontEl, "u")) st.underline = true;
+    if (firstChild(fontEl, "strike")) st.strike = true;
+    const col = firstChild(fontEl, "color");
+    const hex = col && fromArgb(col.getAttribute("rgb"));
+    if (hex) st.color = hex;
+  }
+  const fillEl = firstChild(dxfEl, "fill");
+  const pf = fillEl && firstChild(fillEl, "patternFill");
+  const fg = pf && firstChild(pf, "fgColor");
+  const bgHex = fg && fromArgb(fg.getAttribute("rgb"));
+  if (bgHex) st.bg = bgHex;
+  return st;
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -866,8 +889,14 @@ function collectConditionalFormats(dataSheets) {
         underline: !!style.underline,
         strike: !!style.strike
       });
+      const kind = String((fmt.cond || {}).type || "");
+      // dataBar/colorScale/iconSet mang màu TRONG rule -> không cần dxf nếu
+      // người dùng không đặt thêm định dạng chữ/nền.
+      const bare = CF_VISUAL_KINDS.has(kind) && !style.bg && !style.color &&
+        !style.bold && !style.italic && !style.underline && !style.strike;
       let dxfId;
-      if (dxfMap.has(styleKey)) dxfId = dxfMap.get(styleKey);
+      if (bare) dxfId = -1;
+      else if (dxfMap.has(styleKey)) dxfId = dxfMap.get(styleKey);
       else {
         dxfId = dxfs.length;
         dxfs.push(style);
@@ -909,6 +938,83 @@ function buildDxfsXml(dxfs) {
   return xml;
 }
 
+// Kiểu rule tự chứa hình (thanh/thang/biểu tượng) — không phụ thuộc dxf.
+const CF_VISUAL_KINDS = new Set(["dataBar", "colorScale", "iconSet"]);
+
+function cfvoXml(cfvo, fallbackType) {
+  const type = (cfvo && cfvo.type) || fallbackType || "min";
+  if (type === "auto") return `<cfvo type="${fallbackType === "max" ? "max" : "min"}"/>`;
+  const raw = cfvo && cfvo.val;
+  const val = raw === null || raw === undefined || raw === "" ? "" : ` val="${xmlEscape(String(raw))}"`;
+  return `<cfvo type="${type}"${val}/>`;
+}
+
+function cfColorXml(hex) {
+  return `<color rgb="${toArgb(hex) || "FF000000"}"/>`;
+}
+
+// ── Đọc lại rule trực quan (dataBar/colorScale/iconSet) từ <cfRule> ──
+function cfvoFromEl(el, fallbackType) {
+  if (!el) return { type: fallbackType || "num" };
+  const type = el.getAttribute("type") || fallbackType || "num";
+  const raw = el.getAttribute("val");
+  const out = { type };
+  if (raw !== null && raw !== "") {
+    const n = Number(raw);
+    out.val = Number.isFinite(n) ? n : raw;
+  }
+  if (el.getAttribute("gte") === "0") out.gte = false;
+  return out;
+}
+
+function readColorsOf(container) {
+  const out = [];
+  for (const c of children(container, "color")) {
+    const hex = fromArgb(c.getAttribute("rgb"));
+    if (hex) out.push(hex);
+  }
+  return out;
+}
+
+function readCfVisualCond(rule, type) {
+  if (type === "dataBar") {
+    const db = firstChild(rule, "dataBar");
+    if (!db) return null;
+    const cfvos = children(db, "cfvo");
+    const colors = readColorsOf(db);
+    return {
+      type: "dataBar",
+      min: cfvoFromEl(cfvos[0], "min"),
+      max: cfvoFromEl(cfvos[1], "max"),
+      color: colors[0] || "#638ec6"
+    };
+  }
+  if (type === "colorScale") {
+    const cs = firstChild(rule, "colorScale");
+    if (!cs) return null;
+    const cfvos = children(cs, "cfvo").map(cfvoFromEl);
+    const colors = readColorsOf(cs);
+    if (cfvos.length < 2) return null;
+    return {
+      type: "colorScale",
+      stops: cfvos.map((v, i) => ({ ...v, color: colors[i] || (i === 0 ? "#f8696b" : "#63be7b") }))
+    };
+  }
+  if (type === "iconSet") {
+    const is = firstChild(rule, "iconSet");
+    if (!is) return null;
+    const setName = is.getAttribute("iconSet") || "3Arrows";
+    return {
+      type: "iconSet",
+      set: setName,
+      thresholds: children(is, "cfvo").map(cfvoFromEl),
+      reverse: is.getAttribute("reverse") === "1",
+      showValue: is.getAttribute("showValue") !== "0"
+    };
+  }
+  return null;
+}
+
 function buildConditionalFormattingXml(cfList) {
   if (!cfList.length) return "";
   const byRange = new Map();
@@ -925,41 +1031,106 @@ function buildConditionalFormattingXml(cfList) {
   for (const [range, rules] of byRange) {
     const sqref = xmlEscape(range);
     xml += `<conditionalFormatting sqref="${sqref}">`;
-    const firstCell = range.split(":")[0];
+    const firstCell = xmlEscape(range.split(":")[0]);
 
     for (const { fmt, dxfId, priority: pri } of rules) {
       const c = fmt.cond || {};
+      const dxfAttr = dxfId >= 0 ? ` dxfId="${dxfId}"` : "";
+      const stopAttr = fmt.stopIfTrue ? ` stopIfTrue="1"` : "";
+      const head = (type) => `<cfRule type="${type}"${dxfAttr} priority="${pri}"${stopAttr}`;
 
       if (c.type === "cellIs" || c.type === "cell") {
         const opMap = {
           ">": "greaterThan", "<": "lessThan",
           ">=": "greaterThanOrEqual", "<=": "lessThanOrEqual",
           "==": "equal", "=": "equal", "!=": "notEqual", "<>": "notEqual",
-          "between": "between"
+          "between": "between", "notBetween": "notBetween",
+          "contains": "contains", "beginsWith": "beginsWith", "endsWith": "endsWith"
         };
         const ooxmlOp = opMap[c.op] || "equal";
-        if (ooxmlOp === "between") {
-          xml += `<cfRule type="cellIs" dxfId="${dxfId}" priority="${pri}" operator="between">` +
+        const txt = String(c.value ?? "");
+        if (ooxmlOp === "contains" || ooxmlOp === "beginsWith" || ooxmlOp === "endsWith") {
+          // Excel dùng rule riêng cho thao tác chuỗi (text= + công thức tương ứng)
+          const ruleType = ooxmlOp === "contains" ? "containsText" : ooxmlOp;
+          const e = xmlEscape(txt);
+          const formula = ooxmlOp === "contains"
+            ? `NOT(ISERROR(SEARCH("${e}",${firstCell})))`
+            : ooxmlOp === "beginsWith"
+              ? `LEFT(${firstCell},${txt.length})="${e}"`
+              : `RIGHT(${firstCell},${txt.length})="${e}"`;
+          xml += `${head(ruleType)} operator="${ooxmlOp}" text="${e}">` +
+            `<formula>${formula}</formula></cfRule>`;
+        } else if (ooxmlOp === "between" || ooxmlOp === "notBetween") {
+          xml += `${head("cellIs")} operator="${ooxmlOp}">` +
             `<formula>${xmlEscape(String(c.value ?? 0))}</formula>` +
             `<formula>${xmlEscape(String(c.value2 ?? 0))}</formula>` +
             `</cfRule>`;
         } else {
-          xml += `<cfRule type="cellIs" dxfId="${dxfId}" priority="${pri}" operator="${ooxmlOp}">` +
+          xml += `${head("cellIs")} operator="${ooxmlOp}">` +
             `<formula>${xmlEscape(String(c.value ?? 0))}</formula>` +
             `</cfRule>`;
         }
       } else if (c.type === "contains") {
         const needle = String(c.value ?? "");
-        xml += `<cfRule type="containsText" dxfId="${dxfId}" priority="${pri}" ` +
-          `operator="containsText" text="${xmlEscape(needle)}">` +
-          `<formula>NOT(ISERROR(SEARCH("${xmlEscape(needle)}",${xmlEscape(firstCell)})))</formula>` +
+        xml += `${head("containsText")} operator="containsText" text="${xmlEscape(needle)}">` +
+          `<formula>NOT(ISERROR(SEARCH("${xmlEscape(needle)}",${firstCell})))</formula>` +
           `</cfRule>`;
       } else if (c.type === "custom") {
         const expr = String(c.expr || "").replace(/^\s*\{\{|\}\}\s*$/g, "").trim();
         if (!expr) continue;
-        xml += `<cfRule type="expression" dxfId="${dxfId}" priority="${pri}">` +
+        xml += `${head("expression")}>` +
           `<formula>${xmlEscape(expr)}</formula>` +
           `</cfRule>`;
+      } else if (c.type === "top10") {
+        const rank = Number(c.val) || 10;
+        const attrs = [
+          c.percent ? ` percent="1"` : "",
+          c.dir === "bottom" ? ` bottom="1"` : "",
+          ` rank="${rank}"`
+        ].join("");
+        xml += `${head("top10")}${attrs}/>`;
+      } else if (c.type === "average") {
+        if (c.dir === "equal") {
+          // Excel không có rule "bằng trung bình" -> phát ra expression
+          const rng = xmlEscape(range);
+          xml += `${head("expression")}><formula>${firstCell}=AVERAGE(${rng})</formula></cfRule>`;
+        } else {
+          const attrs = [
+            ` aboveAverage="${c.dir === "below" ? 0 : 1}"`,
+            Number(c.stdevs) ? ` stdDev="${Number(c.stdevs)}"` : "",
+            c.inclusive ? ` equalAverage="1"` : ""
+          ].join("");
+          xml += `${head("aboveAverage")}${attrs}/>`;
+        }
+      } else if (c.type === "duplicate") {
+        xml += `${head(c.mode === "unique" ? "uniqueValues" : "duplicateValues")}/>`;
+      } else if (c.type === "dataBar") {
+        xml += `${head("dataBar")}><dataBar>` +
+          cfvoXml(c.min, "min") + cfvoXml(c.max, "max") +
+          cfColorXml(c.color || "#638ec6") +
+          `</dataBar></cfRule>`;
+      } else if (c.type === "colorScale") {
+        const stops = (c.stops && c.stops.length ? c.stops : [
+          { type: "min", color: "#f8696b" }, { type: "max", color: "#63be7b" }
+        ]);
+        xml += `${head("colorScale")}><colorScale>` +
+          stops.map((s, i) => cfvoXml(s, i === 0 ? "min" : i === stops.length - 1 ? "max" : "percentile")).join("") +
+          stops.map(s => cfColorXml(s.color)).join("") +
+          `</colorScale></cfRule>`;
+      } else if (c.type === "iconSet") {
+        const setName = c.set || "3Arrows";
+        const n = /^(3|4|5)/.test(setName) ? Number(setName[0]) : 3;
+        const ths = (c.thresholds && c.thresholds.length === n)
+          ? c.thresholds
+          : Array.from({ length: n }, (_, i) => ({ type: "percent", val: Math.round(i * 100 / n) }));
+        const extra = [
+          ` iconSet="${xmlEscape(setName)}"`,
+          c.reverse ? ` reverse="1"` : "",
+          c.showValue === false ? ` showValue="0"` : ""
+        ].join("");
+        xml += `${head("iconSet")}><iconSet${extra}>` +
+          ths.map((t, i) => cfvoXml(t, i === 0 ? "min" : "percent")).join("") +
+          `</iconSet></cfRule>`;
       }
     }
     xml += `</conditionalFormatting>`;
@@ -1182,36 +1353,67 @@ export async function readXLSX(arrayBuffer, opts = {}) {
     const cfEls = children(shRoot, "conditionalFormatting");
     for (const cfEl of cfEls) {
       const sqref = cfEl.getAttribute("sqref") || "";
-      for (const rule of children(cfEl, "cfRule")) {
+      // priority="1" là cao nhất -> đứng đầu mảng rule của ta
+      const ruleEls = children(cfEl, "cfRule").slice().sort((a, b) => {
+        const pa = parseInt(a.getAttribute("priority") || "0", 10) || 0;
+        const pb = parseInt(b.getAttribute("priority") || "0", 10) || 0;
+        return pa - pb;
+      });
+      for (const rule of ruleEls) {
         const type = rule.getAttribute("type") || "";
         const operator = rule.getAttribute("operator") || "";
         const textAttr = rule.getAttribute("text") || "";
         const formulas = children(rule, "formula").map(f => f.textContent);
         const f1 = formulas[0] || "";
 
-        let cond = null;
+        let cond;
         if (type === "cellIs") {
           const opMap = {
             greaterThan: ">", lessThan: "<",
             greaterThanOrEqual: ">=", lessThanOrEqual: "<=",
-            equal: "==", notEqual: "!=", between: "between"
+            equal: "==", notEqual: "!=", between: "between", notBetween: "notBetween",
+            contains: "contains", beginsWith: "beginsWith", endsWith: "endsWith"
           };
           cond = { type: "cellIs", op: opMap[operator] || "==", value: f1 };
-          if (operator === "between") cond.value2 = formulas[1] || "";
+          if (operator === "between" || operator === "notBetween") {
+            cond.value2 = formulas[1] || "";
+          }
         } else if (type === "containsText") {
           cond = { type: "contains", value: textAttr || "" };
+        } else if (type === "beginsWith" || type === "endsWith") {
+          cond = { type: "cellIs", op: type, value: textAttr || "" };
         } else if (type === "expression") {
           cond = { type: "custom", expr: "{{ " + f1 + " }}" };
+        } else if (type === "top10") {
+          cond = {
+            type: "top10",
+            dir: rule.getAttribute("bottom") === "1" ? "bottom" : "top",
+            percent: rule.getAttribute("percent") === "1",
+            val: parseInt(rule.getAttribute("rank") || "10", 10) || 10
+          };
+        } else if (type === "aboveAverage") {
+          const sd = parseInt(rule.getAttribute("stdDev") || "0", 10) || 0;
+          cond = {
+            type: "average",
+            dir: rule.getAttribute("aboveAverage") === "0" ? "below" : "above",
+            stdevs: sd,
+            inclusive: rule.getAttribute("equalAverage") === "1"
+          };
+        } else if (type === "duplicateValues" || type === "uniqueValues") {
+          cond = { type: "duplicate", mode: type === "uniqueValues" ? "unique" : "duplicate" };
+        } else {
+          cond = readCfVisualCond(rule, type);
         }
 
-        if (cond) {
-          sheet.conditionalFormats.push({
-            id: "cf-" + Math.random().toString(36).slice(2, 10),
-            range: sqref,
-            cond,
-            style: {}
-          });
-        }
+        if (!cond) continue;
+        const dxfIdx = parseInt(rule.getAttribute("dxfId"), 10);
+        sheet.conditionalFormats.push({
+          id: "cf-" + Math.random().toString(36).slice(2, 10),
+          range: sqref,
+          cond,
+          style: (Number.isInteger(dxfIdx) && styles.dxfs[dxfIdx]) ? styles.dxfs[dxfIdx] : {},
+          stopIfTrue: rule.getAttribute("stopIfTrue") === "1"
+        });
       }
     }
 

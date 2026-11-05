@@ -13,17 +13,19 @@ import { getActiveSheet, validateValue, borderStyleForCell,
 
 import { makeAddr, numToCol, parseRange } from "../core/table/addr.js";
 import { isFormula } from "../core/table/formula.js";
+import { cfIconSvg } from "./sheet.icons.js";
 import {
   BUFFER_COLS,
   BUFFER_ROWS,
   applyNumberFormat,
+  beginCfPass,
   buildColOffsets,
   buildRowOffsets,
   clamp,
   colHeadInner,
   colHeadScroll,
   computeCell,
-  conditionalStyleForCell,
+  conditionalDecorForCell,
   ensureSizes,
   esc,
   fbValue,
@@ -58,6 +60,7 @@ const FILTER_FUNNEL = `<svg width="11" height="11" viewBox="0 0 16 16" fill="non
 function render() {
     const s = getActiveSheet(state.workbook);
     if (!s) return;
+    beginCfPass();                     // rule thống kê vùng chỉ tính một lần/lượt vẽ
     ensureSizes(s);
     const colOffsets = buildColOffsets(s);
     const rowOffsets = buildRowOffsets(s);
@@ -383,7 +386,7 @@ function renderCells(s, colOffsets, rowOffsets, opts = null) {
             }
             if (overflow) cls.push("overflow");
             const styleExtra = formatStyle(fmt);
-            const condStyle = conditionalStyleForCell(s, r, c, computed);
+            const cfDec = conditionalDecorForCell(s, r, c, computed);
             const borderStyle = borderStyleForCell(s, r, c);
             let dataAttrs = `data-r="${r}" data-c="${c}"`;
             if (s.validations && s.validations[addr]) {
@@ -396,13 +399,16 @@ function renderCells(s, colOffsets, rowOffsets, opts = null) {
             const filterActive = !!(flt && ((Array.isArray(flt.values) && flt.values.length)
                 || (flt.cond && flt.cond.op)));
             let inner = overflow ? `<span class="cell-text">${esc(display)}</span>` : esc(display);
+            // ⭐ v3.105 Icon set / data bar: "Only Bar" (showValue=false) ẩn số, giữ hình
+            if (cfDec.hideValue) inner = "";
+            if (cfDec.icon) inner = `<span class="cf-icon">${cfIconSvg(cfDec.icon.set, cfDec.icon.idx)}</span>` + inner;
             if (isFilterHeader) {
                 const colName = numToCol(c);
                 inner += `<span class="autofilter-btn${filterActive ? " active" : ""}" data-filter-col="${c}"
                     title="Lọc cột ${colName}">${FILTER_FUNNEL}</span>`;
             }
             html += `<div class="${cls.join(" ")}"
-                style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${styleExtra};${condStyle};${borderStyle}"
+                style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${styleExtra};${cfDec.css};${borderStyle}"
                 ${dataAttrs}
                 title="${esc(link ? link.url : (raw ?? ""))}">${inner}</div>`;
         }

@@ -135,6 +135,43 @@ try {
     s.close();
   }
 
+  // Sheet IDE — Conditional Formatting phải VẼ được trong trình duyệt thật
+  // (kiểm tra DOM, không chỉ logic): data bar = gradient, icon set = <svg>.
+  if (extId) {
+    const created = await (await fetch(`http://127.0.0.1:${PORT}/json/new?chrome-extension://${extId}/src/ui/sheet.html`, { method: 'PUT' })).json();
+    await sleep(2000);
+    const s = await connect(created.webSocketDebuggerUrl); await s.send('Runtime.enable');
+    const probe = `(async () => {
+      try {
+        const core = await import('/src/ui/sheet.core.js');
+        const view = await import('/src/ui/sheet.render.js');
+        const wbm = await import('/src/core/table/workbook.js');
+        const sparse = await import('/src/core/table/sparse.js');
+        const wb = core.state.workbook;
+        if (!wb) return JSON.stringify({ err: 'chưa có workbook' });
+        const sh = wbm.getActiveSheet(wb);
+        if (!sh) return JSON.stringify({ err: 'chưa có sheet' });
+        sparse.setCellAt(sh.cells, 0, 0, 1);
+        sparse.setCellAt(sh.cells, 1, 0, 5);
+        sparse.setCellAt(sh.cells, 2, 0, 9);
+        sh.conditionalFormats = [];
+        wbm.addConditionalFormat(sh, { range: 'A1:A3', cond: { type: 'dataBar', color: '#638ec6' }, style: {} });
+        wbm.addConditionalFormat(sh, { range: 'A1:A3', cond: { type: 'iconSet', set: '3Arrows' }, style: {} }, { atTop: true });
+        view.render();
+        await new Promise((r) => setTimeout(r, 400));
+        const cells = Array.from(document.querySelectorAll('.cell'));
+        return JSON.stringify({
+          cells: cells.length,
+          grad: cells.some((c) => /linear-gradient/.test(c.getAttribute('style') || '')),
+          icon: !!document.querySelector('.cell .cf-icon svg')
+        });
+      } catch (e) { return JSON.stringify({ err: String((e && e.message) || e) }); }
+    })()`;
+    const r = await s.send('Runtime.evaluate', { expression: probe, awaitPromise: true, returnByValue: true });
+    R.sheetCF = r && r.result && JSON.parse(r.result.value);
+    s.close();
+  }
+
   // SW-driven capability checks
   if (sw) {
     const s = await connect(sw.webSocketDebuggerUrl); await s.send('Runtime.enable');
@@ -157,10 +194,13 @@ try {
         return r && r.result && r.result.value;
       };
       const startR = await sendFromDesigner({ type: 'paw.rec.start', tabId });
+      await sleep(250);   // nội dung ghi âm cần một lượt tin nhắn mới gắn listener
       const p = await connect(pg.webSocketDebuggerUrl); await p.send('Runtime.enable');
       await p.send('Runtime.evaluate', { expression: `document.getElementById('btn1').click(); (() => { const el = document.getElementById('inp1'); el.value = 'abc'; el.dispatchEvent(new Event('input', { bubbles: true })); })(); 'ok'`, returnByValue: true });
       p.close();
-      await sleep(800);
+      // tab page bị ẩn => timer debounce của content script có thể bị Chrome
+      // giãn nhịp, nên chờ đủ lâu trước khi hỏi trạng thái.
+      await sleep(2000);
       const stateR = await sendFromDesigner({ type: 'paw.rec.state' });
       const stopR = await sendFromDesigner({ type: 'paw.rec.stop' });
       await sendFromDesigner({ type: 'paw.rec.clear' });
@@ -227,6 +267,7 @@ console.log('[smoke-chrome] recorder        :', JSON.stringify(R.recorder || nul
 console.log('[smoke-chrome] recRoundtrip    :', R.recRoundtrip);
 console.log('[smoke-chrome] designer        :', JSON.stringify(R.designer || null));
 console.log('[smoke-chrome] options (IDE)   :', JSON.stringify(R.options || null));
+console.log('[smoke-chrome] sheet CF (DOM)  :', JSON.stringify(R.sheetCF || null));
 console.log('[smoke-chrome] executeScript   :', R.executeScript);
 console.log('[smoke-chrome] debugger (CDP)  :', R.debugger);
 console.log('[smoke-chrome] offscreen       :', R.offscreen, '(thông tin)');
@@ -240,6 +281,7 @@ const coreOk = R.extensionLoaded
   && R.recRoundtrip === 'ok'
   && R.designer && R.designer.ribbon && R.designer.hasRec
   && R.options && R.options.tabs >= 6 && R.options.hasSched && R.options.hasSchedForm
+  && R.sheetCF && R.sheetCF.grad && R.sheetCF.icon
   && R.executeScript === 'ok'
   && typeof R.debugger === 'string' && R.debugger.startsWith('ok');
 if (coreOk) { console.log('[smoke-chrome] PASS (core)'); process.exit(0); }
