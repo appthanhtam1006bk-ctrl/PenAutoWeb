@@ -382,3 +382,25 @@ describe('hằng số lỗi — hồi quy FERR.CYCLE', () => {
     assert.equal(resolveCellValue(wb, 'S', 0, 0), FERR.CIRCULAR);
   });
 });
+
+// ============================================================
+describe('Formula — error literal (v3.106)', () => {
+  const ctx = { currentSheet: 'S', getCell: () => 5 };
+  it('=#REF! và các lỗi khác parse thành giá trị lỗi', () => {
+    assert.equal(evaluateFormula('#REF!', ctx), '#REF!');
+    assert.equal(evaluateFormula('#N/A', ctx), '#N/A');
+    assert.equal(evaluateFormula('#DIV/0!', ctx), '#DIV/0!');
+    assert.equal(evaluateFormula('#NAME?', ctx), '#NAME?');
+  });
+  it('lỗi lan truyền qua phép toán + IFERROR bắt được', () => {
+    assert.equal(evaluateFormula('#VALUE!*2', ctx), '#VALUE!');
+    assert.equal(evaluateFormula('IFERROR(#REF!,0)', ctx), 0);
+    assert.equal(evaluateFormula('1+#NULL!', ctx), '#NULL!');
+  });
+  it('array literal vẫn nguyên vẹn', () => {
+    assert.deepEqual(evaluateFormula('SUM([1,2;3,4])', ctx), 10);
+  });
+  it('SUBTOTAL có trong listFunctions', () => {
+    assert.ok(listFunctions().includes('SUBTOTAL'));
+  });
+});

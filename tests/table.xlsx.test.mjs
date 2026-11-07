@@ -390,3 +390,89 @@ describe('XLSX — round-trip Conditional Formatting', () => {
     assert.equal(up(fmtOf(wb, 1).style.bg), '#FF0000');
   });
 });
+
+// ============================================================
+describe('XLSX — Excel Tables (v3.106)', () => {
+  const tbl = (o = {}) => ({
+    id: 'tbl-1', name: 'Table1', ref: 'A1:C6',
+    headerRowCount: 1, totalsRowCount: 0,
+    columns: [{ name: 'Ten', fn: null }, { name: 'Doanh thu', fn: null }, { name: 'Ghi chu', fn: null }],
+    style: 'TableStyleMedium2',
+    showRowStripes: true, showColumnStripes: false,
+    showFirstColumn: false, showLastColumn: false, showFilterButton: true,
+    ...o
+  });
+  const wbTable = (t = tbl(), extra = {}) => ({
+    activeSheet: 'Sheet1',
+    sheets: [sheet({
+      cells: { A1: 'Ten', B1: 'Doanh thu', C1: 'Ghi chu', A2: 'SP1', B2: 10, E1: '=SUM(Table1[Doanh thu])' },
+      tables: [t], ...extra
+    })]
+  });
+
+  it('round-trip giữ name/ref/columns/style + công thức structured ref', async () => {
+    const wb = await roundTrip(wbTable());
+    const t = wb.sheets[0].tables[0];
+    assert.equal(t.name, 'Table1');
+    assert.equal(t.ref, 'A1:C6');
+    assert.deepEqual(t.columns.map((c) => c.name), ['Ten', 'Doanh thu', 'Ghi chu']);
+    assert.equal(t.style, 'TableStyleMedium2');
+    assert.equal(t.showRowStripes, true);
+    assert.equal(t.showFilterButton, true);
+    assert.equal(t.headerRowCount, 1);
+    assert.equal(cell(wb, 'E1'), '=SUM(Table1[Doanh thu])');
+  });
+
+  it('totals row + totalsRowFunction + tắt filter button', async () => {
+    const t = tbl({
+      ref: 'A1:C7', totalsRowCount: 1, showFilterButton: false,
+      columns: [{ name: 'Ten', fn: null }, { name: 'Doanh thu', fn: 'sum' }, { name: 'Ghi chu', fn: 'count' }]
+    });
+    const wb = await roundTrip(wbTable(t));
+    const r = wb.sheets[0].tables[0];
+    assert.equal(r.totalsRowCount, 1);
+    assert.equal(r.columns[1].fn, 'sum');
+    assert.equal(r.columns[2].fn, 'count');
+    assert.equal(r.showFilterButton, false);
+  });
+
+  it('headerRowCount 0 + các flag style', async () => {
+    const t = tbl({
+      headerRowCount: 0, style: 'TableStyleDark1',
+      showRowStripes: false, showColumnStripes: true, showFirstColumn: true, showLastColumn: true
+    });
+    const wb = await roundTrip(wbTable(t));
+    const r = wb.sheets[0].tables[0];
+    assert.equal(r.headerRowCount, 0);
+    assert.equal(r.style, 'TableStyleDark1');
+    assert.equal(r.showRowStripes, false);
+    assert.equal(r.showColumnStripes, true);
+    assert.equal(r.showFirstColumn, true);
+    assert.equal(r.showLastColumn, true);
+  });
+
+  it('nhiều bảng nhiều sheet → part riêng, không lẫn', async () => {
+    const wb0 = {
+      activeSheet: 'Sheet1',
+      sheets: [
+        sheet({ tables: [tbl(), tbl({ id: 'tbl-2', name: 'Table2', ref: 'E1:F3', columns: [{ name: 'X', fn: null }, { name: 'Y', fn: null }] })] }),
+        sheet({ name: 'Kho', tables: [tbl({ id: 'tbl-3', name: 'BangKho', ref: 'A1:B2', columns: [{ name: 'SL', fn: null }, { name: 'Gia', fn: null }] })] })
+      ]
+    };
+    const wb = await roundTrip(wb0);
+    assert.deepEqual(wb.sheets[0].tables.map((t) => t.name), ['Table1', 'Table2']);
+    assert.equal(wb.sheets[1].tables[0].name, 'BangKho');
+    assert.equal(wb.sheets[1].tables[0].ref, 'A1:B2');
+  });
+
+  it('xlsx không có bảng → tables = [] (tương thích ngược)', async () => {
+    const wb = await roundTrip({ sheets: [sheet({ cells: { A1: 1 } })] });
+    assert.deepEqual(wb.sheets[0].tables, []);
+  });
+
+  it('tên cột/công thức chứa ký tự đặc biệt vẫn escape đúng', async () => {
+    const t = tbl({ columns: [{ name: 'Cot "A" & <B>', fn: null }, { name: 'Doanh thu', fn: null }, { name: 'Ghi chu', fn: null }] });
+    const wb = await roundTrip(wbTable(t));
+    assert.equal(wb.sheets[0].tables[0].columns[0].name, 'Cot "A" & <B>');
+  });
+});

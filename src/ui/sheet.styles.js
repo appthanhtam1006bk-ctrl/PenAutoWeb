@@ -1,16 +1,11 @@
 // ============================================================
-// PenAutoWeb — Sheet IDE: Styles gallery (v3.83.0 · P2f)
-// Cell Styles + Format as Table (gallery kiểu Excel 2021).
+// PenAutoWeb — Sheet IDE: Styles gallery (v3.83.0 · v3.106.0)
+// Cell Styles + Format as Table (mở dialog Tạo bảng thật — P11).
 // ============================================================
 
-import { getActiveSheet } from "../core/table/workbook.js";
-import { makeAddr } from "../core/table/addr.js";
-import { setBorder } from "../core/table/workbook.js";
-import { $, invalidateFormulaCache, state } from "./sheet.core.js";
-import { getSelectionRange, render } from "./sheet.render.js";
-import { markDirty, pushHistory } from "./sheet.history.js";
+import { $ } from "./sheet.core.js";
 import { applyFormat } from "./sheet.datatools.js";
-import { notify } from "../shared/notify.js";
+import { openCreateTableDialog } from "./sheet.tables.js";
 
 const CELL_STYLES = [
     { group: "Tốt, Xấu, Trung tính", items: [
@@ -38,10 +33,10 @@ const CELL_STYLES = [
 ];
 
 const TABLE_STYLES = [
-    { key: "blue", label: "Blue", head: "#4472c4", band: "#d9e2f3", line: "#8faadc" },
-    { key: "green", label: "Green", head: "#217346", band: "#e2efda", line: "#a9d08e" },
-    { key: "orange", label: "Orange", head: "#c55a11", band: "#fbe5d6", line: "#f4b183" },
-    { key: "gray", label: "Gray", head: "#7f7f7f", band: "#ededed", line: "#bfbfbf" }
+    { key: "blue", label: "Blue", head: "#4472c4", band: "#d9e2f3", styleId: "TableStyleMedium2" },
+    { key: "green", label: "Green", head: "#70ad47", band: "#e2efda", styleId: "TableStyleMedium6" },
+    { key: "orange", label: "Orange", head: "#ed7d31", band: "#fbe5d6", styleId: "TableStyleMedium4" },
+    { key: "gray", label: "Gray", head: "#5b9bd5", band: "#ddebf7", styleId: "TableStyleMedium9" }
 ];
 
 function closeStyles() {
@@ -126,39 +121,8 @@ export function openTableStyles(anchor) {
         ).join("") + "</div>";
     openPop(anchor, html, (key) => {
         const style = TABLE_STYLES.find((x) => x.key === key);
-        if (style) applyTableStyle(style);
+        if (style) openCreateTableDialog(null, style.styleId);
     });
-}
-
-/** Áp định dạng bảng (header đậm + banded rows + viền) cho vùng chọn. */
-function applyTableStyle(t) {
-    const s = getActiveSheet(state.workbook);
-    if (!s || s.isDoc) return;
-    const { r1, r2, c1, c2 } = getSelectionRange();
-    if (r2 - r1 < 1) {
-        notify.toast("info", "Chọn ít nhất 2 hàng", "Format as Table", { id: "sheet-table", duration: 2200 });
-        return;
-    }
-    pushHistory("Format as Table");
-    for (let r = r1; r <= r2; r++) {
-        const isHead = r === r1;
-        const band = !isHead && (r - r1) % 2 === 0;
-        for (let c = c1; c <= c2; c++) {
-            const addr = makeAddr(r, c);
-            if (!s.formats) s.formats = {};
-            s.formats[addr] = isHead
-                ? { bold: true, color: "#ffffff", bg: t.head, align: "center" }
-                : band
-                    ? { bg: t.band }
-                    : {};
-            if (!isHead && !band) delete s.formats[addr];
-            setBorder(s, addr, ["top", "bottom", "left", "right"], "thin", t.line);
-        }
-    }
-    invalidateFormulaCache();
-    markDirty();
-    render();
-    notify.toast("ok", "Đã định dạng bảng", `${r2 - r1 + 1}×${c2 - c1 + 1}`, { id: "sheet-table", duration: 2000 });
 }
 
 // ─── Wiring ──────────────────────────────────────────────────

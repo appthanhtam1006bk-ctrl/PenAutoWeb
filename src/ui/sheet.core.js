@@ -16,6 +16,7 @@ import {
 } from "../core/table/sparse.js";
 import { makeAddr, numToCol, colToNum, parseAddr } from "../core/table/addr.js";
 import { isFormula, evaluateFormula, FERR } from "../core/table/formula.js";
+import { expandStructuredRefs } from "../core/table/tables.js";
 import {
     cfRangeParts, rangeStats, cfKind, barCss, barSpan,
     scaleColorFor, iconIndexFor, iconCount, shiftFormulaRefs
@@ -318,7 +319,8 @@ function computeCell(sheetName, row, col) {
             // ⭐ v3.104.0 — tham chiếu 3-D (Sheet1:Sheet3!A1) cần thứ tự sheet
             getSheetNames: () => (Array.isArray(state.workbook?.sheets) ? state.workbook.sheets.map(x => x.name) : [])
         };
-        result = evaluateFormula(raw.slice(1), ctx);
+        // ⭐ v3.106: nở structured refs (Table1[Col]) trước khi parse
+        result = evaluateFormula(expandStructuredRefs(raw.slice(1), state.workbook, sheetName, addr), ctx);
     } catch {
         result = FERR.PARSE;
     } finally {
@@ -451,7 +453,7 @@ function evalCfFormula(sheet, expr) {
         getNamedRange: (name) => resolveNamedRange(state.workbook, name),
         getSheetNames: () => (Array.isArray(state.workbook?.sheets) ? state.workbook.sheets.map(x => x.name) : [])
     };
-    return evaluateFormula(s, ctx);
+    return evaluateFormula(expandStructuredRefs(s, state.workbook, sheet.name, null), ctx);
 }
 // Rule "custom": Excel neo công thức theo ô gốc của phạm vi rồi dịch tham
 // chiếu tương đối cho từng ô đang xét ($ = tuyệt đối, giữ nguyên).

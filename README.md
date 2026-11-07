@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.105.0
+Phiên bản: 3.106.0
 ================================================================================
 
 MỤC LỤC
@@ -178,6 +178,8 @@ MỤC LỤC
         addr.js · sparse.js · clipboard.js · index.js  ❄ Helpers
         condformat.js     ❄ Conditional Formatting thuần (9 kiểu, stats,
                               ngưỡng cfvo, icon set, dịch ref công thức)
+        tables.js         ❄ Excel Tables (ListObject): model + structured
+                              refs + style/total row + xlsx parts — v3.106.0
         xlsx.js           ❄ Custom xlsx reader/writer
       vm/
         vm.js             🔥 Interpreter + dispatcher (WeakMap meta)
@@ -245,6 +247,8 @@ MỤC LỤC
                               cell info · merge/comment/validation)
       sheet.condformat.js ❄ Sheet IDE — Conditional Formatting (9 kiểu +
                               Manage Rules) — v3.105.0
+      sheet.tables.js     ❄ Sheet IDE — Excel Tables (Create Table + Table
+                              Tools + Total Row) — v3.106.0
       sheet.datatools.js  🔥 Sheet IDE — data tools (format · remove dup ·
                               text-to-cols · print · find/replace · named range)
       sheet.xlsio.js      ❄ Sheet IDE — xlsx/csv import + export
@@ -1243,6 +1247,30 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.106.0] — Excel 2021: BẢNG (Tables / ListObject) + tham chiếu có cấu trúc
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: bảng thật theo model Excel — `core/table/tables.js` (mới):
+      createTable/removeTable/rename/resize, 9 Table Style OOXML, header/
+      totals row, banded rows/columns, tên bảng duy nhất toàn workbook,
+      tự mở rộng khi gõ ngay dưới/bên phải bảng.
+    · FEATURE: tham chiếu có cấu trúc `Table1[Cột]`, `Table1[#All/#Headers/
+      #Data/#Totals]`, `[@Cột]` (This Row), span `[[A]:[B]]`, escape ký tự
+      đặc biệt — nở thành A1 ở cả evaluate lẫn extractDependencies nên
+      depgraph tính lại đúng; `SUBTOTAL(1..11,…)` + hằng lỗi #REF!/#VALUE!.
+    · FEATURE: tab ngữ cảnh "Bảng" (Table Tools): đổi tên, Header/Total Row,
+      Band Rows/First/Last Column, Filter Button, Hàm Total (SUBTOTAL),
+      gallery 9 style, Resize, Convert to Range (đóng băng ref + bake màu),
+      Delete; Ctrl+T mở dialog tạo bảng (đoán header); nút lọc dùng chung
+      AutoFilter của sheet.
+    · FEATURE: `.xlsx` round-trip tableParts (table1.xml + autoFilter +
+      totalsRow + tableStyleInfo); đổi tên bảng viết lại công thức.
+    · +84 test (tables core 44 · tables UI 20 · contextual/insert/styles
+      cập nhật) — check-all PASS · eslint 0 · check-types OK (0) · coverage
+      75.78/65.10/63.06 · 1564/1564 test · smoke-chrome PASS (core) ·
+      screenshot `table` mới (19 baseline, diff 0.00%).
+
+  ────────────────────────────────────────────────────────────────────
   [3.105.0] — Excel 2021: Conditional Formatting ĐẦY ĐỦ (9 kiểu + Manage Rules)
   ────────────────────────────────────────────────────────────────────
 
@@ -1291,25 +1319,7 @@ MỤC LỤC
       1370/1370 test · smoke-chrome PASS (core).
 
   ────────────────────────────────────────────────────────────────────
-  [3.103.0] — REFACTOR: tách god-file core/vm/vm.js (2.238 → 649 dòng)
-  ────────────────────────────────────────────────────────────────────
-
-    · REFACTOR (TECH_DEBT §1, không đổi hành vi): `vm.control.js` (mới) giữ
-      9 master Control + Exception; `vm.table.js` (mới) giữ table step +
-      read/write binding; helper module-level (WeakMap step-meta, throw
-      preset, table helpers) về `vm.helpers.js`. `vm.js` còn lớp lõi:
-      run/runSteps/dispatch/ctx/checkpoint.
-    · Chuỗi kế thừa `VMWeb ← VMControl ← VMTable ← VM` — tiếp tiền lệ
-      `VM extends VMWeb`, không vòng import, không đổi MSG/schema/API.
-    · +test `vm.split` (18) — chuỗi prototype, method nằm đúng lớp và không
-      bị sao chép, helper thuần sau khi tách, dispatch xuyên module bằng
-      scenario thật (forEach→table, try/catch, retry, call).
-    · Kiểm chứng: 1.717/1.717 dòng thân method + 149/149 dòng helper nguyên
-      văn so với bản cũ · check-all PASS · eslint 0 · check-types OK (0) ·
-      coverage 74.15/63.69/60.72 · 1321/1321 test · smoke-chrome PASS (core).
-
-  ────────────────────────────────────────────────────────────────────
-  Các phiên bản cũ hơn (≤ v3.102.1) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.103.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

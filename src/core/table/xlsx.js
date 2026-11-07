@@ -9,6 +9,7 @@
 // ============================================================
 
 import { colToNum, makeAddr, parseRange } from "./addr.js";
+import { tableAutoFilterRange } from "./tables.js";
 import { LIMITS } from "../../shared/constants.js";
 import { RpaError, ErrCode } from "../exception/errors.js";
 
@@ -1220,7 +1221,8 @@ export async function readXLSX(arrayBuffer, opts = {}) {
       conditionalFormats: [], validations: {},
       freezeTopRow: false, freezeFirstCol: false,
       showGridlines: true, isDoc: false,
-      borders: {}
+      borders: {},
+      tables: []
     };
 
     const shDoc = xmlParse(utf8Decode(shFile));
@@ -1429,6 +1431,67 @@ export async function readXLSX(arrayBuffer, opts = {}) {
       }
     }
 
+    // ⭐ v3.106: đọc Excel Tables qua tableParts + worksheet rels
+    const tablePartsEl = firstChild(shRoot, "tableParts");
+    if (tablePartsEl) {
+      const slash = target.lastIndexOf("/");
+      const wsRelsPath = target.slice(0, slash) + "/_rels/" + target.slice(slash + 1) + ".rels";
+      const tableRidMap = new Map();
+      const wsRelsFile = files.get(wsRelsPath);
+      if (wsRelsFile) {
+        const rDoc = xmlParse(utf8Decode(wsRelsFile));
+        for (const rel of children(rDoc.documentElement, "Relationship")) {
+          if (String(rel.getAttribute("Type") || "").endsWith("/table")) {
+            tableRidMap.set(rel.getAttribute("Id"), rel.getAttribute("Target"));
+          }
+        }
+      }
+      for (const tp of children(tablePartsEl, "tablePart")) {
+        let rid = null;
+        for (const attr of tp.attributes) {
+          if (attr.localName === "id") { rid = attr.value; break; }
+        }
+        const tTarget = tableRidMap.get(rid);
+        if (!tTarget) continue;
+        const segs = (target.slice(0, slash) + "/" + tTarget).split("/");
+        const stack = [];
+        for (const seg of segs) {
+          if (seg === "..") stack.pop();
+          else if (seg && seg !== ".") stack.push(seg);
+        }
+        const tFile = files.get(stack.join("/"));
+        if (!tFile) continue;
+        const tRoot = xmlParse(utf8Decode(tFile)).documentElement;
+        const tRef = tRoot.getAttribute("ref");
+        if (!tRef) continue;
+        const cols = [];
+        const tcs = firstChild(tRoot, "tableColumns");
+        if (tcs) {
+          for (const tc of children(tcs, "tableColumn")) {
+            cols.push({
+              name: tc.getAttribute("name") || ("Column" + (cols.length + 1)),
+              fn: tc.getAttribute("totalsRowFunction") || null
+            });
+          }
+        }
+        const tsi = firstChild(tRoot, "tableStyleInfo");
+        sheet.tables.push({
+          id: "tbl-xlsx-" + (tRoot.getAttribute("id") || sheet.tables.length + 1) + "-" + Math.random().toString(36).slice(2, 8),
+          name: tRoot.getAttribute("displayName") || tRoot.getAttribute("name") || ("Table" + (sheet.tables.length + 1)),
+          ref: tRef,
+          headerRowCount: tRoot.getAttribute("headerRowCount") === "0" ? 0 : 1,
+          totalsRowCount: parseInt(tRoot.getAttribute("totalsRowCount") || "0", 10) > 0 ? 1 : 0,
+          columns: cols,
+          style: (tsi && tsi.getAttribute("name")) || "TableStyleMedium2",
+          showRowStripes: !tsi || tsi.getAttribute("showRowStripes") !== "0",
+          showColumnStripes: !!tsi && tsi.getAttribute("showColumnStripes") === "1",
+          showFirstColumn: !!tsi && tsi.getAttribute("showFirstColumn") === "1",
+          showLastColumn: !!tsi && tsi.getAttribute("showLastColumn") === "1",
+          showFilterButton: !!firstChild(tRoot, "autoFilter")
+        });
+      }
+    }
+
     workbook.sheets.push(sheet);
   }
 
@@ -1451,6 +1514,26 @@ export async function readXLSX(arrayBuffer, opts = {}) {
 // ═══════════════════════════════════════════════════════════
 // 20. writeXLSX
 // ═══════════════════════════════════════════════════════════
+// ⭐ v3.106: Excel Table (ListObject) → xl/tables/tableN.xml
+function buildTableXml(t, id) {
+  let xml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" id="${id}" name="${xmlEscape(t.name)}" displayName="${xmlEscape(t.name)}" ref="${t.ref}" headerRowCount="${t.headerRowCount ? 1 : 0}"${t.totalsRowCount ? ` totalsRowCount="1"` : ""}>`;
+  if (t.showFilterButton !== false && t.headerRowCount) {
+    const afr = tableAutoFilterRange(t);
+    xml += `<autoFilter ref="${makeAddr(afr.r1, afr.c1)}:${makeAddr(afr.r2, afr.c2)}"/>`;
+  }
+  xml += `<tableColumns count="${t.columns.length}">`;
+  t.columns.forEach((c, i) => {
+    xml += `<tableColumn id="${i + 1}" name="${xmlEscape(String(c.name))}"`;
+    if (t.totalsRowCount && c.fn && c.fn !== "custom") xml += ` totalsRowFunction="${xmlEscape(String(c.fn))}"`;
+    xml += `/>`;
+  });
+  xml += `</tableColumns>`;
+  xml += `<tableStyleInfo name="${xmlEscape(t.style || "TableStyleMedium2")}" showFirstColumn="${t.showFirstColumn ? 1 : 0}" showLastColumn="${t.showLastColumn ? 1 : 0}" showRowStripes="${t.showRowStripes !== false ? 1 : 0}" showColumnStripes="${t.showColumnStripes ? 1 : 0}"/>`;
+  xml += `</table>`;
+  return xml;
+}
+
 export async function writeXLSX(workbook, opts = {}) {
   const onProgress = typeof opts.onProgress === "function" ? opts.onProgress : null;
 
@@ -1478,6 +1561,9 @@ export async function writeXLSX(workbook, opts = {}) {
   const needsStyles = fullStyles.cellXfs.length > 1 || dxfs.length > 0;
 
   const sheetXmls = [];
+  const sheetRelsXmls = [];
+  const tableFiles = [];
+  let tableGlobalId = 0;
   const totalSheets = dataSheets.length;
   let sheetIdx = 0;
 
@@ -1541,10 +1627,29 @@ export async function writeXLSX(workbook, opts = {}) {
     const mergeXml = buildMergeCellsXml(sheet);
     const cfXml = buildConditionalFormattingXml(cfPerSheet.get(sheet.name) || []);
     const dvXml = buildDataValidationsXml(sheet);
+    // ⭐ v3.106: tableParts + worksheet rels cho Excel Tables
+    const sheetTables = Array.isArray(sheet.tables) ? sheet.tables : [];
+    let tpXml = "";
+    let wsRelsXml = null;
+    if (sheetTables.length) {
+      tpXml = `<tableParts count="${sheetTables.length}">`;
+      wsRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">`;
+      sheetTables.forEach((t, ti) => {
+        tableGlobalId++;
+        const rid = `rId${ti + 1}`;
+        tpXml += `<tablePart r:id="${rid}"/>`;
+        wsRelsXml += `<Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/table" Target="../tables/table${tableGlobalId}.xml"/>`;
+        tableFiles.push({ path: `xl/tables/table${tableGlobalId}.xml`, xml: buildTableXml(t, tableGlobalId) });
+      });
+      tpXml += `</tableParts>`;
+      wsRelsXml += `</Relationships>`;
+    }
+    sheetRelsXmls.push(wsRelsXml);
 
     const xml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
-      `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
-      sheetDataXml + mergeXml + cfXml + dvXml +
+      `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">` +
+      sheetDataXml + mergeXml + cfXml + dvXml + tpXml +
       `</worksheet>`;
     sheetXmls.push(xml);
   }
@@ -1586,6 +1691,9 @@ export async function writeXLSX(workbook, opts = {}) {
   if (needsStyles) {
     ctXml += `<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>`;
   }
+  for (const tf of tableFiles) {
+    ctXml += `<Override PartName="/${tf.path}" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml"/>`;
+  }
   ctXml += `</Types>`;
 
   const rootRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -1602,6 +1710,10 @@ export async function writeXLSX(workbook, opts = {}) {
   for (let i = 0; i < sheetXmls.length; i++) {
     files.set(`xl/worksheets/sheet${i + 1}.xml`, utf8Encode(sheetXmls[i]));
   }
+  for (let i = 0; i < sheetRelsXmls.length; i++) {
+    if (sheetRelsXmls[i]) files.set(`xl/worksheets/_rels/sheet${i + 1}.xml.rels`, utf8Encode(sheetRelsXmls[i]));
+  }
+  for (const tf of tableFiles) files.set(tf.path, utf8Encode(tf.xml));
   if (needsStyles) {
     const stylesXml = buildStylesXml(fullStyles, dxfs);
     if (stylesXml) files.set("xl/styles.xml", utf8Encode(stylesXml));

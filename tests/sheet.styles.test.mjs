@@ -24,15 +24,16 @@ describe('P2f · Cell Styles + Format as Table', () => {
     assert.doesNotMatch(html, /Định dạng dạng bảng — chưa hỗ trợ/);
   });
 
-  it('styles.js: gallery cell + table, applyFormat/setBorder', () => {
+  it('styles.js: gallery cell + table mở dialog Tạo bảng thật (P11)', () => {
     assert.match(styles, /const CELL_STYLES = \[/);
     assert.match(styles, /const TABLE_STYLES = \[/);
     assert.match(styles, /export function openCellStyles/);
     assert.match(styles, /export function openTableStyles/);
     assert.match(styles, /applyFormat\(\{ \.\.\.style\.patch \}\)/);
-    assert.match(styles, /setBorder\(s, addr, \["top", "bottom", "left", "right"\]/);
-    assert.match(styles, /pushHistory\("Format as Table"\)/);
-    assert.match(styles, /notify\.toast\("ok", "Đã định dạng bảng"/);
+    assert.match(styles, /openCreateTableDialog\(null, style\.styleId\)/, 'Format as Table mở dialog tạo bảng');
+    assert.match(styles, /styleId: "TableStyleMedium2"/, 'mapping blue → Medium2');
+    assert.match(styles, /styleId: "TableStyleMedium6"/, 'mapping green → Medium6');
+    assert.doesNotMatch(styles, /function applyTableStyle/, 'paint-only cũ đã gỡ');
   });
 
   it('CSS gallery + wire sheet.js', () => {

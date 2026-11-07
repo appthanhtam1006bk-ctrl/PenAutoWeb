@@ -72,6 +72,7 @@ import {
   jumpToEdge
 } from "./sheet.interaction.js";
 import { openInsertFunctionDialog } from "./sheet.functions.js";
+import { openCreateTableDialog } from "./sheet.tables.js";
 import { askText } from "./sheet.prompt.js";
 
 // ============================================================
@@ -86,6 +87,7 @@ document.addEventListener("keydown", (e) => {
     if ($("removeDupesDialog") && !$("removeDupesDialog").hidden) return;
     if ($("textToColsDialog") && !$("textToColsDialog").hidden) return;
     if ($("insertFunctionDialog") && !$("insertFunctionDialog").hidden) return;
+    if (document.querySelector(".tbl-dlg")) return;
     const helpDlg = $("helpDialog");
     if (helpDlg && !helpDlg.hidden) return;
     if (isBackstageOpen()) return;
@@ -105,6 +107,8 @@ document.addEventListener("keydown", (e) => {
         const k = e.key.toLowerCase();
         // ⭐ Excel: Ctrl+F1 thu gọn / mở rộng ribbon
         if (k === "f1") { e.preventDefault(); toggleRibbon(); return; }
+        // ⭐ Excel: Ctrl+T tạo bảng (ListObject) từ vùng chọn
+        if (k === "t" && !shift) { e.preventDefault(); if (!s.isDoc) openCreateTableDialog(); return; }
         if (k === "s") { e.preventDefault(); saveToDesigner(); return; }
         if (k === "z" && !shift) { e.preventDefault(); undo(); return; }
         if (k === "y" || (k === "z" && shift)) { e.preventDefault(); redo(); return; }

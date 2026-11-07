@@ -82,6 +82,7 @@ const T = {
   COLON:  ":",
   SEMI:   ";",
   BANG:   "!",
+  ERR:    "err",
   LBRACK: "[",
   RBRACK: "]",
   EOF:    "eof"
@@ -160,6 +161,11 @@ function tokenize(expr) {
       }
       out.push({ type: T.IDENT, value: raw, at: i });
       i = j; continue;
+    }
+    // ⭐ v3.106: error literal trong công thức (=#REF!, =IFERROR(A1,#N/A)…)
+    if (ch === "#") {
+      const em = /^#(NAME\?|REF!|VALUE!|DIV\/0!|NUM!|NULL!|N\/A|PARSE!|CIRCULAR!)/.exec(expr.slice(i));
+      if (em) { out.push({ type: T.ERR, value: em[0] }); i += em[0].length; continue; }
     }
     throw new Error(FERR.PARSE + " at " + i);
   }
@@ -267,6 +273,7 @@ function parse(expr) {
     }
     if (t.type === T.NUM) { eat(); return { type: "num", value: t.value }; }
     if (t.type === T.STR) { eat(); return { type: "str", value: t.value }; }
+    if (t.type === T.ERR) { eat(); return { type: "err", value: t.value }; }
     if (t.type === T.REF) {
       eat();
       return {
@@ -698,6 +705,42 @@ FN.COUNTBLANK = (args, ctx) => {
   return n;
 };
 
+// ---------- Subtotal (Total Row của Excel Table) ----------
+// 1..11 / 101..111: AVERAGE COUNT COUNTA MAX MIN PRODUCT STDEV STDEVP SUM VAR VARP.
+// 101..111 (bỏ qua hàng ẩn) xử lý như 1..11 vì engine thuần không biết hidden rows.
+const SUBTOTAL_FNS = { 1: "avg", 2: "count", 3: "counta", 4: "max", 5: "min", 6: "product", 7: "stdev", 8: "stdevp", 9: "sum", 10: "var", 11: "varp" };
+FN.SUBTOTAL = (args, ctx) => {
+  if (!args.length) return FERR.VALUE;
+  const num = toNum(args[0]);
+  const kind = SUBTOTAL_FNS[num >= 101 ? num - 100 : num];
+  if (!kind) return FERR.VALUE;
+  const vals = [];
+  for (const a of args.slice(1)) {
+    if (a && a.__range) {
+      for (const v of flattenRange(a, ctx)) { if (isError(v)) return v; vals.push(v); }
+    } else { if (isError(a)) return a; vals.push(a); }
+  }
+  const nums = vals.filter(isNumeric).map(toNum);
+  const n = nums.length;
+  const sum = nums.reduce((t, v) => t + v, 0);
+  switch (kind) {
+    case "sum": return sum;
+    case "count": return n;
+    case "counta": return vals.filter(v => v != null && v !== "").length;
+    case "avg": return n ? sum / n : FERR.DIV;
+    case "max": return n ? Math.max(...nums) : 0;
+    case "min": return n ? Math.min(...nums) : 0;
+    case "product": return n ? nums.reduce((t, v) => t * v, 1) : 0;
+    default: {
+      const sample = kind === "stdev" || kind === "var";
+      if (n < (sample ? 2 : 1)) return FERR.DIV;
+      const mean = sum / n;
+      const ss = nums.reduce((t, v) => t + (v - mean) * (v - mean), 0);
+      const variance = ss / (sample ? n - 1 : n);
+      return kind.startsWith("stdev") ? Math.sqrt(variance) : variance;
+    }
+  }
+};
 FN.ABS   = (a) => Math.abs(toNum(a[0]));
 FN.SQRT  = (a) => { const n = toNum(a[0]); return n < 0 ? FERR.NUM : Math.sqrt(n); };
 FN.POWER = (a) => Math.pow(toNum(a[0]), toNum(a[1]));

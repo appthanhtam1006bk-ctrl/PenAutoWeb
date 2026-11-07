@@ -244,6 +244,23 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
   Còn: một rule chưa áp được **nhiều vùng** ("Applies to" nhiều ô như Excel);
   Data Bar mới có gradient (chưa solid fill / màu giá trị âm / tuỳ chọn trục);
   chưa có quick-menu "Highlight Cells Rules" kiểu Excel (đã có đủ trong dialog).
+- **P11 — Excel Tables (ListObject)**: ✅ 3.106.0 — `core/table/tables.js`
+  (model + structured refs thuần) + `ui/sheet.tables.js` (Create Table dialog
+  Ctrl+T, tab ngữ cảnh **Bảng**/Table Tools, Total Row SUBTOTAL, banded
+  rows/columns, 9 Table Style OOXML, Resize/Convert to Range/Delete). Tham
+  chiếu `Table1[Cột]`, `[#All/#Headers/#Data/#Totals]`, `[@Cột]`, span
+  `[[A]:[B]]` nở A1 ở cả evaluate lẫn extractDependencies (pre-pass
+  `expandStructuredRefs`); đổi tên bảng viết lại công thức; insert/delete
+  hàng/cột dịch bảng qua `H.shiftTables`; gõ dưới/phải bảng tự mở rộng.
+  Nút lọc dùng chung AutoFilter sheet (attach/detach/retarget theo range).
+  `.xlsx` round-trip tableParts. Test: 44 core + 20 UI + baseline `table`.
+  Còn: `SUBTOTAL(101+)` chưa bỏ qua hàng ẩn (engine không thấy visibility);
+  chưa chống đếm trùng SUBTOTAL lồng nhau; calculated column chưa tự điền
+  khi bảng mở rộng; nhiều bảng chung một sheet chỉ có 1 AutoFilter range;
+  gõ dưới hàng Total chưa tự chèn hàng (Excel chèn); bật Total Row khi hàng
+  dưới đã có dữ liệu → toast từ chối (Excel dịch xuống); Convert to Range
+  sinh ref tương đối (Excel dùng tuyệt đối); filterRange chưa chạy theo
+  insert/delete hàng/cột (như AutoFilter sheet hiện có).
 - Trạng thái: `[ ]` chưa · `[~]` một phần · `[x]` xong. Mỗi bước verify xanh.
 
 

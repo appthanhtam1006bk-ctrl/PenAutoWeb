@@ -1,25 +1,22 @@
 // ============================================================
-// PenAutoWeb — Sheet IDE: Contextual tabs (v3.102.0)
+// PenAutoWeb — Sheet IDE: Contextual tabs (v3.102.0 · v3.106.0)
 // ------------------------------------------------------------
-// Excel 2021: tab "Biểu đồ" / "Ảnh" chỉ hiện khi có đối tượng nổi
-// đang chọn; ẩn tab kia khi chuyển loại; tab ẩn → tự quay về Home.
-// Chỉ phụ thuộc sheet.ribbon.js (activateRibbonTab) — không vòng lặp.
+// Excel 2021: tab "Biểu đồ" / "Ảnh" / "Bảng" chỉ hiện khi đối tượng
+// tương ứng đang chọn; hiện tab này thì ẩn các tab kia; tab ẩn → tự
+// quay về Home. Chỉ phụ thuộc sheet.ribbon.js — không vòng lặp.
 // ============================================================
 
 import { activateRibbonTab, activeRibbonTab } from "./sheet.ribbon.js";
 import { H } from "./sheet.hooks.js";
 
-const OTHER = {
-    charttools: "picturetools",
-    picturetools: "charttools"
-};
+const CTX_KINDS = ["charttools", "picturetools", "tabletools"];
 
-/** Hiện tab contextual (ẩn tab kia) rồi kích hoạt. */
+/** Hiện tab contextual (ẩn các tab kia) rồi kích hoạt. */
 export function showContextualTab(kind) {
     const tab = document.querySelector(`.ribbon-tab[data-ribbon-tab="${kind}"]`);
     if (!tab) return;
-    const other = OTHER[kind];
-    if (other) {
+    for (const other of CTX_KINDS) {
+        if (other === kind) continue;
         const o = document.querySelector(`.ribbon-tab[data-ribbon-tab="${other}"]`);
         if (o) o.hidden = true;
     }

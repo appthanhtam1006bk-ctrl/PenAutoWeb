@@ -1,11 +1,11 @@
 // ============================================================
-// PenAutoWeb — Sheet IDE: Insert (v3.86.0)
-// Table gallery (reuse Styles) + Symbol dialog.
+// PenAutoWeb — Sheet IDE: Insert (v3.86.0 · v3.106.0)
+// Create Table (P11) + Symbol dialog.
 // ============================================================
 
 import { $, state } from "./sheet.core.js";
 import { render } from "./sheet.render.js";
-import { openTableStyles } from "./sheet.styles.js";
+import { openCreateTableDialog } from "./sheet.tables.js";
 
 const SYMBOLS = [
     "©", "®", "™", "€", "£", "¥", "₫", "±", "×", "÷",
@@ -64,7 +64,7 @@ if (tableBtn) {
             (x) => x.name === state.workbook.activeSheet
         );
         if (s && s.isDoc) return;
-        openTableStyles(tableBtn);
+        openCreateTableDialog();
     });
 }
 const symbolBtn = $("btnInsertSymbol");

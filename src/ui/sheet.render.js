@@ -91,6 +91,7 @@ function render() {
     H.updateSelectionStats?.();
     H.updateUndoButtons?.();
     H.showWarnings?.();
+    H.syncTableTools?.(s);
     updateFillHandle();
 }
 function refreshSelection() {
@@ -386,6 +387,7 @@ function renderCells(s, colOffsets, rowOffsets, opts = null) {
             }
             if (overflow) cls.push("overflow");
             const styleExtra = formatStyle(fmt);
+            const tblCss = H.tableDecorFor?.(s, r, c) || "";
             const cfDec = conditionalDecorForCell(s, r, c, computed);
             const borderStyle = borderStyleForCell(s, r, c);
             let dataAttrs = `data-r="${r}" data-c="${c}"`;
@@ -408,7 +410,7 @@ function renderCells(s, colOffsets, rowOffsets, opts = null) {
                     title="Lọc cột ${colName}">${FILTER_FUNNEL}</span>`;
             }
             html += `<div class="${cls.join(" ")}"
-                style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${styleExtra};${cfDec.css};${borderStyle}"
+                style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${tblCss}${styleExtra};${cfDec.css};${borderStyle}"
                 ${dataAttrs}
                 title="${esc(link ? link.url : (raw ?? ""))}">${inner}</div>`;
         }

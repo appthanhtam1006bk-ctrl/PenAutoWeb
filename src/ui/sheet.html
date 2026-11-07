@@ -94,6 +94,7 @@ RIBBON (Excel 365 style — 2 rows: tabs + groups)
     <button class="ribbon-tab" data-ribbon-tab="help">Help</button>
     <button class="ribbon-tab ribbon-tab-ctx" data-ribbon-tab="charttools" hidden>Biểu đồ</button>
     <button class="ribbon-tab ribbon-tab-ctx" data-ribbon-tab="picturetools" hidden>Ảnh</button>
+    <button class="ribbon-tab ribbon-tab-ctx" data-ribbon-tab="tabletools" hidden>Bảng</button>
     <span class="ribbon-tabs-spacer"></span>
     <div class="tellme">
       <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -1058,6 +1059,76 @@ RIBBON (Excel 365 style — 2 rows: tabs + groups)
           </button>
         </div>
         <div class="rg-label">Ảnh</div>
+      </div>
+    </div>
+
+    <!-- ===== TABLE TOOLS (contextual — hiện khi chọn ô trong bảng) ===== -->
+    <div class="ribbon-groups" data-ribbon-panel="tabletools" hidden>
+      <div class="ribbon-group">
+        <div class="rg-row">
+          <label class="rg-text-field">Tên bảng
+            <input type="text" id="tblNameInput" class="rg-input" maxlength="60" autocomplete="off" spellcheck="false" title="Tên bảng (duy nhất workbook, không khoảng trắng)">
+          </label>
+        </div>
+        <div class="rg-label">Thuộc tính</div>
+      </div>
+      <div class="ribbon-group">
+        <div class="rg-row rg-row-checks">
+          <label class="rg-check"><input type="checkbox" id="tblOptHeader"> Hàng header</label>
+          <label class="rg-check"><input type="checkbox" id="tblOptTotals"> Hàng Total</label>
+          <label class="rg-check"><input type="checkbox" id="tblOptBandRows"> Banded Rows</label>
+          <label class="rg-check"><input type="checkbox" id="tblOptFirstCol"> Cột đầu</label>
+          <label class="rg-check"><input type="checkbox" id="tblOptLastCol"> Cột cuối</label>
+          <label class="rg-check"><input type="checkbox" id="tblOptFilter"> Nút lọc</label>
+          <label class="rg-text-field">Hàm Total
+            <select id="tblTotalFn" class="rg-input" title="Hàm tổng cho cột đang chọn ở hàng Total">
+              <option value="">Không</option>
+              <option value="sum">Sum</option>
+              <option value="average">Average</option>
+              <option value="count">Count</option>
+              <option value="countNums">Count Numbers</option>
+              <option value="max">Max</option>
+              <option value="min">Min</option>
+              <option value="product">Product</option>
+              <option value="stdDev">StdDev</option>
+              <option value="var">Var</option>
+            </select>
+          </label>
+        </div>
+        <div class="rg-label">Tùy chọn kiểu bảng</div>
+      </div>
+      <div class="ribbon-group">
+        <div class="rg-row">
+          <button class="rg-btn rg-btn-stack" id="btnTblStyles" title="Chọn kiểu bảng (màu)">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+              <rect x="1.5" y="2" width="13" height="12" stroke="currentColor" stroke-width="1.2"/>
+              <path d="M1.5 6h13M1.5 10h13" stroke="currentColor" stroke-width="1.2"/>
+              <path d="M1.5 2h13v4h-13z" fill="currentColor" opacity=".35" stroke="none"/>
+            </svg>
+            <span class="rg-btn-label">Kiểu bảng</span>
+          </button>
+          <button class="rg-btn rg-btn-stack" id="btnTblResize" title="Đổi vùng bảng">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+              <rect x="1.5" y="1.5" width="9" height="9" stroke="currentColor" stroke-width="1.2"/>
+              <path d="M10 14h4v-4M14 14l-5-5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="rg-btn-label">Đổi vùng</span>
+          </button>
+          <button class="rg-btn rg-btn-stack" id="btnTblConvert" title="Chuyển thành vùng thường (giữ định dạng)">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+              <rect x="1.5" y="2" width="13" height="12" stroke="currentColor" stroke-width="1.2"/>
+              <path d="M4 6h8M4 9h8M4 12h5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+            </svg>
+            <span class="rg-btn-label">Chuyển thành vùng</span>
+          </button>
+          <button class="rg-btn rg-btn-stack" id="btnTblDelete" title="Xóa bảng (kể cả dữ liệu)">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+              <path d="M3 4h10M6.5 4V2.5h3V4M4.5 4l.7 9h5.6l.7-9M7 6.5v4M9 6.5v4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="rg-btn-label">Xóa bảng</span>
+          </button>
+        </div>
+        <div class="rg-label">Công cụ</div>
       </div>
     </div>
   </div>

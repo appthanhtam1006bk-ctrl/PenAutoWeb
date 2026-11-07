@@ -4,8 +4,84 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.102.1) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.103.0) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.106.0] — Excel 2021: Tables (ListObject) — tham chiếu có cấu trúc + Table Tools + .xlsx
+================================================================================
+
+FEATURE · `core/table/tables.js` (mới) — model bảng thuần, không DOM
+  · ListObject: name (duy nhất workbook, không khoảng trắng, không giống địa chỉ
+    ô), ref, headerRowCount, totalsRowCount, columns[{name,fn}], style (9 id
+    OOXML thật), showRowStripes/ColumnStripes/FirstColumn/LastColumn/FilterButton.
+  · CRUD: createTable (chống chồng lấn + tên cột từ header, tự đánh số khi trùng),
+    removeTable, renameTable (VIẾT LẠI mọi công thức tham chiếu bảng), resizeTable,
+    syncTableColumnNames, shiftTablesForSheet (chèn/xóa hàng·cột — bảng mất hết
+    dữ liệu thì gỡ), bakeTableFormats (Convert to Range).
+  · THAM CHIẾU CÓ CẤU TRÚC: `Table1` (body) · `Table1[Cột]` · `[#All]/[#Headers]/
+    [#Data]/[#Totals]` · `[@Cột]`/`[[#This Row],[Cột]]` · span `[[A]:[B]]` ·
+    chéo sheet `'Bán hàng'!Table1[Cột]`. Nở về A1 TRƯỚC khi parse (pre-pass tại
+    cả 4 chỗ gọi evaluateFormula/extractDependencies). Bảng/cột không tồn tại →
+    `#REF!`; `@` ngoài bảng → `#VALUE!`; tên cột chứa ký tự đặc biệt escape `'`.
+    Giữ nguyên chuỗi "…" và array literal `[1,2;3,4]`.
+  · `expandStructuredRefs(..., onlyTable)`: chỉ nở tham chiếu của MỘT bảng —
+    dùng khi Convert to Range để đóng băng ref bảng đó về A1, giữ bảng khác.
+
+FEATURE · `core/table/formula.js` — hàm SUBTOTAL + error literal
+  · SUBTOTAL(1..11 / 101..111, …): average/count/counta/max/min/product/stdev/
+    stdevp/sum/var/varp; lan truyền lỗi. (101+ chưa bỏ hàng ẩn — engine không
+    thấy hàng ẩn; ghi chú TECH_DEBT.)
+  · Tokenizer nhận error literal `#REF! #VALUE! #DIV/0! #NAME? #N/A #NUM!
+    #NULL! #PARSE! #CIRCULAR!` → `=IFERROR(#REF!,0)` hợp lệ.
+
+FEATURE · `core/table/workbook.js` + `lookup.js` + `depgraph.js`
+  · createSheet thêm `tables: []`; normalizeWorkbook idempotent (lọc bảng hỏng,
+    điền id/style/flags mặc định) — workbook cũ không bảng vẫn chạy.
+  · resolveCellValue + computeCell + evalCfFormula nở structured ref trước eval;
+    depgraph extractDependencies trên ref đã nở → sửa ô trong bảng kích hoạt
+    tính lại công thức ngoài bảng.
+
+FEATURE · `core/table/xlsx.js` — round-trip `.xlsx` (OOXML tableParts)
+  · Ghi `xl/tables/tableN.xml` (table/autoFilter/tableColumns/totalsRowFunction/
+    tableStyleInfo) + `<tableParts>` trong worksheet + rels + Content_Types.
+  · Đọc tablePart → relationship → table.xml → model bảng (displayName, ref,
+    header/totals, columns, style, flags).
+
+FEATURE · `ui/sheet.tables.js` (mới) + tab ngữ cảnh "Bảng"
+  · Ctrl+T / Insert ▸ Bảng / Home ▸ Format as Table → dialog Tạo bảng (đoán
+    vùng chọn + "có hàng header" theo dữ liệu).
+  · Tab Table Tools hiện khi chọn ô trong bảng (nhường chart/ảnh): đổi tên bảng,
+    6 checkbox (Header/Total/Banded Rows/Cột đầu/Cột cuối/Nút lọc), hàm Total
+    cho cột đang chọn, Kiểu bảng (9 style), Đổi vùng, Chuyển thành vùng, Xóa bảng.
+  · Total Row: nhãn "Total" + SUBTOTAL mặc định sum cho cột số cuối; đổi hàm
+    từng cột. Banded rows/cols + first/last column vẽ bằng CSS chèn TRƯỚC
+    formatStyle (định dạng tay luôn thắng).
+  · Auto-expand: gõ ô ngay dưới (không Total) / ngay phải bảng → bảng tự nở.
+    Sửa ô header → đồng bộ tên cột. Chèn/xóa hàng·cột → shiftTablesForSheet.
+  · Convert to Range: nướng style vào formats + đóng băng structured ref của
+    bảng về A1 rồi gỡ bảng. Delete Table: xóa cả dữ liệu.
+  · AutoFilter dùng chung với sheet (attach khi tạo, detach khi gỡ/chuyển).
+
+TEST · +84 test (1480 → 1564)
+  · `tests/table.tables.test.mjs` (mới, 44): CRUD/validation, parts/lookup,
+    rename/resize/sync, shift, structured refs đủ loại + lỗi + escape, bake,
+    rewrite, onlyTable (Convert).
+  · `tests/table.tables.integration.test.mjs` (mới, 14): normalize idempotent,
+    resolveCellValue + depgraph + rename xuyên sheet, SUBTOTAL đủ mã + lỗi.
+  · `tests/table.formula.test.mjs` (+8): error literal parse/eval/IFERROR,
+    array literal giữ nguyên, SUBTOTAL trong listFunctions.
+  · `tests/table.xlsx.test.mjs` (+6): round-trip tableParts.
+  · `tests/sheet.tables.test.mjs` (mới, 20): HTML panel + CSS + module + wiring
+    (Ctrl+T, render hook, edit hook, 4 shift calls, help).
+  · Cập nhật sheet.contextual/insert/styles tests theo hành vi mới.
+  · Kiểm thử TƯƠNG TÁC thật trong Chromium headless (21 checks): Ctrl+T → tạo
+    → AutoFilter → tab ctx → banding → Total Row → đổi tên (rewrite công thức)
+    → Convert (ref→A1 + bake) → Delete → auto-expand. ALL PASS.
+TOOLING · kịch bản screenshot `table` + baseline (19 PNG).
+DOCS · README/CHANGELOG giữ 3 bản · STRUCTURE §table/ + §ui/ · TECH_DEBT P11.
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 · check-types OK (0) ·
+coverage OK (75.78/65.10/63.06) · **1564/1564 test** · screenshot table 0.00%.
 
 ================================================================================
 [3.105.0] — Excel 2021: Conditional Formatting ĐẦY ĐỦ (9 kiểu + Manage Rules + .xlsx)
@@ -166,54 +242,6 @@ DOCS · TECH_DEBT §10 (đa sheet đã xong; gỡ dòng cũ nói chart/ảnh "ch
   — đã làm ở v3.102.0) · README v3.104.0 · CHANGELOG giữ 3 bản gần nhất.
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 · check-types OK (0) ·
 coverage OK · **1370/1370 test** · smoke-chrome PASS (core).
-
-================================================================================
-[3.103.0] — REFACTOR: tách god-file `core/vm/vm.js` (2.238 → 649 dòng)
-================================================================================
-
-REFACTOR · `core/vm/` (TECH_DEBT §1 — hành vi KHÔNG đổi)
-  · `vm.control.js` (mới, 1.075 dòng) — `export class VMControl extends VMWeb`:
-    9 master Control + Exception (forEach · while · break · continue · call ·
-    return · throw · try · retry · if), nguyên văn từ vm.js.
-  · `vm.table.js` (mới, 361 dòng) — `export class VMTable extends VMControl`:
-    `_runTableStep` + `_applyReadBinding`/`_applyWriteBinding`.
-  · `vm.js` (649 dòng) — chỉ còn lớp lõi: constructor · `run` · `runSteps` ·
-    `runStepWithAdvanced` · dispatch theo `step.type` · `ctx` · `snapshot`/
-    checkpoint · `withRetry`/`applyTransforms`. `export class VM extends VMTable`.
-  · `vm.helpers.js` (130 → 325 dòng) — nhận phần helper module-level của vm.js:
-    WeakMap step-meta (`_setStepMeta`/`_getStepMeta`), `looksWrapped`,
-    `THROW_PRESET_CODES`/`_MESSAGES`, `makeRowCtx`, `compareValues`, `getSortKey`,
-    `splitAddrs`, `coerceForCell`, `normalizeWritePayload`, `makeEmptyWorkbook`,
-    `findNextRow`. Đặt ở helpers (KHÔNG import vm.js/vm.web.js) → một bản thể
-    WeakMap duy nhất cho cả 3 module, `check-cycles` vẫn 0 vòng.
-  · Chuỗi kế thừa `VMWeb ← VMControl ← VMTable ← VM` nối tiếp tiền lệ
-    `VM extends VMWeb` (v3.40.0) → mọi `this.*` dispatch y như cũ; không đổi
-    MSG/schema/storage format, không đổi public API (`new VM(...)`, `vm.run()`).
-  -  JSDoc `@this {any}` trên 26 method tham chiếu `ctx/runSteps/run/scenarios/
-    onEvent/_resolveSetValue` của lớp dưới → `check-types` giữ baseline 0.
-
-TEST · `tests/vm.split.test.mjs` (mới, 18 test)
-  · Cấu trúc: chuỗi prototype đúng; method nằm ĐÚNG lớp và KHÔNG bị sao chép
-    (duyệt own-property 4 prototype, trùng tên → fail); vm.js < 700 dòng và
-    không còn định nghĩa `_runForEachStep`/`_runTableStep`; `vm.helpers.js`
-    không import module VM (chống vòng import).
-  · Helper thuần vừa tách nên được test trực tiếp: `normalizeWritePayload`
-    (scalar/cell=/range=/JSON), `coerceForCell` (số/bool/const/chuỗi >500),
-    `compareValues` (rỗng xuống cuối, so số), `getSortKey` (object + mảng),
-    `splitAddrs`, `makeEmptyWorkbook`/`findNextRow`, `makeRowCtx` (row + `nr`
-    + biến scope), step-meta WeakMap.
-  · Dispatch xuyên module bằng scenario thật (adapters rỗng): forEach ghi bảng
-    tính · try/catch bắt RpaError strictWrite của table · retry chạy lại table
-    · call scenario con có table · step.end vẫn sinh key `s:<flowId>:<seq>`
-    unique (WeakMap dùng chung qua 2 module).
-  · Xác minh cơ khí trước khi commit: 1.717/1.717 dòng thân method và
-    149/149 dòng helper của vm.js cũ xuất hiện nguyên văn trong module mới
-    (so multiset dòng với `git show HEAD:src/core/vm/vm.js`).
-DOCS · TECH_DEBT §1 (vm.js còn 650 dòng; ứng viên kế: vm.control.js theo master,
-  designer.core decompile*, sheet.interaction/actions/CDPWeb) · STRUCTURE §vm/.
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 · check-types OK (0) ·
-coverage OK (74.15/63.69/60.72, baseline 73.98/62.30/60.48) · **1321/1321 test** ·
-smoke-chrome PASS (core).
 
 ================================================================================
 END OF CHANGELOG

@@ -30,8 +30,8 @@ describe('Insert · Table + Symbol', () => {
     assert.match(css, /\.symbol-btn\s*\{/);
   });
 
-  it('module: table gallery + symbol insert', () => {
-    assert.match(src, /openTableStyles/);
+  it('module: Create Table + symbol insert', () => {
+    assert.match(src, /openCreateTableDialog/);
     assert.match(src, /export function openSymbolDialog/);
     assert.match(src, /const SYMBOLS = \[/);
     assert.match(src, /state\.editing\.value = String\(state\.editing\.value \|\| ""\) \+ sym/);

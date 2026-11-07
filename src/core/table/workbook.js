@@ -76,7 +76,9 @@ export function createSheet(name, rows = 20, cols = 5, hasHeader = false) {
         // ⭐ v3.93: ảnh (floating trên lưới)
         pictures: [],             // [{ id, src, name, anchor, w, h }]
         // ⭐ v3.94: hyperlink theo ô
-        links: {}                 // { "A1": { url, text } }
+        links: {},                // { "A1": { url, text } }
+        // ⭐ v3.106: Excel Tables (ListObject)
+        tables: []                // [{ id, name, ref, headerRowCount, totalsRowCount, columns, style, show… }]
     };
 }
 
@@ -158,6 +160,31 @@ export function normalizeWorkbook(wb) {
         if (!Array.isArray(s.mergeCells)) s.mergeCells = [];
         if (!s.validations || typeof s.validations !== "object") s.validations = {};
         if (!Array.isArray(s.conditionalFormats)) s.conditionalFormats = [];
+        // ⭐ v3.106: Excel Tables — normalize idempotent
+        s.tables = (Array.isArray(s.tables) ? s.tables : []).filter(t => {
+            if (!t || typeof t !== "object" || typeof t.name !== "string" || !t.name) return false;
+            if (typeof t.ref !== "string") return false;
+            try { parseRange(t.ref); return true; } catch { return false; }
+        });
+        for (const t of s.tables) {
+            if (typeof t.id !== "string" || !t.id) t.id = `tbl-${s.name}-${t.name}`;
+            t.headerRowCount = t.headerRowCount ? 1 : 0;
+            t.totalsRowCount = t.totalsRowCount ? 1 : 0;
+            const tr = parseRange(t.ref);
+            const width = tr.c2 - tr.c1 + 1;
+            if (!Array.isArray(t.columns)) t.columns = [];
+            t.columns = t.columns.slice(0, width).map((c, i) => ({
+                name: String(c && c.name ? c.name : "Column" + (i + 1)),
+                fn: c && c.fn != null ? c.fn : null
+            }));
+            while (t.columns.length < width) t.columns.push({ name: "Column" + (t.columns.length + 1), fn: null });
+            if (typeof t.style !== "string" || !t.style) t.style = "TableStyleMedium2";
+            t.showRowStripes = t.showRowStripes !== false;
+            t.showColumnStripes = !!t.showColumnStripes;
+            t.showFirstColumn = !!t.showFirstColumn;
+            t.showLastColumn = !!t.showLastColumn;
+            t.showFilterButton = t.showFilterButton !== false;
+        }
         // ⭐ v3.92: biểu đồ
         if (!Array.isArray(s.charts)) s.charts = [];
         const types = ["column", "bar", "line", "pie"];

@@ -25,11 +25,13 @@ const charts = read('sheet.charts.js');
 const pictures = read('sheet.pictures.js');
 
 describe('P17 · HTML: tab + panel + dialog', () => {
-  it('2 contextual tab ẩn mặc định + 2 panel', () => {
+  it('3 contextual tab ẩn mặc định + 3 panel', () => {
     assert.match(html, /class="ribbon-tab ribbon-tab-ctx" data-ribbon-tab="charttools" hidden>Biểu đồ</);
     assert.match(html, /class="ribbon-tab ribbon-tab-ctx" data-ribbon-tab="picturetools" hidden>Ảnh</);
+    assert.match(html, /class="ribbon-tab ribbon-tab-ctx" data-ribbon-tab="tabletools" hidden>Bảng</);
     assert.match(html, /data-ribbon-panel="charttools" hidden/, 'thiếu panel charttools');
     assert.match(html, /data-ribbon-panel="picturetools" hidden/, 'thiếu panel picturetools');
+    assert.match(html, /data-ribbon-panel="tabletools" hidden/, 'thiếu panel tabletools');
     // 8 tab thường giữ nguyên (regex cũ không tính ribbon-tab-ctx)
     const n = (html.match(/class="ribbon-tab(?: active)?"/g) || []).length;
     assert.equal(n, 8, `phải vẫn là 8 ribbon-tab thường, hiện ${n}`);
@@ -66,10 +68,11 @@ describe('P17 · ribbon + contextual module', () => {
     assert.match(ribbon, /\.ribbon-tab\.active/, 'đọc tab active');
   });
 
-  it('contextual: show/hide + cặp loại trừ + H hook', () => {
+  it('contextual: show/hide + loại trừ mọi tab ctx + H hook', () => {
     assert.match(contextual, /export function showContextualTab/);
     assert.match(contextual, /export function hideContextualTab/);
-    assert.match(contextual, /charttools: "picturetools"/, 'ẩn tab kia khi hiện');
+    assert.match(contextual, /const CTX_KINDS = \["charttools", "picturetools", "tabletools"\]/, 'liệt kê đủ 3 loại ctx');
+    assert.match(contextual, /for \(const other of CTX_KINDS\)/, 'ẩn các tab ctx kia khi hiện');
     assert.match(contextual, /activateRibbonTab\("home"\)/, 'quay về Home khi ẩn tab đang active');
     assert.match(contextual, /H\.showContextualTab = showContextualTab/);
     assert.match(contextual, /H\.hideContextualTab = hideContextualTab/);

@@ -29,6 +29,7 @@ import {
   pushHistory
 } from "./sheet.history.js";
 import { blockIfProtected } from "./sheet.protect.js";
+import { H } from "./sheet.hooks.js";
 
 // ============================================================
 // EDIT
@@ -85,6 +86,7 @@ function commitEdit() {
     if (curStr === value) { render(); return; }
     pushHistory(`Sửa ${makeAddr(r, c)}`);
     setCellAt(s.cells, r, c, coerce(value));
+    H.tableAfterEdit?.(s, r, c, value);
     state.copyRange = null;
     invalidateFormulaCache();
     markDirty();

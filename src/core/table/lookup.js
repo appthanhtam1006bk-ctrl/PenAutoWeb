@@ -15,6 +15,7 @@ import {
   parseSheetRow, parseSheetCol, makeAddr, numToCol
 } from "./addr.js";
 import { isFormula, evaluateFormula, FERR } from "./formula.js";
+import { expandStructuredRefs } from "./tables.js";
 import {
   getDepGraph, invalidateDependents, invalidateDependentsMulti
 } from "./depgraph.js";
@@ -135,7 +136,9 @@ export function resolveCellValue(wb, sheetName, row, col, _cache) {
       // ⭐ v3.104.0 — tham chiếu 3-D (Sheet1:Sheet3!A1) cần thứ tự sheet
       getSheetNames: () => (Array.isArray(wb?.sheets) ? wb.sheets.map(x => x.name) : [])
     };
-    result = evaluateFormula(raw.slice(1), ctx);
+    // ⭐ v3.106: nở structured refs (Table1[Col]) trước khi parse
+    const expr = expandStructuredRefs(raw.slice(1), wb, ctx.currentSheet, key);
+    result = evaluateFormula(expr, ctx);
   } catch (e) {
     result = (e && e.message && e.message.startsWith("#")) ? e.message : FERR.PARSE;
   } finally {

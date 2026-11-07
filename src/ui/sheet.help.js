@@ -73,6 +73,9 @@ export const HELP_SECTIONS = [
     title: "Bảng & dữ liệu",
     body: `
       <ul>
+        <li><b>Bảng (Table)</b>: <kbd>Ctrl</kbd>+<kbd>T</kbd> hoặc Insert → Bảng; tham chiếu có cấu trúc
+          <code>=SUM(Table1[Cột])</code>, <code>Table1[#Totals]</code>, <code>[@Cột]</code>; hàng Total,
+          banded rows, tab <b>Bảng</b> ngữ cảnh; lưu/đọc lại trong XLSX.</li>
         <li><b>Sort / Filter</b>: Data → Sort, hoặc mũi tên trên tiêu đề cột.</li>
         <li><b>Validation</b>: giới hạn giá trị ô (danh sách, số, ngày…).</li>
         <li><b>Conditional Formatting</b>: tô màu, thanh dữ liệu, thang màu, bộ biểu tượng theo điều kiện; rule mới luôn nhận ưu tiên cao nhất.</li>
@@ -101,6 +104,7 @@ export const HELP_SECTIONS = [
         <tr><td><kbd>F2</kbd></td><td>Sửa ô</td></tr>
         <tr><td><kbd>Shift</kbd>+<kbd>F3</kbd></td><td>Chèn hàm</td></tr>
         <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Lưu</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>T</kbd></td><td>Tạo bảng (Table) từ vùng chọn</td></tr>
         <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>Hoàn tác / Làm lại</td></tr>
         <tr><td><kbd>Ctrl</kbd>+<kbd>B</kbd>/<kbd>I</kbd>/<kbd>U</kbd></td><td>Đậm / Nghiêng / Gạch chân</td></tr>
         <tr><td><kbd>Ctrl</kbd>+<kbd>X</kbd> / <kbd>C</kbd> / <kbd>V</kbd></td><td>Cắt / Sao chép / Dán</td></tr>

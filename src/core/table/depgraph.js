@@ -10,6 +10,7 @@
 // ============================================================
 
 import { extractDependencies, isFormula } from "./formula.js";
+import { expandStructuredRefs } from "./tables.js";
 import { makeAddr, parseRange, parseAddr } from "./addr.js";
 import { LIMITS } from "../../shared/constants.js";
 
@@ -230,7 +231,11 @@ export class DepGraph {
   // ============================================================
   _addFormula(key, sheetName, expr, wb) {
     let deps;
-    try { deps = extractDependencies(expr); }
+    try {
+      // ⭐ v3.106: structured refs → vùng A1 trước khi lấy deps
+      const addr = key.slice(key.indexOf("!") + 1);
+      deps = extractDependencies(expandStructuredRefs(expr, wb, sheetName, addr));
+    }
     catch { return; }
 
     const depSet = new Set();
