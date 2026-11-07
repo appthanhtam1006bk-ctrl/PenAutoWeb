@@ -79,6 +79,7 @@
   let suppressClickUntil = 0;
   const inputTimers = new WeakMap();   // element → timeoutId
   const pendingValues = new WeakMap(); // element → {value, pressEnter}
+  const pendingEls = new Set();        // element có input chưa gửi (để flush khi stop)
   const enterAt = new WeakMap();       // element → ts Enter cuối
 
   function send(ev) {
@@ -87,19 +88,27 @@
     } catch { /* SW ngủ/đóng — bỏ qua */ }
   }
 
-  function emitInput(el) {
+  function takePending(el) {
+    const timer = inputTimers.get(el);
+    if (timer) { clearTimeout(timer); inputTimers.delete(el); }
     const pending = pendingValues.get(el);
     pendingValues.delete(el);
-    if (!pending || pending.value == null) return;
+    pendingEls.delete(el);
+    if (!pending || pending.value == null) return null;
     const fp = fingerprint(el);
-    if (!fp) return;
+    if (!fp) return null;
     const sensitive = (el.type || "").toLowerCase() === "password";
-    send({
+    return {
       kind: "input",
       fp,
       value: sensitive ? "***" : pending.value,
       extra: { pressEnter: !!pending.pressEnter, sensitive }
-    });
+    };
+  }
+
+  function emitInput(el) {
+    const ev = takePending(el);
+    if (ev) send(ev);
   }
 
   function scheduleInput(el) {
@@ -160,6 +169,7 @@
       enterAt.delete(el);
     }
     pendingValues.set(el, prev);
+    pendingEls.add(el);
     scheduleInput(el);
   }
 
@@ -218,7 +228,14 @@
 
   function stop() {
     uninstall();
-    return { recording: false };
+    // ⭐ v3.108: flush input còn trong debounce — Dừng ngay sau khi gõ
+    // không còn mất giá trị cuối (trả về cho SW, không gửi riêng).
+    const flushed = [];
+    for (const el of Array.from(pendingEls)) {
+      const ev = takePending(el);
+      if (ev) flushed.push({ ...ev, url: location.href, ts: Date.now() });
+    }
+    return { recording: false, flushed };
   }
 
   function state() {

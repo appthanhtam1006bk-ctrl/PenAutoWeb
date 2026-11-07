@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.107.0
+Phiên bản: 3.108.0
 ================================================================================
 
 MỤC LỤC
@@ -196,6 +196,8 @@ MỤC LỤC
       cdp/CDP.js          ❄ chrome.debugger wrapper + retry attach
       chrome/
         bridge.js         ❄ UI ↔ background
+        tabTarget.js      ❄ Chọn tab đích thuần (preferred/active/
+                              lastAccessed) — v3.108.0
         Downloader.js     ❄ Data URL / offscreen blob URL
         offscreen.html/js ❄ Blob URL cho file lớn
 
@@ -1252,6 +1254,25 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.108.0] — FIX Recorder: tab đích sau SW idle + flush input cuối khi Dừng
+  ────────────────────────────────────────────────────────────────────
+
+    · FIX: Ghi hành động (Bắt đầu/Dừng) không ghi được sau khi MV3 service
+      worker bị Chrome cho ngủ: `activeTabId` mất → `refreshActiveTab()` trả
+      null → `tabs.get(0)` lỗi "No matching signature". Thêm
+      `platform/chrome/tabTarget.js` (thuần): `isUsableTabUrl` + `pickUsableTab`
+      (preferred → active → lastAccessed → đầu tiên); background nhớ tab vào
+      `chrome.storage.session` (`paw:activeTab`), khôi phục khi SW restart.
+    · FIX: `REC_START` chặn tabId không hợp lệ (fallback tab web), arm thất bại
+      thì dọn `recSession` (không kẹt "Đang có phiên ghi"); gõ rồi bấm Dừng
+      ngay không mất bước cuối — `recorder.stop()` flush input đang debounce
+      và SW nối event flush trước khi đóng phiên.
+    · TOOLING: smoke-chrome kiểm flush-on-stop + chọn tab dự phòng sau SW
+      restart; `tests/recorder.target.test.mjs` (+7 test).
+    · XÁC MINH: coverage 75.92/65.50/63.45 · **1620/1620 test** ·
+      smoke-chrome PASS (core).
+
+  ────────────────────────────────────────────────────────────────────
   [3.107.0] — Excel 2021: SPARKLINES (Line/Column/Win-Loss) + .xlsx x14
   ────────────────────────────────────────────────────────────────────
 
@@ -1295,32 +1316,7 @@ MỤC LỤC
       75.78/65.10/63.06 · 1564/1564 test · smoke-chrome PASS (core) ·
       screenshot `table` mới (19 baseline, diff 0.00%).
 
-  ────────────────────────────────────────────────────────────────────
-  [3.105.0] — Excel 2021: Conditional Formatting ĐẦY ĐỦ (9 kiểu + Manage Rules)
-  ────────────────────────────────────────────────────────────────────
-
-    · FEATURE: đủ 9 kiểu rule Excel 2021 — so sánh giá trị (13 toán tử), chứa
-      chuỗi, công thức, Top/Bottom N, trên/dưới trung bình (theo σ), trùng/duy
-      nhất, THANH DỮ LIỆU, THANG MÀU, BỘ BIỂU TƯỢNG (18 bộ icon OOXML). Logic
-      thuần ở `core/table/condformat.js` (stats/percentile/ngưỡng/trục 0),
-      CRUD + đánh giá ở `workbook.js`, vẽ lên ô ở `sheet.core.js`/`sheet.render.js`.
-    · FEATURE: hộp "Quản lý định dạng có điều kiện" (`sheet.condformat.js`, tách
-      từ `sheet.cells.js`) — danh sách theo độ ưu tiên, Lên/Xuống/Sửa/Xoá,
-      "Dừng nếu đúng", thống kê vùng live; rule mới luôn trên cùng; ưu tiên cao
-      nhất thắng khi trùng tính chất (đúng Excel).
-    · FEATURE: rule "custom" viết công thức neo theo ô ĐẦU TIÊN của vùng
-      (`{{ MOD(A1,2)=0 }}`) — tham chiếu tương đối tự dịch cho từng ô, $ giữ
-      nguyên (`shiftFormulaRefs`); kiểu cũ `{{ value > 3 }}` vẫn chạy.
-    · FEATURE: `.xlsx` round-trip đủ 9 kiểu (cfRule/cfvo/dxf/priority/stopIfTrue).
-    · FIX: thanh dữ liệu vẽ hẹp gấp 10 lần (bo tròn `/100` → `/10`).
-    · TOOLING: kịch bản screenshot `condformat` + baseline mới; smoke-chrome mở
-      `sheet.html` thật và kiểm DOM (gradient + `.cf-icon svg`); sửa recRoundtrip
-      flaky (timer của tab ẩn bị Chrome giãn nhịp).
-    · +110 test (condformat core 64 · CF UI 33 · xlsx round-trip 13) —
-      check-all PASS · eslint 0 · check-types OK (0) · coverage 75.59/64.53/62.65 ·
-      1480/1480 test · smoke-chrome PASS (core).
-
-  Các phiên bản cũ hơn (≤ v3.104.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.105.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

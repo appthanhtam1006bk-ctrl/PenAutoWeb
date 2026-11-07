@@ -113,22 +113,35 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
   → không đổi consumer. Test cập nhật khẳng định phát hiện được.
 
 ## 4e. Ghi chú tìm ra khi làm v3.105 (chưa xử lý)
-- **Recorder mất nhịp gõ cuối**: `content/recorder.js` gộp sự kiện `input` bằng
+- ~~**Recorder mất nhịp gõ cuối**: `content/recorder.js` gộp sự kiện `input` bằng
   debounce 200ms, còn `background.js` (REC_STOP) đóng `recSession` **trước** khi
-  báo tab dừng → nếu bấm "Dừng ghi" ngay sau khi gõ, sự kiện input cuối bị bỏ.
-  Hướng sửa: flush `pendingValues` khi nhận `rec.stop` và để SW nhận thêm sự kiện
-  trong một cửa sổ ngắn sau `endedAt`.
+  báo tab dừng → nếu bấm "Dừng ghi" ngay sau khi gõ, sự kiện input cuối bị bỏ.~~
+  ✅ **Sửa v3.108.0**: `stop()` flush `pendingValues` và trả qua response
+  `CS_ACTION`; SW nối event flush vào phiên trước khi đóng. Cùng bản sửa: tab
+  đích mất sau MV3 SW idle (xem §4f).
 - **Baseline screenshot lệch 4 màn** (`review` 0.45% · `zoom` 0.37% ·
   `comments` 0.29% · `wbstat` 0.18%): lệch nằm ở ribbon icon + status bar, tồn tại
   từ trước v3.105 (đã đối chiếu bằng worktree HEAD). `shots --check` không nằm
   trong `npm run verify`, cần chạy `npm run shots:update` sau mỗi lần đổi UI có chủ đích.
+
+## 4f. Tab đích của Recorder mất sau MV3 SW idle — ✅ ĐÃ SỬA (v3.108.0)
+- ~~Service worker bị Chrome cho ngủ rồi thức lại (Designer vẫn mở) → `activeTabId`
+  = null; Designer là trang `chrome-extension://` nên `refreshActiveTab()` trả
+  null → `REC_START` gọi `chrome.tabs.get(0)` → "No matching signature"; Ghi và
+  Bắt đầu đều không có tab đích.~~
+- ✅ **Sửa v3.108.0**: `platform/chrome/tabTarget.js` (thuần) chọn tab;
+  background nhớ tab trong `chrome.storage.session` (`paw:activeTab`) và khôi
+  phục lúc SW start; fallback preferred → active → `lastAccessed` → đầu tiên;
+  `REC_START` guard tabId không hợp lệ và dọn `recSession` khi arm thất bại.
+  Test `tests/recorder.target.test.mjs` + smoke `recFallback`.
 
 ## 5. Vùng chưa được test tự động (rủi ro cao nhất)- Đã có **smoke trên Chrome thật** (`npm run smoke:chrome`, zero-dep qua CDP):
   extension load · content script inject · trang Designer nạp · executeScript ·
   **chrome.debugger attach/sendCommand (CDP)** · **offscreen** · **webRequest** ·
   **alarms/keep-alive** · **SW restart** · **Sheet IDE vẽ Conditional Formatting**
   (`sheet.html` nạp thật → kiểm DOM có `linear-gradient` cho data bar và
-  `.cf-icon svg` cho icon set).
+  `.cf-icon svg` cho icon set) · **Recorder round-trip + flush-on-stop + chọn
+  tab dự phòng sau SW restart** (v3.108.0).
 - Còn **thủ công**: quota storage thật · Vault (passphrase) · vài flow E2E
   nhiều bước trên tab thật → xem `docs/RELEASE_CHECKLIST.md`.
 - Giao diện: **screenshot + pixel-diff tự động** (`npm run shots`,

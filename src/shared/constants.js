@@ -10,7 +10,7 @@
 //   · Giữ 100% tương thích scenario JSON + checkpoint format cũ
 // ============================================================
 
-export const VERSION       = "3.107.0";
+export const VERSION       = "3.108.0";
 export const TOOL_NAME     = "PenAutoWeb";
 export const SCHEMA_ID     = "penautoweb/1.0";
 export const SCHEMA_VERSION = "1.0";
@@ -220,7 +220,8 @@ export const STORAGE_KEYS = Object.freeze({
   SHEET_UPDATE:       "paw:sheet.update",
   SCHEDULE_PREFIX:    "paw:schedule:",
   SCHEDULE_INDEX:     "paw:schedules",
-  REC_SESSION:        "paw:rec.session"
+  REC_SESSION:        "paw:rec.session",
+  ACTIVE_TAB:         "paw:activeTab"
 });
 
 // ============================================================

@@ -22,6 +22,7 @@ import { WebRouter } from "./adapters/chrome/WebRouter.js";
 import { Scheduler } from "./runtime/scheduler.js";
 import { ScheduleRegistry, SCHEDULE_ALARM_PREFIX } from "./runtime/schedule.js";
 import { bindUIHandlers } from "./platform/chrome/bridge.js";
+import { isUsableTabUrl, pickUsableTab } from "./platform/chrome/tabTarget.js";
 import { downloadBase64, downloadText } from "./platform/chrome/Downloader.js";
 import { Vault, VAULT_ERR } from "./shared/vault.js";
 import { MSG, k, LIMITS, STORAGE_KEYS } from "./shared/constants.js";
@@ -86,23 +87,24 @@ function recSchedulePersist() {
 
 async function recSendToTab(tabId, cmd) {
   try {
-    const resp = await chrome.tabs.sendMessage(
+    return await chrome.tabs.sendMessage(
       tabId, { type: MSG.CS_ACTION, cmd, args: {} }, { frameId: 0 }
     );
-    return !!(resp && resp.ok);
-  } catch { return false; }
+  } catch { return null; }
 }
 
 async function recArm(tabId) {
   if (!recSession) return;
-  let ok = await recSendToTab(tabId, "rec.start");
+  let resp = await recSendToTab(tabId, "rec.start");
+  let ok = !!(resp && resp.ok);
   if (!ok) {
     // Content chưa load (tab đang tải / page không có content script)
     try {
       await chrome.scripting.executeScript({
         target: { tabId, frameIds: [0] }, files: REC_CONTENT_FILES
       });
-      ok = await recSendToTab(tabId, "rec.start");
+      resp = await recSendToTab(tabId, "rec.start");
+      ok = !!(resp && resp.ok);
     } catch { ok = false; }
   }
   if (ok) logger.debug(`[recorder] armed tab ${tabId}`);
@@ -132,25 +134,23 @@ chrome.action.onClicked.addListener(() => {
 // TAB MANAGEMENT
 // ============================================================
 let activeTabId = null;
+const ACTIVE_TAB_KEY = STORAGE_KEYS.ACTIVE_TAB;
 
-function isUsableTabUrl(url) {
-  if (!url) return false;
-  return !(
-    url.startsWith("chrome-extension://") ||
-    url.startsWith("chrome://") ||
-    url.startsWith("edge://") ||
-    url.startsWith("about:") ||
-    url.startsWith("devtools://") ||
-    url.startsWith("view-source:") ||
-    url.startsWith("chrome-search://")
-  );
+// ⭐ v3.108: nhớ tab đích qua storage.session — SW bị Chrome cho ngủ
+// không còn làm mất tab (record/run trước đây nhận null → tabs.get lỗi).
+async function rememberActiveTab(id) {
+  activeTabId = Number.isInteger(id) ? id : null;
+  try {
+    if (activeTabId != null) await chrome.storage.session.set({ [ACTIVE_TAB_KEY]: activeTabId });
+    else await chrome.storage.session.remove(ACTIVE_TAB_KEY);
+  } catch {}
 }
 
 chrome.tabs.onActivated.addListener(({ tabId }) => {
   chrome.tabs.get(tabId, (t) => {
     if (chrome.runtime.lastError || !t) return;
     if (isUsableTabUrl(t.url)) {
-      activeTabId = tabId;
+      rememberActiveTab(tabId);
       logger.debug(`activeTabId = ${tabId} (${t.url})`);
     }
   });
@@ -159,7 +159,7 @@ chrome.tabs.onActivated.addListener(({ tabId }) => {
 chrome.tabs.onRemoved.addListener((tabId) => {
   if (tabId === activeTabId) {
     logger.warn(`Tab ${tabId} đã đóng → activeTabId = null`);
-    activeTabId = null;
+    rememberActiveTab(null);
   }
   if (recSession && recSession.tabId === tabId && !recSession.endedAt) {
     recSession.endedAt = Date.now();
@@ -168,21 +168,43 @@ chrome.tabs.onRemoved.addListener((tabId) => {
   }
 });
 
-chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-  if (tabs[0] && isUsableTabUrl(tabs[0].url)) activeTabId = tabs[0].id;
-});
+/** Khôi phục tab đích sau SW restart: ưu tiên tab đã nhớ còn sống,
+ *  nếu không thì tab web dùng gần nhất. */
+async function restoreActiveTab() {
+  let saved = null;
+  try {
+    const o = await chrome.storage.session.get(ACTIVE_TAB_KEY);
+    if (o && Number.isInteger(o[ACTIVE_TAB_KEY])) saved = o[ACTIVE_TAB_KEY];
+  } catch {}
+  if (saved != null) {
+    try {
+      const t = await chrome.tabs.get(saved);
+      if (t && isUsableTabUrl(t.url)) activeTabId = saved;
+    } catch {}
+  }
+  return refreshActiveTab();
+}
 
 async function refreshActiveTab() {
   try {
     const tabs = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
     const t = tabs[0];
-    if (!t) return activeTabId;
-    if (!isUsableTabUrl(t.url)) {
-      logger.warn(`Tab active là ${String(t.url).split(":")[0]}://, giữ tabId cũ`);
+    if (t && isUsableTabUrl(t.url)) {
+      await rememberActiveTab(t.id);
+      logger.debug(`refreshActiveTab → ${activeTabId} (${t.url})`);
       return activeTabId;
     }
-    activeTabId = t.id;
-    logger.debug(`refreshActiveTab → ${activeTabId} (${t.url})`);
+    // Tab active là Designer/extension (hoặc không có) → chọn tab web
+    // đã nhớ / dùng gần nhất thay vì trả null (v3.108).
+    const all = await chrome.tabs.query({});
+    const picked = pickUsableTab(all, activeTabId);
+    if (picked != null) {
+      await rememberActiveTab(picked);
+      logger.debug(`refreshActiveTab → fallback ${picked}`);
+      return activeTabId;
+    }
+    logger.warn(`refreshActiveTab: không có tab web nào (active=${t ? t.url : "none"})`);
+    await rememberActiveTab(null);
   } catch (e) {
     logger.warn("refreshActiveTab lỗi: " + e.message);
   }
@@ -197,13 +219,15 @@ async function setActiveTab(tabId) {
       logger.warn(`setActiveTab: tab ${tabId} không dùng được`);
       return false;
     }
-    activeTabId = t.id;
+    await rememberActiveTab(t.id);
     return true;
   } catch (e) {
     logger.warn("setActiveTab lỗi: " + e.message);
     return false;
   }
 }
+
+restoreActiveTab().catch(() => {});
 
 // ============================================================
 // WEB ROUTER POOL THEO TAB
@@ -677,7 +701,13 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           return sendResponse({ ok: false, error: "Đang có phiên ghi — dừng phiên cũ trước" });
         }
         let tabId = Number(msg.tabId);
-        if (!tabId) tabId = await refreshActiveTab();
+        if (!Number.isInteger(tabId) || tabId <= 0) tabId = await refreshActiveTab();
+        if (!Number.isInteger(tabId) || tabId <= 0) {
+          return sendResponse({
+            ok: false,
+            error: "Chưa có tab web nào để ghi — mở trang web cần ghi rồi thử lại"
+          });
+        }
         try {
           const t = await chrome.tabs.get(tabId);
           if (!t || !isUsableTabUrl(t.url)) {
@@ -693,27 +723,54 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           };
 
           const armed = await recArm(tabId);
-          await recPersist();
-          scheduleKeepAlive();
           if (!armed) {
+            // Không arm được → bỏ phiên ngay, tránh kẹt "Đang có phiên ghi"
+            recSession = null;
+            await recPersist();
             return sendResponse({
               ok: false,
               error: "Không ghi được trên tab này (content script chưa sẵn sàng)"
             });
           }
+          await recPersist();
+          scheduleKeepAlive();
           return sendResponse({ ok: true, tabId });
         } catch (e) {
+          recSession = null;
+          await recPersist();
           return sendResponse({ ok: false, error: e.message });
         }
       }
       if (msg.type === MSG.REC_STOP) {
         const sess = recSession;
-        recSession = null;
-
-        await recPersist();
         if (sess && !sess.endedAt) {
-          try { await chrome.tabs.sendMessage(sess.tabId, { type: MSG.CS_ACTION, cmd: "rec.stop", args: {} }, { frameId: 0 }); } catch {}
+          // ⭐ v3.108: content flush input còn trong debounce và trả về
+          // trong response — Dừng ngay sau khi gõ không mất giá trị cuối.
+          let flushed = [];
+          try {
+            const resp = await chrome.tabs.sendMessage(
+              sess.tabId, { type: MSG.CS_ACTION, cmd: "rec.stop", args: {} }, { frameId: 0 }
+            );
+            if (resp && resp.ok && resp.value && Array.isArray(resp.value.flushed)) {
+              flushed = resp.value.flushed;
+            }
+          } catch {}
+          for (const ev of flushed) {
+            if (!ev || !ev.kind) continue;
+            if (sess.events.length >= LIMITS.REC_MAX_EVENTS) break;
+            sess.events.push({
+              kind: ev.kind,
+              fp: ev.fp || null,
+              value: ev.value == null ? "" : ev.value,
+              extra: ev.extra || {},
+              url: ev.url || "",
+              ts: ev.ts || Date.now()
+            });
+          }
+          sess.count = sess.events.length;
         }
+        recSession = null;
+        await recPersist();
         return sendResponse({
           ok: true,
           events: sess ? sess.events : [],

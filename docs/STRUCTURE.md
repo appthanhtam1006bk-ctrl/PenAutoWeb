@@ -56,6 +56,8 @@
       cdp/CDP.js           ❄ Stable   chrome.debugger wrapper
       chrome/
         bridge.js          ❄ Stable   UI ↔ background
+        tabTarget.js       ❄ Stable   Chọn tab đích thuần (preferred/active/
+                                      lastAccessed) — v3.108.0
         Downloader.js      ❄ Stable   Data URL / offscreen
 
     runtime/

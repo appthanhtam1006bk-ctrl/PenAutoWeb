@@ -109,6 +109,17 @@ try {
       R.contentScriptVersion = r && r.result && r.result.value;
       const rec = await s.send('Runtime.evaluate', { expression: `JSON.stringify({ rec: !!(window.__PenAutoWeb && window.__PenAutoWeb.recorder), fp: (window.__PenAutoWeb && window.__PenAutoWeb.recorder) ? window.__PenAutoWeb.recorder.fingerprint(document.getElementById('btn1')) : null })`, contextId: iso.id, returnByValue: true });
       R.recorder = rec && rec.result && JSON.parse(rec.result.value);
+      // ⭐ v3.108 — stop() flush input đang debounce (Dừng ngay sau khi gõ)
+      const flush = await s.send('Runtime.evaluate', { expression: `(() => {
+        const NS = window.__PenAutoWeb;
+        NS.recorder.start();
+        const el = document.getElementById('inp1');
+        el.value = 'flushtest';
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        const r = NS.recorder.stop();
+        return JSON.stringify(r);
+      })()`, contextId: iso.id, returnByValue: true });
+      R.recFlush = flush && flush.result && JSON.parse(flush.result.value);
     }
     s.close();
   }
@@ -253,6 +264,38 @@ try {
     let t2 = await getJson(`http://127.0.0.1:${PORT}/json/list`);
     for (let i = 0; i < 15 && !t2.some((t) => String(t.url).includes('/src/background.js')); i++) { await sleep(400); try { await fetch(`http://127.0.0.1:${PORT}/json/new?chrome-extension://${extId}/src/ui/designer.html`, { method: 'PUT' }); } catch {} t2 = await getJson(`http://127.0.0.1:${PORT}/json/list`); }
     R.swRestart = t2.some((t) => String(t.url).includes('/src/background.js'));
+
+    // ⭐ v3.108 — REC_START không tabId sau SW restart:
+    // Designer là tab active + SW vừa ngủ lại → phải fallback về tab web
+    // đã dùng gần nhất, KHÔNG được ném tabs.get(null).
+    try {
+      const sw2 = t2.find((t) => String(t.url).includes('/src/background.js'));
+      const s2 = await connect(sw2.webSocketDebuggerUrl); await s2.send('Runtime.enable');
+      const ids = await evalSW(s2, `(async () => {
+        const tabs = await chrome.tabs.query({});
+        const web = tabs.find(t => t.url === ${JSON.stringify(pg.url)});
+        const dz = tabs.find(t => t.url && t.url.includes('designer.html'));
+        if (web) await chrome.tabs.update(web.id, { active: true });
+        if (dz) await chrome.tabs.update(dz.id, { active: true });
+        return JSON.stringify({ web: web ? web.id : -1, designer: dz ? dz.id : -1 });
+      })()`);
+      s2.close();
+      const parsed = JSON.parse(ids || '{}');
+      // SW ngủ lần nữa trong lúc Designer đang active
+      try { await fetch(`http://127.0.0.1:${PORT}/json/close/${sw2.id}`); } catch {}
+      await sleep(900);
+      const d2 = await connect(designerWsUrl); await d2.send('Runtime.enable');
+      const start2 = await evalSW(d2, `chrome.runtime.sendMessage({ type: 'paw.rec.start' })`);
+      await sleep(300);
+      const st2 = await evalSW(d2, `chrome.runtime.sendMessage({ type: 'paw.rec.state' })`);
+      await evalSW(d2, `chrome.runtime.sendMessage({ type: 'paw.rec.clear' })`);
+      d2.close();
+      R.recFallback = start2 && start2.ok && st2 && st2.ok && st2.session && st2.session.tabId === parsed.web
+        ? 'ok'
+        : 'FAIL: start=' + JSON.stringify(start2) + ' state=' + JSON.stringify(st2) + ' web=' + parsed.web;
+    } catch (e) {
+      R.recFallback = 'FAIL: ' + e.message;
+    }
   }
 } finally {
   try { execFileSync('taskkill', ['/PID', String(proc.pid), '/T', '/F'], { stdio: 'ignore' }); } catch {}
@@ -264,6 +307,7 @@ try {
 console.log('[smoke-chrome] extensionLoaded :', R.extensionLoaded);
 console.log('[smoke-chrome] contentScript   :', R.contentScriptVersion || '(none)');
 console.log('[smoke-chrome] recorder        :', JSON.stringify(R.recorder || null));
+console.log('[smoke-chrome] recFlush        :', JSON.stringify(R.recFlush || null));
 console.log('[smoke-chrome] recRoundtrip    :', R.recRoundtrip);
 console.log('[smoke-chrome] designer        :', JSON.stringify(R.designer || null));
 console.log('[smoke-chrome] options (IDE)   :', JSON.stringify(R.options || null));
@@ -274,11 +318,16 @@ console.log('[smoke-chrome] offscreen       :', R.offscreen, '(thông tin)');
 console.log('[smoke-chrome] webRequest      :', R.webRequest, '(thông tin)');
 console.log('[smoke-chrome] alarms          :', R.alarms, '(thông tin)');
 console.log('[smoke-chrome] swRestart       :', R.swRestart, '(thông tin)');
+console.log('[smoke-chrome] recFallback     :', R.recFallback);
 
 const coreOk = R.extensionLoaded
   && !!R.contentScriptVersion
   && R.recorder && R.recorder.rec && R.recorder.fp && R.recorder.fp.id === 'btn1'
+  && R.recFlush && R.recFlush.recording === false
+  && Array.isArray(R.recFlush.flushed)
+  && R.recFlush.flushed.some((e) => e.kind === 'input' && e.value === 'flushtest')
   && R.recRoundtrip === 'ok'
+  && R.recFallback === 'ok'
   && R.designer && R.designer.ribbon && R.designer.hasRec
   && R.options && R.options.tabs >= 6 && R.options.hasSched && R.options.hasSchedForm
   && R.sheetCF && R.sheetCF.grad && R.sheetCF.icon
