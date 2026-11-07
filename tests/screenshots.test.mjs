@@ -17,7 +17,7 @@ const gitignore = read('.gitignore');
 
 describe('P9 · screenshots tool', () => {
   it('scenarios + CDP + PNG diff/encode', () => {
-    for (const name of ['home', 'backstage', 'help', 'data', 'styles', 'pagelayout', 'review', 'zoom', 'formulas', 'comments', 'charts', 'chartgallery', 'picture', 'link', 'wbstat', 'font', 'condformat', 'filter', 'table']) {
+    for (const name of ['home', 'backstage', 'help', 'data', 'styles', 'pagelayout', 'review', 'zoom', 'formulas', 'comments', 'charts', 'chartgallery', 'picture', 'link', 'wbstat', 'font', 'condformat', 'filter', 'table', 'sparkline']) {
       assert.ok(tool.includes(`name: '${name}'`), 'thiếu scenario ' + name);
     }
     assert.match(tool, /Page\.captureScreenshot/);
@@ -35,13 +35,14 @@ describe('P9 · screenshots tool', () => {
     assert.match(gitignore, /screenshots\/diff\//);
   });
 
-  it('baseline đủ 19 ảnh PNG hợp lệ', () => {
+  it('baseline đủ 20 ảnh PNG hợp lệ', () => {
     const dir = join(root, 'screenshots', 'baseline');
     assert.ok(existsSync(dir), 'thiếu screenshots/baseline');
     const files = readdirSync(dir).filter((f) => f.endsWith('.png'));
-    assert.equal(files.length, 19);
+    assert.equal(files.length, 20);
     assert.ok(files.includes('condformat.png'), 'thiếu baseline Conditional Formatting');
     assert.ok(files.includes('table.png'), 'thiếu baseline Excel Tables');
+    assert.ok(files.includes('sparkline.png'), 'thiếu baseline Sparklines');
     for (const f of files) {
       const b = readFileSync(join(dir, f));
       assert.equal(b.readUInt32BE(0), 0x89504e47, 'PNG signature: ' + f);

@@ -92,6 +92,7 @@ function render() {
     H.updateUndoButtons?.();
     H.showWarnings?.();
     H.syncTableTools?.(s);
+    H.syncSparklineTab?.(s);
     updateFillHandle();
 }
 function refreshSelection() {
@@ -404,6 +405,9 @@ function renderCells(s, colOffsets, rowOffsets, opts = null) {
             // ⭐ v3.105 Icon set / data bar: "Only Bar" (showValue=false) ẩn số, giữ hình
             if (cfDec.hideValue) inner = "";
             if (cfDec.icon) inner = `<span class="cf-icon">${cfIconSvg(cfDec.icon.set, cfDec.icon.idx)}</span>` + inner;
+            // ⭐ v3.107 Sparkline: SVG phủ ô, chữ vẫn hiện đè lên (Excel).
+            const spkSvg = H.sparklineSvgFor?.(s, r, c, w, h);
+            if (spkSvg) inner += spkSvg;
             if (isFilterHeader) {
                 const colName = numToCol(c);
                 inner += `<span class="autofilter-btn${filterActive ? " active" : ""}" data-filter-col="${c}"

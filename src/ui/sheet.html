@@ -95,6 +95,7 @@ RIBBON (Excel 365 style — 2 rows: tabs + groups)
     <button class="ribbon-tab ribbon-tab-ctx" data-ribbon-tab="charttools" hidden>Biểu đồ</button>
     <button class="ribbon-tab ribbon-tab-ctx" data-ribbon-tab="picturetools" hidden>Ảnh</button>
     <button class="ribbon-tab ribbon-tab-ctx" data-ribbon-tab="tabletools" hidden>Bảng</button>
+    <button class="ribbon-tab ribbon-tab-ctx" data-ribbon-tab="sparkline" hidden>Sparkline</button>
     <span class="ribbon-tabs-spacer"></span>
     <div class="tellme">
       <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -568,6 +569,34 @@ RIBBON (Excel 365 style — 2 rows: tabs + groups)
           </button>
         </div>
         <div class="rg-label">Charts</div>
+      </div>
+      <div class="ribbon-group">
+        <div class="rg-row">
+          <button class="rg-btn rg-btn-stack" id="btnSparkLine" title="Sparkline đường (Line)">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+              <path d="M1.5 12.5l3.5-5 3 2.5 3.5-6 3 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="rg-btn-label">Đường</span>
+          </button>
+          <button class="rg-btn rg-btn-stack" id="btnSparkColumn" title="Sparkline cột (Column)">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+              <rect x="2" y="8" width="3" height="6" fill="currentColor"/>
+              <rect x="6.5" y="4" width="3" height="10" fill="currentColor" opacity=".7"/>
+              <rect x="11" y="6.5" width="3" height="7.5" fill="currentColor" opacity=".45"/>
+            </svg>
+            <span class="rg-btn-label">Cột</span>
+          </button>
+          <button class="rg-btn rg-btn-stack" id="btnSparkWinLoss" title="Sparkline Được/Thua (Win/Loss)">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+              <path d="M1.5 8h13" stroke="currentColor" stroke-width=".8"/>
+              <rect x="2" y="3" width="3" height="5" fill="currentColor"/>
+              <rect x="6.5" y="8" width="3" height="5" fill="currentColor" opacity=".55"/>
+              <rect x="11" y="3" width="3" height="5" fill="currentColor"/>
+            </svg>
+            <span class="rg-btn-label">Được/Thua</span>
+          </button>
+        </div>
+        <div class="rg-label">Sparklines</div>
       </div>
       <div class="ribbon-group">
         <div class="rg-row">
@@ -1129,6 +1158,110 @@ RIBBON (Excel 365 style — 2 rows: tabs + groups)
           </button>
         </div>
         <div class="rg-label">Công cụ</div>
+      </div>
+    </div>
+
+    <!-- ===== SPARKLINE (contextual — hiện khi ô đang chọn có sparkline) ===== -->
+    <div class="ribbon-groups" data-ribbon-panel="sparkline" hidden>
+      <div class="ribbon-group">
+        <div class="rg-row">
+          <button class="rg-btn rg-btn-stack" id="btnSpkEditData" title="Sửa vùng dữ liệu / vị trí">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+              <rect x="1.5" y="2" width="13" height="12" stroke="currentColor" stroke-width="1.2"/>
+              <path d="M1.5 6h13M6 6v8" stroke="currentColor" stroke-width="1"/>
+              <path d="M9.5 12.5l4-4 1.5 1.5-4 4-1.8.3z" fill="currentColor" stroke="none"/>
+            </svg>
+            <span class="rg-btn-label">Sửa dữ liệu</span>
+          </button>
+        </div>
+        <div class="rg-label">Sparkline</div>
+      </div>
+      <div class="ribbon-group">
+        <div class="rg-row">
+          <button class="rg-btn rg-btn-stack" id="spkTypeLine" title="Kiểu đường (Line)">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+              <path d="M1.5 12.5l3.5-5 3 2.5 3.5-6 3 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="rg-btn-label">Đường</span>
+          </button>
+          <button class="rg-btn rg-btn-stack" id="spkTypeColumn" title="Kiểu cột (Column)">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+              <rect x="2" y="8" width="3" height="6" fill="currentColor"/>
+              <rect x="6.5" y="4" width="3" height="10" fill="currentColor" opacity=".7"/>
+              <rect x="11" y="6.5" width="3" height="7.5" fill="currentColor" opacity=".45"/>
+            </svg>
+            <span class="rg-btn-label">Cột</span>
+          </button>
+          <button class="rg-btn rg-btn-stack" id="spkTypeStacked" title="Kiểu Được/Thua (Win/Loss)">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+              <path d="M1.5 8h13" stroke="currentColor" stroke-width=".8"/>
+              <rect x="2" y="3" width="3" height="5" fill="currentColor"/>
+              <rect x="6.5" y="8" width="3" height="5" fill="currentColor" opacity=".55"/>
+              <rect x="11" y="3" width="3" height="5" fill="currentColor"/>
+            </svg>
+            <span class="rg-btn-label">Được/Thua</span>
+          </button>
+        </div>
+        <div class="rg-label">Type</div>
+      </div>
+      <div class="ribbon-group">
+        <div class="rg-row rg-row-checks">
+          <label class="rg-check"><input type="checkbox" id="spkShowHigh"> Điểm cao</label>
+          <label class="rg-check"><input type="checkbox" id="spkShowLow"> Điểm thấp</label>
+          <label class="rg-check"><input type="checkbox" id="spkShowFirst"> Điểm đầu</label>
+          <label class="rg-check"><input type="checkbox" id="spkShowLast"> Điểm cuối</label>
+          <label class="rg-check"><input type="checkbox" id="spkShowNegative"> Điểm âm</label>
+          <label class="rg-check"><input type="checkbox" id="spkShowMarkers"> Markers</label>
+        </div>
+        <div class="rg-label">Show</div>
+      </div>
+      <div class="ribbon-group">
+        <div class="rg-row rg-row-checks">
+          <label class="rg-check">Màu sparkline <input type="color" id="spkColorSeries" class="rg-color" value="#4472c4"></label>
+          <label class="rg-check">Màu âm <input type="color" id="spkColorNegative" class="rg-color" value="#d00000"></label>
+          <label class="rg-check">Màu điểm <input type="color" id="spkColorMarkers" class="rg-color" value="#d00000"></label>
+        </div>
+        <div class="rg-label">Style</div>
+      </div>
+      <div class="ribbon-group">
+        <div class="rg-row rg-row-checks">
+          <label class="rg-check"><input type="checkbox" id="spkShowAxis"> Hiện trục hoành</label>
+          <label class="rg-text-field">Min
+            <select id="spkAxisMin" class="rg-input" title="Giá trị nhỏ nhất của trục">
+              <option value="individual">Tự động từng ô</option>
+              <option value="group">Chung cả nhóm</option>
+              <option value="custom">Tuỳ chỉnh</option>
+            </select>
+          </label>
+          <label class="rg-text-field">Max
+            <select id="spkAxisMax" class="rg-input" title="Giá trị lớn nhất của trục">
+              <option value="individual">Tự động từng ô</option>
+              <option value="group">Chung cả nhóm</option>
+              <option value="custom">Tuỳ chỉnh</option>
+            </select>
+          </label>
+          <input type="number" id="spkAxisMinVal" class="rg-input rg-axis-num" step="any" placeholder="Min" title="Min tuỳ chỉnh" hidden>
+          <input type="number" id="spkAxisMaxVal" class="rg-input rg-axis-num" step="any" placeholder="Max" title="Max tuỳ chỉnh" hidden>
+        </div>
+        <div class="rg-label">Axis</div>
+      </div>
+      <div class="ribbon-group">
+        <div class="rg-row">
+          <button class="rg-btn rg-btn-stack" id="btnSpkClearSel" title="Xoá sparkline của ô đang chọn">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+              <path d="M3 4h10M6.5 4V2.5h3V4M4.5 4l.7 9h5.6l.7-9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="rg-btn-label">Xoá</span>
+          </button>
+          <button class="rg-btn rg-btn-stack" id="btnSpkClearGroup" title="Xoá toàn bộ sparkline cùng nhóm">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+              <path d="M3 4h10M6.5 4V2.5h3V4M4.5 4l.7 9h5.6l.7-9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M10.5 10.5l4 4M14.5 10.5l-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+            <span class="rg-btn-label">Xoá nhóm</span>
+          </button>
+        </div>
+        <div class="rg-label">Group</div>
       </div>
     </div>
   </div>

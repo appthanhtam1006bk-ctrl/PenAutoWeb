@@ -478,6 +478,7 @@ function insertRowAt(where) {
     pushHistory(`Chèn ${count} hàng`);
     s.cells = insertRow(s.cells, at, count);
     H.shiftTables?.(s, "row", at, count);
+    H.shiftSparklines?.(s, "row", at, count);
     shiftFormatsRows(s, at, count, false);
     s.hiddenRows = (s.hiddenRows || []).map(r => (r >= at ? r + count : r));
     const oldH = { ...s.rowHeights };
@@ -505,6 +506,7 @@ function deleteRowAt() {
     pushHistory(`Xóa ${count} hàng`);
     s.cells = deleteRow(s.cells, r1, count);
     H.shiftTables?.(s, "row", r1, -count);
+    H.shiftSparklines?.(s, "row", r1, -count);
     shiftFormatsRows(s, r1, count, true);
     s.hiddenRows = (s.hiddenRows || []).filter(r => r < r1 || r >= r1 + count).map(r => (r >= r1 + count ? r - count : r));
     const oldH = { ...s.rowHeights };
@@ -532,6 +534,7 @@ function insertColAt(where) {
     pushHistory(`Chèn ${count} cột`);
     s.cells = insertCol(s.cells, at, count);
     H.shiftTables?.(s, "col", at, count);
+    H.shiftSparklines?.(s, "col", at, count);
     shiftFormatsCols(s, at, count, false);
     s.hiddenCols = (s.hiddenCols || []).map(c => (c >= at ? c + count : c));
     const oldW = { ...s.colWidths };
@@ -559,6 +562,7 @@ function deleteColAt() {
     pushHistory(`Xóa ${count} cột`);
     s.cells = deleteCol(s.cells, c1, count);
     H.shiftTables?.(s, "col", c1, -count);
+    H.shiftSparklines?.(s, "col", c1, -count);
     s.hiddenCols = (s.hiddenCols || []).filter(c => c < c1 || c >= c1 + count).map(c => (c >= c1 + count ? c - count : c));
     shiftFormatsCols(s, c1, count, true);
     const oldW = { ...s.colWidths };

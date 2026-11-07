@@ -10,6 +10,8 @@
 
 import { colToNum, makeAddr, parseRange } from "./addr.js";
 import { tableAutoFilterRange } from "./tables.js";
+import { normalizeSparklineGroup } from "./sparklines.js";
+import { sheetTokenText } from "./formula.js";
 import { LIMITS } from "../../shared/constants.js";
 import { RpaError, ErrCode } from "../exception/errors.js";
 
@@ -1222,7 +1224,8 @@ export async function readXLSX(arrayBuffer, opts = {}) {
       freezeTopRow: false, freezeFirstCol: false,
       showGridlines: true, isDoc: false,
       borders: {},
-      tables: []
+      tables: [],
+      sparklines: []
     };
 
     const shDoc = xmlParse(utf8Decode(shFile));
@@ -1492,6 +1495,9 @@ export async function readXLSX(arrayBuffer, opts = {}) {
       }
     }
 
+    // ⭐ v3.107: Sparklines — extLst/x14:sparklineGroups
+    readSparklineGroups(shRoot, sheet);
+
     workbook.sheets.push(sheet);
   }
 
@@ -1514,6 +1520,106 @@ export async function readXLSX(arrayBuffer, opts = {}) {
 // ═══════════════════════════════════════════════════════════
 // 20. writeXLSX
 // ═══════════════════════════════════════════════════════════
+// ⭐ v3.107: Sparklines — worksheet extLst/x14:sparklineGroups (Excel 2010+)
+const SPK_EXT_URI = "{05C60535-1F16-4fd2-B633-F4F36F0B64E0}";
+const SPK_COLOR_KEYS = ["series", "negative", "axis", "markers", "first", "last", "high", "low"];
+
+function stripSparklineSheet(f, sheetName) {
+  const s = String(f).trim();
+  if (!s.includes("!")) return s;
+  let name, rest;
+  if (s.startsWith("'")) {
+    let j = 1;
+    while (j < s.length) {
+      if (s[j] === "'" && s[j + 1] === "'") { j += 2; continue; }
+      if (s[j] === "'") break;
+      j++;
+    }
+    name = s.slice(1, j).replace(/''/g, "'");
+    rest = s.slice(j + 2);
+  } else {
+    const i = s.indexOf("!");
+    name = s.slice(0, i);
+    rest = s.slice(i + 1);
+  }
+  return name === sheetName ? rest : null; // v1: chỉ dữ liệu cùng sheet
+}
+
+function readSparklineGroups(shRoot, sheet) {
+  const extLst = firstChild(shRoot, "extLst");
+  if (!extLst) return;
+  for (const ext of children(extLst, "ext")) {
+    if (ext.getAttribute("uri") !== SPK_EXT_URI) continue;
+    const groupsEl = firstChild(ext, "sparklineGroups");
+    if (!groupsEl) continue;
+    for (const gEl of children(groupsEl, "sparklineGroup")) {
+      const spksEl = firstChild(gEl, "sparklines");
+      if (!spksEl) continue;
+      const items = [];
+      for (const sp of children(spksEl, "sparkline")) {
+        const fEl = firstChild(sp, "f");
+        const sqEl = firstChild(sp, "sqref");
+        if (!fEl || !sqEl) continue;
+        const data = stripSparklineSheet(fEl.textContent, sheet.name);
+        if (!data) continue;
+        items.push({ data, cell: sqEl.textContent.trim().split(/\s+/)[0] });
+      }
+      if (!items.length) continue;
+      const colors = {};
+      for (const k of SPK_COLOR_KEYS) {
+        const el = firstChild(gEl, "color" + k[0].toUpperCase() + k.slice(1));
+        const hex = el ? fromArgb(el.getAttribute("rgb")) : null;
+        if (hex) colors[k] = hex;
+      }
+      const flag = (a) => { const v = gEl.getAttribute(a); return v === "1" || v === "true"; };
+      const num = (a) => { const v = parseFloat(gEl.getAttribute(a)); return Number.isFinite(v) ? v : null; };
+      const g = normalizeSparklineGroup({
+        id: `spk-x-${sheet.sparklines.length + 1}`,
+        type: gEl.getAttribute("type") || "line",
+        items, colors,
+        markers: flag("markers"), high: flag("high"), low: flag("low"),
+        first: flag("first"), last: flag("last"), negative: flag("negative"),
+        displayXAxis: flag("displayXAxis"), displayHidden: flag("displayHidden"),
+        rightToLeft: flag("rightToLeft"),
+        emptyCells: gEl.getAttribute("displayEmptyCellsAs") || "gap",
+        minAxisType: gEl.getAttribute("minAxisType") || "individual",
+        maxAxisType: gEl.getAttribute("maxAxisType") || "individual",
+        manualMin: num("manualMin"), manualMax: num("manualMax"),
+        lineWeight: num("lineWeight")
+      });
+      if (g) sheet.sparklines.push(g);
+    }
+  }
+}
+
+function buildSparklinesExtXml(sheet) {
+  const groups = Array.isArray(sheet.sparklines) ? sheet.sparklines : [];
+  if (!groups.length) return "";
+  let xml = `<extLst><ext uri="${SPK_EXT_URI}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main">`;
+  xml += `<x14:sparklineGroups xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main">`;
+  for (const g of groups) {
+    const attrs = [`type="${g.type}"`, `lineWeight="${g.lineWeight}"`, `displayEmptyCellsAs="${g.emptyCells}"`];
+    for (const f of ["markers", "high", "low", "first", "last", "negative", "displayXAxis", "displayHidden", "rightToLeft"]) {
+      if (g[f]) attrs.push(`${f}="1"`);
+    }
+    if (g.minAxisType !== "individual") attrs.push(`minAxisType="${g.minAxisType}"`);
+    if (g.maxAxisType !== "individual") attrs.push(`maxAxisType="${g.maxAxisType}"`);
+    if (g.manualMin != null) attrs.push(`manualMin="${g.manualMin}"`);
+    if (g.manualMax != null) attrs.push(`manualMax="${g.manualMax}"`);
+    xml += `<x14:sparklineGroup ${attrs.join(" ")}>`;
+    for (const k of SPK_COLOR_KEYS) {
+      xml += `<x14:color${k[0].toUpperCase() + k.slice(1)} rgb="${toArgb(g.colors && g.colors[k]) || "FF000000"}"/>`;
+    }
+    xml += `<x14:sparklines>`;
+    for (const it of g.items) {
+      xml += `<x14:sparkline><xm:f>${xmlEscape(sheetTokenText(sheet.name) + "!" + it.data)}</xm:f><xm:sqref>${xmlEscape(it.cell)}</xm:sqref></x14:sparkline>`;
+    }
+    xml += `</x14:sparklines></x14:sparklineGroup>`;
+  }
+  xml += `</x14:sparklineGroups></ext></extLst>`;
+  return xml;
+}
+
 // ⭐ v3.106: Excel Table (ListObject) → xl/tables/tableN.xml
 function buildTableXml(t, id) {
   let xml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
@@ -1647,9 +1753,11 @@ export async function writeXLSX(workbook, opts = {}) {
     }
     sheetRelsXmls.push(wsRelsXml);
 
+    // ⭐ v3.107: sparklines extLst (phần tử CUỐI của worksheet theo schema)
+    const spkXml = buildSparklinesExtXml(sheet);
     const xml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
       `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">` +
-      sheetDataXml + mergeXml + cfXml + dvXml + tpXml +
+      sheetDataXml + mergeXml + cfXml + dvXml + tpXml + spkXml +
       `</worksheet>`;
     sheetXmls.push(xml);
   }

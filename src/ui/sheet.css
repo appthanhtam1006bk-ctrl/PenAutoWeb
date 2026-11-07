@@ -2872,6 +2872,25 @@ user-select: none;
 }
 .rg-check input[type=checkbox] { accent-color: var(--accent-green); cursor: pointer; margin: 0; }
 .tbl-dlg .fr-check { margin: 2px 0 4px; }
+/* ⭐ v3.107 Sparklines */
+.cell { isolation: isolate; }
+.spk-cell {
+position: absolute;
+inset: 0;
+z-index: -1;
+pointer-events: none;
+display: block;
+}
+.spk-cell svg { display: block; width: 100%; height: 100%; }
+.rg-color {
+width: 26px;
+height: 18px;
+padding: 0;
+border: 1px solid var(--border-1);
+background: none;
+cursor: pointer;
+}
+.rg-axis-num { width: 64px; min-width: 64px; }
 .style-prev {
 display: inline-flex;
 align-items: center;

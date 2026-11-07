@@ -4,8 +4,71 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.103.0) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.104.0) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.107.0] — Excel 2021: Sparklines — Line/Column/Win-Loss + tab ngữ cảnh + .xlsx
+================================================================================
+
+FEATURE · `core/table/sparklines.js` (mới) — model + render math thuần, không DOM
+  · 3 loại đúng Excel: `line` (Đường), `column` (Cột), `stacked` (Win/Loss —
+    khối nửa chiều cao trên/dưới đường 0, giá trị 0 bỏ qua).
+  · Group: type, lineWeight, 8 màu riêng (series/negative/axis/markers/first/
+    last/high/low — hex đã kiểm), flags high/low/first/last/negative/markers,
+    displayXAxis, displayHidden, displayEmptyCellsAs (gap/zero/span), minAxisType/
+    maxAxisType (individual/group/custom + manualMin/manualMax), rightToLeft.
+  · `pairSparklineRanges`: đích một CỘT cùng số hàng → mỗi hàng một sparkline;
+    đích một HÀNG cùng số cột → mỗi cột một sparkline; lệch kích thước/không
+    phải 1 hàng-cột → lỗi rõ ràng. Nhận cả ô đơn (`F2`) lẫn vùng.
+  · `createSparklineGroup` ghi đè đúng ô đích (dời item khỏi group cũ, group
+    rỗng bị gỡ); `clearSparklineAt` / `clearSparklineGroup`; `sparklineGroupAt`.
+  · Scale: individual (min/max riêng) · group (chung toàn group) · custom
+    (manualMin/Max) — chọn độc lập cho từng trục; cột luôn có baseline 0 (dời
+    min về 0 khi toàn dương / max về 0 khi toàn âm) như Excel; miền rỗng được
+    nới 0.5 để không chia cho 0.
+  · SVG dựng trong core: polyline + gap/zero/span (span nối qua ô trống), điểm
+    đơn, markers/high/low/first/last/negative, cột (bề rộng 0.68 bước, màu âm),
+    khối stacked, trục X chỉ khi displayXAxis và dữ liệu cắt 0, rightToLeft;
+    ẩn hàng/cột được tôn trọng ở UI (`displayHidden=false` → coi như trống).
+  · `shiftSparklinesForSheet`: chèn/xóa hàng·cột dời dữ liệu + ô đích (bỏ item
+    trỏ vào hàng bị xóa, dọn group rỗng).
+
+FEATURE · `core/table/workbook.js` + `core/table/xlsx.js`
+  · createSheet thêm `sparklines: []`; normalizeWorkbook idempotent (bỏ group/
+    item hỏng, điền mặc định) — workbook cũ không sparkline vẫn chạy.
+  · Round-trip `.xlsx` `x14:sparklineGroups` trong `extLst` (đúng thứ tự con
+    colorSeries→…→sparklines, `xm:f`/`xm:sqref`, màu `FFRRGGBB`); extLst ghi
+    CUỐI worksheet. Đọc lại giữ type/flags/màu/axis/lineWeight; công thức nguồn
+    khác sheet bị bỏ (chỉ giữ sparkline cùng sheet — ghi TECH_DEBT).
+
+FEATURE · `ui/sheet.sparklines.js` (mới) + `ui/sheet.html`
+  · Insert ▸ Sparklines: Đường / Cột / Được-Thua → dialog nhập vùng dữ liệu +
+    ô đích (đoán theo vùng chọn), kiểm tra qua `pairSparklineRanges`.
+  · Tab ngữ cảnh "Sparkline" (nhường chart/ảnh/bảng): Sửa dữ liệu, 3 loại,
+    6 checkbox Show (markers chỉ cho line; high/low/first/last tắt với stacked),
+    3 màu (series/negative/markers), Hiện trục hoành, Axis Min/Max
+    individual/group/custom + ô số khi custom, Xóa sparkline chọn / Xóa nhóm.
+  · Render ô: `<span class="spk-cell">` position absolute + `z-index:-1` trong
+    `.cell { isolation:isolate }` → SVG nằm trên nền ô, dưới chữ; tôn trọng
+    displayHidden qua isRowHidden/isColHidden; chèn/xóa hàng-cột gọi
+    `H.shiftSparklines` cùng `H.shiftTables`.
+
+TEST · `tests/table.sparklines.test.mjs` (mới, 29) +
+       `tests/sheet.sparklines.test.mjs` (mới, 28) + xlsx (5)
+  · Core: normalize, pair (hàng↔cột, lệch → lỗi), ghi đè/clear, scale từng
+    chế độ + baseline cột, tọa độ SVG (polyline/gap/span/zero), markers, màu âm,
+    stacked, trục, rightToLeft, rỗng → "", shift chèn/xóa.
+  · UI: id/không emoji, tab+panel ẩn mặc định, đủ control, CSS isolation/z-index,
+    module chỉ import core, flags theo loại, 5 khóa màu markers, render hook,
+    4 chỗ shift theo layout, CTX_KINDS 4 loại, help.
+  · XLSX: group mặc định, column+stacked flags/axis/màu, tên sheet tiếng Việt có
+    khoảng trắng, group axis nhiều ô, không có sparkline → [] (tương thích ngược).
+DOCS · SCREENSHOTS + baseline `sparkline.png` (20 ảnh) · README v3.107.0 ·
+  STRUCTURE (sparklines.js, sheet.sparklines.js) · TECH_DEBT §10 P12 ·
+  CHANGELOG giữ 3 bản gần nhất.
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 · check-types OK (0) ·
+coverage OK (75.91/65.44/63.41) · **1613/1613 test** · screenshot PASS.
 
 ================================================================================
 [3.106.0] — Excel 2021: Tables (ListObject) — tham chiếu có cấu trúc + Table Tools + .xlsx
@@ -169,79 +232,6 @@ XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 · check-types OK (0) ·
 coverage OK (75.59/64.53/62.65, baseline 73.98/62.30/60.48) · **1480/1480 test** ·
 smoke-chrome PASS (core) 3/3 lần · screenshots: condformat 0.00% diff.
 ================================================================================
-
-================================================================================
-[3.104.0] — Excel 2021: tham chiếu ĐA SHEET (sửa engine) + chọn ô qua tab khác
-================================================================================
-
-FIX · `core/table/formula.js` — "bảng tính không tác động được qua 2 sheet"
-  4 nhóm cú pháp trước đây đều sai (tái hiện bằng test trước khi sửa):
-  · `S2!A1` (tên sheet trùng dạng địa chỉ ô) → `#PARSE!: trailing token`
-  · `'Bán hàng'!A1` (tên có khoảng trắng/ký tự đặc biệt) → `#PARSE! at 0`
-  · `SUM(Sheet2!A1:A2)` (vế phải kế thừa sheet) → `#REF!`
-  · `SUM(Sheet1:Sheet3!A1)` (tham chiếu 3-D) → `#VALUE!`
-  · Tokenizer: thêm token `QIDENT` + nhánh nháy đơn (`''` = một dấu nháy lồng).
-  · Parser: `parsePrefix` gọi `parsePrimary` rồi `parseSheetQualified` — dấu `!`
-    nối tiếp BIẾN CẾ bất kỳ, nên tên sheet dạng `S2` hay có dấu cách đều hợp lệ.
-  · `parseInfix` (COLON) nhận diện 3-D ở cả hai dạng `Sheet1:Sheet3!A1` và
-    `Sheet1!A1:Sheet3!A1`; `evalNode` "range" kế thừa sheet từ vế trái/phải.
-  · `sheetBlockNames` + `evalRange3d`: nở khối theo THỨ TỰ sheet thật trong
-    workbook (biên đảo được, không phân biệt hoa/thường), trả đối tượng range
-    có `__data` + `valueOf`/`toString` → dùng trong SUM thì cộng dồn mọi sheet,
-    dùng như MỘT giá trị thì lấy ô trên sheet CUỐI khối (đúng Excel).
-  · `extractDependencies`: thêm mảng `threeD[]` (kết quả trả về đổi shape), sửa
-    guard để `Sheet2!A1:A2` sinh range đúng sheet.
-  · ctx mới `getSheetNames()` cấp ở `core/table/lookup.js` +
-    `ui/sheet.core.js` (computeCell); caller cũ không có → `#REF!`, không nổ.
-  · `core/table/depgraph.js`: export `sheetBlockNames(wb, a, b)` (bỏ sheet chỉ
-    đọc); `_addFormula` nở khối 3-D theo thứ tự workbook qua `_addRangeDeps`
-    mới — giữ nguyên ngưỡng `DEP_RANGE_THRESHOLD` (sửa ô trên sheet giữa khối
-    → formula 3-D được đánh dấu bị ảnh hưởng).
-  · `renameSheetRefs(expr, old, new)` (export mới) + `sheetTokenText`: đổi tên
-    sheet giờ viết lại MỌI công thức chéo sheet (`renameSheet` trong
-    `core/table/workbook.js`) — ref thường, tên bọc nháy, tên dạng địa chỉ
-    (`S2`), và cả hai biên khối 3-D; không đụng chuỗi `"…"`, tên hàm, ô cùng
-    hình dạng. Bọc/bỏ nháy đơn tự động theo tên mới.
-
-FEATURE · `ui/` — chọn ô ở SHEET KHÁC khi đang nhập công thức (point mode)
-  · `state.editing` mang thêm `sheet` (sheet gốc của ô đang sửa):
-    `editingSheet()` + `commitEdit`/`cancelEdit` luôn ghi đúng Ô GỐC rồi quay về
-    sheet đó — không bao giờ viết nhầm nháp xuống sheet đang xem.
-  · `sheet.layout.switchSheet`: nháp là công thức (`isFormulaLike`) thì KHÔNG
-    commit, giữ nháp + focus thanh công thức + toast hướng dẫn; giá trị thường
-    vẫn commit như cũ. `mousedown` trên tab `preventDefault` khi đang soạn để
-    không blur mất nháp.
-  · `sheet.render` không hiện ô soạn thảo trên sheet lạ; `sheet.interaction`
-    dùng `fbValue` khi `isCrossSheetPick()` nên click/kéo ô trên sheet khác chèn
-    được tham chiếu (kể cả kéo mở rộng thành `Sheet2!A1:A9`).
-  · `sheetRefToken` bọc nháy đơn khi tên không phải định danh; `refLabel`,
-    `pickInsertRef`, `extractFormulaRefs`, `fxClassFor` hiểu tham chiếu chéo
-    sheet (highlight chỉ khi ref thuộc sheet đang nhìn); thanh công thức hiển
-    thị NHÁP khi đổi tab.
-  · Autocomplete: gợi ý TÊN SHEET trước hàm (loại sheet đang active/ẩn/chỉ
-    đọc), chèn `Sheet2!` hoặc `'Bán hàng'!`; `typingToken` Unicode-aware nên tên
-    tiếng Việt có dấu hoạt động; sau dấu `!` chỉ còn gợi ý hàm; đồng bộ
-    `state.editing.value` khi gõ/chèn từ thanh công thức.
-  · Trợ giúp F1 ▸ "Công thức & hàm": thêm `'Bán hàng'!A1`, vùng 3-D, cách pick
-    chéo sheet.
-
-TEST · `tests/table.formula.multisheet.test.mjs` (mới, 33) +
-       `tests/sheet.multisheet.ui.test.mjs` (mới, 16)
-  · Engine: tokenizer/parser, vùng kế thừa sheet, 3-D (SUM/scalar/ctx cũ/cả
-    sheet không tồn tại), `extractDependencies` (cells/ranges/threeD), depgraph
-    nở khối Jan:Mar (Feb ảnh hưởng `Total!B1`, Apr thì không), đường UI thật qua
-    `resolveCellValue` với workbook nhiều sheet.
-  · UI: `sheetRefToken`/`refLabel`/`isCrossSheetPick`, thứ tự gợi ý sheet-trước-
-    hàm + lọc sheet ẩn/chỉ đọc, `applyAutocomplete` chèn `Sheet2!` / `'Bán
-    hàng'!` / `SUM(`, đồng bộ nháp khi pick, dây chuyền chuyển tab (giữ nháp,
-    không blur, không hiện editor ở sheet lạ).
-  · Hồi quy: `extractFormulaRefs`/`formulaCtxAt`/`cycleRefInInput` giữ tên sheet
-    khi sửa tham chiếu; F4 không cắt tên `'My Sheet'!A1` tại `A1`; `&""` trên
-    range 3-D không trả `[object Object]`.
-DOCS · TECH_DEBT §10 (đa sheet đã xong; gỡ dòng cũ nói chart/ảnh "chưa kéo-thả"
-  — đã làm ở v3.102.0) · README v3.104.0 · CHANGELOG giữ 3 bản gần nhất.
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 · check-types OK (0) ·
-coverage OK · **1370/1370 test** · smoke-chrome PASS (core).
 
 ================================================================================
 END OF CHANGELOG

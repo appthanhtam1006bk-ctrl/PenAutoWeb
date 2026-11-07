@@ -30,7 +30,8 @@ const SICON = {
     arrowUp: svg('<path d="M8 13V3M4.5 6.5L8 3l3.5 3.5"/>'),
     arrowLeft: svg('<path d="M13 8H3M6.5 4.5L3 8l3.5 3.5"/>'),
     arrowRight: svg('<path d="M3 8h10M9.5 4.5L13 8l-3.5 3.5"/>'),
-    paintbrush: svg('<path d="M13.5 2.5l-7 7"/><path d="M6.5 9.5c-1.5 0-2.5 1-2.5 2.5 0 .8-.7 1.5-1.5 1.5 1 1 2.2 1 3 .2.6-.6 1-1.4 1-2.2z"/>')
+    paintbrush: svg('<path d="M13.5 2.5l-7 7"/><path d="M6.5 9.5c-1.5 0-2.5 1-2.5 2.5 0 .8-.7 1.5-1.5 1.5 1 1 2.2 1 3 .2.6-.6 1-1.4 1-2.2z"/>'),
+    sparkline: svg('<path d="M1.5 12.5l3.5-5 3 2.5 3.5-6 3 3.5"/><circle cx="5" cy="7.5" r=".9" fill="currentColor" stroke="none"/><circle cx="11.5" cy="4" r=".9" fill="currentColor" stroke="none"/>')
 };
 
 /** Lấy SVG theo tên ("" nếu không có). */

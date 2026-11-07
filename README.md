@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.106.0
+Phiên bản: 3.107.0
 ================================================================================
 
 MỤC LỤC
@@ -180,6 +180,8 @@ MỤC LỤC
                               ngưỡng cfvo, icon set, dịch ref công thức)
         tables.js         ❄ Excel Tables (ListObject): model + structured
                               refs + style/total row + xlsx parts — v3.106.0
+        sparklines.js     ❄ Sparklines thuần (line/column/win-loss + scale +
+                              SVG + x14 round-trip) — v3.107.0
         xlsx.js           ❄ Custom xlsx reader/writer
       vm/
         vm.js             🔥 Interpreter + dispatcher (WeakMap meta)
@@ -249,6 +251,8 @@ MỤC LỤC
                               Manage Rules) — v3.105.0
       sheet.tables.js     ❄ Sheet IDE — Excel Tables (Create Table + Table
                               Tools + Total Row) — v3.106.0
+      sheet.sparklines.js ❄ Sheet IDE — Sparklines (Insert + tab ngữ cảnh +
+                              render ô) — v3.107.0
       sheet.datatools.js  🔥 Sheet IDE — data tools (format · remove dup ·
                               text-to-cols · print · find/replace · named range)
       sheet.xlsio.js      ❄ Sheet IDE — xlsx/csv import + export
@@ -261,7 +265,8 @@ MỤC LỤC
       sheet.undobtn.js    ❄ Sheet IDE — undo/redo buttons
       sheet.hooks.js      🎯 Sheet IDE — Hooks registry (render ↔ feature)
       sheet.floating.js   ❄ Sheet IDE — drag/resize chart+picture (pure) — v3.102.0
-      sheet.contextual.js ❄ Sheet IDE — tab ngữ cảnh Biểu đồ/Ảnh — v3.102.0
+      sheet.contextual.js ❄ Sheet IDE — tab ngữ cảnh Biểu đồ/Ảnh/Bảng/
+                              Sparkline — v3.107.0
       sheet.split.js      ❄ Sheet IDE — Split view 4 pane — v3.102.0
       panels/             🔥 27 master panels + base helpers
 
@@ -1247,6 +1252,26 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.107.0] — Excel 2021: SPARKLINES (Line/Column/Win-Loss) + .xlsx x14
+  ────────────────────────────────────────────────────────────────────
+
+    · FEATURE: `core/table/sparklines.js` (mới) — model + render math thuần:
+      3 loại line/column/stacked (Win/Loss), 8 màu, flags High/Low/First/
+      Last/Negative/Markers, displayXAxis/Hidden/EmptyCells (gap/zero/span),
+      axis individual/group/custom (manualMin/Max), rightToLeft; cột có
+      baseline 0 đúng Excel; SVG dựng trong core.
+    · FEATURE: Insert ▸ Sparklines (Đường/Cột/Được-Thua) → dialog vùng dữ liệu
+      + ô đích (đích 1 cột ↔ mỗi hàng; đích 1 hàng ↔ mỗi cột); tab ngữ cảnh
+      "Sparkline" sửa dữ liệu/loại/show/màu/trục/xoá; render trong ô bằng
+      `.spk-cell` (z-index -1, dưới chữ); tôn trọng displayHidden.
+    · FEATURE: `.xlsx` round-trip `x14:sparklineGroups` trong extLst (đúng thứ
+      tự colorSeries→…→sparklines, `xm:f`/`xm:sqref`, extLst cuối worksheet);
+      chèn/xóa hàng-cột dời sparkline theo (`shiftSparklinesForSheet`).
+    · +62 test (core 29 · UI 28 · xlsx 5) — check-all PASS · eslint 0 ·
+      check-types OK (0) · coverage 75.91/65.44/63.41 · 1613/1613 test ·
+      screenshot `sparkline` mới (20 baseline).
+
+  ────────────────────────────────────────────────────────────────────
   [3.106.0] — Excel 2021: BẢNG (Tables / ListObject) + tham chiếu có cấu trúc
   ────────────────────────────────────────────────────────────────────
 
@@ -1295,31 +1320,7 @@ MỤC LỤC
       check-all PASS · eslint 0 · check-types OK (0) · coverage 75.59/64.53/62.65 ·
       1480/1480 test · smoke-chrome PASS (core).
 
-  ────────────────────────────────────────────────────────────────────
-  [3.104.0] — Excel 2021: tham chiếu ĐA SHEET + chọn ô qua tab khác
-  ────────────────────────────────────────────────────────────────────
-
-    · FIX (lỗi người dùng báo: "bảng tính không tác động được qua 2 sheet"):
-      engine công thức sai ở 4 nhóm cú pháp chéo sheet — `S2!A1` → `#PARSE!`,
-      `'Bán hàng'!A1` → `#PARSE!`, `SUM(Sheet2!A1:A2)` → `#REF!`,
-      `SUM(Sheet1:Sheet3!A1)` (3-D) → `#VALUE!`.
-    · Tokenizer thêm token nháy đơn; parser nối `!` sau MỌI biến thế nên tên
-      sheet dạng địa chỉ (`S2`) hay có khoảng trắng đều hợp lệ; range kế thừa
-      sheet từ vế trái; tham chiếu 3-D nở theo THỨ TỰ sheet thật trong workbook
-      (dùng một giá trị → ô trên sheet cuối khối, giống Excel).
-    · `extractDependencies` + depgraph nhận khối 3-D (`threeD[]`) → sửa ô trên
-      sheet giữa khối mới kích hoạt tính lại; ctx mới `getSheetNames()` cấp ở
-      lookup.js và sheet.core.js, caller cũ không có thì `#REF!` chứ không nổ.
-    · FEATURE: đang nhập công thức, bấm tab khác rồi click/kéo ô → chèn
-      `Sheet2!A1:A9` vào công thức; nháp gắn với Ô GỐC nên Enter/Escape luôn
-      ghi đúng chỗ và quay về sheet đó; autocomplete gợi ý TÊN SHEET trước hàm
-      (Unicode-aware, tên tiếng Việt có dấu hoạt động).
-    · +test multisheet (33) + multisheet UI (16) — parser/eval/depgraph/UI.
-      check-all PASS · eslint 0 · check-types OK (0) · coverage OK ·
-      1370/1370 test · smoke-chrome PASS (core).
-
-  ────────────────────────────────────────────────────────────────────
-  Các phiên bản cũ hơn (≤ v3.103.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.104.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

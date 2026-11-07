@@ -49,6 +49,7 @@ npm run shots:update
 | `font` | Home → Times New Roman 20 / Arial 14 / Calibri 11 |
 | `filter` | Data → AutoFilter hàng 1 + dropdown cột Vùng |
 | `table` | Bảng (Table1) + tab Bảng ngữ cảnh + hàng Total + banded rows + nút lọc |
+| `sparkline` | 3 sparkline (Line + markers, Column âm, Win/Loss) + tab Sparkline ngữ cảnh |
 
 ## Cơ chế
 
@@ -65,7 +66,7 @@ npm run shots:update
 
 - Cần Chrome/Chromium. Đặt `CHROME_PATH` nếu không nằm ở đường dẫn mặc định
   (ưu tiên Playwright Chromium trong `%LOCALAPPDATA%\ms-playwright`).
-- Baseline được commit trong `screenshots/baseline/` (19 PNG ~ vài chục KB).
+- Baseline được commit trong `screenshots/baseline/` (20 PNG ~ vài chục KB).
   `actual/` và `diff/` bị gitignore.
 - Ảnh có thể khác nhau giữa OS/GPU/font — nên cập nhật baseline theo môi trường
   phát hành nếu cần; diff vẫn hữu ích để bắt thay đổi lớn.

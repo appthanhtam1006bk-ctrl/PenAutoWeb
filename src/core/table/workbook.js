@@ -5,6 +5,7 @@ import { numToCol, makeAddr, parseRange } from "./addr.js";
 import { getRowValues } from "./sparse.js";
 import { renameSheetRefs } from "./formula.js";
 import { cellMatches, cfKind, needsStats, cfRangeParts } from "./condformat.js";
+import { normalizeSparklineGroup } from "./sparklines.js";
 
 export const SOFT_CAPS = {
     sheets: 255,
@@ -78,7 +79,9 @@ export function createSheet(name, rows = 20, cols = 5, hasHeader = false) {
         // ⭐ v3.94: hyperlink theo ô
         links: {},                // { "A1": { url, text } }
         // ⭐ v3.106: Excel Tables (ListObject)
-        tables: []                // [{ id, name, ref, headerRowCount, totalsRowCount, columns, style, show… }]
+        tables: [],               // [{ id, name, ref, headerRowCount, totalsRowCount, columns, style, show… }]
+        // ⭐ v3.107: Sparklines (x14:sparklineGroup)
+        sparklines: []            // [{ id, type, items:[{data,cell}], markers…, colors }]
     };
 }
 
@@ -185,6 +188,9 @@ export function normalizeWorkbook(wb) {
             t.showLastColumn = !!t.showLastColumn;
             t.showFilterButton = t.showFilterButton !== false;
         }
+        // ⭐ v3.107: Sparklines — normalize idempotent
+        s.sparklines = (Array.isArray(s.sparklines) ? s.sparklines : [])
+            .map((g, i) => normalizeSparklineGroup(g, i)).filter(Boolean);
         // ⭐ v3.92: biểu đồ
         if (!Array.isArray(s.charts)) s.charts = [];
         const types = ["column", "bar", "line", "pie"];

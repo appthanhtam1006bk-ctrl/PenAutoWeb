@@ -71,7 +71,7 @@ describe('P17 · ribbon + contextual module', () => {
   it('contextual: show/hide + loại trừ mọi tab ctx + H hook', () => {
     assert.match(contextual, /export function showContextualTab/);
     assert.match(contextual, /export function hideContextualTab/);
-    assert.match(contextual, /const CTX_KINDS = \["charttools", "picturetools", "tabletools"\]/, 'liệt kê đủ 3 loại ctx');
+    assert.match(contextual, /const CTX_KINDS = \["charttools", "picturetools", "tabletools", "sparkline"\]/, 'liệt kê đủ 4 loại ctx');
     assert.match(contextual, /for \(const other of CTX_KINDS\)/, 'ẩn các tab ctx kia khi hiện');
     assert.match(contextual, /activateRibbonTab\("home"\)/, 'quay về Home khi ẩn tab đang active');
     assert.match(contextual, /H\.showContextualTab = showContextualTab/);

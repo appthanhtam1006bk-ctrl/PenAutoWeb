@@ -76,6 +76,9 @@ export const HELP_SECTIONS = [
         <li><b>Bảng (Table)</b>: <kbd>Ctrl</kbd>+<kbd>T</kbd> hoặc Insert → Bảng; tham chiếu có cấu trúc
           <code>=SUM(Table1[Cột])</code>, <code>Table1[#Totals]</code>, <code>[@Cột]</code>; hàng Total,
           banded rows, tab <b>Bảng</b> ngữ cảnh; lưu/đọc lại trong XLSX.</li>
+        <li><b>Sparklines</b>: Insert → Sparklines (Đường / Cột / Được-Thua) — biểu đồ mini trong ô;
+          chọn ô có sparkline → tab <b>Sparkline</b>: điểm cao/thấp/đầu/cuối/âm, markers, trục,
+          màu, sửa dữ liệu, xoá; lưu/đọc lại trong XLSX.</li>
         <li><b>Sort / Filter</b>: Data → Sort, hoặc mũi tên trên tiêu đề cột.</li>
         <li><b>Validation</b>: giới hạn giá trị ô (danh sách, số, ngày…).</li>
         <li><b>Conditional Formatting</b>: tô màu, thanh dữ liệu, thang màu, bộ biểu tượng theo điều kiện; rule mới luôn nhận ưu tiên cao nhất.</li>

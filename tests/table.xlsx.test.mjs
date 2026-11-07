@@ -476,3 +476,81 @@ describe('XLSX — Excel Tables (v3.106)', () => {
     assert.equal(wb.sheets[0].tables[0].columns[0].name, 'Cot "A" & <B>');
   });
 });
+
+// ============================================================
+// ⭐ v3.107: Sparklines — extLst/x14:sparklineGroups round-trip
+// ============================================================
+import { normalizeSparklineGroup, createSparklineGroup } from '../src/core/table/sparklines.js';
+
+describe('XLSX — Sparklines (x14:sparklineGroups)', () => {
+  const spk = (o = {}) => normalizeSparklineGroup({
+    id: 'spk-1', type: 'line', items: [{ data: 'B2:E2', cell: 'F2' }], ...o
+  });
+
+  it('line group: type + items + colors mặc định', async () => {
+    const wb = await roundTrip({ sheets: [sheet({ sparklines: [spk()] })] });
+    const gs = wb.sheets[0].sparklines;
+    assert.equal(gs.length, 1);
+    assert.equal(gs[0].type, 'line');
+    assert.deepEqual(gs[0].items, [{ data: 'B2:E2', cell: 'F2' }]);
+    assert.equal(gs[0].colors.series, '#4472c4');
+    assert.equal(gs[0].emptyCells, 'gap');
+    assert.equal(gs[0].lineWeight, 1.25);
+  });
+
+  it('column + stacked: flags + axis custom + màu riêng giữ nguyên', async () => {
+    const groups = [
+      spk({
+        id: 'spk-a', type: 'column', markers: true, high: true, low: true,
+        first: true, last: true, negative: true, displayXAxis: true,
+        minAxisType: 'custom', maxAxisType: 'custom', manualMin: -5, manualMax: 50,
+        emptyCells: 'zero', lineWeight: 2.5, rightToLeft: true,
+        colors: { series: '#00ff00', negative: '#ff0000', high: '#0000ff' }
+      }),
+      spk({ id: 'spk-b', type: 'stacked', items: [{ data: 'B3:E3', cell: 'F3' }], negative: true, displayHidden: true })
+    ];
+    const wb = await roundTrip({ sheets: [sheet({ sparklines: groups })] });
+    const gs = wb.sheets[0].sparklines;
+    assert.equal(gs.length, 2);
+    const a = gs[0];
+    assert.equal(a.type, 'column');
+    assert.equal(a.markers, true);
+    assert.equal(a.high, true);
+    assert.equal(a.negative, true);
+    assert.equal(a.displayXAxis, true);
+    assert.equal(a.minAxisType, 'custom');
+    assert.equal(a.manualMin, -5);
+    assert.equal(a.manualMax, 50);
+    assert.equal(a.emptyCells, 'zero');
+    assert.equal(a.lineWeight, 2.5);
+    assert.equal(a.rightToLeft, true);
+    assert.equal(a.colors.series, '#00ff00');
+    assert.equal(a.colors.negative, '#ff0000');
+    assert.equal(a.colors.high, '#0000ff');
+    assert.equal(a.colors.low, '#d00000'); // không set → default
+    assert.equal(gs[1].type, 'stacked');
+    assert.equal(gs[1].displayHidden, true);
+  });
+
+  it('tên sheet có khoảng trắng/tiếng Việt → f bọc nháy vẫn đọc lại đúng', async () => {
+    const wb = await roundTrip({ sheets: [sheet({ name: 'Bán hàng 2026', sparklines: [spk()] })] });
+    assert.equal(wb.sheets[0].sparklines[0].items[0].data, 'B2:E2');
+  });
+
+  it('group axis + items nhiều ô', async () => {
+    const s0 = sheet();
+    const g = createSparklineGroup(s0, 'line', 'B2:E4', 'F2:F4');
+    g.minAxisType = 'group'; g.maxAxisType = 'group';
+    const wb = await roundTrip({ sheets: [s0] });
+    const r = wb.sheets[0].sparklines[0];
+    assert.equal(r.items.length, 3);
+    assert.equal(r.minAxisType, 'group');
+    assert.equal(r.maxAxisType, 'group');
+    assert.deepEqual(r.items[2], { data: 'B4:E4', cell: 'F4' });
+  });
+
+  it('không có sparklines → [] + không sinh extLst (tương thích ngược)', async () => {
+    const wb = await roundTrip({ sheets: [sheet({ cells: { A1: 1 } })] });
+    assert.deepEqual(wb.sheets[0].sparklines, []);
+  });
+});

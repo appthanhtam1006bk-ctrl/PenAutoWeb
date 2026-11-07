@@ -41,6 +41,8 @@
       table/               ❄ Stable   Sheet engine (formula, xlsx, ...)
         tables.js          ❄ Stable   Excel Tables (ListObject): model +
                                         structured refs + xlsx parts — v3.106.0
+        sparklines.js      ❄ Stable   Sparklines: model + scale + SVG +
+                                        x14 round-trip (thuần) — v3.107.0
       vm/
         vm.js              🔥 Hot      Interpreter + dispatcher + scope/checkpoint (VM)
         vm.control.js      ❄ Stable   9 master Control + Exception (VMControl) — v3.103.0
@@ -109,6 +111,8 @@
                                         (9 kiểu + Manage Rules) — v3.105.0
       sheet.tables.js      ❄ Stable   Sheet IDE — Excel Tables (Create Table +
                                         Table Tools + Total Row) — v3.106.0
+      sheet.sparklines.js  ❄ Stable   Sheet IDE — Sparklines (Insert + tab
+                                        ngữ cảnh + render ô) — v3.107.0
       sheet.datatools.js   🔥 Hot      Sheet IDE — data tools (format/dup/
                                         text-to-cols/print/find/named range)
       sheet.xlsio.js       ❄ Stable   Sheet IDE — xlsx/csv import+export
@@ -141,8 +145,8 @@
                                         (render ↔ feature module)
       sheet.floating.js    ❄ Stable   Sheet IDE — drag/resize chart+picture
                                         (pure helpers + wireFloating) — v3.102.0
-      sheet.contextual.js  ❄ Stable   Sheet IDE — tab ngữ cảnh Biểu đồ/Ảnh/Bảng
-                                        (show/hide + loại trừ) — v3.102.0
+      sheet.contextual.js  ❄ Stable   Sheet IDE — tab ngữ cảnh Biểu đồ/Ảnh/
+                                        Bảng/Sparkline (show/hide) — v3.107.0
       sheet.split.js       ❄ Stable   Sheet IDE — Split view 4 pane
                                         (computeSplit thuần; KHÔNG import
                                         render.js — vẽ qua H.renderAll) — v3.102.0
@@ -223,6 +227,8 @@ screenshots.mjs        screenshot + pixel-diff 17 màn hình Sheet IDE (CDP, zer
         ├── sheet.interaction.js → { cells, datatools, xlsio }
         ├── sheet.keyboard.js    → { datatools, cells, interaction, tables }
         ├── sheet.styles.js · sheet.insert.js → sheet.tables.js (1 chiều)
+        ├── sheet.sparklines.js → core/table/sparklines.js + sheet.contextual.js
+        │                         (1 chiều; tab ngữ cảnh thứ 4)
         ├── sheet.ribbon.js      → datatools
         ├── sheet.layout.js      → sheet.edit.js
         ├── sheet.filtersort.js  → sheet.borders.js

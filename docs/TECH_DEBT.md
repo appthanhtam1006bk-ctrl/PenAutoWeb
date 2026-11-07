@@ -261,6 +261,19 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
   dưới đã có dữ liệu → toast từ chối (Excel dịch xuống); Convert to Range
   sinh ref tương đối (Excel dùng tuyệt đối); filterRange chưa chạy theo
   insert/delete hàng/cột (như AutoFilter sheet hiện có).
+- **P12 — Sparklines (Excel 2021)**: ✅ 3.107.0 — `core/table/sparklines.js`
+  (model + scale + SVG thuần) + `ui/sheet.sparklines.js` (Insert ▸ Sparklines,
+  tab ngữ cảnh **Sparkline**, render ô qua `.spk-cell` z-index -1). 3 loại
+  line/column/stacked (Win-Loss); flags High/Low/First/Last/Negative/Markers;
+  displayXAxis/Hidden/EmptyCells (gap/zero/span); axis individual/group/custom;
+  cột baseline 0; chèn/xóa hàng-cột dời sparkline (`shiftSparklinesForSheet`);
+  `.xlsx` round-trip `x14:sparklineGroups` (extLst cuối worksheet).
+  Test: 29 core + 28 UI + 5 xlsx + baseline `sparkline`.
+  Còn: dữ liệu sparkline trỏ SHEET KHÁC bị bỏ khi đọc/ghi `.xlsx` (chỉ giữ
+  ref cùng sheet); 3 màu marker (âm/đầu/cuối) gộp chung một ô màu UI; chưa có
+  mini-toolbar nổi như Excel khi chọn ô sparkline; chưa resize khung SVG theo
+  kích thước ô (SVG luôn full ô, co theo width/height hiện tại); displayHidden
+  chỉ xử lý ẩn hàng/cột, chưa có "hidden & empty cells" tách biệt.
 - Trạng thái: `[ ]` chưa · `[~]` một phần · `[x]` xong. Mỗi bước verify xanh.
 
 
