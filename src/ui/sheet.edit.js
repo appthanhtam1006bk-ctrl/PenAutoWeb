@@ -541,7 +541,11 @@ function pickInsertRef(input, kind, r1, c1, r2, c2) {
 // ============================================================
 // FORMULA BAR + AUTOCOMPLETE
 // ============================================================
-function renderFormulaBar() {
+// ⭐ v3.110.0 — ô mà nội dung thanh công thức đang đại diện. Chốt lúc focus để
+// Enter / blur không ghi nhầm sang ô mới sau khi con trỏ đã dời xuống.
+let _fbCell = null;
+
+function renderFormulaBar(force = false) {
     const { focus } = state.selection;
     const s = getActiveSheet(state.workbook);
     if (!s) return;
@@ -551,12 +555,12 @@ function renderFormulaBar() {
     if (state.editing) {
         // ⭐ v3.104.0 — đang sửa (kể cả khi vùng nhìn ở sheet khác để pick
         //   tham chiếu chéo) thì thanh công thức hiển thị nháp, không phải ô dưới con trỏ.
-        if (active !== fbValue && active !== editingInputEl()) {
+        if (force || (active !== fbValue && active !== editingInputEl())) {
             fbValue.value = String(state.editing.value ?? "");
         }
     } else {
         const v = getCellAt(s.cells, focus.r, focus.c);
-        if (active !== fbValue) fbValue.value = v == null ? "" : String(v);
+        if (force || active !== fbValue) fbValue.value = v == null ? "" : String(v);
     }
     fbValue.disabled = !!s.isDoc;
     if (s.isDoc) showFormulaBarActions(false);
@@ -570,20 +574,33 @@ function showFormulaBarActions(on) {
     if (enter) enter.hidden = !on;
 }
 
+/** Ô đích của thanh công thức: chốt lúc focus, fallback ô đang chọn. */
+function fbCell() {
+    return _fbCell || { r: state.selection.focus.r, c: state.selection.focus.c };
+}
+
 function commitFormulaBar() {
     // ⭐ v3.104.0 — khi nháp công thức đang mở ở ô thuộc sheet khác (đang
     //   pick tham chiếu chéo), nút Enter phải ghi về Ô GỐC, không phải ô
     //   đang trỏ trên sheet hiện tại.
-    if (state.editing) { commitEdit(); return; }
-    const { focus } = state.selection;
+    if (state.editing) {
+        commitEdit();
+        _fbCell = null;
+        renderFormulaBar(true);
+        return;
+    }
+    if (blockIfProtected("Không thể sửa công thức")) { cancelFormulaBar(); return; }
+    // ⭐ v3.110.0 — ghi vào ô ĐÃ CHỐT lúc bắt đầu sửa (không phải ô đang chọn:
+    //   Enter cũ dời con trỏ xuống rồi blur lại ghi tiếp công thức vào ô mới).
+    const t = fbCell();
+    _fbCell = null;
     const s = getActiveSheet(state.workbook);
     if (!s || s.isDoc) return;
-    if (blockIfProtected("Không thể sửa công thức")) { cancelFormulaBar(); return; }
-    const cur = getCellAt(s.cells, focus.r, focus.c);
+    const cur = getCellAt(s.cells, t.r, t.c);
     const curStr = cur == null ? "" : String(cur);
     if (curStr !== fbValue.value) {
-        pushHistory(`Formula bar ${makeAddr(focus.r, focus.c)}`);
-        setCellAt(s.cells, focus.r, focus.c, coerce(fbValue.value));
+        pushHistory(`Formula bar ${makeAddr(t.r, t.c)}`);
+        setCellAt(s.cells, t.r, t.c, coerce(fbValue.value));
         invalidateFormulaCache();
         markDirty();
     }
@@ -591,29 +608,66 @@ function commitFormulaBar() {
     clearFxRefs();
     hideAutocomplete();
     showFormulaBarActions(false);
-    setSelection(focus.r + 1, focus.c);
+    setSelection(t.r + 1, t.c);
     render();
+    renderFormulaBar(true);
 }
 
 function cancelFormulaBar() {
-    if (state.editing) { cancelEdit(); return; }   // v3.104.0 — hủy nháp đa sheet
+    _fbCell = null;
+    if (state.editing) {
+        cancelEdit();
+        renderFormulaBar(true);
+        return;
+    }
     hideFormulaTip();
     hideAutocomplete();
     clearFxRefs();
     showFormulaBarActions(false);
-    renderFormulaBar();
+    renderFormulaBar(true);
 }
-fbValue.addEventListener("focus", () => {
+function onFbFocus() {
     const s = getActiveSheet(state.workbook);
-    if (s && !s.isDoc) showFormulaBarActions(true);
-});
-fbValue.addEventListener("input", () => {
+    if (!s || s.isDoc) return;
+    // ⭐ v3.110.0 — chốt ô đích ngay khi vào thanh công thức.
+    _fbCell = { r: state.selection.focus.r, c: state.selection.focus.c };
+    showFormulaBarActions(true);
+}
+function onFbInput() {
     // ⭐ v3.104.0 — khi nháp công thức mở (đang pick ô ở sheet khác, bàn phím
     //   nằm ở thanh công thức), bản sao nháp phải theo dõi input.
     if (state.editing) state.editing.value = fbValue.value;
+    if (!_fbCell) _fbCell = { r: state.selection.focus.r, c: state.selection.focus.c };
     updateAutocompleteFromInput(fbValue);
     updateFormulaTip(fbValue);
-});
+}
+function onFbBlur() {
+    showFormulaBarActions(false);
+    hideFormulaTip();
+    // ⭐ v3.104.0 — đang pick ô ở sheet khác: nháp thuộc Ô GỐC (state.editing),
+    //   tuyệt đối không ghi xuống ô đang trỏ trên sheet hiện tại.
+    if (state.editing) return;
+    // ⭐ v3.110.0 — Enter/Esc đã chốt xong (_fbCell = null) thì blur KHÔNG ghi
+    //   lại; nếu còn _fbCell, ghi về đúng ô bắt đầu sửa (Excel: chuyển ô bằng
+    //   chuột vẫn nhập vào ô gốc), không phải ô đang chọn.
+    const t = _fbCell;
+    _fbCell = null;
+    if (!t) { renderFormulaBar(true); return; }
+    const s = getActiveSheet(state.workbook);
+    if (!s || s.isDoc) return;
+    const cur = getCellAt(s.cells, t.r, t.c);
+    const curStr = cur == null ? "" : String(cur);
+    if (curStr !== fbValue.value) {
+        pushHistory(`Formula bar ${makeAddr(t.r, t.c)}`);
+        setCellAt(s.cells, t.r, t.c, coerce(fbValue.value));
+        invalidateFormulaCache();
+        markDirty();
+        render();
+    }
+    renderFormulaBar(true);
+}
+fbValue.addEventListener("focus", onFbFocus);
+fbValue.addEventListener("input", onFbInput);
 fbValue.addEventListener("keyup", () => updateFormulaTip(fbValue));
 fbValue.addEventListener("click", () => updateFormulaTip(fbValue));
 fbValue.addEventListener("keydown", (e) => {
@@ -652,25 +706,7 @@ fbValue.addEventListener("keydown", (e) => {
         fbValue.blur();
     }
 });
-fbValue.addEventListener("blur", () => {
-    showFormulaBarActions(false);
-    hideFormulaTip();
-    // ⭐ v3.104.0 — đang pick ô ở sheet khác: nháp thuộc Ô GỐC (state.editing),
-    //   tuyệt đối không ghi xuống ô đang trỏ trên sheet hiện tại.
-    if (state.editing) return;
-    const { focus } = state.selection;
-    const s = getActiveSheet(state.workbook);
-    if (!s || s.isDoc) return;
-    const cur = getCellAt(s.cells, focus.r, focus.c);
-    const curStr = cur == null ? "" : String(cur);
-    if (curStr !== fbValue.value) {
-        pushHistory(`Formula bar ${makeAddr(focus.r, focus.c)}`);
-        setCellAt(s.cells, focus.r, focus.c, coerce(fbValue.value));
-        invalidateFormulaCache();
-        markDirty();
-        render();
-    }
-});
+fbValue.addEventListener("blur", onFbBlur);
 
 // ⭐ Excel: X hủy · check nhập (mousedown preventDefault để không mất focus trước click).
 const fbCancelBtn = $("fbCancel");
@@ -728,5 +764,10 @@ export {
   paintPickPreview,
   refLabel,
   pickInsertRef,
-  renderFormulaBar
+  renderFormulaBar,
+  commitFormulaBar,
+  cancelFormulaBar,
+  onFbFocus,
+  onFbInput,
+  onFbBlur
 };

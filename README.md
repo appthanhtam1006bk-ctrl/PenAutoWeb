@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.109.0
+Phiên bản: 3.110.0
 ================================================================================
 
 MỤC LỤC
@@ -1254,6 +1254,22 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.110.0] — FIX Enter ở thanh công thức nhập lặp công thức xuống ô dưới
+  ────────────────────────────────────────────────────────────────────
+
+    · FIX: `commitFormulaBar()` ghi ô B1 rồi dời con trỏ xuống B2 nhưng thanh
+      công thức vẫn giữ text cũ; blur ngay sau đó ghi tiếp text cũ vào ô
+      đang chọn (B2) → công thức bị nhân đôi xuống dưới và như vẫn đang sửa.
+      Nay thanh công thức CHỐT ô đích lúc focus (`_fbCell`); Enter/Esc/blur
+      đều dùng ô đó, `Enter` làm mới thanh công thức theo ô mới, blur sau
+      Enter/Esc không ghi lại; blur khi bấm sang ô khác vẫn nhập về ô gốc
+      (đúng Excel). Tách `onFbFocus/onFbInput/onFbBlur` + `renderFormulaBar
+      (force)` để test runtime.
+    · +6 test `sheet.formulabar.commit` — check-all PASS · smoke-ui PASS ·
+      eslint 0 · check-types OK (0) · coverage 76.21/65.66/63.93 ·
+      1654/1654 test · smoke-chrome PASS.
+
+  ────────────────────────────────────────────────────────────────────
   [3.109.0] — FIX Thao tác dữ liệu giữa 2 sheet: toàn cột/toàn hàng + tên sheet không phân biệt hoa thường
   ────────────────────────────────────────────────────────────────────
 
@@ -1294,28 +1310,8 @@ MỤC LỤC
     · XÁC MINH: coverage 75.92/65.50/63.45 · **1620/1620 test** ·
       smoke-chrome PASS (core).
 
-  ────────────────────────────────────────────────────────────────────
-  [3.107.0] — Excel 2021: SPARKLINES (Line/Column/Win-Loss) + .xlsx x14
-  ────────────────────────────────────────────────────────────────────
 
-    · FEATURE: `core/table/sparklines.js` (mới) — model + render math thuần:
-      3 loại line/column/stacked (Win/Loss), 8 màu, flags High/Low/First/
-      Last/Negative/Markers, displayXAxis/Hidden/EmptyCells (gap/zero/span),
-      axis individual/group/custom (manualMin/Max), rightToLeft; cột có
-      baseline 0 đúng Excel; SVG dựng trong core.
-    · FEATURE: Insert ▸ Sparklines (Đường/Cột/Được-Thua) → dialog vùng dữ liệu
-      + ô đích (đích 1 cột ↔ mỗi hàng; đích 1 hàng ↔ mỗi cột); tab ngữ cảnh
-      "Sparkline" sửa dữ liệu/loại/show/màu/trục/xoá; render trong ô bằng
-      `.spk-cell` (z-index -1, dưới chữ); tôn trọng displayHidden.
-    · FEATURE: `.xlsx` round-trip `x14:sparklineGroups` trong extLst (đúng thứ
-      tự colorSeries→…→sparklines, `xm:f`/`xm:sqref`, extLst cuối worksheet);
-      chèn/xóa hàng-cột dời sparkline theo (`shiftSparklinesForSheet`).
-    · +62 test (core 29 · UI 28 · xlsx 5) — check-all PASS · eslint 0 ·
-      check-types OK (0) · coverage 75.91/65.44/63.41 · 1613/1613 test ·
-      screenshot `sparkline` mới (20 baseline).
-
-
-  Các phiên bản cũ hơn (≤ v3.106.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.107.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

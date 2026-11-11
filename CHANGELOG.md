@@ -4,8 +4,42 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.106.0) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.107.0) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.110.0] — FIX Enter ở thanh công thức nhập lặp công thức xuống ô dưới
+================================================================================
+
+FIX · Enter không kết thúc công thức ở B1 mà copy công thức xuống B2
+  · Nguyên nhân: `commitFormulaBar()` ghi giá trị vào ô đang chọn, gọi
+    `setSelection(r+1, c)` rồi `render()`. Thanh công thức khi đó vẫn giữ text
+    cũ (render bỏ qua vì `activeElement === fbValue`). Khi blur xảy ra ngay
+    sau đó (render/dời ô hoặc người dùng bấm chuột), handler `blur` đọc
+    `state.selection.focus` — nay đã là ô DƯỚI — thấy khác nội dung thanh
+    công thức nên ghi tiếp công thức vào ô mới → công thức xuất hiện ở cả B1
+    và B2, con trỏ như vẫn đang sửa.
+  · Sửa trong `ui/sheet.edit.js`:
+    – Chốt `_fbCell` (ô đích) ngay khi thanh công thức nhận focus / nhận
+      input; Enter, Esc và blur đều dùng ô này, không dùng ô đang chọn.
+    – `commitFormulaBar()` xoá `_fbCell` sau khi ghi, dời con trỏ xuống đúng
+      một hàng và **làm mới thanh công thức** (`renderFormulaBar(true)`) theo
+      ô mới → không còn text cũ treo lại.
+    – Blur sau Enter/Esc thấy `_fbCell = null` nên không ghi gì; blur khi
+      người dùng bấm sang ô khác vẫn ghi về ô GỐC (đúng Excel).
+    – Tách handler thành `onFbFocus` / `onFbInput` / `onFbBlur` (export để
+      test runtime).
+  · `renderFormulaBar(force)` — cho phép buộc làm mới nội dung dù thanh công
+    thức đang giữ focus.
+
+TEST · `tests/sheet.formulabar.commit.test.mjs` (mới, 6) — Enter ghi đúng B1
+  rồi dời xuống B2 + thanh công thức làm mới; blur sau Enter KHÔNG ghi B2
+  (hồi quy lỗi gốc); blur khi bấm sang ô khác ghi về ô gốc; blur không phiên
+  sửa không ghi; Esc hủy sạch; Enter khi sửa trong ô cũng chỉ ghi 1 ô.
+
+DOCS · README v3.110.0 · CHANGELOG giữ 3 bản gần nhất.
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 · check-types OK (0) ·
+coverage OK (76.21/65.66/63.93) · **1654/1654 test** · smoke-chrome PASS (core).
 
 ================================================================================
 [3.109.0] — FIX Thao tác dữ liệu giữa 2 sheet: toàn cột/toàn hàng + tên sheet không phân biệt hoa thường
@@ -96,69 +130,6 @@ TEST · `tests/recorder.target.test.mjs` (+7): lọc URL, thứ tự ưu tiên t
 
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 · check-types OK (0) ·
 coverage OK (75.92/65.50/63.45) · **1620/1620 test** · smoke-chrome PASS (core).
-
-================================================================================
-[3.107.0] — Excel 2021: Sparklines — Line/Column/Win-Loss + tab ngữ cảnh + .xlsx
-================================================================================
-
-FEATURE · `core/table/sparklines.js` (mới) — model + render math thuần, không DOM
-  · 3 loại đúng Excel: `line` (Đường), `column` (Cột), `stacked` (Win/Loss —
-    khối nửa chiều cao trên/dưới đường 0, giá trị 0 bỏ qua).
-  · Group: type, lineWeight, 8 màu riêng (series/negative/axis/markers/first/
-    last/high/low — hex đã kiểm), flags high/low/first/last/negative/markers,
-    displayXAxis, displayHidden, displayEmptyCellsAs (gap/zero/span), minAxisType/
-    maxAxisType (individual/group/custom + manualMin/manualMax), rightToLeft.
-  · `pairSparklineRanges`: đích một CỘT cùng số hàng → mỗi hàng một sparkline;
-    đích một HÀNG cùng số cột → mỗi cột một sparkline; lệch kích thước/không
-    phải 1 hàng-cột → lỗi rõ ràng. Nhận cả ô đơn (`F2`) lẫn vùng.
-  · `createSparklineGroup` ghi đè đúng ô đích (dời item khỏi group cũ, group
-    rỗng bị gỡ); `clearSparklineAt` / `clearSparklineGroup`; `sparklineGroupAt`.
-  · Scale: individual (min/max riêng) · group (chung toàn group) · custom
-    (manualMin/Max) — chọn độc lập cho từng trục; cột luôn có baseline 0 (dời
-    min về 0 khi toàn dương / max về 0 khi toàn âm) như Excel; miền rỗng được
-    nới 0.5 để không chia cho 0.
-  · SVG dựng trong core: polyline + gap/zero/span (span nối qua ô trống), điểm
-    đơn, markers/high/low/first/last/negative, cột (bề rộng 0.68 bước, màu âm),
-    khối stacked, trục X chỉ khi displayXAxis và dữ liệu cắt 0, rightToLeft;
-    ẩn hàng/cột được tôn trọng ở UI (`displayHidden=false` → coi như trống).
-  · `shiftSparklinesForSheet`: chèn/xóa hàng·cột dời dữ liệu + ô đích (bỏ item
-    trỏ vào hàng bị xóa, dọn group rỗng).
-
-FEATURE · `core/table/workbook.js` + `core/table/xlsx.js`
-  · createSheet thêm `sparklines: []`; normalizeWorkbook idempotent (bỏ group/
-    item hỏng, điền mặc định) — workbook cũ không sparkline vẫn chạy.
-  · Round-trip `.xlsx` `x14:sparklineGroups` trong `extLst` (đúng thứ tự con
-    colorSeries→…→sparklines, `xm:f`/`xm:sqref`, màu `FFRRGGBB`); extLst ghi
-    CUỐI worksheet. Đọc lại giữ type/flags/màu/axis/lineWeight; công thức nguồn
-    khác sheet bị bỏ (chỉ giữ sparkline cùng sheet — ghi TECH_DEBT).
-
-FEATURE · `ui/sheet.sparklines.js` (mới) + `ui/sheet.html`
-  · Insert ▸ Sparklines: Đường / Cột / Được-Thua → dialog nhập vùng dữ liệu +
-    ô đích (đoán theo vùng chọn), kiểm tra qua `pairSparklineRanges`.
-  · Tab ngữ cảnh "Sparkline" (nhường chart/ảnh/bảng): Sửa dữ liệu, 3 loại,
-    6 checkbox Show (markers chỉ cho line; high/low/first/last tắt với stacked),
-    3 màu (series/negative/markers), Hiện trục hoành, Axis Min/Max
-    individual/group/custom + ô số khi custom, Xóa sparkline chọn / Xóa nhóm.
-  · Render ô: `<span class="spk-cell">` position absolute + `z-index:-1` trong
-    `.cell { isolation:isolate }` → SVG nằm trên nền ô, dưới chữ; tôn trọng
-    displayHidden qua isRowHidden/isColHidden; chèn/xóa hàng-cột gọi
-    `H.shiftSparklines` cùng `H.shiftTables`.
-
-TEST · `tests/table.sparklines.test.mjs` (mới, 29) +
-       `tests/sheet.sparklines.test.mjs` (mới, 28) + xlsx (5)
-  · Core: normalize, pair (hàng↔cột, lệch → lỗi), ghi đè/clear, scale từng
-    chế độ + baseline cột, tọa độ SVG (polyline/gap/span/zero), markers, màu âm,
-    stacked, trục, rightToLeft, rỗng → "", shift chèn/xóa.
-  · UI: id/không emoji, tab+panel ẩn mặc định, đủ control, CSS isolation/z-index,
-    module chỉ import core, flags theo loại, 5 khóa màu markers, render hook,
-    4 chỗ shift theo layout, CTX_KINDS 4 loại, help.
-  · XLSX: group mặc định, column+stacked flags/axis/màu, tên sheet tiếng Việt có
-    khoảng trắng, group axis nhiều ô, không có sparkline → [] (tương thích ngược).
-DOCS · SCREENSHOTS + baseline `sparkline.png` (20 ảnh) · README v3.107.0 ·
-  STRUCTURE (sparklines.js, sheet.sparklines.js) · TECH_DEBT §10 P12 ·
-  CHANGELOG giữ 3 bản gần nhất.
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 · check-types OK (0) ·
-coverage OK (75.91/65.44/63.41) · **1613/1613 test** · screenshot PASS.
 
 ================================================================================
 
