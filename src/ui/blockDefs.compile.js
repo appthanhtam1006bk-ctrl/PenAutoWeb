@@ -7,7 +7,7 @@
 // ============================================================
 
 import { makeId, setNested } from "./blockDefs.helpers.js";
-import { ADVANCED_FIELDS, BLOCK_DEFS, BREAK_DEFAULTS, CALL_DEFAULTS, CHECK_DEFAULTS, CLICK_DEFAULTS, CONTINUE_DEFAULTS, DIALOG_DEFAULTS, FOREACH_DEFAULTS, HOVER_DEFAULTS, IF_DEFAULTS, INPUT_DEFAULTS, LOG_DEFAULTS, MATH_DEFAULTS, NAVIGATE_DEFAULTS, RETRY_DEFAULTS, RETURN_DEFAULTS, SCREENSHOT_DEFAULTS, SCROLL_DEFAULTS, SELECT_DEFAULTS, SET_DEFAULTS, SLEEP_DEFAULTS, TABLE_ADVANCED_DEFAULTS, THROW_DEFAULTS, TRY_DEFAULTS, UPLOAD_DEFAULTS, WAIT_DEFAULTS, WHILE_DEFAULTS } from "./blockDefs.defaults.js";
+import { ADVANCED_FIELDS, BLOCK_DEFS, BREAK_DEFAULTS, CALL_DEFAULTS, CHECK_DEFAULTS, CLICK_DEFAULTS, CONTINUE_DEFAULTS, DIALOG_DEFAULTS, FOREACH_DEFAULTS, HOVER_DEFAULTS, IF_DEFAULTS, INPUT_DEFAULTS, LOG_DEFAULTS, MATH_DEFAULTS, NAVIGATE_DEFAULTS, RETRY_DEFAULTS, RETURN_DEFAULTS, SCREENSHOT_DEFAULTS, SCRIPT_DEFAULTS, SCROLL_DEFAULTS, SELECT_DEFAULTS, SET_DEFAULTS, SLEEP_DEFAULTS, TABLE_ADVANCED_DEFAULTS, THROW_DEFAULTS, TRY_DEFAULTS, UPLOAD_DEFAULTS, WAIT_DEFAULTS, WHILE_DEFAULTS } from "./blockDefs.defaults.js";
 import { makeDefaultWorkbook } from "./workbookHelpers.js";
 
 // ============================================================
@@ -91,6 +91,9 @@ export function createBlock(type) {
 
   // ⭐ v3.17.0 — dialog master
   if (type === "dialog") Object.assign(block.params, JSON.parse(JSON.stringify(DIALOG_DEFAULTS)));
+
+  // ⭐ v3.112.0 — script master (JS/TS/App)
+  if (type === "script") Object.assign(block.params, JSON.parse(JSON.stringify(SCRIPT_DEFAULTS)));
 
   if (def.containers) {
     block.containers = block.containers || {};

@@ -11,7 +11,8 @@
 import { IWeb } from "../interfaces/IWeb.js";
 import { CDP } from "../../platform/cdp/CDP.js";
 import { RpaError, ErrCode } from "../../core/exception/errors.js";
-import { MSG } from "../../shared/constants.js";
+import { MSG, LIMITS } from "../../shared/constants.js";
+import { buildExpression } from "../../core/script/scriptCode.js";
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
@@ -1688,5 +1689,45 @@ export class CDPWeb extends IWeb {
       }
     }
     return results;
+  }
+
+  // ============================================================
+  // ⭐ v3.112.0 — SCRIPT (JS / TS / App)
+  // ============================================================
+  async runScript(opt = {}) {
+    const payload = opt.mode === "app"
+      ? { mode: "app", app: opt.app || {}, args: opt.args }
+      : { mode: "script", code: opt.code, args: opt.args };
+
+    let expression;
+    try {
+      expression = buildExpression(payload);
+    } catch (e) {
+      throw new RpaError(ErrCode.USER, "script: không dựng được biểu thức — " + e.message);
+    }
+
+    const timeout = Math.max(0, Number(opt.timeout) || 0)
+      || LIMITS.SCRIPT_DEFAULT_TIMEOUT_MS;
+
+    let res;
+    try {
+      res = await this.cdp.send("Runtime.evaluate", {
+        expression,
+        returnByValue: true,
+        awaitPromise: opt.await !== false,
+        timeout
+      }, { timeout: timeout + 2000 });
+    } catch (e) {
+      const code = /timeout/i.test(e && e.message || "") ? ErrCode.TIMEOUT : ErrCode.INTERNAL;
+      throw new RpaError(code, `script: CDP evaluate lỗi — ${e.message}`);
+    }
+
+    if (res && res.exceptionDetails) {
+      const ex = res.exceptionDetails;
+      const msg = (ex.exception && (ex.exception.description || ex.exception.value))
+        || ex.text || "script runtime lỗi";
+      throw new RpaError(ErrCode.INTERNAL, "script: " + msg);
+    }
+    return res && res.result ? res.result.value : undefined;
   }
 }

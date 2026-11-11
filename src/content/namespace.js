@@ -30,7 +30,7 @@
 
   const NS = {
     // ─── Meta ───────────────────────────────────────────────
-    version: "3.111.0",
+    version: "3.112.0",
     _loaded: true,
     _loadedAt: NOW,
     _injectCount: 1,

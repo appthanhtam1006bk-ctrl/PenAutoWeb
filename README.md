@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.111.0
+Phiên bản: 3.112.0
 ================================================================================
 
 MỤC LỤC
@@ -41,7 +41,7 @@ MỤC LỤC
       ảnh fullpage/element/region, hover sequence, các mode cao cấp.
 
   Điểm mạnh:
-    · 27 master action phủ hầu hết nhu cầu RPA web + tương tác user.
+    · 28 master action phủ hầu hết nhu cầu RPA web + tương tác user.
     · Bảng tính tích hợp (Sheet IDE) với công thức Excel-like.
     · Vault mã hoá AES-GCM cho credential.
     · Expression evaluator {{ }} tự viết, an toàn, không eval().
@@ -62,14 +62,14 @@ MỤC LỤC
 2. TÍNH NĂNG CHÍNH
 ================================================================================
 
-  27 MASTER ACTION
+  28 MASTER ACTION
     Web         : navigate · click · input · select · check · hover ·
                   scroll · wait · extract · upload · screenshot
     Data        : set · math · table
     Control     : if · forEach · while · break · continue · call · return
     Exception   : throw · try · retry
     Interaction : dialog (notify · alert · confirm · prompt · custom)
-    Utility     : log · sleep
+    Utility     : log · sleep · script (JS/TS/app)
 
   BẢNG TÍNH
     · Sheet IDE — Google Sheets-like, đa sheet, đa định dạng.
@@ -167,7 +167,7 @@ MỤC LỤC
       expression/
         evaluator.js      🔥 Pratt parser + AST eval + LRU cache
       ir/
-        schema.js         🔥 Validation + STEP_TYPES (27 master)
+        schema.js         🔥 Validation + STEP_TYPES (28 master)
       recorder/
         convert.js        ❄ Recorder: fingerprint → selector, events → steps — v3.101.0
       table/
@@ -270,7 +270,7 @@ MỤC LỤC
       sheet.contextual.js ❄ Sheet IDE — tab ngữ cảnh Biểu đồ/Ảnh/Bảng/
                               Sparkline — v3.107.0
       sheet.split.js      ❄ Sheet IDE — Split view 4 pane — v3.102.0
-      panels/             🔥 27 master panels + base helpers
+      panels/             🔥 28 master panels + base helpers
 
     background.js         ❄ Service worker + keep-alive + suspend flush
 
@@ -312,7 +312,7 @@ MỤC LỤC
 
     Contract bất dịch sau split:
       · designer.html KHÔNG đổi — `<script src="designer.js">` giữ nguyên.
-      · 27 panel files (panels/*.js) KHÔNG đổi.
+      · 28 panel files (panels/*.js) KHÔNG đổi.
       · MSG.EVT payload, storage keys, URL ?id= KHÔNG đổi.
       · window.__PAW_DESIGNER_VERSION giữ nguyên format.
 
@@ -327,7 +327,7 @@ MỤC LỤC
   BLOCK
     Đơn vị cấu thành scenario. Mỗi block gồm:
       · id         — định danh duy nhất
-      · type       — 1 trong 27 master action
+      · type       — 1 trong 28 master action
       · params     — config (nested theo mode)
       · containers — mảng body cho control/exception
       · enabled    — bool (tắt = skip khi compile)
@@ -373,11 +373,11 @@ MỤC LỤC
   LAYOUT 3 CỘT
     ┌─────────────┬────────────────────────┬────────────────────┐
     │  Palette    │  Step table + Log      │  Panel right       │
-    │  27 master  │  (giữa)                │  (3 tab)           │
+    │  28 master  │  (giữa)                │  (3 tab)           │
     └─────────────┴────────────────────────┴────────────────────┘
 
   PALETTE (trái)
-    · Danh sách 27 master, nhóm Web / Data / Control / Exception /
+    · Danh sách 28 master, nhóm Web / Data / Control / Exception /
       Interaction / Utility.
     · Search bằng Ctrl+K.
     · Arrow Up/Down để highlight, Enter để thêm.
@@ -1254,6 +1254,32 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.112.0] — Master action "Chạy Script (JS/TS)" + chế độ app
+  ────────────────────────────────────────────────────────────────────
+
+    · Master action thứ 28 `script`, 3 mode: `js`, `ts` (tự strip type) và
+      `app` — dựng HTML+CSS+JS thành ứng dụng/game trong tab (overlay
+      Shadow DOM / mount element / thay body) với `ctx` tiện dụng và
+      `keepAlive` giữ app chạy nền.
+    · Step phẳng cũ `{code,args,as,await,world,timeout}` migrate idempotent
+      sang mode `js`; IR nested `{mode, js, ts, app}`, field chung
+      `args`/`as`/`world`/`timeout` (mặc định 30s).
+    · Code được nhúng trực tiếp vào async function gửi qua CDP
+      `Runtime.evaluate` (miễn CSP) → chạy được trên trang CSP nghiêm
+      ngặt; `world=auto` fallback content script khi không attach được
+      debugger.
+    · TS strip thuần tokenizer: interface/type/enum/annotation/generic/
+      `implements`/`private`/`readonly`/`as`/`satisfies`/`import type`.
+    · Kết quả tuần tự hoá an toàn (Map/Set/Date/Error/Node, chống vòng
+      lặp, giới hạn độ sâu); LIMITS mới 512KB code · 8 app/tab · 30s.
+    · Panel `scr-`: chọn mode, field riêng từng mode, snippet, preview
+      JSON, cảnh báo mount `body`, section nâng cao dùng chung.
+    · Contract: `IWeb.runScript` (+CDPWeb/ChromeWeb/WebRouter), content
+      action `runScript`, VM `case "script"`, `validateScriptStep`.
+    · +39 test `script` — check-all PASS · smoke-ui PASS · eslint 0 ·
+      check-types OK (0) · 1712/1712 test.
+
+  ────────────────────────────────────────────────────────────────────
   [3.111.0] — Đồng bộ thông báo "Config riêng cho mode" ở mọi master panel
   ────────────────────────────────────────────────────────────────────
 
@@ -1286,24 +1312,8 @@ MỤC LỤC
     · +4 test `sheet.render.blurguard` — check-all PASS · smoke-ui PASS ·
       eslint 0 · check-types OK (0) · 1658/1658 test · smoke-chrome PASS.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.110.0] — FIX Enter ở thanh công thức nhập lặp công thức xuống ô dưới
-  ────────────────────────────────────────────────────────────────────
 
-    · FIX: `commitFormulaBar()` ghi ô B1 rồi dời con trỏ xuống B2 nhưng thanh
-      công thức vẫn giữ text cũ; blur ngay sau đó ghi tiếp text cũ vào ô
-      đang chọn (B2) → công thức bị nhân đôi xuống dưới và như vẫn đang sửa.
-      Nay thanh công thức CHỐT ô đích lúc focus (`_fbCell`); Enter/Esc/blur
-      đều dùng ô đó, `Enter` làm mới thanh công thức theo ô mới, blur sau
-      Enter/Esc không ghi lại; blur khi bấm sang ô khác vẫn nhập về ô gốc
-      (đúng Excel). Tách `onFbFocus/onFbInput/onFbBlur` + `renderFormulaBar
-      (force)` để test runtime.
-    · +6 test `sheet.formulabar.commit` — check-all PASS · smoke-ui PASS ·
-      eslint 0 · check-types OK (0) · coverage 76.21/65.66/63.93 ·
-      1654/1654 test · smoke-chrome PASS.
-
-
-  Các phiên bản cũ hơn (≤ v3.109.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.110.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

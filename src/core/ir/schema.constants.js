@@ -186,6 +186,13 @@ export const VALID_LOG_MODES = new Set(["message", "structured", "table"]);
 export const VALID_LOG_LEVELS = new Set(["debug", "info", "warn", "error"]);
 
 // ============================================================
+// ⭐ v3.112.0 — VALID SETS — SCRIPT (3 mode)
+// ============================================================
+export const VALID_SCRIPT_MODES = new Set(["js", "ts", "app"]);
+export const VALID_SCRIPT_WORLDS = new Set(["auto", "page", "isolated"]);
+export const VALID_SCRIPT_MOUNTS = new Set(["overlay", "element", "body"]);
+
+// ============================================================
 // ⭐ v3.17.0 — VALID SETS — DIALOG (5 mode)
 // ============================================================
 export const VALID_DIALOG_MODES = new Set([
@@ -563,6 +570,19 @@ export const STEP_TYPES = {
       "fixed", "random", "until",
       // Legacy flat
       "ms",
+      "retry", "retryDelay"
+    ]
+  },
+
+  // ⭐ v3.112.0 — thực thi JavaScript / TypeScript / App-Game
+  script: {
+    require: [],
+    optional: [
+      "mode",
+      "js", "ts", "app",
+      // Legacy flat (hand-written scenario)
+      "code", "args", "as", "await", "world",
+      "timeout",
       "retry", "retryDelay"
     ]
   },

@@ -2190,6 +2190,41 @@
     }
   }
 
+  // ============================================================
+  // ⭐ v3.112.0 — SCRIPT (content-script fallback)
+  // ============================================================
+  async function runScript(args = {}) {
+    const expression = String(args.expression || "");
+    if (!expression.trim()) throw new Error("runScript: thiếu expression");
+
+    let fn;
+    try {
+      fn = new Function("return (" + expression + ")");
+    } catch (e) {
+      throw new Error("runScript: biểu thức lỗi cú pháp — " + (e && e.message), { cause: e });
+    }
+
+    let out;
+    try {
+      out = fn();
+    } catch (e) {
+      throw new Error("runScript: " + (e && e.message ? e.message : String(e)), { cause: e });
+    }
+
+    if (args.awaitPromise === false) return out;
+
+    const timeoutMs = Math.max(0, Number(args.timeoutMs) || 0);
+    if (timeoutMs > 0) {
+      return Promise.race([
+        Promise.resolve(out),
+        new Promise((_, rej) => setTimeout(
+          () => rej(new Error(`runScript timeout ${timeoutMs}ms`)), timeoutMs
+        ))
+      ]);
+    }
+    return Promise.resolve(out);
+  }
+
   // ⭐ v3.18.0 — đăng ký cleanup dialog vào namespace registry
   NS.registerCleanup(() => {
     // Cancel dialog active nếu có (khi tab navigate / SW yêu cầu)
@@ -2214,6 +2249,9 @@
 
     // Interaction
     dialog,
+
+    // Script (v3.112.0)
+    runScript,
 
     // ─── Debug utils ───
     __setNativeValue: setNativeValue,
@@ -2267,5 +2305,5 @@
   };
 
   // ─── Version marker ───
-  NS.actions.__actionsVersion = "3.18.0";
+  NS.actions.__actionsVersion = "3.112.0";
 })();

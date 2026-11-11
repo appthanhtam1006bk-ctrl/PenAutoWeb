@@ -1271,6 +1271,77 @@ export const DIALOG_DEFAULTS = {
 
 
 // ============================================================
+// ⭐ v3.112.0 — SCRIPT (3 mode) — Thực thi JS / TS / App-Game
+// ============================================================
+export const SCRIPT_MODES = [
+  { value: "js",  icon: "📜", label: "JavaScript",  desc: "Chạy JS, trả giá trị" },
+  { value: "ts",  icon: "🔷", label: "TypeScript",  desc: "Bỏ type rồi chạy" },
+  { value: "app", icon: "🎮", label: "App / Game",  desc: "HTML + CSS + JS overlay" }
+];
+
+export const SCRIPT_WORLDS = [
+  { value: "auto",     label: "Tự động",  desc: "CDP nếu có · fallback isolated" },
+  { value: "page",     label: "Page",     desc: "Main world (CDP) — bỏ qua CSP" },
+  { value: "isolated", label: "Isolated", desc: "Content script — không cần CDP" }
+];
+
+export const SCRIPT_MOUNTS = [
+  { value: "overlay", label: "Overlay toàn màn hình", desc: "Shadow DOM phủ trang" },
+  { value: "element", label: "Bên trong element",     desc: "Shadow DOM trong selector" },
+  { value: "body",    label: "Thay body",             desc: "Xoá nội dung trang (nguy hiểm)" }
+];
+
+export const SCRIPT_JS_DEFAULTS = {
+  code: "", args: "{}", as: "result", await: true, world: "auto"
+};
+
+export const SCRIPT_TS_DEFAULTS = {
+  code: "", args: "{}", as: "result", await: true, world: "auto"
+};
+
+export const SCRIPT_APP_DEFAULTS = {
+  html: "", css: "", code: "", args: "{}", as: "app",
+  mount: "overlay", selector: "", keepAlive: false, world: "page"
+};
+
+export const SCRIPT_DEFAULTS = {
+  mode: "js",
+  js:  { ...SCRIPT_JS_DEFAULTS },
+  ts:  { ...SCRIPT_TS_DEFAULTS },
+  app: { ...SCRIPT_APP_DEFAULTS }
+};
+
+export const SCRIPT_SNIPPETS = {
+  js: `const titles = [...document.querySelectorAll("h2")].map(h => h.textContent.trim());
+ctx.log("Tìm thấy", titles.length, "tiêu đề");
+return { count: titles.length, titles, args };`,
+  ts: `interface Product { name: string; price: number }
+
+const items: Product[] = [
+  { name: "A", price: 10 },
+  { name: "B", price: 25 }
+];
+
+const total: number = items.reduce((s: number, p: Product) => s + p.price, 0);
+return { count: items.length, total };`,
+  app: `// Game mini: bấm để ghi điểm
+const wrap = document.createElement("div");
+wrap.style.cssText = "padding:24px;font-family:system-ui;text-align:center";
+wrap.innerHTML = '<h2 style="margin:0 0 8px">Bấm vào ô vuông!</h2>' +
+  '<div id="pad" style="width:220px;height:220px;margin:16px auto;background:#2563eb;' +
+  'border-radius:16px;display:flex;align-items:center;justify-content:center;' +
+  'font-size:42px;color:#fff;cursor:pointer;user-select:none">0</div>';
+ctx.root.appendChild(wrap);
+
+let score = 0;
+const pad = wrap.querySelector("#pad");
+pad.addEventListener("click", () => { score++; pad.textContent = String(score); });
+ctx.onCleanup(() => ctx.log("[game] đã dọn"));
+return { mounted: ctx.id };`
+};
+
+
+// ============================================================
 // HELPERS
 // ============================================================
 function countSheets(wb) {
@@ -1946,6 +2017,29 @@ export const BLOCK_DEFS = {
         case "until":  return `until · ${String(p.until?.cond || "?").slice(0, 30)}`;
         default: return "?";
       }
+    }
+  },
+
+  // ⭐ v3.112.0 — thực thi JS/TS/App-Game trên tab đích
+  script: {
+    group: "Utility", icon: "🧩", label: "Chạy Script (JS/TS)",
+    fields: [],
+    summary: (p) => {
+      const mode = p.mode || "js";
+      if (mode === "app") {
+        const sub = p.app || {};
+        const parts = [];
+        if (sub.html) parts.push("HTML");
+        if (sub.css) parts.push("CSS");
+        if (sub.code) parts.push("JS");
+        const keep = sub.keepAlive ? " · keep" : "";
+        return `app · ${sub.mount || "overlay"} · ${parts.join("+") || "rỗng"}${keep}`;
+      }
+      const sub = p[mode] || {};
+      const src = String(sub.code ?? p.code ?? "");
+      const first = src.split(/\r?\n/).find(l => l.trim()) || "(rỗng)";
+      const t = first.trim();
+      return `${mode} · ${t.slice(0, 34)}${t.length > 34 ? "…" : ""}`;
     }
   }
 };

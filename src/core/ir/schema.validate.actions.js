@@ -3,6 +3,8 @@
 //   scroll/upload/screenshot/sleep/log). ⭐ v3.43.0 — tách khỏi schema.js.
 // ============================================================
 
+import { LIMITS } from "../../shared/constants.js";
+
 import {
   VALID_WAIT_ELEMENT_STATES,
   VALID_WAIT_NAV_STATES,
@@ -26,6 +28,9 @@ import {
   VALID_SLEEP_MODES,
   VALID_LOG_MODES,
   VALID_LOG_LEVELS,
+  VALID_SCRIPT_MODES,
+  VALID_SCRIPT_WORLDS,
+  VALID_SCRIPT_MOUNTS,
   IDENTIFIER_RE,
 } from "./schema.constants.js";
 
@@ -828,4 +833,100 @@ export function validateLogStep(s, p, errs) {
   if (typeof s.message !== "string") {
     errs.push(`${p} (log/legacy): "message" phải là string`);
   }
+}
+
+// ─── SCRIPT (v3.112.0) ─────────────────────────────────────
+function isScriptNestedShape(step) {
+  const j = step.js; const t = step.ts; const a = step.app;
+  return (j && typeof j === "object" && !Array.isArray(j) && "code" in j)
+      || (t && typeof t === "object" && !Array.isArray(t) && "code" in t)
+      || (a && typeof a === "object" && !Array.isArray(a) && "html" in a);
+}
+
+function scriptByteLen(str) {
+  try { return new TextEncoder().encode(str).length; }
+  catch { return str.length; }
+}
+
+function validateScriptCommon(sub, sp, errs) {
+  if (!sub || typeof sub !== "object" || Array.isArray(sub)) {
+    errs.push(`${sp}: phải là object chứa "code"`); return;
+  }
+  if (typeof sub.code !== "string") {
+    errs.push(`${sp}: "code" phải là string`);
+  } else if (sub.code.trim() === "") {
+    errs.push(`${sp}: "code" không được rỗng`);
+  }
+  if (sub.args !== undefined) {
+    const a = sub.args;
+    const ok = typeof a === "string"
+      || (a && typeof a === "object" && !Array.isArray(a));
+    if (!ok) errs.push(`${sp}: "args" phải là object hoặc chuỗi biểu thức`);
+  }
+  if (sub.as !== undefined && sub.as !== "") {
+    if (typeof sub.as !== "string" || !IDENTIFIER_RE.test(sub.as)) {
+      errs.push(`${sp}: "as" không phải identifier hợp lệ "${sub.as}"`);
+    }
+  }
+  if (sub.await !== undefined && typeof sub.await !== "boolean") {
+    errs.push(`${sp}: "await" phải là boolean`);
+  }
+  if (sub.world !== undefined && !VALID_SCRIPT_WORLDS.has(sub.world)) {
+    errs.push(`${sp}: "world" không hợp lệ "${sub.world}"`);
+  }
+  if (sub.timeout !== undefined && (typeof sub.timeout !== "number" || sub.timeout < 0)) {
+    errs.push(`${sp}: "timeout" phải là số >= 0`);
+  }
+}
+
+function validateScriptAppSub(sub, sp, errs) {
+  validateScriptCommon(sub, sp, errs);
+  if (!sub || typeof sub !== "object" || Array.isArray(sub)) return;
+  if (sub.html !== undefined && typeof sub.html !== "string") {
+    errs.push(`${sp}: "html" phải là string`);
+  }
+  if (sub.css !== undefined && typeof sub.css !== "string") {
+    errs.push(`${sp}: "css" phải là string`);
+  }
+  if (typeof sub.html === "string" && sub.html.trim() === ""
+      && typeof sub.code === "string" && sub.code.trim() === "") {
+    errs.push(`${sp}: app cần "html" hoặc "code" không rỗng`);
+  }
+  if (sub.mount !== undefined && !VALID_SCRIPT_MOUNTS.has(sub.mount)) {
+    errs.push(`${sp}: "mount" không hợp lệ "${sub.mount}"`);
+  }
+  if ((sub.mount || "overlay") === "element") {
+    if (typeof sub.selector !== "string" || sub.selector.trim() === "") {
+      errs.push(`${sp} (mount=element): thiếu hoặc "selector" không hợp lệ`);
+    }
+  }
+  if (sub.keepAlive !== undefined && typeof sub.keepAlive !== "boolean") {
+    errs.push(`${sp}: "keepAlive" phải là boolean`);
+  }
+}
+
+export function validateScriptStep(s, p, errs) {
+  if (isScriptNestedShape(s)) {
+    const mode = s.mode || "js";
+    if (s.mode !== undefined && !VALID_SCRIPT_MODES.has(mode)) {
+      errs.push(`${p} (script): "mode" không hợp lệ "${s.mode}"`);
+    }
+    if (mode === "js" && s.js !== undefined) validateScriptCommon(s.js, `${p}.js`, errs);
+    if (mode === "ts" && s.ts !== undefined) validateScriptCommon(s.ts, `${p}.ts`, errs);
+    if (mode === "app" && s.app !== undefined) validateScriptAppSub(s.app, `${p}.app`, errs);
+
+    // Cap tổng kích thước code của mode đang active
+    const sub = mode === "app" ? s.app : mode === "ts" ? s.ts : s.js;
+    if (sub && typeof sub === "object") {
+      const total = ["code", "html", "css"]
+        .map(k => (typeof sub[k] === "string" ? sub[k] : ""))
+        .join("");
+      if (scriptByteLen(total) > LIMITS.SCRIPT_MAX_CODE_BYTES) {
+        errs.push(`${p} (script): code vượt giới hạn ${LIMITS.SCRIPT_MAX_CODE_BYTES} bytes`);
+      }
+    }
+    return;
+  }
+  // Legacy flat: { code, args, as, await, world, timeout }
+  validateScriptCommon(s, `${p} (script/legacy)`, errs);
 }

@@ -101,7 +101,10 @@ import {
   migrateLogFlatToNested,
 
   // ─── dialog ───
-  migrateDialogFlatToNested
+  migrateDialogFlatToNested,
+
+  // ─── script ───
+  migrateScriptFlatToNested
 } from "./blockDefs.js";
 
 import { compileBlock as compileBlockPure } from "./blockDefs.js";
@@ -1256,6 +1259,26 @@ function decompileDialogNested(step) {
   return b;
 }
 
+// ─── script nested ───
+function decompileScriptNested(step) {
+  const migrated = migrateScriptFlatToNested(step);
+  const b = {
+    id: uid(), type: "script",
+    params: {
+      mode: migrated.mode,
+      js: JSON.parse(JSON.stringify(migrated.js)),
+      ts: JSON.parse(JSON.stringify(migrated.ts)),
+      app: JSON.parse(JSON.stringify(migrated.app))
+    },
+    containers: {}, enabled: true, note: step.note || "", delay: 0
+  };
+  for (const f of ADVANCED_FIELDS) {
+    if (step[f.key] !== undefined) b.params[f.key] = step[f.key];
+    else if (f.default !== undefined) b.params[f.key] = f.default;
+  }
+  return b;
+}
+
 // ─── legacy set ───
 function migrateSetLegacyStep(step) {
   const valueType = detectSetValueType(step.value);
@@ -1333,6 +1356,7 @@ export function decompileStep(step) {
   if (step.type === "log")        return decompileLogNested(migrateLogFlatToNested(step));
 
   if (step.type === "dialog")     return decompileDialogNested(migrateDialogFlatToNested(step));
+  if (step.type === "script")     return decompileScriptNested(step);
 
   if (step.type === "set" && !step.mode)  return migrateSetLegacyStep(step);
   if (step.type === "math" && !step.mode) return migrateMathLegacyStep(step);

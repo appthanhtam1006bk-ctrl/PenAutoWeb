@@ -15,6 +15,8 @@ import {
 } from "./vm.helpers.js";
 import { evaluate } from "../expression/evaluator.js";
 import { applyTransforms } from "./transforms.js";
+import { stripTypeScript } from "../script/tsStrip.js";
+import { LIMITS } from "../../shared/constants.js";
 
 export class VMWeb {
   /** @type {any} */
@@ -1639,6 +1641,129 @@ export class VMWeb {
     const opt = this._buildDialogOpt(step, ev);
     const result = await this.adapters.web.dialog(opt);
     this._applyDialogResult(step, scope, result, "custom");
+    return result;
+  }
+
+  // ============================================================
+  // ⭐ v3.112.0 — SCRIPT (JS / TS / App)
+  // ============================================================
+  _isScriptNestedStep(step) {
+    const j = step.js; const t = step.ts; const a = step.app;
+    return (j && typeof j === "object" && !Array.isArray(j) && "code" in j)
+        || (t && typeof t === "object" && !Array.isArray(t) && "code" in t)
+        || (a && typeof a === "object" && !Array.isArray(a) && "html" in a);
+  }
+
+  _wrapFlatScript(step) {
+    const out = { ...step, mode: "js" };
+    out.js = {
+      code: String(step.code || ""),
+      args: step.args !== undefined ? step.args : "{}",
+      as: step.as !== undefined ? step.as : "result",
+      await: step.await !== undefined ? !!step.await : true,
+      world: step.world || "auto",
+      timeout: step.timeout
+    };
+    out.ts = { code: "", args: "{}", as: "result", await: true, world: "auto" };
+    out.app = {
+      html: "", css: "", code: "", args: "{}", as: "app",
+      mount: "overlay", selector: "", keepAlive: false, world: "page"
+    };
+    delete out.code; delete out.args; delete out.as;
+    delete out.await; delete out.world; delete out.timeout;
+    return out;
+  }
+
+  _resolveScriptArgs(raw, ev) {
+    if (raw == null || raw === "") return {};
+    if (typeof raw !== "string") return raw;
+    const trimmed = raw.trim();
+    if (trimmed === "") return {};
+    try { return ev(raw); }
+    catch {
+      try { return JSON.parse(trimmed); }
+      catch {
+        throw new RpaError(ErrCode.USER,
+          "script: \"args\" không phải JSON/biểu thức hợp lệ");
+      }
+    }
+  }
+
+  _scriptCommon(sub, mode, ev) {
+    let code = String(sub.code ?? "");
+    if (mode === "ts") code = stripTypeScript(code);
+    return {
+      code,
+      args: this._resolveScriptArgs(sub.args, ev),
+      as: sub.as != null ? String(sub.as) : "result",
+      await: sub.await !== false,
+      world: sub.world || (mode === "app" ? "page" : "auto"),
+      timeout: Math.max(0, Number(ev(sub.timeout)) || 0) || LIMITS.SCRIPT_DEFAULT_TIMEOUT_MS,
+      keepAlive: false
+    };
+  }
+
+  async _runScriptStep(step, scope, ev) {
+    if (!this._isScriptNestedStep(step)) {
+      step = this._wrapFlatScript(step);
+    }
+    const mode = step.mode || "js";
+    switch (mode) {
+      case "js":  return this._runScriptCode(step, scope, ev, "js");
+      case "ts":  return this._runScriptCode(step, scope, ev, "ts");
+      case "app": return this._runScriptApp(step, scope, ev);
+      default:
+        throw new RpaError(ErrCode.USER,
+          `script: mode không hợp lệ "${mode}" (chỉ dùng: js, ts, app)`);
+    }
+  }
+
+  async _runScriptCode(step, scope, ev, mode) {
+    const sub = step[mode] || {};
+    const c = this._scriptCommon(sub, mode, ev);
+    if (!c.code.trim()) {
+      throw new RpaError(ErrCode.USER, `script/${mode}: "code" không được rỗng`);
+    }
+
+    const result = await this.adapters.web.runScript({
+      mode: "script",
+      code: c.code,
+      args: c.args,
+      world: c.world,
+      await: c.await,
+      timeout: c.timeout,
+      keepAlive: false
+    });
+
+    if (c.as) scope.setClimbing(c.as, result);
+    return result;
+  }
+
+  async _runScriptApp(step, scope, ev) {
+    const sub = step.app || {};
+    const c = this._scriptCommon(sub, "app", ev);
+    if (!String(sub.html || "").trim() && !c.code.trim()) {
+      throw new RpaError(ErrCode.USER, "script/app: cần \"html\" hoặc \"code\"");
+    }
+
+    const result = await this.adapters.web.runScript({
+      mode: "app",
+      app: {
+        html: String(sub.html || ""),
+        css: String(sub.css || ""),
+        code: c.code,
+        mount: sub.mount || "overlay",
+        selector: sub.selector || "",
+        keepAlive: !!sub.keepAlive
+      },
+      args: c.args,
+      world: c.world,
+      await: c.await,
+      timeout: c.timeout,
+      keepAlive: !!sub.keepAlive
+    });
+
+    if (c.as) scope.setClimbing(c.as, result);
     return result;
   }
 

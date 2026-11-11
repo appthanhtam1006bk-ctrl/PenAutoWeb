@@ -362,6 +362,9 @@ export class VM extends VMTable {
 
       // ==================== ⭐ v3.17.0 — INTERACTION ====================
       case "dialog":     return this._runDialogStep(step, scope, ev);
+
+      // ==================== ⭐ v3.112.0 — SCRIPT ====================
+      case "script":     return this._runScriptStep(step, scope, ev);
     }
 
     throw new RpaError(ErrCode.USER, "Instruction không hỗ trợ: " + t);

@@ -27,11 +27,12 @@ const FLATS = {
   sleep: { type: 'sleep', ms: 100 },
   log: { type: 'log', message: 'hi' },
   dialog: { type: 'dialog', mode: 'confirm', title: 'T' },
+  script: { type: 'script', code: 'return 1;' },
 };
 
 describe('migrate-registry', () => {
-  it('đủ 21 type', () => {
-    assert.equal(Object.keys(bd.MIGRATE_REGISTRY).length, 21);
+  it('đủ 22 type', () => {
+    assert.equal(Object.keys(bd.MIGRATE_REGISTRY).length, 22);
   });
 
   for (const [type, flat] of Object.entries(FLATS)) {

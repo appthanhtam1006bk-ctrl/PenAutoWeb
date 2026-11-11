@@ -11,6 +11,7 @@
 import { IWeb } from "../interfaces/IWeb.js";
 import { RpaError, ErrCode } from "../../core/exception/errors.js";
 import { MSG, LIMITS } from "../../shared/constants.js";
+import { buildExpression } from "../../core/script/scriptCode.js";
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
@@ -590,5 +591,32 @@ export class ChromeWeb extends IWeb {
         `[ChromeWeb/dialog] ${mode} → user timeout=${baseTimeout}ms, ` +
         `send timeout=${sendOpt.timeout}ms`);
     return this._send("dialog", { opt }, sendOpt);
+  }
+
+  // ============================================================
+  // ⭐ v3.112.0 — SCRIPT (JS / TS / App) — content-script fallback
+  // ============================================================
+  async runScript(opt = {}) {
+    await this.ensureLoaded();
+    const payload = opt.mode === "app"
+      ? { mode: "app", app: opt.app || {}, args: opt.args }
+      : { mode: "script", code: opt.code, args: opt.args };
+
+    let expression;
+    try {
+      expression = buildExpression(payload);
+    } catch (e) {
+      throw new RpaError(ErrCode.USER, "script: không dựng được biểu thức — " + e.message);
+    }
+
+    const userTimeout = Math.max(0, Number(opt.timeout) || 0)
+      || LIMITS.SCRIPT_DEFAULT_TIMEOUT_MS;
+    const sendOpt = { ...opt, timeout: userTimeout + 2000 };
+
+    return this._send("runScript", {
+      expression,
+      awaitPromise: opt.await !== false,
+      timeoutMs: userTimeout
+    }, sendOpt);
   }
 }

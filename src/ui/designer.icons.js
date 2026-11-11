@@ -35,6 +35,7 @@ export const BLOCK_ICONS = {
   dialog: S('<path d="M2.5 3.5h11v7h-6L4.5 13.5V10.5h-2z"/>'),
   log: S('<rect x="3" y="2.5" width="10" height="11" rx="1"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/>'),
   sleep: S('<path d="M9 3h4l-4 4h4"/><path d="M4 9h3l-3 3h3"/>'),
+  script: S('<path d="M5.5 4L2 8l3.5 4M10.5 4L14 8l-3.5 4"/><path d="M9 2.5L7 13.5"/>'),
   // legacy
   switch: S('<path d="M3 5h6a3 3 0 010 6H6"/><path d="M5 3L3 5l2 2M8 9l2 2-2 2"/>'),
   waitFor: S('<circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/>'),

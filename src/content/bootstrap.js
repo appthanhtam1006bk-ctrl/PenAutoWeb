@@ -136,6 +136,9 @@
       // ─── Interaction ───
       case "dialog":        return A.dialog(args.opt || {});
 
+      // ─── Script (v3.112.0) ───
+      case "runScript":     return A.runScript(args);
+
       // ─── Utility ───
       case "evalJS":        return evalJS(args);
 

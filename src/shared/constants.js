@@ -10,7 +10,7 @@
 //   · Giữ 100% tương thích scenario JSON + checkpoint format cũ
 // ============================================================
 
-export const VERSION       = "3.111.0";
+export const VERSION       = "3.112.0";
 export const TOOL_NAME     = "PenAutoWeb";
 export const SCHEMA_ID     = "penautoweb/1.0";
 export const SCHEMA_VERSION = "1.0";
@@ -69,6 +69,11 @@ export const LIMITS = Object.freeze({
   // ─── VM ───
   STEP_SEQ_MAX:           Number.MAX_SAFE_INTEGER,
   MAX_NESTED_DEPTH:       50,        // guard deep scenario
+
+  // ─── Script action (v3.112.0) ───
+  SCRIPT_MAX_CODE_BYTES:  512 * 1024,  // cap tổng code HTML+CSS+JS mỗi step
+  SCRIPT_MAX_APPS:        8,           // số app overlay keepAlive tối đa / tab
+  SCRIPT_DEFAULT_TIMEOUT_MS: 30000,    // timeout mặc định khi await = true
 
   // ─── Content script ───
   CONTENT_MSG_TIMEOUT_MS: 60000,     // default send timeout

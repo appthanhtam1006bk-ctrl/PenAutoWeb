@@ -4,8 +4,58 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.109.0) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.110.0) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.112.0] — Master action "Chạy Script (JS/TS)" + chế độ app (HTML/CSS/JS)
+================================================================================
+
+FEATURE · Master action thứ 28: `script`
+  · 3 mode: `js` (JavaScript), `ts` (TypeScript, tự strip type trước khi chạy),
+    `app` (dựng HTML+CSS+JS thành ứng dụng/game trong tab: overlay mặc định,
+    mount vào element có sẵn, hoặc thay thế body).
+  · IR nested `{type:"script", mode, js:{…}, ts:{…}, app:{…}}`; step phẳng cũ
+    `{type:"script", code, args, as, await, world, timeout}` được migrate
+    idempotent sang mode `js` → scenario lưu trước v3.112.0 vẫn chạy.
+  · Field dùng chung: `args` (object hoặc biểu thức `{{…}}` → JSON),
+    `as` (gán kết quả vào biến), `await`, `world`
+    (`auto` · `page` · `isolated`), `timeout` (mặc định 30s).
+  · App mode: `html`/`css`/`code`, `mount` (`overlay` · `element` · `body`),
+    `selector`, `keepAlive` (giữ app chạy nền, dọn bằng `ctx.cleanup()`).
+    Code app nhận `ctx.{root,host,id,args,onCleanup,cleanup,query,queryAll,
+    sleep,log}`; overlay nằm trong Shadow DOM, đăng ký ở `window.__pawApps`.
+
+RUNTIME · Chạy được cả trang CSP nghiêm ngặt
+  · Code người dùng được NHÚNG TRỰC TIẾP vào thân async function của biểu
+    thức gửi qua CDP `Runtime.evaluate` (không `new Function` trong page) —
+    CDP miễn CSP nên chỉ cần `world=page|auto` là chạy.
+  · `world=auto`: ưu tiên CDP, fallback content script (isolated) khi tab
+    không attach được debugger; `world=page` bắt buộc CDP; `isolated` chạy
+    thẳng content script.
+  · TypeScript strip thuần tokenizer (không thêm dependency): interface/type
+    alias/enum (`Object.freeze`)/annotation/generic/`implements`/`private`/
+    `readonly`/`abstract`/`as`/`satisfies`/non-null/`import type`.
+  · Kết quả trả về page được tuần tự hoá an toàn (`__pawToJSON`): Map/Set/
+    Date/Error/Node, cắt vòng lặp, giới hạn độ sâu/độ dài.
+  · Giới hạn mới: `SCRIPT_MAX_CODE_BYTES` 512KB · `SCRIPT_MAX_APPS` 8 ·
+    `SCRIPT_DEFAULT_TIMEOUT_MS` 30000.
+
+UI · Panel Designer `scr-`
+  · Chọn mode bằng lưới nút; mỗi mode có field riêng + ghi chú "config riêng
+    cho mode"; snippet chèn nhanh (DOM query, fetch, game loop, overlay…);
+    preview JSON payload; cảnh báo trước khi mount `body` (xoá nội dung tab);
+    section nâng cao dùng chung (`_condition`/`_retry`/`_timeout`/…).
+
+Contract
+  · `IWeb.runScript(opt)` mới (+ JSDoc) — triển khai ở `CDPWeb`,
+    `ChromeWeb`, `WebRouter`; content action `runScript` (bump
+    `__actionsVersion` 3.112.0); VM dispatch `case "script"`.
+  · Schema `validateScriptStep` (mode/sub/byte-cap) + registry migrate 22 type.
+
+  · +39 test `script` (tsStrip · code builder · schema · compile/migrate/
+    decompile · VM payload · panel) — check-all PASS · smoke-ui PASS ·
+    eslint 0 · check-types OK (0) · 1712/1712 test.
 
 ================================================================================
 [3.111.0] — Đồng bộ thông báo "Config riêng cho mode" ở mọi master panel
@@ -72,37 +122,3 @@ TEST · `tests/sheet.render.blurguard.test.mjs` (mới, 4): cờ tồn tại, b�
 DOCS · README v3.110.1 · CHANGELOG giữ 3 bản gần nhất.
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 · check-types OK (0) ·
 coverage OK · **1658/1658 test** · smoke-chrome PASS (core, gồm repro editor).
-
-================================================================================
-[3.110.0] — FIX Enter ở thanh công thức nhập lặp công thức xuống ô dưới
-================================================================================
-
-FIX · Enter không kết thúc công thức ở B1 mà copy công thức xuống B2
-  · Nguyên nhân: `commitFormulaBar()` ghi giá trị vào ô đang chọn, gọi
-    `setSelection(r+1, c)` rồi `render()`. Thanh công thức khi đó vẫn giữ text
-    cũ (render bỏ qua vì `activeElement === fbValue`). Khi blur xảy ra ngay
-    sau đó (render/dời ô hoặc người dùng bấm chuột), handler `blur` đọc
-    `state.selection.focus` — nay đã là ô DƯỚI — thấy khác nội dung thanh
-    công thức nên ghi tiếp công thức vào ô mới → công thức xuất hiện ở cả B1
-    và B2, con trỏ như vẫn đang sửa.
-  · Sửa trong `ui/sheet.edit.js`:
-    – Chốt `_fbCell` (ô đích) ngay khi thanh công thức nhận focus / nhận
-      input; Enter, Esc và blur đều dùng ô này, không dùng ô đang chọn.
-    – `commitFormulaBar()` xoá `_fbCell` sau khi ghi, dời con trỏ xuống đúng
-      một hàng và **làm mới thanh công thức** (`renderFormulaBar(true)`) theo
-      ô mới → không còn text cũ treo lại.
-    – Blur sau Enter/Esc thấy `_fbCell = null` nên không ghi gì; blur khi
-      người dùng bấm sang ô khác vẫn ghi về ô GỐC (đúng Excel).
-    – Tách handler thành `onFbFocus` / `onFbInput` / `onFbBlur` (export để
-      test runtime).
-  · `renderFormulaBar(force)` — cho phép buộc làm mới nội dung dù thanh công
-    thức đang giữ focus.
-
-TEST · `tests/sheet.formulabar.commit.test.mjs` (mới, 6) — Enter ghi đúng B1
-  rồi dời xuống B2 + thanh công thức làm mới; blur sau Enter KHÔNG ghi B2
-  (hồi quy lỗi gốc); blur khi bấm sang ô khác ghi về ô gốc; blur không phiên
-  sửa không ghi; Esc hủy sạch; Enter khi sửa trong ô cũng chỉ ghi 1 ô.
-
-DOCS · README v3.110.0 · CHANGELOG giữ 3 bản gần nhất.
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 · check-types OK (0) ·
-coverage OK (76.21/65.66/63.93) · **1654/1654 test** · smoke-chrome PASS (core).

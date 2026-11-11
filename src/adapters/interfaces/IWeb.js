@@ -124,4 +124,31 @@ export class IWeb {
    */
   /** @returns {Promise<any>} */
   async dialog(opt) { throw new Error("IWeb.dialog chưa cài"); }
+
+  // ============================================================
+  // ⭐ v3.112.0 — SCRIPT (JS / TS / App)
+  // ============================================================
+  /**
+   * Chạy mã JS (hoặc app HTML+CSS+JS) trong tab đích.
+   *
+   * Routing theo `opt.world`:
+   *   · "page"     — bắt buộc CDP Runtime.evaluate (CSP-exempt)
+   *   · "auto"     — ưu tiên CDP, fallback content script
+   *   · "isolated" — content script (new Function)
+   *
+   * @param {Object<string, any>} opt
+   *   · mode      — "script" | "app"
+   *   · code      — JS source (mode=script)
+   *   · app       — { html, css, code, mount, selector, keepAlive } (mode=app)
+   *   · args      — object truyền vào ctx.args
+   *   · world     — "auto" | "page" | "isolated"
+   *   · await     — boolean, chờ Promise kết quả
+   *   · timeout   — ms
+   *   · keepAlive — boolean (app mode, không chờ/cleanup)
+   *
+   * @returns {Promise<any>} — giá trị trả về (đã serialize)
+   * @throws {RpaError} E_TIMEOUT | E_USER | E_INTERNAL
+   */
+  /** @returns {Promise<any>} */
+  async runScript(opt) { throw new Error("IWeb.runScript chưa cài"); }
 }

@@ -137,6 +137,7 @@ import {
   validateScreenshotStep,
   validateSleepStep,
   validateLogStep,
+  validateScriptStep,
 } from "./schema.validate.actions.js";
 import {
   validateForEachStep,
@@ -241,6 +242,9 @@ export function validateScenario(sc) {
 
       // ⭐ v3.17.0 — dialog master
       if (s.type === "dialog")     validateDialogStep(s, p, errs);
+
+      // ⭐ v3.112.0 — script master (JS/TS/App)
+      if (s.type === "script")     validateScriptStep(s, p, errs);
 
       // Legacy validators
       if (s.type === "waitAny")   validateLegacyWaitAnyStep(s, p, errs);

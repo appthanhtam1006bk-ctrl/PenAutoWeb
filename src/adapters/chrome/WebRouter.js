@@ -352,4 +352,42 @@ export class WebRouter extends IWeb {
     }
     return this._callAdapter(this.dom, "dialog", opt);
   }
+
+  // ============================================================
+  // ⭐ v3.112.0 — SCRIPT (JS / TS / App)
+  // ============================================================
+  /**
+   * Routing theo opt.world:
+   *   · "isolated" — content script (new Function trong isolated world)
+   *   · "page"     — bắt buộc CDP Runtime.evaluate (CSP-exempt)
+   *   · "auto"     — ưu tiên CDP, fallback content script
+   */
+  runScript(opt = {}) {
+    const world = opt.world || "auto";
+
+    if (world === "isolated") {
+      this._stats.dom++;
+      return this._callAdapter(this.dom, "runScript", opt);
+    }
+
+    if (world === "page") {
+      const c = this._pickCdpRequired("script/world=page");
+      return this._callAdapter(c, "runScript", opt);
+    }
+
+    // auto
+    if (opt.force === "dom") {
+      this._stats.dom++;
+      return this._callAdapter(this.dom, "runScript", opt);
+    }
+    const c = this._cdp();
+    if (c) {
+      this._stats.cdp++;
+      return this._callAdapter(c, "runScript", opt);
+    }
+    this._stats.dom++;
+    this.logger && this.logger.warn &&
+      this.logger.warn("[WebRouter] script: CDP không khả dụng → chạy content script");
+    return this._callAdapter(this.dom, "runScript", opt);
+  }
 }

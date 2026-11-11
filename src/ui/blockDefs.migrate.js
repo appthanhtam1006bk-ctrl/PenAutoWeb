@@ -5,7 +5,7 @@
 //   · src/ui/blockDefs.js facade re-export → mọi importer không đổi.
 // ============================================================
 
-import { ADVANCED_FIELDS, BREAK_CONDITIONAL_DEFAULTS, CALL_OUTPUT_DEFAULTS, CALL_SIMPLE_DEFAULTS, CHECK_SIMPLE_DEFAULTS, CLICK_CONDITIONAL_DEFAULTS, CLICK_SIMPLE_DEFAULTS, CONTINUE_CONDITIONAL_DEFAULTS, DIALOG_ALERT_DEFAULTS, DIALOG_CONFIRM_DEFAULTS, DIALOG_CUSTOM_DEFAULTS, DIALOG_INPUT_DEFAULTS, DIALOG_MODES, DIALOG_NOTIFY_DEFAULTS, DIALOG_PROMPT_DEFAULTS, FOREACH_ARRAY_DEFAULTS, FOREACH_OBJECT_DEFAULTS, FOREACH_RANGE_DEFAULTS, FOREACH_TIMES_DEFAULTS, HOVER_CONDITIONAL_DEFAULTS, HOVER_SIMPLE_DEFAULTS, INPUT_MIXED_DEFAULTS, INPUT_TEXT_DEFAULTS, LOG_MESSAGE_DEFAULTS, LOG_STRUCTURED_DEFAULTS, LOG_TABLE_DEFAULTS, NAVIGATE_HISTORY_DEFAULTS, NAVIGATE_RELATIVE_DEFAULTS, NAVIGATE_SIMPLE_DEFAULTS, RETRY_EXPONENTIAL_DEFAULTS, RETRY_FIXED_DEFAULTS, RETRY_UNTIL_DEFAULTS, RETURN_CONDITIONAL_DEFAULTS, RETURN_VALUE_DEFAULTS, SCREENSHOT_ELEMENT_DEFAULTS, SCREENSHOT_FULLPAGE_DEFAULTS, SCREENSHOT_REGION_DEFAULTS, SCREENSHOT_VIEWPORT_DEFAULTS, SCROLL_ELEMENT_DEFAULTS, SCROLL_INFINITE_DEFAULTS, SCROLL_PAGE_DEFAULTS, SELECT_LABEL_DEFAULTS, SELECT_MULTI_DEFAULTS, SELECT_OPTION_INDEX_DEFAULTS, SELECT_VALUE_DEFAULTS, SLEEP_FIXED_DEFAULTS, SLEEP_RANDOM_DEFAULTS, SLEEP_UNTIL_DEFAULTS, THROW_MESSAGE_DEFAULTS, THROW_PRESET_DEFAULTS, THROW_STRUCTURED_DEFAULTS, TRY_RETRY_CATCH_DEFAULTS, TRY_SIMPLE_DEFAULTS, TRY_WITH_FINALLY_DEFAULTS, UPLOAD_BASE64_DEFAULTS, UPLOAD_FILE_DEFAULTS, UPLOAD_MULTI_DEFAULTS, WHILE_CONDITION_DEFAULTS, WHILE_DOWHILE_DEFAULTS, WHILE_UNTIL_DEFAULTS } from "./blockDefs.defaults.js";
+import { ADVANCED_FIELDS, BREAK_CONDITIONAL_DEFAULTS, CALL_OUTPUT_DEFAULTS, CALL_SIMPLE_DEFAULTS, CHECK_SIMPLE_DEFAULTS, CLICK_CONDITIONAL_DEFAULTS, CLICK_SIMPLE_DEFAULTS, CONTINUE_CONDITIONAL_DEFAULTS, DIALOG_ALERT_DEFAULTS, DIALOG_CONFIRM_DEFAULTS, DIALOG_CUSTOM_DEFAULTS, DIALOG_INPUT_DEFAULTS, DIALOG_MODES, DIALOG_NOTIFY_DEFAULTS, DIALOG_PROMPT_DEFAULTS, FOREACH_ARRAY_DEFAULTS, FOREACH_OBJECT_DEFAULTS, FOREACH_RANGE_DEFAULTS, FOREACH_TIMES_DEFAULTS, HOVER_CONDITIONAL_DEFAULTS, HOVER_SIMPLE_DEFAULTS, INPUT_MIXED_DEFAULTS, INPUT_TEXT_DEFAULTS, LOG_MESSAGE_DEFAULTS, LOG_STRUCTURED_DEFAULTS, LOG_TABLE_DEFAULTS, NAVIGATE_HISTORY_DEFAULTS, NAVIGATE_RELATIVE_DEFAULTS, NAVIGATE_SIMPLE_DEFAULTS, RETRY_EXPONENTIAL_DEFAULTS, RETRY_FIXED_DEFAULTS, RETRY_UNTIL_DEFAULTS, RETURN_CONDITIONAL_DEFAULTS, RETURN_VALUE_DEFAULTS, SCREENSHOT_ELEMENT_DEFAULTS, SCREENSHOT_FULLPAGE_DEFAULTS, SCREENSHOT_REGION_DEFAULTS, SCREENSHOT_VIEWPORT_DEFAULTS, SCRIPT_APP_DEFAULTS, SCRIPT_JS_DEFAULTS, SCRIPT_TS_DEFAULTS, SCROLL_ELEMENT_DEFAULTS, SCROLL_INFINITE_DEFAULTS, SCROLL_PAGE_DEFAULTS, SELECT_LABEL_DEFAULTS, SELECT_MULTI_DEFAULTS, SELECT_OPTION_INDEX_DEFAULTS, SELECT_VALUE_DEFAULTS, SLEEP_FIXED_DEFAULTS, SLEEP_RANDOM_DEFAULTS, SLEEP_UNTIL_DEFAULTS, THROW_MESSAGE_DEFAULTS, THROW_PRESET_DEFAULTS, THROW_STRUCTURED_DEFAULTS, TRY_RETRY_CATCH_DEFAULTS, TRY_SIMPLE_DEFAULTS, TRY_WITH_FINALLY_DEFAULTS, UPLOAD_BASE64_DEFAULTS, UPLOAD_FILE_DEFAULTS, UPLOAD_MULTI_DEFAULTS, WHILE_CONDITION_DEFAULTS, WHILE_DOWHILE_DEFAULTS, WHILE_UNTIL_DEFAULTS } from "./blockDefs.defaults.js";
 import { detectSetValueType, migrateModifiersString } from "./blockDefs.helpers.js";
 
 
@@ -1144,6 +1144,60 @@ export function migrateLogFlatToNested(step) {
 
 
 // ============================================================
+// ⭐ v3.112.0 — MIGRATION cho SCRIPT (JS/TS/App)
+// ============================================================
+export function isScriptNested(params) {
+  if (!params || typeof params !== "object") return false;
+  const j = params.js; const t = params.ts; const a = params.app;
+  return (j && typeof j === "object" && !Array.isArray(j) && "code" in j)
+      || (t && typeof t === "object" && !Array.isArray(t) && "code" in t)
+      || (a && typeof a === "object" && !Array.isArray(a) && "html" in a);
+}
+
+
+export function migrateScriptFlatToNested(step) {
+  if (!step || typeof step !== "object") return step;
+
+  if (isScriptNested(step)) {
+    const out = { ...step };
+    if (!out.js || typeof out.js !== "object") out.js = JSON.parse(JSON.stringify(SCRIPT_JS_DEFAULTS));
+    else out.js = { ...SCRIPT_JS_DEFAULTS, ...out.js };
+    if (!out.ts || typeof out.ts !== "object") out.ts = JSON.parse(JSON.stringify(SCRIPT_TS_DEFAULTS));
+    else out.ts = { ...SCRIPT_TS_DEFAULTS, ...out.ts };
+    if (!out.app || typeof out.app !== "object") out.app = JSON.parse(JSON.stringify(SCRIPT_APP_DEFAULTS));
+    else out.app = { ...SCRIPT_APP_DEFAULTS, ...out.app };
+    out.mode = ["js", "ts", "app"].includes(out.mode) ? out.mode : "js";
+    return out;
+  }
+
+  // Legacy: { code, args, as, await, world, timeout } → js mode
+  const out = { ...step, mode: "js" };
+  out.js = {
+    ...SCRIPT_JS_DEFAULTS,
+    code: String(step.code || ""),
+    args: step.args !== undefined ? step.args : SCRIPT_JS_DEFAULTS.args,
+    as: step.as !== undefined ? step.as : SCRIPT_JS_DEFAULTS.as,
+    await: step.await !== undefined ? !!step.await : SCRIPT_JS_DEFAULTS.await,
+    world: step.world !== undefined ? step.world : SCRIPT_JS_DEFAULTS.world,
+  };
+  if (step.timeout !== undefined) out.js.timeout = step.timeout;
+  out.ts = JSON.parse(JSON.stringify(SCRIPT_TS_DEFAULTS));
+  out.app = JSON.parse(JSON.stringify(SCRIPT_APP_DEFAULTS));
+
+  delete out.code; delete out.args; delete out.as;
+  delete out.await; delete out.world; delete out.timeout;
+
+  for (const f of ADVANCED_FIELDS) {
+    if (out[f.key] === undefined) {
+      if (step[f.key] !== undefined) out[f.key] = step[f.key];
+      else if (f.default !== undefined) out[f.key] = f.default;
+    }
+  }
+  return out;
+}
+
+
+// ============================================================
 // ⭐ v3.17.0 — MIGRATION cho DIALOG
 // ============================================================
 export function isDialogNested(params) {
@@ -1331,6 +1385,7 @@ export const MIGRATE_REGISTRY = {
   screenshot: { isNested: isScreenshotNested, migrate: migrateScreenshotFlatToNested },
   sleep:      { isNested: isSleepNested,      migrate: migrateSleepFlatToNested },
   log:        { isNested: isLogNested,        migrate: migrateLogFlatToNested },
+  script:     { isNested: isScriptNested,     migrate: migrateScriptFlatToNested },
   dialog:     { isNested: isDialogNested,     migrate: migrateDialogFlatToNested },
 };
 
