@@ -4,8 +4,64 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.105.0) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.106.0) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.109.0] — FIX Thao tác dữ liệu giữa 2 sheet: toàn cột/toàn hàng + tên sheet không phân biệt hoa thường
+================================================================================
+
+FIX · VLOOKUP/COUNTIF/SUM… giữa hai bảng ở hai sheet không tính được
+  · Nguyên nhân 1: chưa hỗ trợ tham chiếu TOÀN CỘT / TOÀN HÀNG — công thức
+    chuẩn `=VLOOKUP(A2,DanhMuc!A:B,2,0)` trả `#VALUE!`/`#PARSE!`.
+  · Nguyên nhân 2: tên sheet phân biệt hoa thường (`danhmuc!A1` khi sheet tên
+    `DanhMuc` → `#REF!`), trong khi Excel không phân biệt.
+  · Nguyên nhân 3: cache kết quả công thức không bị vô hiệu khi ô nguồn đổi
+    (`DepGraph.invalidate` đòi `cache instanceof Map`, thực tế là `LRUMap`).
+
+FEATURE · `core/table/formula.js` — tham chiếu toàn cột / toàn hàng
+  · `A:B`, `$A:$B`, `Sheet2!A:B`, `'Bán hàng'!C:E`; `1:1`, `$1:$3`,
+    `Sheet2!1:3` (`Sheet2!3` là hàng tuyệt đối nguyên). Biên vùng lấy theo
+    `ctx.getSheetBounds` (kích thước sheet đang dùng) — không lặp 1.048.576 hàng.
+  · `rangeEndpoint` + `RangeEndpoint` typedef: phân loại từng vế thành cell/col/
+    row, vế khác loại → `#VALUE!` (giống Excel).
+  · `extractDependencies`: phụ thuộc toàn cột/toàn hàng dùng biên OOXML tối đa
+    (1.048.576 × 16.384) để depgraph giữ mức range-level.
+
+FIX · `core/table/lookup.js` · `workbook.js` · `depgraph.js`
+  · `lookupSheet`/`findSheet` so khớp tên KHÔNG phân biệt hoa thường (cả map
+    cũ lẫn mảng `sheets`); cache key + dependency key dùng tên chuẩn hoá theo
+    workbook → `=danhmuc!D:D` và `DanhMuc!D:D` cùng một kết quả, cùng một cache.
+  · ctx của `resolveCellValue` thêm `getSheetBounds(sheet)`.
+  · `DepGraph.invalidate/invalidateMulti` kiểm tra `cache.delete` (duck typing)
+    thay vì `instanceof Map` → sửa ô nguồn buộc tính lại công thức phụ thuộc.
+
+FIX · `ui/sheet.core.js` — ctx tính công thức có `getSheetBounds`
+  · Cả `computeCell` (render) lẫn `evalCfFormula` (định dạng có điều kiện) đều
+    cung cấp kích thước sheet qua `findSheet`, nên toàn cột/toàn hàng hoạt
+    động trên đường UI thật, không chỉ core.
+
+FIX · `ui/sheet.clipboard.js` · `sheet.render.js` — cut/copy chéo sheet
+  · `state.copyRange`/`state.cutRange` mang thêm `sheet` của vùng nguồn.
+  · Dán khi đang có cut → chỉ xoá đúng sheet nguồn (`clearCutSource` dùng
+    `findSheet(cr.sheet)`), không xoá nhầm sheet đang xem.
+  · Viền nét đứt cut/copy chỉ vẽ trên sheet sở hữu vùng đó.
+
+TEST · +28 test (1620 → 1648)
+  · `tests/table.xsheet.lookup.test.mjs` (mới, 11): VLOOKUP `A:B`/`$A:$B` trên
+    workbook thật, tên sheet sai hoa thường, COUNTIF/SUM/INDEX-MATCH toàn cột,
+    sửa ô nguồn → tính lại, dependency sai hoa thường, depgraph + cache.
+  · `tests/sheet.clipboard.ui.test.mjs` (mới, 4): vùng copy/cut mang `sheet`,
+    xoá đúng sheet nguồn, render chỉ tô sheet nguồn.
+  · `tests/table.formula.multisheet.test.mjs` (+10): toàn cột/toàn hàng, biên
+    dependency, ctx không có `getSheetBounds` vẫn an toàn.
+  · `tests/sheet.multisheet.ui.test.mjs` (+3): `computeCell` thật với VLOOKUP
+    toàn cột chéo sheet, tên sheet sai hoa thường, sửa dữ liệu nguồn.
+
+DOCS · README v3.109.0 · STRUCTURE (không đổi module) · TECH_DEBT ghi giới hạn
+  chèn/xoá hàng·cột chưa dời `A:B`/`1:1` trong công thức.
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 · check-types OK (0) ·
+coverage OK (76.02/65.64/63.66) · **1648/1648 test** · smoke-chrome PASS (core).
 
 ================================================================================
 [3.108.0] — FIX Recorder: chọn tab đích sau SW idle + không mất input cuối khi Dừng
@@ -103,82 +159,6 @@ DOCS · SCREENSHOTS + baseline `sparkline.png` (20 ảnh) · README v3.107.0 ·
   CHANGELOG giữ 3 bản gần nhất.
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 · check-types OK (0) ·
 coverage OK (75.91/65.44/63.41) · **1613/1613 test** · screenshot PASS.
-
-================================================================================
-[3.106.0] — Excel 2021: Tables (ListObject) — tham chiếu có cấu trúc + Table Tools + .xlsx
-================================================================================
-
-FEATURE · `core/table/tables.js` (mới) — model bảng thuần, không DOM
-  · ListObject: name (duy nhất workbook, không khoảng trắng, không giống địa chỉ
-    ô), ref, headerRowCount, totalsRowCount, columns[{name,fn}], style (9 id
-    OOXML thật), showRowStripes/ColumnStripes/FirstColumn/LastColumn/FilterButton.
-  · CRUD: createTable (chống chồng lấn + tên cột từ header, tự đánh số khi trùng),
-    removeTable, renameTable (VIẾT LẠI mọi công thức tham chiếu bảng), resizeTable,
-    syncTableColumnNames, shiftTablesForSheet (chèn/xóa hàng·cột — bảng mất hết
-    dữ liệu thì gỡ), bakeTableFormats (Convert to Range).
-  · THAM CHIẾU CÓ CẤU TRÚC: `Table1` (body) · `Table1[Cột]` · `[#All]/[#Headers]/
-    [#Data]/[#Totals]` · `[@Cột]`/`[[#This Row],[Cột]]` · span `[[A]:[B]]` ·
-    chéo sheet `'Bán hàng'!Table1[Cột]`. Nở về A1 TRƯỚC khi parse (pre-pass tại
-    cả 4 chỗ gọi evaluateFormula/extractDependencies). Bảng/cột không tồn tại →
-    `#REF!`; `@` ngoài bảng → `#VALUE!`; tên cột chứa ký tự đặc biệt escape `'`.
-    Giữ nguyên chuỗi "…" và array literal `[1,2;3,4]`.
-  · `expandStructuredRefs(..., onlyTable)`: chỉ nở tham chiếu của MỘT bảng —
-    dùng khi Convert to Range để đóng băng ref bảng đó về A1, giữ bảng khác.
-
-FEATURE · `core/table/formula.js` — hàm SUBTOTAL + error literal
-  · SUBTOTAL(1..11 / 101..111, …): average/count/counta/max/min/product/stdev/
-    stdevp/sum/var/varp; lan truyền lỗi. (101+ chưa bỏ hàng ẩn — engine không
-    thấy hàng ẩn; ghi chú TECH_DEBT.)
-  · Tokenizer nhận error literal `#REF! #VALUE! #DIV/0! #NAME? #N/A #NUM!
-    #NULL! #PARSE! #CIRCULAR!` → `=IFERROR(#REF!,0)` hợp lệ.
-
-FEATURE · `core/table/workbook.js` + `lookup.js` + `depgraph.js`
-  · createSheet thêm `tables: []`; normalizeWorkbook idempotent (lọc bảng hỏng,
-    điền id/style/flags mặc định) — workbook cũ không bảng vẫn chạy.
-  · resolveCellValue + computeCell + evalCfFormula nở structured ref trước eval;
-    depgraph extractDependencies trên ref đã nở → sửa ô trong bảng kích hoạt
-    tính lại công thức ngoài bảng.
-
-FEATURE · `core/table/xlsx.js` — round-trip `.xlsx` (OOXML tableParts)
-  · Ghi `xl/tables/tableN.xml` (table/autoFilter/tableColumns/totalsRowFunction/
-    tableStyleInfo) + `<tableParts>` trong worksheet + rels + Content_Types.
-  · Đọc tablePart → relationship → table.xml → model bảng (displayName, ref,
-    header/totals, columns, style, flags).
-
-FEATURE · `ui/sheet.tables.js` (mới) + tab ngữ cảnh "Bảng"
-  · Ctrl+T / Insert ▸ Bảng / Home ▸ Format as Table → dialog Tạo bảng (đoán
-    vùng chọn + "có hàng header" theo dữ liệu).
-  · Tab Table Tools hiện khi chọn ô trong bảng (nhường chart/ảnh): đổi tên bảng,
-    6 checkbox (Header/Total/Banded Rows/Cột đầu/Cột cuối/Nút lọc), hàm Total
-    cho cột đang chọn, Kiểu bảng (9 style), Đổi vùng, Chuyển thành vùng, Xóa bảng.
-  · Total Row: nhãn "Total" + SUBTOTAL mặc định sum cho cột số cuối; đổi hàm
-    từng cột. Banded rows/cols + first/last column vẽ bằng CSS chèn TRƯỚC
-    formatStyle (định dạng tay luôn thắng).
-  · Auto-expand: gõ ô ngay dưới (không Total) / ngay phải bảng → bảng tự nở.
-    Sửa ô header → đồng bộ tên cột. Chèn/xóa hàng·cột → shiftTablesForSheet.
-  · Convert to Range: nướng style vào formats + đóng băng structured ref của
-    bảng về A1 rồi gỡ bảng. Delete Table: xóa cả dữ liệu.
-  · AutoFilter dùng chung với sheet (attach khi tạo, detach khi gỡ/chuyển).
-
-TEST · +84 test (1480 → 1564)
-  · `tests/table.tables.test.mjs` (mới, 44): CRUD/validation, parts/lookup,
-    rename/resize/sync, shift, structured refs đủ loại + lỗi + escape, bake,
-    rewrite, onlyTable (Convert).
-  · `tests/table.tables.integration.test.mjs` (mới, 14): normalize idempotent,
-    resolveCellValue + depgraph + rename xuyên sheet, SUBTOTAL đủ mã + lỗi.
-  · `tests/table.formula.test.mjs` (+8): error literal parse/eval/IFERROR,
-    array literal giữ nguyên, SUBTOTAL trong listFunctions.
-  · `tests/table.xlsx.test.mjs` (+6): round-trip tableParts.
-  · `tests/sheet.tables.test.mjs` (mới, 20): HTML panel + CSS + module + wiring
-    (Ctrl+T, render hook, edit hook, 4 shift calls, help).
-  · Cập nhật sheet.contextual/insert/styles tests theo hành vi mới.
-  · Kiểm thử TƯƠNG TÁC thật trong Chromium headless (21 checks): Ctrl+T → tạo
-    → AutoFilter → tab ctx → banding → Total Row → đổi tên (rewrite công thức)
-    → Convert (ref→A1 + bake) → Delete → auto-expand. ALL PASS.
-TOOLING · kịch bản screenshot `table` + baseline (19 PNG).
-DOCS · README/CHANGELOG giữ 3 bản · STRUCTURE §table/ + §ui/ · TECH_DEBT P11.
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 · check-types OK (0) ·
-coverage OK (75.78/65.10/63.06) · **1564/1564 test** · screenshot table 0.00%.
 
 ================================================================================
 

@@ -22,7 +22,8 @@ if (globalThis.window) {
   globalThis.window.addEventListener = () => {};
   globalThis.window.removeEventListener = () => {};
 }
-const { state } = await import('../src/ui/sheet.core.js');
+const sheetCore = await import('../src/ui/sheet.core.js');
+const { state } = sheetCore;
 // api._faItems/api._faSheets là binding `let` → phải đọc qua namespace (destructuring
 // sẽ đóng băng giá trị lúc import).
 const api = await import('../src/ui/sheet.edit.js');
@@ -228,5 +229,55 @@ describe('đa sheet UI — dây chuyền chuyển tab', () => {
     assert.match(edit, /state\.editing = \{ r, c, sheet: s\.name, value \}/);
     assert.match(edit, /const s = editingSheet\(\);/);
     assert.match(edit, /if \(ed && ed\.sheet && state\.workbook\.activeSheet !== ed\.sheet\)/);
+  });
+});
+
+// ============================================================
+// v3.109.0 — computeCell (đường render thật) với 2 sheet
+// ============================================================
+describe('đa sheet UI — computeCell với toàn cột và tên sheet khác hoa thường', () => {
+  function useFormulaBook() {
+    state.workbook = {
+      activeSheet: 'Sheet1',
+      namedRanges: {},
+      sheets: [
+        {
+          name: 'Sheet1', rows: 20, cols: 5, cells: {
+            A1: 'Ma', A2: 'A01', A3: 'A02',
+            B2: '=VLOOKUP(A2,DanhMuc!A:B,2,0)',
+            B3: '=SUM(danhmuc!D:D)',
+            B4: '=SUM(DanhMuc!2:3)'
+          }
+        },
+        {
+          name: 'DanhMuc', rows: 20, cols: 5, cells: {
+            A1: 'Ma', B1: 'Ten', D1: 'Gia',
+            A2: 'A01', B2: 'Ao thun', D2: 100,
+            A3: 'A02', B3: 'Quan', D3: 200
+          }
+        }
+      ]
+    };
+    state.formulaCache.clear();
+    state.formulaStack.clear();
+  }
+
+  it('VLOOKUP toàn cột chéo sheet tính đúng trong computeCell', () => {
+    useFormulaBook();
+    assert.equal(sheetCore.computeCell('Sheet1', 1, 1), 'Ao thun');
+  });
+
+  it('tên sheet sai hoa thường + toàn cột/toàn hàng', () => {
+    useFormulaBook();
+    assert.equal(sheetCore.computeCell('Sheet1', 2, 1), 300);
+    assert.equal(sheetCore.computeCell('Sheet1', 3, 1), 300);
+  });
+
+  it('sửa dữ liệu sheet nguồn + clear cache → giá trị mới', () => {
+    useFormulaBook();
+    assert.equal(sheetCore.computeCell('Sheet1', 1, 1), 'Ao thun');
+    state.workbook.sheets[1].cells.B2 = 'Ao the thao';
+    sheetCore.invalidateFormulaCache();
+    assert.equal(sheetCore.computeCell('Sheet1', 1, 1), 'Ao the thao');
   });
 });

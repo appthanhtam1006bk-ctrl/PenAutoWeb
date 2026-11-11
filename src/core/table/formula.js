@@ -242,6 +242,14 @@ function parse(expr) {
       }
       return { type: "ident", value: next.value, sheet: name };
     }
+    // ⭐ v3.109.0 — toàn hàng có tên sheet: Sheet2!3:5
+    if (next.type === T.NUM) {
+      const n = Number(next.value);
+      if (Number.isInteger(n) && n >= 1) {
+        eat();
+        return { type: "rowref", sheet: name, row: n - 1 };
+      }
+    }
     throw new Error(FERR.PARSE + ": expected ref after !");
   }
 
@@ -420,6 +428,68 @@ function parseRefInternal(ref) {
   };
 }
 
+// ⭐ v3.109.0 — tham chiếu TOÀN CỘT (A:A) / TOÀN HÀNG (1:1)
+const WHOLE_COL_ROWS = 1048576; // Excel max rows
+const WHOLE_ROW_COLS = 16384;   // Excel max cols (XFD)
+
+/** "$B" / "B" → { absCol, col } — null nếu không phải tên cột trần. */
+function parseColInternal(s) {
+  const m = String(s).match(/^(\$?)([A-Za-z]{1,3})$/);
+  if (!m) return null;
+  return { absCol: m[1] === "$", col: colToNumInternal(m[2]) };
+}
+
+/** "$3" / "3" → { absRow, row } — null nếu không phải số hàng 1-based. */
+function parseRowInternal(s) {
+  const m = String(s).match(/^(\$?)(\d+)$/);
+  if (!m) return null;
+  const n = Number(m[2]);
+  if (!Number.isInteger(n) || n < 1) return null;
+  return { absRow: m[1] === "$", row: n - 1 };
+}
+
+/** Đầu mút của range: cell (A1) · col (A) · row (1). */
+/**
+ * @typedef {{ kind: "cell", row: number, col: number, absRow: boolean, absCol: boolean }
+ *   | { kind: "row", row: number, absRow: boolean }
+ *   | { kind: "col", col: number, absCol: boolean }} RangeEndpoint
+ */
+
+/**
+ * @param {any} node
+ * @returns {RangeEndpoint|null}
+ */
+function rangeEndpoint(node) {
+  if (!node) return null;
+  if (node.type === "ref") {
+    const p = parseRefInternal(node.value);
+    return p ? { kind: "cell", ...p } : null;
+  }
+  if (node.type === "rowref") {
+    return { kind: "row", row: node.row, absRow: !!node.absRow };
+  }
+  if (node.type === "num") {
+    const r = parseRowInternal(String(node.value));
+    return r ? { kind: "row", ...r } : null;
+  }
+  if (node.type === "ident") {
+    const c = parseColInternal(node.value);
+    if (c) return { kind: "col", ...c };
+    const r = parseRowInternal(node.value);
+    if (r) return { kind: "row", ...r };
+  }
+  return null;
+}
+
+/** Kích thước sheet đang dùng — nguồn cho biên của A:A / 1:1. */
+function sheetBounds(ctx, sheet) {
+  const b = typeof ctx.getSheetBounds === "function" ? ctx.getSheetBounds(sheet) : null;
+  return {
+    rows: Math.max(1, Number(b && b.rows) || 0),
+    cols: Math.max(1, Number(b && b.cols) || 0)
+  };
+}
+
 // ============================================================
 // EVAL — AST → value
 // ============================================================
@@ -463,21 +533,41 @@ function evalNode(node, ctx) {
     }
     case "range": {
       const a = node.from, b = node.to;
-      if (a.type !== "ref" || b.type !== "ref") return FERR.VALUE;
-      // Sheet chỉ ghi ở vế TRÁI là đủ: Sheet2!A1:A2 = cả hai ô bên Sheet2
-      // (Excel 2021). Hai vế khác sheet nhau → khối 3-D qua các sheet.
-      if (a.sheet && b.sheet && a.sheet !== b.sheet) {
+      // Sheet khác nhau ở hai vế → khối 3-D qua các sheet (chỉ với A1 thật).
+      if (a.type === "ref" && b.type === "ref" &&
+          a.sheet && b.sheet && a.sheet !== b.sheet) {
         return evalRange3d(a.sheet, b.sheet, a.value, b.value, ctx);
       }
+      const ea = rangeEndpoint(a);
+      const eb = rangeEndpoint(b);
+      if (!ea || !eb) return FERR.VALUE;
       const sheet = a.sheet || b.sheet || null;
-      const fa = parseRefInternal(a.value);
-      const fb = parseRefInternal(b.value);
-      if (!fa || !fb) return FERR.REF;
-      const r1 = Math.min(fa.row, fb.row);
-      const r2 = Math.max(fa.row, fb.row);
-      const c1 = Math.min(fa.col, fb.col);
-      const c2 = Math.max(fa.col, fb.col);
-      return { __range: true, sheet, r1, c1, r2, c2 };
+      if (ea.kind === "cell" && eb.kind === "cell") {
+        const r1 = Math.min(ea.row, eb.row);
+        const r2 = Math.max(ea.row, eb.row);
+        const c1 = Math.min(ea.col, eb.col);
+        const c2 = Math.max(ea.col, eb.col);
+        return { __range: true, sheet, r1, c1, r2, c2 };
+      }
+      // ⭐ v3.109.0 — A:B / $A:$B / Sheet2!A:B · 1:1 / Sheet2!1:3
+      // Excel cho toàn cột/toàn hàng; engine giới hạn theo kích thước sheet
+      // đang dùng (không lặp 1.048.576 hàng).
+      const bnd = sheetBounds(ctx, sheet);
+      if (ea.kind === "col" && eb.kind === "col") {
+        return {
+          __range: true, sheet,
+          r1: 0, r2: bnd.rows - 1,
+          c1: Math.min(ea.col, eb.col), c2: Math.max(ea.col, eb.col)
+        };
+      }
+      if (ea.kind === "row" && eb.kind === "row") {
+        return {
+          __range: true, sheet,
+          r1: Math.min(ea.row, eb.row), r2: Math.max(ea.row, eb.row),
+          c1: 0, c2: bnd.cols - 1
+        };
+      }
+      return FERR.VALUE;
     }
     case "range3d":
       return evalRange3d(node.fromSheet, node.toSheet, node.addr, node.addr2 || node.addr, ctx);
@@ -1359,6 +1449,42 @@ export function extractDependencies(expr) {
         return;
       }
       case "range": {
+        const fromRef = node.from?.type === "ref";
+        const toRef = node.to?.type === "ref";
+        if (!fromRef || !toRef) {
+          // ⭐ v3.109.0 — A:B / Sheet2!A:B / 1:1 / Sheet2!1:3: dependency là
+          // cả cột/hàng → dùng biên tối đa để depgraph luôn dùng range-level.
+          const ea = rangeEndpoint(node.from);
+          const eb = rangeEndpoint(node.to);
+          /** @type {{r1:number,r2:number,c1:number,c2:number}|null} */
+          let rect = null;
+          if (ea && eb && ea.kind === "col" && eb.kind === "col") {
+            rect = {
+              r1: 0, r2: WHOLE_COL_ROWS - 1,
+              c1: Math.min(ea.col, eb.col), c2: Math.max(ea.col, eb.col)
+            };
+          } else if (ea && eb && ea.kind === "row" && eb.kind === "row") {
+            rect = {
+              r1: Math.min(ea.row, eb.row), r2: Math.max(ea.row, eb.row),
+              c1: 0, c2: WHOLE_ROW_COLS - 1
+            };
+          }
+          if (rect) {
+            const sheet = node.from.sheet || node.to.sheet || null;
+            const key = `${sheet || ""}!${rect.r1}:${rect.c1}:${rect.r2}:${rect.c2}`;
+            if (!seenRanges.has(key)) {
+              seenRanges.add(key);
+              result.ranges.push({
+                sheet, ...rect,
+                ref: `${node.from.value ?? ""}:${node.to.value ?? ""}`.toUpperCase()
+              });
+            }
+          } else {
+            walk(node.from);
+            walk(node.to);
+          }
+          return;
+        }
         walk(node.from);
         walk(node.to);
         if (node.from?.type === "ref" && node.to?.type === "ref") {

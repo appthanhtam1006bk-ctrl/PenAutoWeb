@@ -2,7 +2,7 @@
 // PenAutoWeb Sheet IDE — Clipboard (copy/paste/cut) (v3.20.5 · P4)
 // ============================================================
 
-import { getActiveSheet
+import { findSheet, getActiveSheet
 } from "../core/table/workbook.js";
 import {
     getCellAt, setCellAt
@@ -34,6 +34,19 @@ import {
 // ============================================================
 // COPY / PASTE / CUT
 // ============================================================
+/** Xóa ô nguồn của Cut — đúng sheet nguồn kể cả khi dán sang sheet khác. */
+function clearCutSource() {
+    const cr = state.cutRange;
+    state.cutRange = null;
+    if (!cr) return;
+    const src = cr.sheet
+        ? findSheet(state.workbook, cr.sheet)
+        : getActiveSheet(state.workbook);
+    if (!src || src.isDoc) return;
+    for (let r = cr.r1; r <= cr.r2; r++) {
+        for (let c = cr.c1; c <= cr.c2; c++) setCellAt(src.cells, r, c, "");
+    }
+}
 document.addEventListener("copy", (e) => {
     if (document.activeElement?.matches("input, textarea")) return;
     if (state.editing) return;
@@ -66,13 +79,7 @@ document.addEventListener("paste", (e) => {
             setCellAt(s.cells, r1 + r, c1 + c, grid[r][c]);
         }
     }
-    if (state.cutRange) {
-        const cr = state.cutRange;
-        for (let r = cr.r1; r <= cr.r2; r++) {
-            for (let c = cr.c1; c <= cr.c2; c++) setCellAt(s.cells, r, c, "");
-        }
-        state.cutRange = null;
-    }
+    if (state.cutRange) clearCutSource();
     state.copyRange = null;
     state.selection.anchor = { r: r1, c: c1 };
     state.selection.focus = { r: r1 + grid.length - 1, c: c1 + grid[0].length - 1 };
@@ -175,10 +182,12 @@ function openPasteSpecialDialog() {
 }
 function doCopy() {
     const grid = getSelectionGrid();
+    const s = getActiveSheet(state.workbook);
     state.clipboard = clone(grid);
     state.clipboardMeta = captureClipboardMeta();
     state.cutRange = null;
-    state.copyRange = { ...normRange(getSelectionRange()) };
+    // ⭐ v3.109.0 — nhớ sheet nguồn: viền copy/cut không "dính" sang sheet khác
+    state.copyRange = { ...normRange(getSelectionRange()), sheet: s ? s.name : null };
     try { navigator.clipboard.writeText(toTSV(grid)).catch(() => {}); } catch {}
     render();
     const n = (state.selection.extraRanges || []).length;
@@ -187,10 +196,11 @@ function doCopy() {
 function doCut() {
     if (blockIfProtected("Không thể cắt")) return;
     const grid = getSelectionGrid();
+    const s = getActiveSheet(state.workbook);
     state.clipboard = clone(grid);
     state.clipboardMeta = captureClipboardMeta();
     const { r1, r2, c1, c2 } = getSelectionRange();
-    state.cutRange = { r1, r2, c1, c2 };
+    state.cutRange = { r1, r2, c1, c2, sheet: s ? s.name : null };
     state.copyRange = null;
     try { navigator.clipboard.writeText(toTSV(grid)).catch(() => {}); } catch {}
     render();
@@ -213,13 +223,7 @@ function doPaste() {
             setCellAt(s.cells, r1 + r, c1 + c, grid[r][c]);
         }
     }
-    if (state.cutRange) {
-        const cr = state.cutRange;
-        for (let r = cr.r1; r <= cr.r2; r++) {
-            for (let c = cr.c1; c <= cr.c2; c++) setCellAt(s.cells, r, c, "");
-        }
-        state.cutRange = null;
-    }
+    if (state.cutRange) clearCutSource();
     state.copyRange = null;
     state.selection.anchor = { r: r1, c: c1 };
     state.selection.focus = { r: r1 + grid.length - 1, c: c1 + grid[0].length - 1 };

@@ -22,16 +22,26 @@ const SHEET_ORDER = ['Sheet1', 'Sheet2', 'Sheet3', 'S2', 'Bán hàng', 'Xo$ng'];
 
 /** @param {Record<string, any[][]>} data */
 function makeCtx(data, order = SHEET_ORDER) {
+  const canon = (nm) => order.find(n => n.toLowerCase() === String(nm).toLowerCase()) || nm;
   return {
     currentSheet: 'Sheet1',
     getCell: (r, c, sheet) => {
-      const g = data[sheet || 'Sheet1'];
+      const g = data[sheet ? canon(sheet) : 'Sheet1'];
       if (!g) return FERR.REF;
       const v = g[r] ? g[r][c] : undefined;
       return v == null ? '' : v;
     },
     getNamedRange: () => undefined,
-    getSheetNames: () => order.slice()
+    getSheetNames: () => order.slice(),
+    // ⭐ v3.109.0 — biên cho A:A / 1:1 (giống ctx thật ở lookup.js)
+    getSheetBounds: (sheet) => {
+      const g = data[sheet ? canon(sheet) : 'Sheet1'];
+      if (!g) return { rows: 0, cols: 0 };
+      return {
+        rows: g.length,
+        cols: g.reduce((n, row) => Math.max(n, row.length), 1)
+      };
+    }
   };
 }
 
@@ -321,5 +331,91 @@ describe('đa sheet — đổi tên sheet phải cập nhật công thức (v3.1
     assert.ok(parseFormula(expr.slice(1)));
     const ctx = makeCtx({ Sheet1: [[5]], 'Tháng 2': [[7]] }, ['Sheet1', 'Tháng 2']);
     assert.equal(ev(expr.slice(1), ctx), 12);
+  });
+});
+
+// ============================================================
+// v3.109.0 — TOÀN CỘT / TOÀN HÀNG + tên sheet không phân biệt hoa thường
+// ============================================================
+const WIDE = {
+  Sheet1: [[5, 'x'], [7, 'y']],
+  Sheet2: [[100, 10], [200, 20]],
+  Sheet3: [[1000]],
+  S2: [[7]],
+  'Bán hàng': [[42], [8]],
+  Lookup: [['a', 1], ['b', 2]]
+};
+
+describe('đa sheet — tham chiếu toàn cột (Sheet2!A:B)', () => {
+  const ctx = () => makeCtx(WIDE, [...SHEET_ORDER, 'Lookup']);
+
+  it('SUM/COUNT/MAX trên toàn cột', () => {
+    assert.equal(ev('SUM(Sheet2!A:A)', ctx()), 300);
+    assert.equal(ev('SUM(Sheet2!A:B)', ctx()), 330);
+    assert.equal(ev('COUNT(Sheet2!B:B)', ctx()), 2);
+    assert.equal(ev('MAX(Sheet2!A:A)', ctx()), 200);
+  });
+
+  it('dạng tuyệt đối $A:$B và tên sheet nháy đơn', () => {
+    assert.equal(ev('SUM(Sheet2!$A:$B)', ctx()), 330);
+    assert.equal(ev("SUM('Bán hàng'!$A:$A)", ctx()), 50);
+  });
+
+  it('toàn cột trên sheet hiện tại (A:A)', () => {
+    assert.equal(ev('SUM(A:A)', ctx()), 12);
+  });
+
+  it('VLOOKUP dùng toàn cột — kiểu công thức phổ biến giữa 2 bảng', () => {
+    assert.equal(ev('VLOOKUP("b",Lookup!A:B,2,FALSE)', ctx()), 2);
+    assert.equal(ev('VLOOKUP("a",Lookup!A:B,2,0)', ctx()), 1);
+  });
+
+  it('COUNTIF/SUMIF/INDEX-MATCH theo toàn cột', () => {
+    assert.equal(ev('COUNTIF(Sheet2!A:A,200)', ctx()), 1);
+    assert.equal(ev('SUMIF(Sheet2!A:A,100,Sheet2!B:B)', ctx()), 10);
+    assert.equal(ev('INDEX(Sheet2!B:B,MATCH(200,Sheet2!A:A,0))', ctx()), 20);
+  });
+
+  it('tên sheet khác hoa thường vẫn phân giải (Excel không phân biệt)', () => {
+    assert.equal(ev('SUM(sheet2!A:A)', ctx()), 300);
+    assert.equal(ev('VLOOKUP("b",lookup!A:B,2,0)', ctx()), 2);
+  });
+
+  it('endpoint khác loại (A1:B) → #VALUE!, không nổ', () => {
+    assert.equal(ev('SUM(Sheet2!A1:B)', ctx()), FERR.VALUE);
+  });
+});
+
+describe('đa sheet — tham chiếu toàn hàng (1:1 / Sheet2!1:3)', () => {
+  const ctx = () => makeCtx(WIDE, [...SHEET_ORDER, 'Lookup']);
+
+  it('toàn hàng trên sheet hiện tại và sheet khác', () => {
+    assert.equal(ev('SUM(1:1)', ctx()), 5);
+    assert.equal(ev('SUM(Sheet2!1:1)', ctx()), 110);
+    assert.equal(ev('SUM(Sheet2!1:2)', ctx()), 330);
+    assert.equal(ev('SUM(Sheet2!$1:$1)', ctx()), 110);
+  });
+});
+
+describe('đa sheet — dependency toàn cột/toàn hàng', () => {
+  it('extractDependencies trả range biên tối đa cho A:B', () => {
+    const deps = extractDependencies('SUM(Sheet2!A:B)');
+    const r = deps.ranges.find(x => x.sheet === 'Sheet2');
+    assert.ok(r);
+    assert.equal(r.r1, 0);
+    assert.equal(r.c1, 0);
+    assert.equal(r.c2, 1);
+    assert.ok(r.r2 >= 1000000, 'toàn cột phải phủ hết hàng dữ liệu');
+    assert.equal(deps.named.length, 0, 'A:B không được hiểu thành named range');
+  });
+
+  it('extractDependencies trả range biên tối đa cho 1:1', () => {
+    const deps = extractDependencies('SUM(Sheet2!1:3)');
+    const r = deps.ranges.find(x => x.sheet === 'Sheet2');
+    assert.ok(r);
+    assert.equal(r.r1, 0);
+    assert.equal(r.r2, 2);
+    assert.ok(r.c2 >= 16000, 'toàn hàng phải phủ hết cột dữ liệu');
+    assert.equal(deps.named.length, 0);
   });
 });

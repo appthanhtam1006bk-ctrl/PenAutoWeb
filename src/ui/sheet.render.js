@@ -322,11 +322,12 @@ function renderCells(s, colOffsets, rowOffsets, opts = null) {
             if (isFrozenRow) cls.push("frozen-row");
             if (isFrozenCol) cls.push("frozen-col");
             if (isFrozenRow || isFrozenCol) cls.push("frozen");
-            if (state.cutRange) {
+            // ⭐ v3.109.0 — cut/copy gắn với SHEET nguồn: không vẽ viền sang sheet khác
+            if (state.cutRange && (!state.cutRange.sheet || state.cutRange.sheet === s.name)) {
                 const cr = state.cutRange;
                 if (r >= cr.r1 && r <= cr.r2 && c >= cr.c1 && c <= cr.c2) cls.push("cut");
             }
-            if (state.copyRange) {
+            if (state.copyRange && (!state.copyRange.sheet || state.copyRange.sheet === s.name)) {
                 const cp = state.copyRange;
                 if (r >= cp.r1 && r <= cp.r2 && c >= cp.c1 && c <= cp.c2) cls.push("copied");
             }

@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.108.0
+Phiên bản: 3.109.0
 ================================================================================
 
 MỤC LỤC
@@ -1254,6 +1254,28 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.109.0] — FIX Thao tác dữ liệu giữa 2 sheet: toàn cột/toàn hàng + tên sheet không phân biệt hoa thường
+  ────────────────────────────────────────────────────────────────────
+
+    · FIX: `=VLOOKUP(A2,DanhMuc!A:B,2,0)` và mọi công thức chéo sheet dùng
+      TOÀN CỘT/TOÀN HÀNG trước đây trả #VALUE!/#PARSE!. Engine hỗ trợ
+      `A:B`, `$A:$B`, `'Bán hàng'!C:E`, `1:1`, `Sheet2!1:3`; biên vùng theo
+      kích thước sheet (ctx.getSheetBounds), dependency dùng biên OOXML
+      tối đa để depgraph giữ range-level.
+    · FIX: tên sheet không phân biệt hoa thường như Excel — `danhmuc!D:D` =
+      `DanhMuc!D:D` (lookupSheet/findSheet + cache key/dependency key chuẩn
+      hoá theo tên thật trong workbook).
+    · FIX: cache công thức không bị vô hiệu khi ô nguồn đổi
+      (`DepGraph.invalidate` đòi `instanceof Map` trong khi cache là LRUMap)
+      → sửa ô nguồn giờ tính lại công thức phụ thuộc đúng.
+    · FIX: cut/copy chéo sheet — vùng copy/cut mang `sheet` nguồn; dán khi
+      đang cut chỉ xoá ô trên đúng sheet nguồn; viền nét đứt chỉ vẽ trên
+      sheet sở hữu vùng.
+    · +28 test (1620 → 1648): `table.xsheet.lookup` (11), `sheet.clipboard.ui`
+      (4), multisheet formula/UI — check-all PASS · smoke-ui PASS · eslint 0 ·
+      check-types OK (0) · coverage 76.02/65.64/63.66 · smoke-chrome PASS.
+
+  ────────────────────────────────────────────────────────────────────
   [3.108.0] — FIX Recorder: tab đích sau SW idle + flush input cuối khi Dừng
   ────────────────────────────────────────────────────────────────────
 
@@ -1292,31 +1314,8 @@ MỤC LỤC
       check-types OK (0) · coverage 75.91/65.44/63.41 · 1613/1613 test ·
       screenshot `sparkline` mới (20 baseline).
 
-  ────────────────────────────────────────────────────────────────────
-  [3.106.0] — Excel 2021: BẢNG (Tables / ListObject) + tham chiếu có cấu trúc
-  ────────────────────────────────────────────────────────────────────
 
-    · FEATURE: bảng thật theo model Excel — `core/table/tables.js` (mới):
-      createTable/removeTable/rename/resize, 9 Table Style OOXML, header/
-      totals row, banded rows/columns, tên bảng duy nhất toàn workbook,
-      tự mở rộng khi gõ ngay dưới/bên phải bảng.
-    · FEATURE: tham chiếu có cấu trúc `Table1[Cột]`, `Table1[#All/#Headers/
-      #Data/#Totals]`, `[@Cột]` (This Row), span `[[A]:[B]]`, escape ký tự
-      đặc biệt — nở thành A1 ở cả evaluate lẫn extractDependencies nên
-      depgraph tính lại đúng; `SUBTOTAL(1..11,…)` + hằng lỗi #REF!/#VALUE!.
-    · FEATURE: tab ngữ cảnh "Bảng" (Table Tools): đổi tên, Header/Total Row,
-      Band Rows/First/Last Column, Filter Button, Hàm Total (SUBTOTAL),
-      gallery 9 style, Resize, Convert to Range (đóng băng ref + bake màu),
-      Delete; Ctrl+T mở dialog tạo bảng (đoán header); nút lọc dùng chung
-      AutoFilter của sheet.
-    · FEATURE: `.xlsx` round-trip tableParts (table1.xml + autoFilter +
-      totalsRow + tableStyleInfo); đổi tên bảng viết lại công thức.
-    · +84 test (tables core 44 · tables UI 20 · contextual/insert/styles
-      cập nhật) — check-all PASS · eslint 0 · check-types OK (0) · coverage
-      75.78/65.10/63.06 · 1564/1564 test · smoke-chrome PASS (core) ·
-      screenshot `table` mới (19 baseline, diff 0.00%).
-
-  Các phiên bản cũ hơn (≤ v3.105.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.106.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

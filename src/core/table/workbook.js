@@ -311,7 +311,9 @@ export function normalizeWorkbook(wb) {
 // ============================================================
 export function findSheet(wb, name) {
     if (!wb || !Array.isArray(wb.sheets)) return null;
-    return wb.sheets.find(s => s.name === name) || null;
+    // ⭐ v3.109.0 — Excel so tên sheet KHÔNG phân biệt hoa thường
+    return wb.sheets.find(s => s && String(s.name).toLowerCase() ===
+        String(name ?? "").toLowerCase()) || null;
 }
 
 export function getActiveSheet(wb) {

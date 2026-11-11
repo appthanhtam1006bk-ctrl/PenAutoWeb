@@ -165,7 +165,7 @@ export class DepGraph {
   // PUBLIC — INVALIDATE
   // ============================================================
   invalidate(cache, sheetName, row, col) {
-    if (!(cache instanceof Map)) return 0;
+    if (!cache || typeof cache.delete !== "function") return 0;
     const affected = this.getAffected(sheetName, row, col);
     let count = 0;
     for (const key of affected) {
@@ -175,7 +175,7 @@ export class DepGraph {
   }
 
   invalidateMulti(cache, changes) {
-    if (!(cache instanceof Map)) return 0;
+    if (!cache || typeof cache.delete !== "function") return 0;
     const affected = this.getAffectedMulti(changes);
     let count = 0;
     for (const key of affected) {
@@ -240,16 +240,25 @@ export class DepGraph {
 
     const depSet = new Set();
     const rangeKeySet = new Set();
+    // ⭐ v3.109.0 — sheet name trong công thức có thể sai hoa thường
+    // (danhmuc!A1); dep/invalidation phải dùng tên canonical.
+    const canon = (nm) => {
+      if (!nm) return sheetName;
+      if (!Array.isArray(wb?.sheets)) return nm;
+      const f = wb.sheets.find(s =>
+        s && String(s.name).toLowerCase() === String(nm).toLowerCase());
+      return f ? f.name : nm;
+    };
 
     // 1. Cell refs
     for (const cell of deps.cells) {
-      const depSheet = cell.sheet || sheetName;
+      const depSheet = canon(cell.sheet);
       depSet.add(depSheet + "!" + cell.addr);
     }
 
     // 2. Range refs — split theo threshold
     for (const range of deps.ranges) {
-      const depSheet = range.sheet || sheetName;
+      const depSheet = canon(range.sheet);
       this._addRangeDeps(depSheet, range.r1, range.c1, range.r2, range.c2,
         key, depSet, rangeKeySet);
     }

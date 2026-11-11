@@ -26,13 +26,19 @@ import { LIMITS } from "../../shared/constants.js";
 // ============================================================
 export function lookupSheet(wb, name) {
   if (!wb || !wb.sheets) return null;
+  const eqName = (a, b) => String(a ?? "").toLowerCase() === String(b ?? "").toLowerCase();
+  // ⭐ v3.109.0 — Excel so tên sheet KHÔNG phân biệt hoa thường
   // Canonical shape: sheets là mảng (createWorkbook/normalizeWorkbook) + activeSheet là tên
   if (Array.isArray(wb.sheets)) {
-    if (name) return wb.sheets.find(s => s && s.name === name) || null;
-    return wb.sheets.find(s => s && s.name === wb.activeSheet) || wb.sheets[0] || null;
+    if (name) return wb.sheets.find(s => s && eqName(s.name, name)) || null;
+    return wb.sheets.find(s => s && eqName(s.name, wb.activeSheet)) || wb.sheets[0] || null;
   }
   // Legacy shape: sheets là map { name: sheet }
-  if (name) return wb.sheets[name] || null;
+  if (name) {
+    if (wb.sheets[name]) return wb.sheets[name];
+    const key = Object.keys(wb.sheets).find(k => eqName(k, name));
+    return key ? wb.sheets[key] : null;
+  }
   return wb.sheets[wb.activeSheet] || null;
 }
 
@@ -117,7 +123,9 @@ export function resolveCellValue(wb, sheetName, row, col, _cache) {
   if (raw == null) return "";
   if (!isFormula(raw)) return raw;
 
-  const cacheKey = (sheetName || s.name) + "!" + key;
+  // ⭐ v3.109.0 — dùng tên canonical để cache/invalidation khớp nhau khi
+  // công thức ghi sai hoa thường (danhmuc!A1 ↔ sheet "DanhMuc").
+  const cacheKey = s.name + "!" + key;
   const cache = getCache(wb, _cache);
   const cached = cache.get(cacheKey);
   if (cached !== undefined) return cached;
@@ -130,11 +138,16 @@ export function resolveCellValue(wb, sheetName, row, col, _cache) {
   let result;
   try {
     const ctx = {
-      currentSheet: sheetName || s.name,
-      getCell: (r, c, sheet) => resolveCellValue(wb, sheet || sheetName, r, c, cache),
+      currentSheet: s.name,
+      getCell: (r, c, sheet) => resolveCellValue(wb, sheet || s.name, r, c, cache),
       getNamedRange: (name) => getNamedRangeValue(wb, name),
       // ⭐ v3.104.0 — tham chiếu 3-D (Sheet1:Sheet3!A1) cần thứ tự sheet
-      getSheetNames: () => (Array.isArray(wb?.sheets) ? wb.sheets.map(x => x.name) : [])
+      getSheetNames: () => (Array.isArray(wb?.sheets) ? wb.sheets.map(x => x.name) : []),
+      // ⭐ v3.109.0 — biên cho A:A / 1:1
+      getSheetBounds: (sheet) => {
+        const sh = lookupSheet(wb, sheet || sheetName);
+        return { rows: (sh && sh.rows) || 0, cols: (sh && sh.cols) || 0 };
+      }
     };
     // ⭐ v3.106: nở structured refs (Table1[Col]) trước khi parse
     const expr = expandStructuredRefs(raw.slice(1), wb, ctx.currentSheet, key);
@@ -179,13 +192,15 @@ export function rebuildDepGraph(wb) {
 // ============================================================
 export function invalidateCell(wb, sheetName, row, col) {
   const cache = getCache(wb);
-  const key = sheetName + "!" + makeAddr(row, col);
+  const sh = lookupSheet(wb, sheetName);
+  const canon = sh ? sh.name : sheetName;
+  const key = canon + "!" + makeAddr(row, col);
 
   let count = 0;
   if (cache.delete(key)) count++;
 
   ensureDepGraph(wb);
-  count += invalidateDependents(wb, cache, sheetName, row, col);
+  count += invalidateDependents(wb, cache, canon, row, col);
 
   return count;
 }
@@ -196,9 +211,12 @@ export function invalidateCells(wb, changes) {
 
   let count = 0;
   for (const ch of changes) {
-    const key = typeof ch === "string"
-      ? ch
-      : ch.sheet + "!" + makeAddr(ch.row, ch.col);
+    if (typeof ch === "string") {
+      if (cache.delete(ch)) count++;
+      continue;
+    }
+    const sh = lookupSheet(wb, ch.sheet);
+    const key = (sh ? sh.name : ch.sheet) + "!" + makeAddr(ch.row, ch.col);
     if (cache.delete(key)) count++;
   }
 

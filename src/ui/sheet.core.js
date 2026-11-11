@@ -317,7 +317,12 @@ function computeCell(sheetName, row, col) {
             getCell: (r, c, sheet) => computeCell(sheet || sheetName, r, c),
             getNamedRange: (name) => resolveNamedRange(state.workbook, name),
             // ⭐ v3.104.0 — tham chiếu 3-D (Sheet1:Sheet3!A1) cần thứ tự sheet
-            getSheetNames: () => (Array.isArray(state.workbook?.sheets) ? state.workbook.sheets.map(x => x.name) : [])
+            getSheetNames: () => (Array.isArray(state.workbook?.sheets) ? state.workbook.sheets.map(x => x.name) : []),
+            // ⭐ v3.109.0 — biên cho A:A / 1:1
+            getSheetBounds: (sheet) => {
+                const sh = findSheet(state.workbook, sheet || sheetName);
+                return { rows: (sh && sh.rows) || 0, cols: (sh && sh.cols) || 0 };
+            }
         };
         // ⭐ v3.106: nở structured refs (Table1[Col]) trước khi parse
         result = evaluateFormula(expandStructuredRefs(raw.slice(1), state.workbook, sheetName, addr), ctx);
@@ -451,7 +456,11 @@ function evalCfFormula(sheet, expr) {
         currentSheet: sheet.name,
         getCell: (r, c, sh) => computeCell(sh || sheet.name, r, c),
         getNamedRange: (name) => resolveNamedRange(state.workbook, name),
-        getSheetNames: () => (Array.isArray(state.workbook?.sheets) ? state.workbook.sheets.map(x => x.name) : [])
+        getSheetNames: () => (Array.isArray(state.workbook?.sheets) ? state.workbook.sheets.map(x => x.name) : []),
+        getSheetBounds: (sh) => {
+            const s2 = findSheet(state.workbook, sh || sheet.name);
+            return { rows: (s2 && s2.rows) || 0, cols: (s2 && s2.cols) || 0 };
+        }
     };
     return evaluateFormula(expandStructuredRefs(s, state.workbook, sheet.name, null), ctx);
 }

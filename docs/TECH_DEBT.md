@@ -135,6 +135,17 @@ hành vi). Nếu muốn dùng → nối dây + test; nếu không → xoá:
   `REC_START` guard tabId không hợp lệ và dọn `recSession` khi arm thất bại.
   Test `tests/recorder.target.test.mjs` + smoke `recFallback`.
 
+## 4g. Tham chiếu toàn cột/toàn hàng (v3.109.0)
+- ✅ **Đã hỗ trợ** `A:B`, `$A:$B`, `Sheet2!A:B`, `1:1`, `Sheet2!1:3`; tên sheet
+  không phân biệt hoa thường; cache/depgraph chuẩn hoá tên sheet; invalidate
+  chạy đúng với `LRUMap`. Test: `table.xsheet.lookup`, `table.formula.multisheet`,
+  `sheet.multisheet.ui`, `sheet.clipboard.ui`.
+- ⚠ **Giới hạn còn lại**: `renameSheetRefs`/`shiftFormulaRefs` chưa dời
+  `A:B`/`1:1` khi chèn/xoá hàng·cột hoặc khi copy công thức (chỉ dời địa chỉ ô
+  A1 chuẩn). Vùng toàn cột trong formula được tính theo kích thước sheet hiện
+  tại (`getSheetBounds`), không phải toàn 1.048.576 hàng — đủ cho dữ liệu
+  thực tế nhưng khác Excel nếu dữ liệu nằm ngoài `sheet.rows`.
+
 ## 5. Vùng chưa được test tự động (rủi ro cao nhất)- Đã có **smoke trên Chrome thật** (`npm run smoke:chrome`, zero-dep qua CDP):
   extension load · content script inject · trang Designer nạp · executeScript ·
   **chrome.debugger attach/sendCommand (CDP)** · **offscreen** · **webRequest** ·
