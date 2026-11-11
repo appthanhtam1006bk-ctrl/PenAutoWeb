@@ -4,8 +4,38 @@ PenAutoWeb — CHANGELOG
 
 Ghi chú:
   · Chỉ giữ 3 phiên bản gần nhất để file gọn, dễ tra cứu.
-  · Phiên bản cũ hơn (≤ v3.107.0) đã được lược bỏ — tham khảo git history
+  · Phiên bản cũ hơn (≤ v3.108.0) đã được lược bỏ — tham khảo git history
     nếu cần chi tiết.
+
+================================================================================
+[3.110.1] — FIX NotFoundError khi render gỡ ô đang sửa (blur handler)
+================================================================================
+
+FIX · `Uncaught NotFoundError: Failed to execute 'remove' on 'Element'`
+  · Nguyên nhân: `renderCells()` gỡ các `.cell` cũ từng node một. Nếu ô đầu
+    tiên bị gỡ đang chứa input editor đang focus, trình duyệt bắn `blur`
+    NGAY GIỮA `removeChild`; handler blur gọi `H.commitEdit()` → `render()`
+    lồng nhau dời/gỡ tiếp các node còn lại → `removeChild` của vòng ngoài
+    không còn thấy node là con → ném NotFoundError kèm gợi ý
+    "Perhaps it was moved in a 'blur' event handler?".
+  · Sửa `ui/sheet.render.js`:
+    – Thêm cờ `replacingCells` bật/tắt trong `try/finally` quanh lúc thay
+      cụm ô; blur của editor bỏ qua khi cờ bật → không commit/render lồng
+      nhau giữa chừng (phiên sửa vẫn nguyên, input được dựng lại sau render).
+    – Gỡ node kiểm tra `parentNode` trước `removeChild` (không gọi `remove()`
+      trần), an toàn cả khi node đã bị gỡ bởi thao tác khác.
+  · Không đổi hành vi người dùng: blur thật (click ra ngoài) vẫn commit như cũ.
+
+TOOLING · smoke-chrome: probe Sheet IDE mở editor tại A1 rồi gọi `render()`
+  — phải trả `editorBlurRender: ok`, `editorKept: true` (đã xác nhận FAIL đúng
+  lỗi gốc khi tạm gỡ cờ).
+
+TEST · `tests/sheet.render.blurguard.test.mjs` (mới, 4): cờ tồn tại, bật/tắt
+  trong try/finally, gỡ node kiểm tra `parentNode`, blur có guard.
+
+DOCS · README v3.110.1 · CHANGELOG giữ 3 bản gần nhất.
+XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 · check-types OK (0) ·
+coverage OK · **1658/1658 test** · smoke-chrome PASS (core, gồm repro editor).
 
 ================================================================================
 [3.110.0] — FIX Enter ở thanh công thức nhập lặp công thức xuống ô dưới
@@ -96,40 +126,6 @@ DOCS · README v3.109.0 · STRUCTURE (không đổi module) · TECH_DEBT ghi gi�
   chèn/xoá hàng·cột chưa dời `A:B`/`1:1` trong công thức.
 XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 · check-types OK (0) ·
 coverage OK (76.02/65.64/63.66) · **1648/1648 test** · smoke-chrome PASS (core).
-
-================================================================================
-[3.108.0] — FIX Recorder: chọn tab đích sau SW idle + không mất input cuối khi Dừng
-================================================================================
-
-FIX · Ghi hành động (Bắt đầu/Dừng) không ghi được gì
-  · Nguyên nhân: sau khi MV3 service worker bị Chrome cho ngủ rồi thức lại,
-    `activeTabId` mất; `refreshActiveTab()` thấy tab active là trang extension
-    nên trả null → `REC_START` gọi `chrome.tabs.get(Number(null))` = `tabs.get(0)`
-    → lỗi "No matching signature" và cả Ghi lẫn Bắt đầu đều không có tab đích.
-  · Thêm `platform/chrome/tabTarget.js` (thuần, không gọi `chrome.*`):
-    `isUsableTabUrl` lọc tab web; `pickUsableTab` chọn preferred → active →
-    lastAccessed lớn nhất → tab web đầu tiên.
-  · `background.js` nhớ tab đích vào `chrome.storage.session` (`paw:activeTab`),
-    khôi phục khi SW khởi động lại, cập nhật qua `tabs.onActivated/onRemoved`;
-    `refreshActiveTab()` fallback sang `pickUsableTab` thay vì trả null.
-  · `REC_START`: chặn `tabId` không nguyên/dương (fallback tab web hiện có);
-    arm thất bại thì xoá `recSession` đã tạo để không kẹt "Đang có phiên ghi";
-    lỗi trong catch cũng dọn session.
-  · `content/recorder.js`: `stop()` flush mọi `input` còn trong debounce 200ms và
-    trả qua response `CS_ACTION`; `background.js` nối các event flush vào
-    `recSession` trước khi đóng phiên → gõ rồi bấm Dừng ngay không mất bước.
-  · Nhớ tab đích: giá trị tab đã chọn được persist nên chạy/ghi lại sau khi SW
-    restart vẫn đúng tab.
-
-TOOLING · smoke-chrome: kiểm flush khi stop (input "flushtest" phải trả về) và
-  `recFallback` (start không tabId sau SW restart phải chọn đúng tab web).
-
-TEST · `tests/recorder.target.test.mjs` (+7): lọc URL, thứ tự ưu tiên tab,
-  wiring background (import/storage.session/restore/fallback), guard REC_START
-  + dọn session, flush nội dung khi stop.
-
-XÁC MINH: check-all PASS · smoke-ui PASS · eslint 0 · check-types OK (0) ·
-coverage OK (75.92/65.50/63.45) · **1620/1620 test** · smoke-chrome PASS (core).
 
 ================================================================================
 

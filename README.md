@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.110.0
+Phiên bản: 3.110.1
 ================================================================================
 
 MỤC LỤC
@@ -1254,6 +1254,21 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.110.1] — FIX NotFoundError khi render gỡ ô đang sửa (blur handler)
+  ────────────────────────────────────────────────────────────────────
+
+    · FIX: render gỡ các `.cell` cũ từng node; nếu node đầu chứa input editor
+      đang focus, blur bắn NGAY GIỮA `removeChild` → `H.commitEdit()` → `render`
+      lồng nhau dời node → "NotFoundError: ... no longer a child ... moved in a
+      'blur' event handler?". Nay `replacingCells` bật trong try/finally quanh
+      lúc thay cụm ô; blur editor bỏ qua khi đang thay (phiên sửa giữ nguyên,
+      input dựng lại sau render); gỡ node kiểm tra `parentNode`.
+    · smoke-chrome thêm repro: mở editor A1 → `render()` → phải
+      `editorBlurRender: ok`, `editorKept: true` (đã xác nhận FAIL khi gỡ cờ).
+    · +4 test `sheet.render.blurguard` — check-all PASS · smoke-ui PASS ·
+      eslint 0 · check-types OK (0) · 1658/1658 test · smoke-chrome PASS.
+
+  ────────────────────────────────────────────────────────────────────
   [3.110.0] — FIX Enter ở thanh công thức nhập lặp công thức xuống ô dưới
   ────────────────────────────────────────────────────────────────────
 
@@ -1291,27 +1306,8 @@ MỤC LỤC
       (4), multisheet formula/UI — check-all PASS · smoke-ui PASS · eslint 0 ·
       check-types OK (0) · coverage 76.02/65.64/63.66 · smoke-chrome PASS.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.108.0] — FIX Recorder: tab đích sau SW idle + flush input cuối khi Dừng
-  ────────────────────────────────────────────────────────────────────
 
-    · FIX: Ghi hành động (Bắt đầu/Dừng) không ghi được sau khi MV3 service
-      worker bị Chrome cho ngủ: `activeTabId` mất → `refreshActiveTab()` trả
-      null → `tabs.get(0)` lỗi "No matching signature". Thêm
-      `platform/chrome/tabTarget.js` (thuần): `isUsableTabUrl` + `pickUsableTab`
-      (preferred → active → lastAccessed → đầu tiên); background nhớ tab vào
-      `chrome.storage.session` (`paw:activeTab`), khôi phục khi SW restart.
-    · FIX: `REC_START` chặn tabId không hợp lệ (fallback tab web), arm thất bại
-      thì dọn `recSession` (không kẹt "Đang có phiên ghi"); gõ rồi bấm Dừng
-      ngay không mất bước cuối — `recorder.stop()` flush input đang debounce
-      và SW nối event flush trước khi đóng phiên.
-    · TOOLING: smoke-chrome kiểm flush-on-stop + chọn tab dự phòng sau SW
-      restart; `tests/recorder.target.test.mjs` (+7 test).
-    · XÁC MINH: coverage 75.92/65.50/63.45 · **1620/1620 test** ·
-      smoke-chrome PASS (core).
-
-
-  Các phiên bản cũ hơn (≤ v3.107.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.108.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

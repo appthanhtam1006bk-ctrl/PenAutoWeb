@@ -171,10 +171,24 @@ try {
         view.render();
         await new Promise((r) => setTimeout(r, 400));
         const cells = Array.from(document.querySelectorAll('.cell'));
+        // ⭐ v3.110.1 — render khi đang sửa ô KHÔNG được nổ (blur do gỡ input
+        // từng kích hoạt commit/render lồng nhau → NotFoundError trong removeChild).
+        const edit = await import('/src/ui/sheet.edit.js');
+        core.state.selection.anchor = { r: 0, c: 0 };
+        core.state.selection.focus = { r: 0, c: 0 };
+        core.state.editing = null;
+        edit.beginEdit(0, 0);
+        const focusedEditor = document.activeElement === document.querySelector('.cell.editing input');
+        let crash = null;
+        try { view.render(); } catch (e) { crash = String((e && e.message) || e); }
+        const editorKept = !!document.querySelector('.cell.editing input');
         return JSON.stringify({
           cells: cells.length,
           grad: cells.some((c) => /linear-gradient/.test(c.getAttribute('style') || '')),
-          icon: !!document.querySelector('.cell .cf-icon svg')
+          icon: !!document.querySelector('.cell .cf-icon svg'),
+          focusedEditor,
+          editorBlurRender: crash ? ('FAIL:' + crash) : 'ok',
+          editorKept
         });
       } catch (e) { return JSON.stringify({ err: String((e && e.message) || e) }); }
     })()`;
@@ -331,6 +345,7 @@ const coreOk = R.extensionLoaded
   && R.designer && R.designer.ribbon && R.designer.hasRec
   && R.options && R.options.tabs >= 6 && R.options.hasSched && R.options.hasSchedForm
   && R.sheetCF && R.sheetCF.grad && R.sheetCF.icon
+  && R.sheetCF.editorBlurRender === 'ok' && R.sheetCF.editorKept
   && R.executeScript === 'ok'
   && typeof R.debugger === 'string' && R.debugger.startsWith('ok');
 if (coreOk) { console.log('[smoke-chrome] PASS (core)'); process.exit(0); }

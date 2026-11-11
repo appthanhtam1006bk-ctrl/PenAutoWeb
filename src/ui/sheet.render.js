@@ -57,6 +57,10 @@ const FILTER_FUNNEL = `<svg width="11" height="11" viewBox="0 0 16 16" fill="non
 // ============================================================
 // RENDER
 // ============================================================
+// ⭐ v3.110.1 — đang thay cụm ô: blur phát sinh do gỡ input editor PHẢI bỏ qua,
+// nếu không commitEdit/render lồng nhau sẽ rút node ngay trong removeChild →
+// "NotFoundError: The node to be removed is no longer a child of this node".
+let replacingCells = false;
 function render() {
     const s = getActiveSheet(state.workbook);
     if (!s) return;
@@ -420,9 +424,16 @@ function renderCells(s, colOffsets, rowOffsets, opts = null) {
                 title="${esc(link ? link.url : (raw ?? ""))}">${inner}</div>`;
         }
     }
-    target.querySelectorAll(".cell").forEach(el => el.remove());
-    target.querySelectorAll(".ants-overlay").forEach(el => el.remove());
-    target.insertAdjacentHTML("afterbegin", html);
+    // ⭐ v3.110.1 — gỡ node trong try/finally có cờ: blur của editor (nếu có)
+    // không được commit/render lồng nhau giữa chừng.
+    replacingCells = true;
+    try {
+        target.querySelectorAll(".cell").forEach(el => { if (el.parentNode) el.parentNode.removeChild(el); });
+        target.querySelectorAll(".ants-overlay").forEach(el => { if (el.parentNode) el.parentNode.removeChild(el); });
+        target.insertAdjacentHTML("afterbegin", html);
+    } finally {
+        replacingCells = false;
+    }
     if (!isMain) return;
     // ⭐ Excel 365: marquee copy/cut là MỘT khung bao quanh cả vùng — overlay
     // tuyệt đối phủ trọn bounding box (không vẽ viền từng ô như trước).
@@ -459,7 +470,8 @@ function renderCells(s, colOffsets, rowOffsets, opts = null) {
             input.addEventListener("keyup", () => H.updateFormulaTip?.(input));
             input.addEventListener("click", () => H.updateFormulaTip?.(input));
             input.addEventListener("keydown", (e) => H.onEditKey?.(e));
-            input.addEventListener("blur", () => H.commitEdit?.());
+            // ⭐ v3.110.1 — blur do chính render gỡ input thì bỏ qua (xem replacingCells).
+            input.addEventListener("blur", () => { if (!replacingCells) H.commitEdit?.(); });
         }
     }
     H.renderCharts?.();
