@@ -9,6 +9,7 @@
 import { registerPanel } from "../panelRegistry.js";
 import { injectCss } from "./_injectCss.js";
 import "./_baseCss.js";
+import { modeNote } from "./_modeNote.js";
 
 import {
   WHILE_MODES,
@@ -335,20 +336,20 @@ function renderActionsBar(mode) {
 // ============================================================
 function renderModeHint(mode) {
   if (mode === "condition") {
-    return `<div class="wh-hint-box info">
-      ⓘ Config riêng cho mode <b>Điều kiện</b> — không ảnh hưởng mode khác.<br>
+    return `${modeNote("Điều kiện")}
+    <div class="wh-hint-box info">
       <b>Semantics:</b> Check cond <b>trước</b>, chạy body <b>sau</b>. Có thể <b>không chạy lần nào</b> nếu cond false ngay từ đầu.
     </div>`;
   }
   if (mode === "doWhile") {
-    return `<div class="wh-hint-box info">
-      ⓘ Config riêng cho mode <b>Do-While</b> — không ảnh hưởng mode khác.<br>
+    return `${modeNote("Do-While")}
+    <div class="wh-hint-box info">
       <b>Semantics:</b> Chạy body <b>1 lần đầu tiên</b>, sau đó check cond. <b>Luôn chạy ít nhất 1 lần</b>.
     </div>`;
   }
   if (mode === "until") {
-    return `<div class="wh-hint-box warn">
-      ⓘ Config riêng cho mode <b>Until</b> — không ảnh hưởng mode khác.<br>
+    return `${modeNote("Until")}
+    <div class="wh-hint-box warn">
       <b>Semantics:</b> Chạy body KHI cond <b>FALSE</b>. Dừng khi cond <b>TRUE</b>. (Ngược với while thường.)
     </div>`;
   }

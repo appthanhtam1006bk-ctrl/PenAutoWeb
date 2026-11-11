@@ -326,6 +326,24 @@ const PANEL_BASE_CSS = /* css */ `
   border-radius: 2px;
   font-size: 11px;
 }
+
+/* ============================================================
+   MODE NOTICE — "Config riêng cho mode X"
+   Dùng chung mọi master panel qua ui/panels/_modeNote.js.
+   ============================================================ */
+.pf-mode-note {
+  display: flex; align-items: flex-start; gap: 6px;
+  padding: 7px 10px; margin-bottom: 10px;
+  border: 1px solid #3b82f6; border-radius: 4px;
+  background: #172554; color: #bfdbfe;
+  font-size: 11.5px; font-style: normal; line-height: 1.5;
+}
+.pf-mode-note > svg { flex: 0 0 auto; width: 13px; height: 13px; margin-top: 2px; }
+.pf-mode-note b { color: #eff6ff; font-weight: 700; }
+body.theme-light .pf-mode-note {
+  background: #eff6fc; border-color: #c7e0f4; color: #1e40af;
+}
+body.theme-light .pf-mode-note b { color: #0b3d91; }
 `;
 
 injectCss("paw-panel-base", PANEL_BASE_CSS);

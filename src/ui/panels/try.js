@@ -9,6 +9,7 @@
 import { registerPanel } from "../panelRegistry.js";
 import { injectCss } from "./_injectCss.js";
 import "./_baseCss.js";
+import { modeNote } from "./_modeNote.js";
 
 import {
   TRY_MODES,
@@ -521,9 +522,7 @@ function renderActionsBar(mode) {
 function renderSimpleMode(b) {
   const sub = getSub(b, "simple");
   return `
-    <div class="try-hint-box info">
-      ⓘ Config riêng cho mode <b>Đơn giản</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Đơn giản")}
 
     <div class="try-section">
       <div class="try-section-title">
@@ -558,9 +557,7 @@ function renderWithFinallyMode(b) {
   const sub = getSub(b, "withFinally");
   const runOnSuccess = sub.runFinallyOnSuccess !== false;
   return `
-    <div class="try-hint-box info">
-      ⓘ Config riêng cho mode <b>Có Finally</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Có Finally")}
 
     <div class="try-section">
       <div class="try-section-title">
@@ -602,9 +599,7 @@ function renderMultiCatchMode(b) {
   const validation = validateWildcardOrder(catchers);
 
   return `
-    <div class="try-hint-box info">
-      ⓘ Config riêng cho mode <b>Multi-Catch</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Multi-Catch")}
 
     <div class="try-section">
       <div class="try-section-title">
@@ -687,9 +682,7 @@ function renderCatcherRow(c, idx, total) {
 function renderRetryCatchMode(b) {
   const sub = getSub(b, "retryCatch");
   return `
-    <div class="try-hint-box info">
-      ⓘ Config riêng cho mode <b>Retry-Catch</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Retry-Catch")}
 
     <div class="try-section">
       <div class="try-section-title">

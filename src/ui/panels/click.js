@@ -8,6 +8,7 @@
 import { registerPanel } from "../panelRegistry.js";
 import { injectCss } from "./_injectCss.js";
 import "./_baseCss.js";
+import { modeNote } from "./_modeNote.js";
 
 import {
   CLICK_MODES,
@@ -587,9 +588,7 @@ function renderSimpleMode(b) {
   `).join("");
 
   return `
-    <div class="clk-hint-box info">
-      ⓘ Config riêng cho mode <b>Cơ bản</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Cơ bản")}
 
     <div class="clk-section">
       <div class="clk-section-title">🎯 Target</div>
@@ -717,9 +716,7 @@ function renderConditionalMode(b) {
   `).join("");
 
   return `
-    <div class="clk-hint-box info">
-      ⓘ Config riêng cho mode <b>Có điều kiện</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Có điều kiện")}
 
     <div class="clk-section">
       <div class="clk-section-title">🎯 Target</div>
@@ -866,9 +863,7 @@ function renderSequenceMode(b) {
   const items = seq.items;
 
   return `
-    <div class="clk-hint-box info">
-      ⓘ Config riêng cho mode <b>Chuỗi</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Chuỗi")}
 
     <div class="clk-section">
       <div class="clk-section-title">

@@ -10,6 +10,7 @@
 import { registerPanel } from "../panelRegistry.js";
 import { injectCss } from "./_injectCss.js";
 import "./_baseCss.js";
+import { modeNote } from "./_modeNote.js";
 
 import {
   THROW_MODES,
@@ -435,9 +436,7 @@ function renderActionsBar(mode) {
 function renderMessageMode(b) {
   const sub = getSub(b, "message");
   return `
-    <div class="thr-hint-box info">
-      ⓘ Config riêng cho mode <b>Message</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Message")}
 
     <div class="thr-section">
       <div class="thr-section-title">
@@ -477,9 +476,7 @@ function renderStructuredMode(b) {
   ).join("");
 
   return `
-    <div class="thr-hint-box info">
-      ⓘ Config riêng cho mode <b>Structured</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Structured")}
 
     <div class="thr-section">
       <div class="thr-section-title">
@@ -548,9 +545,7 @@ function renderPresetMode(b) {
   `).join("");
 
   return `
-    <div class="thr-hint-box info">
-      ⓘ Config riêng cho mode <b>Preset</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Preset")}
 
     <div class="thr-section">
       <div class="thr-section-title">

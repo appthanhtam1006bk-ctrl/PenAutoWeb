@@ -1,7 +1,7 @@
 ================================================================================
 PenAutoWeb — README
 Chrome Extension · RPA / Web Automation
-Phiên bản: 3.110.1
+Phiên bản: 3.111.0
 ================================================================================
 
 MỤC LỤC
@@ -1254,6 +1254,24 @@ MỤC LỤC
   README chỉ giữ 3 phiên bản gần nhất.
 
   ────────────────────────────────────────────────────────────────────
+  [3.111.0] — Đồng bộ thông báo "Config riêng cho mode" ở mọi master panel
+  ────────────────────────────────────────────────────────────────────
+
+    · Trước đây 20 panel tự chép thông báo thành 20 bản markup + CSS riêng
+      (font/padding lệch, màu nền hardcode chỉ hợp theme tối, vài chỗ thừa
+      `<br>`); dialog (5 mode, config tách theo `params.<mode>`) lại không có.
+    · Nay dùng chung `modeNote(label)` (ui/panels/_modeNote.js): icon SVG
+      currentColor + câu cố định; CSS `.pf-mode-note` ở `_baseCss.js` kèm
+      override `body.theme-light` (nền xanh nhạt, chữ xanh đậm).
+    · Bổ sung cho panel có config riêng theo mode mà còn thiếu: dialog
+      (5 mode) và wait (4 mode — field tách riêng từng mode).
+    · math · set KHÔNG hiển thị: các mode dùng chung `var`/`output`/
+      transforms ở top-level nên câu "config riêng" sẽ sai.
+    · +12 test `panels.modenote` (markup/CSS/escape, source không còn bản
+      sao thủ công, render runtime) — check-all PASS · smoke-ui PASS ·
+      eslint 0 · check-types OK (0) · 1670/1670 test.
+
+  ────────────────────────────────────────────────────────────────────
   [3.110.1] — FIX NotFoundError khi render gỡ ô đang sửa (blur handler)
   ────────────────────────────────────────────────────────────────────
 
@@ -1284,30 +1302,8 @@ MỤC LỤC
       eslint 0 · check-types OK (0) · coverage 76.21/65.66/63.93 ·
       1654/1654 test · smoke-chrome PASS.
 
-  ────────────────────────────────────────────────────────────────────
-  [3.109.0] — FIX Thao tác dữ liệu giữa 2 sheet: toàn cột/toàn hàng + tên sheet không phân biệt hoa thường
-  ────────────────────────────────────────────────────────────────────
 
-    · FIX: `=VLOOKUP(A2,DanhMuc!A:B,2,0)` và mọi công thức chéo sheet dùng
-      TOÀN CỘT/TOÀN HÀNG trước đây trả #VALUE!/#PARSE!. Engine hỗ trợ
-      `A:B`, `$A:$B`, `'Bán hàng'!C:E`, `1:1`, `Sheet2!1:3`; biên vùng theo
-      kích thước sheet (ctx.getSheetBounds), dependency dùng biên OOXML
-      tối đa để depgraph giữ range-level.
-    · FIX: tên sheet không phân biệt hoa thường như Excel — `danhmuc!D:D` =
-      `DanhMuc!D:D` (lookupSheet/findSheet + cache key/dependency key chuẩn
-      hoá theo tên thật trong workbook).
-    · FIX: cache công thức không bị vô hiệu khi ô nguồn đổi
-      (`DepGraph.invalidate` đòi `instanceof Map` trong khi cache là LRUMap)
-      → sửa ô nguồn giờ tính lại công thức phụ thuộc đúng.
-    · FIX: cut/copy chéo sheet — vùng copy/cut mang `sheet` nguồn; dán khi
-      đang cut chỉ xoá ô trên đúng sheet nguồn; viền nét đứt chỉ vẽ trên
-      sheet sở hữu vùng.
-    · +28 test (1620 → 1648): `table.xsheet.lookup` (11), `sheet.clipboard.ui`
-      (4), multisheet formula/UI — check-all PASS · smoke-ui PASS · eslint 0 ·
-      check-types OK (0) · coverage 76.02/65.64/63.66 · smoke-chrome PASS.
-
-
-  Các phiên bản cũ hơn (≤ v3.108.0) xem git history / CHANGELOG.md.
+  Các phiên bản cũ hơn (≤ v3.109.0) xem git history / CHANGELOG.md.
 
 ================================================================================
 20. KIỂM THỬ (TEST FRAMEWORK)

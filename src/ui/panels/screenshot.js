@@ -11,6 +11,7 @@
 import { registerPanel } from "../panelRegistry.js";
 import { injectCss } from "./_injectCss.js";
 import "./_baseCss.js";
+import { modeNote } from "./_modeNote.js";
 
 import {
   SCREENSHOT_MODES,
@@ -608,8 +609,8 @@ function renderActionsBar(b, mode) {
 function renderViewportMode(b) {
   const sub = getSub(b, "viewport");
   return `
+    ${modeNote("Viewport")}
     <div class="sht-hint-box info">
-      ⓘ Config riêng cho mode <b>Viewport</b> — không ảnh hưởng mode khác.<br>
       Chụp vùng hiển thị hiện tại của tab. Chạy được với DOM adapter
       (<code>chrome.tabs.captureVisibleTab</code>) — không cần CDP.
     </div>
@@ -624,9 +625,7 @@ function renderViewportMode(b) {
 function renderFullpageMode(b) {
   const sub = getSub(b, "fullpage");
   return `
-    <div class="sht-hint-box info">
-      ⓘ Config riêng cho mode <b>Full page</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Full page")}
     <div class="sht-hint-box warn">
       <b>⚠ Mode này cần CDP</b> (<code>chrome.debugger</code>).<br>
       Đảm bảo tick "Trusted (CDP)" ở mục <b>Tùy chọn bảo mật</b> bên dưới,
@@ -643,9 +642,7 @@ function renderFullpageMode(b) {
 function renderElementMode(b) {
   const sub = getSub(b, "element");
   return `
-    <div class="sht-hint-box info">
-      ⓘ Config riêng cho mode <b>Element</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Element")}
     <div class="sht-hint-box warn">
       <b>⚠ Mode này cần CDP</b> (<code>chrome.debugger</code>).<br>
       Đảm bảo tick "Trusted (CDP)" ở mục <b>Tùy chọn bảo mật</b> bên dưới.
@@ -686,8 +683,8 @@ function renderElementMode(b) {
 function renderRegionMode(b) {
   const sub = getSub(b, "region");
   return `
+    ${modeNote("Vùng")}
     <div class="sht-hint-box info">
-      ⓘ Config riêng cho mode <b>Vùng</b> — không ảnh hưởng mode khác.<br>
       Tọa độ tính từ góc trên-trái của <b>page</b> (không phải viewport).
     </div>
     <div class="sht-hint-box warn">
@@ -737,9 +734,7 @@ function renderSequenceMode(b) {
   const items = getSeqItems(b);
 
   return `
-    <div class="sht-hint-box info">
-      ⓘ Config riêng cho mode <b>Chuỗi</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Chuỗi")}
     <div class="sht-hint-box warn">
       <b>⚠ Mode này cần CDP</b> (<code>chrome.debugger</code>).<br>
       Đảm bảo tick "Trusted (CDP)" ở mục <b>Tùy chọn bảo mật</b> bên dưới.

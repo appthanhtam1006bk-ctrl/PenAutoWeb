@@ -15,6 +15,7 @@
 import { registerPanel } from "../panelRegistry.js";
 import { injectCss } from "./_injectCss.js";
 import "./_baseCss.js";
+import { modeNote } from "./_modeNote.js";
 
 import {
   SCROLL_MODES,
@@ -436,9 +437,7 @@ function renderElementMode(b) {
   ).join("");
 
   return `
-    <div class="scr-hint-box info">
-      ⓘ Config riêng cho mode <b>Đến element</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Đến element")}
 
     <div class="scr-section">
       <div class="scr-section-title">🎯 Target element</div>
@@ -509,9 +508,7 @@ function renderPageMode(b) {
   const showAmount = action === "by";
 
   return `
-    <div class="scr-hint-box info">
-      ⓘ Config riêng cho mode <b>Trang</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Trang")}
 
     <div class="scr-section">
       <div class="scr-section-title">📄 Cuộn document</div>
@@ -572,8 +569,8 @@ function renderInfiniteMode(b) {
   const stopCond = sub.stopCond || "";
 
   return `
+    ${modeNote("Vô hạn")}
     <div class="scr-hint-box info">
-      ⓘ Config riêng cho mode <b>Vô hạn</b> — không ảnh hưởng mode khác.<br>
       Loop: cuộn <code>scrollAmount</code> px → chờ <code>waitTime</code> ms → lặp.<br>
       Tự động dừng khi <code>scrollHeight</code> không đổi 2 lần liên tiếp, hoặc
       vượt <code>maxScrolls</code>, hoặc <code>stopCond</code> trả TRUE.

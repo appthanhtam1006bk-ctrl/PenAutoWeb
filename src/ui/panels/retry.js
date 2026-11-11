@@ -10,6 +10,7 @@
 import { registerPanel } from "../panelRegistry.js";
 import { injectCss } from "./_injectCss.js";
 import "./_baseCss.js";
+import { modeNote } from "./_modeNote.js";
 
 import {
   RETRY_MODES,
@@ -520,9 +521,7 @@ function renderActionsBar(mode) {
 function renderFixedMode(b) {
   const sub = getSub(b, "fixed");
   return `
-    <div class="rty-hint-box info">
-      ⓘ Config riêng cho mode <b>Cố định</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Cố định")}
 
     <div class="rty-section">
       <div class="rty-section-title">🔁 Cố định</div>
@@ -568,9 +567,7 @@ function renderExponentialMode(b) {
   const jitterVal = Number.isFinite(jitter) && jitter >= 0 && jitter <= 1 ? jitter : 0.2;
 
   return `
-    <div class="rty-hint-box info">
-      ⓘ Config riêng cho mode <b>Exponential</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Exponential")}
 
     <div class="rty-section">
       <div class="rty-section-title">📈 Exponential Backoff</div>
@@ -649,9 +646,7 @@ function renderCustomMode(b) {
   const stopOnSuccess = sub.stopOnSuccess !== false;
 
   return `
-    <div class="rty-hint-box info">
-      ⓘ Config riêng cho mode <b>Tùy chỉnh</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Tùy chỉnh")}
 
     <div class="rty-section">
       <div class="rty-section-title">
@@ -721,9 +716,7 @@ function renderUntilMode(b) {
   const invalid = !hasMaxAttempts && !hasTimeout;
 
   return `
-    <div class="rty-hint-box info">
-      ⓘ Config riêng cho mode <b>Until</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Until")}
 
     ${invalid ? `
       <div class="rty-hint-box warn">

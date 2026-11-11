@@ -23,6 +23,7 @@
 import { registerPanel } from "../panelRegistry.js";
 import { injectCss } from "./_injectCss.js";
 import "./_baseCss.js";
+import { modeNote } from "./_modeNote.js";
 
 import {
   DIALOG_MODES,
@@ -793,6 +794,8 @@ function renderNotifyMode(b) {
   const actions = Array.isArray(sub.actions) ? sub.actions : [];
 
   return `
+    ${modeNote("Thông báo")}
+
     <div class="dlg-hint-box info">
       ⓘ <b>Notify</b> — hiển thị toast không chặn flow.
       Content script inject xong → VM trả về ngay.
@@ -921,6 +924,8 @@ function renderAlertMode(b) {
   const okLabel = String(sub.okLabel || "OK");
 
   return `
+    ${modeNote("Cảnh báo")}
+
     <div class="dlg-hint-box info">
       ⓘ <b>Alert</b> — message + 1 nút OK.
       Kết quả trả về: <code>true</code> khi user click OK.
@@ -955,6 +960,8 @@ function renderConfirmMode(b) {
   const okKind = sub.okKind === "danger" ? "danger" : "ok";
 
   return `
+    ${modeNote("Xác nhận")}
+
     <div class="dlg-hint-box info">
       ⓘ <b>Confirm</b> — message + OK/Cancel.
       Kết quả trả về: <code>true</code> (OK) hoặc <code>false</code> (Cancel/ESC/timeout).
@@ -1022,6 +1029,8 @@ function renderPromptMode(b) {
   const cancelLabel = String(sub.cancelLabel || "Hủy");
 
   return `
+    ${modeNote("Nhập liệu")}
+
     <div class="dlg-hint-box info">
       ⓘ <b>Prompt</b> — message + input + OK/Cancel.
       Kết quả: <code>string</code> (nội dung input) hoặc <code>null</code> (Cancel/ESC/timeout).
@@ -1095,6 +1104,8 @@ function renderCustomMode(b) {
   const closeOnEsc = sub.closeOnEsc !== false;
 
   return `
+    ${modeNote("Tùy chỉnh")}
+
     <div class="dlg-hint-box info">
       ⓘ <b>Custom</b> — N nút (1-5) + input optional.
       Kết quả: <code>{ button, index, value? }</code> hoặc <code>null</code> (ESC/timeout).

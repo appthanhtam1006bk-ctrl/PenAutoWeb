@@ -12,6 +12,7 @@
 import { registerPanel } from "../panelRegistry.js";
 import { injectCss } from "./_injectCss.js";
 import "./_baseCss.js";
+import { modeNote } from "./_modeNote.js";
 
 import {
   UPLOAD_MODES,
@@ -627,9 +628,7 @@ function renderFileMode(b) {
   const path = sub.path != null ? String(sub.path) : "";
 
   return `
-    <div class="upl-hint-box info">
-      ⓘ Config riêng cho mode <b>1 file</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("1 file")}
 
     <div class="upl-section">
       <div class="upl-section-title">🎯 Target</div>
@@ -670,9 +669,7 @@ function renderMultiMode(b) {
   const paths = getMultiPaths(b);
 
   return `
-    <div class="upl-hint-box info">
-      ⓘ Config riêng cho mode <b>Nhiều file</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Nhiều file")}
 
     <div class="upl-section">
       <div class="upl-section-title">🎯 Target</div>
@@ -773,8 +770,8 @@ function renderBase64Mode(b) {
   return `
     <datalist id="${esc(datalistId)}">${opts}</datalist>
 
+    ${modeNote("Base64 inline")}
     <div class="upl-hint-box info">
-      ⓘ Config riêng cho mode <b>Base64 inline</b> — không ảnh hưởng mode khác.<br>
       Dùng khi không muốn lưu file trong storage (VD: file tạm, file sinh runtime).
     </div>
 

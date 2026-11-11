@@ -13,6 +13,7 @@
 import { registerPanel } from "../panelRegistry.js";
 import { injectCss } from "./_injectCss.js";
 import "./_baseCss.js";
+import { modeNote } from "./_modeNote.js";
 
 import {
   NAVIGATE_MODES,
@@ -547,9 +548,7 @@ function renderSimpleMode(b) {
   ).join("");
 
   return `
-    <div class="nav-hint-box info">
-      ⓘ Config riêng cho mode <b>URL</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("URL")}
 
     <div class="nav-section">
       <div class="nav-section-title">🔗 URL đầy đủ</div>
@@ -599,8 +598,8 @@ function renderRelativeMode(b) {
     : resolved.text;
 
   return `
+    ${modeNote("Tương đối")}
     <div class="nav-hint-box info">
-      ⓘ Config riêng cho mode <b>Tương đối</b> — không ảnh hưởng mode khác.<br>
       Resolve theo công thức: <code>new URL(path, base).toString()</code>.
     </div>
 
@@ -664,8 +663,8 @@ function renderHistoryMode(b) {
   `).join("");
 
   return `
+    ${modeNote("History")}
     <div class="nav-hint-box info">
-      ⓘ Config riêng cho mode <b>History</b> — không ảnh hưởng mode khác.<br>
       Điều khiển lịch sử tab — không cần URL.
     </div>
 

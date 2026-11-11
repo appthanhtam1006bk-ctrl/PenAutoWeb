@@ -11,6 +11,7 @@
 import { registerPanel } from "../panelRegistry.js";
 import { injectCss } from "./_injectCss.js";
 import "./_baseCss.js";
+import { modeNote } from "./_modeNote.js";
 
 import {
   CHECK_MODES,
@@ -596,9 +597,7 @@ function renderSimpleMode(b) {
   `).join("");
 
   return `
-    <div class="chk-hint-box info">
-      ⓘ Config riêng cho mode <b>Đơn</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Đơn")}
 
     <div class="chk-section">
       <div class="chk-section-title">🎯 Target</div>
@@ -628,8 +627,8 @@ function renderGroupMode(b) {
   const items = getGroupCheckboxes(b);
 
   return `
+    ${modeNote("Nhóm")}
     <div class="chk-hint-box info">
-      ⓘ Config riêng cho mode <b>Nhóm</b> — không ảnh hưởng mode khác.<br>
       Mỗi checkbox có action riêng. Nếu 1 cái fail → log warn + tiếp tục.
     </div>
 

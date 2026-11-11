@@ -9,6 +9,7 @@
 import { registerPanel } from "../panelRegistry.js";
 import { injectCss } from "./_injectCss.js";
 import "./_baseCss.js";
+import { modeNote } from "./_modeNote.js";
 
 import {
   INPUT_MODES,
@@ -899,9 +900,7 @@ function renderTextMode(b) {
   const clear = sub.clear !== false;
 
   return `
-    <div class="inp-hint-box info">
-      ⓘ Config riêng cho mode <b>Text</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Text")}
 
     <div class="inp-section">
       <div class="inp-section-title">🎯 Target</div>
@@ -936,9 +935,7 @@ function renderSequenceMode(b) {
   const sequence = Array.isArray(sub.sequence) ? sub.sequence : [];
 
   return `
-    <div class="inp-hint-box info">
-      ⓘ Config riêng cho mode <b>Sequence</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Sequence")}
 
     <div class="inp-section">
       <div class="inp-section-title">🎯 Target</div>
@@ -1082,9 +1079,7 @@ function renderMixedMode(b) {
   const parseMacros = sub.parseMacros !== false;
 
   return `
-    <div class="inp-hint-box info">
-      ⓘ Config riêng cho mode <b>Mixed</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Mixed")}
 
     <div class="inp-section">
       <div class="inp-section-title">🎯 Target</div>

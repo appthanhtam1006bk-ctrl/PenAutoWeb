@@ -13,6 +13,7 @@
 import { registerPanel } from "../panelRegistry.js";
 import { injectCss } from "./_injectCss.js";
 import "./_baseCss.js";
+import { modeNote } from "./_modeNote.js";
 
 import {
   SLEEP_MODES,
@@ -427,9 +428,7 @@ function renderFixedMode(b) {
   const ms = Math.max(0, Number(sub.ms) || 0);
 
   return `
-    <div class="slp-hint-box info">
-      ⓘ Config riêng cho mode <b>Cố định</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Cố định")}
 
     <div class="slp-section">
       <div class="slp-section-title">⏱️ Thời gian chờ</div>
@@ -470,8 +469,8 @@ function renderRandomMode(b) {
     : `<span class="slp-invalid-badge">⚠ min > max</span>`;
 
   return `
+    ${modeNote("Ngẫu nhiên")}
     <div class="slp-hint-box info">
-      ⓘ Config riêng cho mode <b>Ngẫu nhiên</b> — không ảnh hưởng mode khác.<br>
       Dùng để tránh bị detect bot (delay không đều đặn).
     </div>
 
@@ -527,8 +526,8 @@ function renderUntilMode(b) {
     : `<span class="slp-invalid-badge">⚠ maxMs ≤ 0</span>`;
 
   return `
+    ${modeNote("Đến khi")}
     <div class="slp-hint-box info">
-      ⓘ Config riêng cho mode <b>Đến khi</b> — không ảnh hưởng mode khác.<br>
       Poll cond mỗi <code>interval</code> ms → thoát khi TRUE
       hoặc timeout <code>maxMs</code>.
     </div>

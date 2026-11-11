@@ -14,6 +14,7 @@
 import { registerPanel } from "../panelRegistry.js";
 import { injectCss } from "./_injectCss.js";
 import "./_baseCss.js";
+import { modeNote } from "./_modeNote.js";
 
 import {
   SELECT_MODES,
@@ -526,9 +527,7 @@ function renderValueMode(b) {
   const value = sub.value != null ? String(sub.value) : "";
 
   return `
-    <div class="sel-hint-box info">
-      ⓘ Config riêng cho mode <b>Theo value</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Theo value")}
 
     <div class="sel-section">
       <div class="sel-section-title">🎯 Target</div>
@@ -563,9 +562,7 @@ function renderLabelMode(b) {
   const label = sub.label != null ? String(sub.label) : "";
 
   return `
-    <div class="sel-hint-box info">
-      ⓘ Config riêng cho mode <b>Theo label</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Theo label")}
 
     <div class="sel-section">
       <div class="sel-section-title">🎯 Target</div>
@@ -603,9 +600,7 @@ function renderOptionIndexMode(b) {
     : 0;
 
   return `
-    <div class="sel-hint-box info">
-      ⓘ Config riêng cho mode <b>Theo vị trí</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Theo vị trí")}
 
     <div class="sel-section">
       <div class="sel-section-title">🎯 Target</div>
@@ -640,9 +635,7 @@ function renderMultiMode(b) {
   const values = getMultiValues(b);
 
   return `
-    <div class="sel-hint-box info">
-      ⓘ Config riêng cho mode <b>Nhiều option</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Nhiều option")}
 
     <div class="sel-section">
       <div class="sel-section-title">🎯 Target</div>

@@ -41,3 +41,9 @@
     · opt.mode đặc biệt (screenshot non-viewport) → CDP bắt buộc
     · Mặc định                                    → DOM
     · Fallback DOM khi CDP disabled
+  ## 8. Thông báo mode (master panel)
+    · Dùng chung component → import { modeNote } from "./_modeNote.js"
+    · Markup cố định .pf-mode-note (icon SVG + nhãn in đậm) — KHÔNG tự viết <div class="xx-hint-box info">
+    · CSS ở _baseCss.js, có override body.theme-light
+    · Dùng khi config mỗi mode độc lập: sub-object params.<mode>, hoặc bộ field riêng không chia sẻ giữa các mode (VD: wait)
+    · Mode dùng chung field top-level (math/set) → KHÔNG hiển thị thông báo này

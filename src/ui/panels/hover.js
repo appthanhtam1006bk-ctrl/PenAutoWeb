@@ -12,6 +12,7 @@
 import { registerPanel } from "../panelRegistry.js";
 import { injectCss } from "./_injectCss.js";
 import "./_baseCss.js";
+import { modeNote } from "./_modeNote.js";
 
 import {
   HOVER_MODES,
@@ -566,9 +567,7 @@ function renderSimpleMode(b) {
   const sub = getSub(b, "simple");
 
   return `
-    <div class="hov-hint-box info">
-      ⓘ Config riêng cho mode <b>Cơ bản</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Cơ bản")}
 
     <div class="hov-section">
       <div class="hov-section-title">🎯 Target</div>
@@ -651,9 +650,7 @@ function renderConditionalMode(b) {
   }
 
   return `
-    <div class="hov-hint-box info">
-      ⓘ Config riêng cho mode <b>Có điều kiện</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Có điều kiện")}
 
     <div class="hov-section">
       <div class="hov-section-title">🎯 Target</div>
@@ -700,8 +697,8 @@ function renderSequenceMode(b) {
   const items = getSeqItems(b);
 
   return `
+    ${modeNote("Chuỗi")}
     <div class="hov-hint-box info">
-      ⓘ Config riêng cho mode <b>Chuỗi</b> — không ảnh hưởng mode khác.<br>
       Dùng cho multi-level menu: hover cha → chờ submenu → hover con → ...
     </div>
 

@@ -10,6 +10,7 @@
 import { registerPanel } from "../panelRegistry.js";
 import { injectCss } from "./_injectCss.js";
 import "./_baseCss.js";
+import { modeNote } from "./_modeNote.js";
 
 import {
   RETURN_MODES,
@@ -574,9 +575,7 @@ function renderActionsBar(mode) {
 // ============================================================
 function renderEmptyMode(b) {
   return `
-    <div class="ret-hint-box info">
-      ⓘ Config riêng cho mode <b>Rỗng</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Rỗng")}
 
     <div class="ret-section">
       <div class="ret-section-title">
@@ -672,9 +671,7 @@ function renderValueInput(sub, opts = {}) {
 function renderValueMode(b) {
   const sub = getSub(b, "value");
   return `
-    <div class="ret-hint-box info">
-      ⓘ Config riêng cho mode <b>Giá trị đơn</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Giá trị đơn")}
 
     <div class="ret-section">
       <div class="ret-section-title">🎯 Kiểu giá trị</div>
@@ -697,9 +694,7 @@ function renderObjectMode(b) {
   const fields = getFields(b);
 
   return `
-    <div class="ret-hint-box info">
-      ⓘ Config riêng cho mode <b>Object</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Object")}
 
     <div class="ret-section">
       <div class="ret-section-title">
@@ -760,9 +755,7 @@ function renderConditionalMode(b) {
   const sub = getSub(b, "conditional");
 
   return `
-    <div class="ret-hint-box info">
-      ⓘ Config riêng cho mode <b>Có điều kiện</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Có điều kiện")}
 
     <div class="ret-section">
       <div class="ret-section-title">❓ Điều kiện</div>

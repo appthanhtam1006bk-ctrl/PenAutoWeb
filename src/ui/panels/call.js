@@ -10,6 +10,7 @@
 import { registerPanel } from "../panelRegistry.js";
 import { injectCss } from "./_injectCss.js";
 import "./_baseCss.js";
+import { modeNote } from "./_modeNote.js";
 import { MSG } from "../../shared/constants.js";
 
 import {
@@ -532,9 +533,7 @@ function renderActionsBar(mode) {
 function renderSimpleMode(b, datalistId) {
   const sub = getSub(b, "simple");
   return `
-    <div class="cal-hint-box info">
-      ⓘ Config riêng cho mode <b>Đơn giản</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Đơn giản")}
 
     <div class="cal-section">
       <div class="cal-section-title">
@@ -573,9 +572,7 @@ function renderSimpleMode(b, datalistId) {
 function renderOutputMode(b, datalistId) {
   const sub = getSub(b, "output");
   return `
-    <div class="cal-hint-box info">
-      ⓘ Config riêng cho mode <b>Lưu output</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Lưu output")}
 
     <div class="cal-section">
       <div class="cal-section-title">
@@ -627,9 +624,7 @@ function renderChainMode(b, datalistId) {
   const steps = c.steps;
 
   return `
-    <div class="cal-hint-box info">
-      ⓘ Config riêng cho mode <b>Chuỗi</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Chuỗi")}
 
     <div class="cal-section">
       <div class="cal-section-title">
@@ -700,9 +695,7 @@ function renderParallelMode(b, datalistId) {
   const calls = p.calls;
 
   return `
-    <div class="cal-hint-box info">
-      ⓘ Config riêng cho mode <b>Song song</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Song song")}
 
     <div class="cal-hint-box warn">
       <b>⚠️ Lưu ý:</b> Các call chạy đồng thời trong cùng tab. Chỉ dùng cho scenario <b>stateless</b>. Không dùng cho scenario có <code>table/writeBindings</code> — có thể race condition.

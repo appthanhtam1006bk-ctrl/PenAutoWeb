@@ -15,6 +15,7 @@
 import { registerPanel } from "../panelRegistry.js";
 import { injectCss } from "./_injectCss.js";
 import "./_baseCss.js";
+import { modeNote } from "./_modeNote.js";
 
 import {
   LOG_MODES,
@@ -549,9 +550,7 @@ function renderMessageMode(b) {
   const message = sub.message != null ? String(sub.message) : "";
 
   return `
-    <div class="logm-hint-box info">
-      ⓘ Config riêng cho mode <b>Message</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Message")}
 
     <div class="logm-section">
       <div class="logm-section-title">🎚️ Mức log</div>
@@ -589,8 +588,8 @@ function renderStructuredMode(b) {
   const badge = buildBadge(valid, "object");
 
   return `
+    ${modeNote("Structured")}
     <div class="logm-hint-box info">
-      ⓘ Config riêng cho mode <b>Structured</b> — không ảnh hưởng mode khác.<br>
       Output: pretty JSON multi-line trong log panel.
     </div>
 
@@ -643,8 +642,8 @@ function renderTableMode(b) {
   const badge = buildBadge(valid, "array");
 
   return `
+    ${modeNote("Table")}
     <div class="logm-hint-box info">
-      ⓘ Config riêng cho mode <b>Table</b> — không ảnh hưởng mode khác.<br>
       Output: bảng text căn cột (max 100 dòng, cột ≤ 40 ký tự).
     </div>
 

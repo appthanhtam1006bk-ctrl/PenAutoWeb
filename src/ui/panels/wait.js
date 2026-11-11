@@ -8,6 +8,7 @@
 import { registerPanel } from "../panelRegistry.js";
 import { injectCss } from "./_injectCss.js";
 import "./_baseCss.js";
+import { modeNote } from "./_modeNote.js";
 
 import {
   WAIT_MODES,
@@ -712,10 +713,12 @@ function renderWaitPanel(b, ctx) {
   if (!b || !b.params) return "";
 
   const mode = getMode(b);
+  const modeLabel = (WAIT_MODES.find(m => m.value === mode) || WAIT_MODES[0]).label;
 
   return `
     ${renderModeSelector(mode)}
     ${renderActionsBar(b, mode)}
+    ${modeNote(modeLabel)}
     ${renderModeSection(b, mode)}
     ${renderTimeoutSection(b, mode)}
     ${renderPreviewSection(b, ctx, mode)}

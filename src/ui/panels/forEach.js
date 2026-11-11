@@ -9,6 +9,7 @@
 import { registerPanel } from "../panelRegistry.js";
 import { injectCss } from "./_injectCss.js";
 import "./_baseCss.js";
+import { modeNote } from "./_modeNote.js";
 
 import {
   FOREACH_MODES,
@@ -369,9 +370,7 @@ function renderActionsBar(mode) {
 function renderArrayMode(b) {
   const sub = getSub(b, "array");
   return `
-    <div class="fe-hint-box info">
-      ⓘ Config riêng cho mode <b>Mảng</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Mảng")}
 
     <div class="fe-section">
       <div class="fe-section-title">📋 Danh sách</div>
@@ -454,9 +453,7 @@ function renderArrayMode(b) {
 function renderObjectMode(b) {
   const sub = getSub(b, "object");
   return `
-    <div class="fe-hint-box info">
-      ⓘ Config riêng cho mode <b>Object</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Object")}
 
     <div class="fe-section">
       <div class="fe-section-title">🗂 Object</div>
@@ -509,9 +506,7 @@ function renderObjectMode(b) {
 function renderRangeMode(b) {
   const sub = getSub(b, "range");
   return `
-    <div class="fe-hint-box info">
-      ⓘ Config riêng cho mode <b>Range số</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Range số")}
 
     <div class="fe-section">
       <div class="fe-section-title">🔢 Range</div>
@@ -573,9 +568,7 @@ function renderRangeMode(b) {
 function renderTimesMode(b) {
   const sub = getSub(b, "times");
   return `
-    <div class="fe-hint-box info">
-      ⓘ Config riêng cho mode <b>Lặp N lần</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Lặp N lần")}
 
     <div class="fe-section">
       <div class="fe-section-title">🔁 Repeat</div>

@@ -9,6 +9,7 @@
 import { registerPanel } from "../panelRegistry.js";
 import { injectCss } from "./_injectCss.js";
 import "./_baseCss.js";
+import { modeNote } from "./_modeNote.js";
 
 import {
   BREAK_MODES,
@@ -310,9 +311,7 @@ function renderActionsBar(mode) {
 // ============================================================
 function renderSimpleMode(b) {
   return `
-    <div class="brk-hint-box info">
-      ⓘ Config riêng cho mode <b>Đơn giản</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Đơn giản")}
 
     <div class="brk-section">
       <div class="brk-section-title">
@@ -333,9 +332,7 @@ function renderSimpleMode(b) {
 function renderConditionalMode(b) {
   const sub = getSub(b, "conditional");
   return `
-    <div class="brk-hint-box info">
-      ⓘ Config riêng cho mode <b>Có điều kiện</b> — không ảnh hưởng mode khác.
-    </div>
+    ${modeNote("Có điều kiện")}
 
     <div class="brk-section">
       <div class="brk-section-title">
